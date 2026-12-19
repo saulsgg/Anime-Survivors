@@ -56,6 +56,13 @@
 - Experiencia: **brasa** dorada. Ataque: **golpe doble** (destello blanco y luego eco azul en aro).
 - Falta decidir: héroe A o B (y su nombre), si los enemigos van por buen camino, y la idea de la ulti original.
 
+### Héroe aportado por el dueño (mostrado, falta elegir color)
+- El dueño dibujó su propio héroe: `assets/aportes/heroe-original.png`. El director **no redibuja** personajes de un anime existente; lo que el dueño trae se mete al juego y se ajusta (tamaño, colores, acomodo).
+- `herramientas/heroe_aporte.py` lo reduce a su tamaño real (**18×26**) y hace dos versiones: `assets/aportes/heroe-real.png` (sus colores) y `assets/aportes/heroe-paleta.png` (colores de la paleta del juego). Lámina: `assets/demos/e0-heroe-aporte.png`.
+- Falta decidir: versión A (sus colores) o B (paleta). Si se queda, el cuadro del héroe pasa de 16×24 a 18×26 en la biblia.
+- Para animarlo (caminar, golpe) hacen falta más cuadros del dueño, o mover partes de su mismo dibujo.
+- Los bocetos de héroe A y B originales quedan descartados si se usa este; enemigos, brasa y golpe doble siguen en pie.
+
 ### Siguiente
 1. Con la elección del dueño: muestra bien hecha en captura de celular, una ronda de `revisor-pixel`, esperar el «sí».
 2. Ulti original: 3–4 imágenes fijas y luego video corto.
