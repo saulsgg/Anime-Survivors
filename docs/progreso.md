@@ -32,12 +32,21 @@
 - Ayudante `revisor-pixel` adaptado del de Pactaria. Programa propio `herramientas/revisar_pixel.py` (paleta, tamaño de pixel, transparencias y lámina de vistas: real, ×4, silueta y grises).
 - Biblia de estilo `docs/estilo.md` con las lecciones de Pactaria. Paleta v1 de 31 colores en `assets/referencia/paleta.json` (se fija con el kit).
 
-### Kit de estilo (mostrado, esperando el «sí»)
-- Lámina: `assets/demos/e0-kit.png`. Piezas sueltas y captura a tamaño real: `assets/kit/`. Se generan con `herramientas/kit_estilo.py` (cada dibujo es una cuadrícula de letras, una letra por color de la paleta).
-- Piezas: héroe 16×24 (pelo rosa, chaqueta azul, pecho blanco), maldición morada de un ojo 16×16, suelo de asfalto + paso de cebra 16×16, tajo de energía 16×32, gema de experiencia 8×8, destello blanco al recibir golpe.
-- Una ronda de `revisor-pixel` (héroe 77, enemigo 76, captura 76; nada grave). Corregido antes de mostrar: héroe más claro, enemigo menos cuadrado y sin sombra de almohada, tajo con menos blanco, sin enemigo en blanco pegado al héroe.
-- Se probó un suelo más claro y se descartó: el oscuro deja ver mejor al héroe (la captura clara sacó 69).
+### Kit de estilo v0 (mostrado, no aprobado tal cual)
+- Lámina: `assets/demos/e0-kit.png`; generador `herramientas/kit_estilo.py` (cada dibujo es una cuadrícula de letras, una por color de la paleta). Revisión: héroe 77, enemigo 76, captura 76.
+- Lo que sí se queda: suelo oscuro de asfalto con paso de cebra (el claro se descartó), tamaños, captura de 90 enemigos, barra de experiencia y reloj arriba.
 - Aclarado en la biblia: el héroe lleva contorno oscuro completo.
-- Falta al tener el «sí»: pasar las piezas a `assets/referencia/hoja-referencia.png`, fijar la paleta v1 y cerrar la etapa 0.
-- Sigue pendiente hablar de: cómo se carga la ulti y la lista de escenarios.
-- Los ajustes después del kit, con Opus.
+
+### Decisiones del usuario sobre el kit (aprobado el plan)
+- **Héroe = Itadori**: pelo rosa con la parte de abajo oscura, uniforme azul marino con botones dorados y **sudadera roja con capucha** asomando (excepción al rojo, solo la capucha; anotarla en la biblia). Orillas azules más claras en el uniforme para que no se pierda en el suelo oscuro.
+- **Ataque = golpes divergentes**: puño corto al frente con destello blanco y, medio segundo después, un aro de energía azul en el mismo lugar (segundo daño). Se descarta el tajo.
+- **Ulti = Black Flash**: congelar un instante, colores invertidos, rayos negros con chispas rojas, golpe a todo lo que está en pantalla y temblor. El rojo se permite porque dura un segundo. **Se carga conectando golpes.**
+- **Enemigo común = cabezas de mosca** (ojos saltones, alas, piel gris verdosa). La maldición deforme (carnosa, varios ojos, boca de dientes) queda para enemigos fuertes más adelante. Se descarta la maldición morada de un ojo.
+- **Experiencia = residuos de energía maldita** en dorado. **Dedos de Sukuna** = premio raro (por ejemplo, de jefes).
+
+### Siguiente: kit v1 (con Fable)
+1. Bocetos baratos en una sola imagen: Itadori, cabeza de mosca, maldición deforme, residuo de energía y golpe divergente en 2 cuadros. Unos 30–45 min y 300–400 mil tokens.
+2. Muestra bien hecha en captura de celular, una ronda de `revisor-pixel`, esperar el «sí».
+3. Black Flash: 3–4 imágenes fijas y luego video corto.
+- Al tener el «sí»: piezas a `assets/referencia/hoja-referencia.png`, fijar paleta v1 y cerrar etapa 0.
+- Sigue pendiente: la lista de escenarios.
