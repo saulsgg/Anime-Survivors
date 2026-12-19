@@ -76,6 +76,13 @@ guía; sin las chispas rojas, que serían un efecto aparte) con caminata de 4 cu
 brazos: `assets/kit/heroe/`, lámina `assets/demos/e0-heroe-redibujo.png` y animación
 `assets/demos/e0-heroe-redibujo.gif`. Aún sin ronda de revisor-pixel (es boceto).
 
+**Cambio de estilo pedido por el dueño: «más pixel», plano y lo más chico posible** (para que
+muchos poderes y animaciones salgan baratos). `herramientas/estilo_plano.py` prueba el héroe plano en
+10×14 (mínimo elegido por el director; en 8×12 se pierden los picos del pelo) y 12×16, con polilla,
+paraguas, brasa y suelo planos: `assets/kit/plano/`, lámina `assets/demos/e0-estilo-plano.png`.
+Mostrado, falta su «sí». Al aprobar: reescribir `docs/estilo.md` (tamaños nuevos, colores planos, sin
+luz de arriba ni brillos) y rehacer el kit en este estilo; el redibujo 16×24 queda como referencia.
+
 ### Siguiente
 1. Con la elección del dueño: muestra bien hecha en captura de celular, una ronda de `revisor-pixel`, esperar el «sí».
 2. Ulti original: 3–4 imágenes fijas y luego video corto.
