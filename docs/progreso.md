@@ -44,9 +44,20 @@
 - **Enemigo común = cabezas de mosca** (ojos saltones, alas, piel gris verdosa). La maldición deforme (carnosa, varios ojos, boca de dientes) queda para enemigos fuertes más adelante. Se descarta la maldición morada de un ojo.
 - **Experiencia = residuos de energía maldita** en dorado. **Dedos de Sukuna** = premio raro (por ejemplo, de jefes).
 
-### Siguiente: kit v1 (con Fable)
-1. Bocetos baratos en una sola imagen: Itadori, cabeza de mosca, maldición deforme, residuo de energía y golpe divergente en 2 cuadros. Unos 30–45 min y 300–400 mil tokens.
-2. Muestra bien hecha en captura de celular, una ronda de `revisor-pixel`, esperar el «sí».
-3. Black Flash: 3–4 imágenes fijas y luego video corto.
+### Cambio de rumbo: todo original
+- No se dibujan personajes, técnicas, criaturas ni objetos tomados de un anime existente. El juego lleva **personajes y criaturas propios**, con nombre, forma y colores propios, en estilo anime. Lo de arriba (Itadori, Black Flash, cabezas de mosca, dedos de Sukuna) queda sin efecto como dibujo; se conservan las **mecánicas**.
+- Se conserva: golpe en dos tiempos (puño + eco medio segundo después), ulti que se carga conectando golpes y pega a toda la pantalla, experiencia dorada, premio raro de jefes, suelo de cruce peatonal de noche.
+- Escenarios: lugares reales o inventados (un cruce de ciudad de noche sí; aldeas o planetas de un anime, no). Lista pendiente.
+
+### Bocetos baratos del kit v1 (mostrados, falta elegir)
+- Lámina: `assets/demos/e0-kit-v1-bocetos.png`; generador `herramientas/kit_v1_bocetos.py`; piezas sueltas en `assets/kit/v1-bocetos/`. Revisión automática: todo dentro de la paleta.
+- **Héroe A**: coleta alta rosa, chamarra blanca con cierre dorado. **Héroe B**: pelo blanco en picos, chamarra rosa abierta.
+- Enemigos: **polilla de sombra** (enjambre, vuela), **paraguas de un ojo** (del folclor japonés, brinca), **glotón** (fuerte, 24×24, varios ojos y boca de dientes).
+- Experiencia: **brasa** dorada. Ataque: **golpe doble** (destello blanco y luego eco azul en aro).
+- Falta decidir: héroe A o B (y su nombre), si los enemigos van por buen camino, y la idea de la ulti original.
+
+### Siguiente
+1. Con la elección del dueño: muestra bien hecha en captura de celular, una ronda de `revisor-pixel`, esperar el «sí».
+2. Ulti original: 3–4 imágenes fijas y luego video corto.
 - Al tener el «sí»: piezas a `assets/referencia/hoja-referencia.png`, fijar paleta v1 y cerrar etapa 0.
 - Sigue pendiente: la lista de escenarios.
