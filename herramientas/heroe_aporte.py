@@ -84,5 +84,84 @@ def main():
     print('listo', real.size)
 
 
+# ------------------------------------------------------------------ adaptación
+# Todo se hace moviendo o recoloreando los pixeles del dibujo del dueño.
+def adaptar(pal):
+    """Luz desde arriba en el uniforme: la fila de los hombros un tono más claro."""
+    sal = pal.copy()
+    for x in range(sal.width):
+        if sal.getpixel((x, 17)) == COLOR['B']:
+            sal.putpixel((x, 17), COLOR['b'])
+    return sal
+
+
+def caminata(base):
+    """4 cuadros: contacto, paso izquierdo, contacto, paso derecho."""
+    w, h = base.size
+    torso = base.crop((0, 0, w, 22))            # filas 0–21: cabeza, cuerpo y chispas
+    piernas = base.crop((0, 22, w, h))          # filas 22–25
+    izq, der = (0, 0, 9, 4), (9, 0, w, 4)        # mitad de cada pierna
+
+    def pierna(caja, modo):
+        p = piernas.crop(caja)
+        sal = Image.new('RGBA', p.size)
+        if modo == 'normal':
+            sal.alpha_composite(p)
+        else:                                    # sin la fila del muslo
+            corta = Image.new('RGBA', (p.width, 3))
+            corta.alpha_composite(p.crop((0, 1, p.width, 4)))
+            sal.alpha_composite(corta, (0, 1 if modo == 'agachada' else 0))
+        return sal
+
+    def cuadro(baja, modo_izq, modo_der):
+        c = Image.new('RGBA', (w, h))
+        c.alpha_composite(pierna(izq, modo_izq), (0, 22))
+        c.alpha_composite(pierna(der, modo_der), (9, 22))
+        c.alpha_composite(torso, (0, baja))
+        return c
+
+    contacto = cuadro(1, 'agachada', 'agachada')    # cuerpo 1 px abajo, piernas dobladas
+    return [contacto, cuadro(0, 'levantada', 'normal'), contacto, cuadro(0, 'normal', 'levantada')]
+
+
+def demo_caminata():
+    from kit_v1_bocetos import suelo
+    from kit_estilo import sombra
+    base = adaptar(a_paleta(reducir()))
+    base.save(os.path.join(APORTES, 'heroe-juego.png'))
+    cuadros = caminata(base)
+    tira = Image.new('RGBA', (base.width * 4, base.height))
+    for i, c in enumerate(cuadros):
+        tira.alpha_composite(c, (i * base.width, 0))
+    tira.save(os.path.join(APORTES, 'heroe-caminata.png'))
+
+    L = Image.new('RGBA', (1000, 420), (0x12, 0x12, 0x1c, 255))
+    d = ImageDraw.Draw(L)
+    d.text((40, 20), 'Tu héroe adaptado al juego: caminata', font=fuente(32), fill=(255, 255, 255, 255))
+    d.text((42, 64), 'Tus mismos pixeles: colores del juego, hombros con luz de arriba y 4 cuadros moviendo cuerpo y pies.',
+           font=fuente(15), fill=(170, 170, 185, 255))
+    for i, c in enumerate(cuadros):
+        f = suelo(base.width + 8, base.height + 8, 5)
+        sombra(f, 4 + 9, 4 + 25, 6, 2)
+        f.alpha_composite(c, (4, 4))
+        L.alpha_composite(ampliar(f, 8), (40 + i * 230, 110))
+        d.text((40 + i * 230, 390), ('1. contacto', '2. paso', '3. contacto', '4. paso')[i],
+               font=fuente(15), fill=(170, 170, 185, 255))
+    L.convert('RGB').save(os.path.join(DEMOS, 'e0-heroe-caminata.png'))
+
+    # animación corta caminando hacia la derecha sobre el cruce
+    pasos = []
+    for n in range(24):
+        f = suelo(96, 48, 5, cebra_y=16)
+        x = 8 + n * 2
+        sombra(f, x + 9, 12 + 25, 6, 2)
+        f.alpha_composite(cuadros[n % 4], (x, 12))
+        pasos.append(ampliar(f, 6).convert('P', palette=Image.ADAPTIVE, colors=32))
+    pasos[0].save(os.path.join(DEMOS, 'e0-heroe-caminata.gif'), save_all=True,
+                  append_images=pasos[1:], duration=130, loop=0)
+    print('caminata lista')
+
+
 if __name__ == '__main__':
     main()
+    demo_caminata()

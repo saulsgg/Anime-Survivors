@@ -63,6 +63,12 @@
 - Para animarlo (caminar, golpe) hacen falta más cuadros del dueño, o mover partes de su mismo dibujo.
 - Los bocetos de héroe A y B originales quedan descartados si se usa este; enemigos, brasa y golpe doble siguen en pie.
 
+**Adaptación al arte del juego (mostrada, falta su «sí»):** `heroe_aporte.py` también arma
+`assets/aportes/heroe-juego.png` (paleta del juego + hombros con luz de arriba) y una caminata de
+4 cuadros `assets/aportes/heroe-caminata.png`, hecha solo moviendo partes de su dibujo (cuerpo 1 px
+abajo en el contacto, un pie levantado en cada paso). Lámina `assets/demos/e0-heroe-caminata.png` y
+animación `assets/demos/e0-heroe-caminata.gif`. Si dice «sí»: héroe 18×26 en `docs/estilo.md`.
+
 ### Siguiente
 1. Con la elección del dueño: muestra bien hecha en captura de celular, una ronda de `revisor-pixel`, esperar el «sí».
 2. Ulti original: 3–4 imágenes fijas y luego video corto.
