@@ -24,4 +24,15 @@
 
 ### Muestra 2
 - `assets/demos/e0-shibuya-ulti.png`: Shibuya jugando y con la ulti «Expansión de dominio».
-- Pendiente: «sí» del usuario a esta muestra, a cómo se carga la ulti y a la lista de escenarios.
+- El usuario aprobó la **Expansión de dominio**: «es justo lo que buscaba».
+- Pendiente: hablar de cómo se carga la ulti (recomendado: con enemigos derrotados) y la lista de escenarios (Shibuya, Aldea de la Hoja, Shiganshina, Namek, Distrito de los placeres).
+
+### Sistema de calidad del pixel art (hecho)
+- Skills `pixel-art` y `pixel-art-sprites` instaladas solo en este proyecto, leídas completas (nada raro). Origen y licencias: `.claude/ORIGEN-SKILLS.md`, `.claude/licencias/`.
+- Ayudante `revisor-pixel` adaptado del de Pactaria. Programa propio `herramientas/revisar_pixel.py` (paleta, tamaño de pixel, transparencias y lámina de vistas: real, ×4, silueta y grises).
+- Biblia de estilo `docs/estilo.md` con las lecciones de Pactaria. Paleta v1 de 31 colores en `assets/referencia/paleta.json` (se fija con el kit).
+
+### Siguiente: kit de estilo (con Fable)
+- 1 héroe (16×24), 1 enemigo común (16×16), 1 baldosa de suelo (16×16) y 1 ataque, juntos en una captura de celular dentro del juego, con muchos enemigos para la prueba de la horda.
+- Máximo 2 opciones, imágenes fijas, a `assets/demos/` (`e0-kit-…png`). Pasa por `revisor-pixel` antes de mostrar. Esperar el «sí».
+- El usuario hará /clear y /model fable antes de empezarlo; los ajustes después, con Opus.

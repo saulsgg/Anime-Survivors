@@ -11,8 +11,18 @@
 | lector | Haiku | bajo | Lee archivos o documentación y devuelve un resumen corto. No cambia nada. |
 | verificador | Haiku | bajo | Corre las pruebas y revisiones. Reporta solo lo que falla. |
 | ejecutor | Sonnet | medio | Programa exactamente lo que el director decidió. No toma decisiones de diseño. |
+| revisor-pixel | Sonnet (o mayor si el director lo pide) | — | Califica cada dibujo contra `docs/estilo.md` sin saber cómo se hizo. Da PASS, HOLD o REJECT con arreglos. |
 
 Los ayudantes viven en `.claude/agents/`. El pixel art nunca se delega: lo hace y aprueba el director.
+
+## Pixel art: cómo se hace cada dibujo
+Reglas completas en `docs/estilo.md` (la biblia de estilo, manda sobre todo lo demás). Paleta en `assets/referencia/paleta.json`.
+1. Silueta y paleta → volumen y sombras → detalles y antialias a mano.
+2. Revisar con `python3 herramientas/revisar_pixel.py dibujo.png --vistas vistas.png`: tamaño real de celular, ×4, silueta y grises.
+3. **Una ronda** con `revisor-pixel` y corregir antes de mostrar. Comprobar lo que diga contra la biblia (en Pactaria se equivocó una vez). Si la misma pieza falla 3 veces, se corrige a mano y se avisa.
+4. Lo aprobado por el dueño va a la hoja de referencia `assets/referencia/hoja-referencia.png`.
+- Antes de dibujar algo grande, confirmar la idea con el dueño.
+- Si algo no le gusta al dueño **dos veces**, parar y proponer 2 o 3 direcciones distintas en vez de seguir parchando.
 
 ## Cómo avanzamos
 1. **Muestra barata**: imagen fija rápida para elegir dirección (máximo 2 opciones).
@@ -43,7 +53,7 @@ Los ayudantes viven en `.claude/agents/`. El pixel art nunca se delega: lo hace 
 ## Sonidos, claves y herramientas
 - Los sonidos de anime los proporciona el usuario. Mientras no lleguen, se usan silencios o pitidos de prueba.
 - Nunca pedir claves ni contraseñas por el chat.
-- No instalar skills ni plugins de terceros.
+- No instalar skills ni plugins de terceros. Única excepción autorizada: las skills `pixel-art` y `pixel-art-sprites` (solo en este proyecto) y el ayudante `revisor-pixel` (adaptado de Pactaria). Origen y licencias en `.claude/ORIGEN-SKILLS.md`.
 
 ## Configuración
 - `.claude/settings.json`: compactación automática del contexto cerca de 200 mil tokens.

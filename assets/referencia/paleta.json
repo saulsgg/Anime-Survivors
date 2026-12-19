@@ -1,0 +1,14 @@
+{
+  "nombre": "Paleta Anime Survivors v1 (propuesta, se fija con el kit)",
+  "nota": "Paleta cerrada de todo el juego. Sombras hacia azul/morado, luces hacia amarillo. Nada fuera de esta lista.",
+  "contorno": { "K": "#140f1d" },
+  "asfalto": { "a1": "#263240", "a2": "#3a4a5c", "a3": "#5a6e80", "a4": "#8a9cac", "a5": "#c8d0d8" },
+  "blanco": { "w": "#f4efe6" },
+  "piel": { "s1": "#6e3a3a", "s2": "#b56a5a", "s3": "#e8a888", "s4": "#fcd9b8" },
+  "rosa": { "p1": "#7a2a5a", "p2": "#c84a7a", "p3": "#f08aa8" },
+  "rojo": { "r1": "#5c1030", "r2": "#b0203a", "r3": "#f04848" },
+  "oro": { "o1": "#a8501e", "o2": "#f09030", "o3": "#ffd860" },
+  "verde": { "v1": "#1e4a3a", "v2": "#2f8a4a", "v3": "#7ad860" },
+  "azul": { "b1": "#1c3a78", "b2": "#2e6ad8", "b3": "#5ac8f0", "b4": "#b8f4ff" },
+  "morado": { "m1": "#2e1a4a", "m2": "#5a2e7a", "m3": "#9050b0", "m4": "#c88ae0" }
+}
