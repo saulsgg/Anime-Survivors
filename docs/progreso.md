@@ -69,6 +69,13 @@
 abajo en el contacto, un pie levantado en cada paso). Lámina `assets/demos/e0-heroe-caminata.png` y
 animación `assets/demos/e0-heroe-caminata.gif`. Si dice «sí»: héroe 18×26 en `docs/estilo.md`.
 
+**Redibujo del director (boceto barato, mostrado, falta su «sí»):** al dueño no le gustó la
+adaptación hecha moviendo sus pixeles. Acuerdo nuevo: el director **sí redibuja** tomando como base
+los dibujos que el dueño aporte. `herramientas/heroe_redibujo.py` hace el héroe a 16×24 (tamaño de la
+guía; sin las chispas rojas, que serían un efecto aparte) con caminata de 4 cuadros con piernas y
+brazos: `assets/kit/heroe/`, lámina `assets/demos/e0-heroe-redibujo.png` y animación
+`assets/demos/e0-heroe-redibujo.gif`. Aún sin ronda de revisor-pixel (es boceto).
+
 ### Siguiente
 1. Con la elección del dueño: muestra bien hecha en captura de celular, una ronda de `revisor-pixel`, esperar el «sí».
 2. Ulti original: 3–4 imágenes fijas y luego video corto.
