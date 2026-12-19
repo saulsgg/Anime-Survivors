@@ -55,6 +55,7 @@ Mínimos de lectura (lección de Pactaria): objeto importante ≥ 3 px de grueso
 - **Luz siempre desde arriba** (un poco hacia la cámara). Lo de arriba se aclara, lo de abajo se oscurece. Así, cuando el personaje se voltea a la izquierda o a la derecha, la luz no cambia de lado (en Pactaria voltear obligaba a resombrear; aquí no).
 - Prohibido el **sombreado de almohada** (oscurecer todas las orillas por igual).
 - **Contorno selectivo de 1 px**: K abajo y en las orillas en sombra; arriba, donde pega la luz, el contorno usa el escalón más oscuro del propio material. Grosor siempre 1 px.
+- **Excepción: el héroe lleva contorno K completo** (también arriba), para que nunca se pierda entre la horda (ver sección 6).
 - El suelo **no lleva contorno**. Los ataques del héroe no llevan contorno negro: centro blanco, orilla azul.
 - **Antialias solo a mano**, solo entre colores de adentro del dibujo y solo en curvas largas (de 4 px o más) de dibujos de 16 px o más. **Nunca hacia el fondo** (deja halos).
 - Líneas limpias: escalones parejos (1:1, 1:2, 2:1), sin pixeles dobles en las diagonales, sin pixeles sueltos (salvo chispas a propósito).

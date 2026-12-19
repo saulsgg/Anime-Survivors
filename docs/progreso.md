@@ -32,7 +32,12 @@
 - Ayudante `revisor-pixel` adaptado del de Pactaria. Programa propio `herramientas/revisar_pixel.py` (paleta, tamaño de pixel, transparencias y lámina de vistas: real, ×4, silueta y grises).
 - Biblia de estilo `docs/estilo.md` con las lecciones de Pactaria. Paleta v1 de 31 colores en `assets/referencia/paleta.json` (se fija con el kit).
 
-### Siguiente: kit de estilo (con Fable)
-- 1 héroe (16×24), 1 enemigo común (16×16), 1 baldosa de suelo (16×16) y 1 ataque, juntos en una captura de celular dentro del juego, con muchos enemigos para la prueba de la horda.
-- Máximo 2 opciones, imágenes fijas, a `assets/demos/` (`e0-kit-…png`). Pasa por `revisor-pixel` antes de mostrar. Esperar el «sí».
-- El usuario hará /clear y /model fable antes de empezarlo; los ajustes después, con Opus.
+### Kit de estilo (mostrado, esperando el «sí»)
+- Lámina: `assets/demos/e0-kit.png`. Piezas sueltas y captura a tamaño real: `assets/kit/`. Se generan con `herramientas/kit_estilo.py` (cada dibujo es una cuadrícula de letras, una letra por color de la paleta).
+- Piezas: héroe 16×24 (pelo rosa, chaqueta azul, pecho blanco), maldición morada de un ojo 16×16, suelo de asfalto + paso de cebra 16×16, tajo de energía 16×32, gema de experiencia 8×8, destello blanco al recibir golpe.
+- Una ronda de `revisor-pixel` (héroe 77, enemigo 76, captura 76; nada grave). Corregido antes de mostrar: héroe más claro, enemigo menos cuadrado y sin sombra de almohada, tajo con menos blanco, sin enemigo en blanco pegado al héroe.
+- Se probó un suelo más claro y se descartó: el oscuro deja ver mejor al héroe (la captura clara sacó 69).
+- Aclarado en la biblia: el héroe lleva contorno oscuro completo.
+- Falta al tener el «sí»: pasar las piezas a `assets/referencia/hoja-referencia.png`, fijar la paleta v1 y cerrar la etapa 0.
+- Sigue pendiente hablar de: cómo se carga la ulti y la lista de escenarios.
+- Los ajustes después del kit, con Opus.
