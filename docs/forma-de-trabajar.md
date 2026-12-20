@@ -32,6 +32,10 @@ Reglas completas en `docs/estilo.md` (la biblia de estilo, manda sobre todo lo d
 - Imágenes fijas antes que videos. Si hace falta video: 15 a 20 segundos.
 - Todo lo que se le muestra al usuario se sube al repo en `assets/demos/` (nombre con número de etapa, p. ej. `e0-tema-a.png`).
 - Cada avance que valga la pena se muestra y se espera el «sí».
+- **Regla del dueño (manda sobre lo anterior): el juego primero.** Desde que existe la versión jugable, ningún
+  dibujo se hace como lámina suelta: entra directo al juego (`herramientas/arte_juego.py` lo pasa a `juego/arte/`)
+  y la muestra que se le enseña es una **captura del juego corriendo en un celular**
+  (`node herramientas/captura_juego.js <prefijo>` las deja en `assets/demos/`). Sin demos que luego haya que integrar.
 
 ## Costos y avisos
 - Avisar **antes** de cualquier tarea que tome más de 1 hora o más de 1 millón de tokens.

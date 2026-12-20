@@ -214,10 +214,39 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   marca de la mejilla separada del ojo y capucha que baja al centro. Pendiente menor: zapatos poco visibles en suelo oscuro.
 - Costo de este paso: unos 20 minutos y 200 mil tokens.
 
+### Respuesta del dueño al héroe nuevo (manda sobre lo de arriba)
+- **Eligió la opción 2 (18×28).** Ese es el héroe del juego.
+- Preguntó si ya había algo jugable (no había: solo dibujos) y puso **regla nueva**: antes de más arte, una versión
+  jugable mínima; desde ahí todo dibujo entra directo al juego y las muestras son capturas del juego corriendo en
+  celular. Sin demos sueltas que luego haya que integrar. (Anotado en `CLAUDE.md` y `docs/forma-de-trabajar.md`.)
+
+## Etapa 1 — Versión jugable mínima (hecha, falta que el dueño la pruebe)
+- Dónde está: `index.html` (pantalla), `juego/juego.js` (todo el juego, sin librerías ni pasos de armado),
+  `juego/arte/` (dibujos que usa el juego), `manifest.webmanifest` y `sw.js` (para instalarlo).
+- Qué tiene: moverse arrastrando el dedo (palanca que aparece donde tocas) o con teclado; cuatro enemigos que llegan
+  en horda y van apareciendo con el tiempo (masa, mosca a los 20 s, flaco a los 50 s, bestia a los 90 s); ataque
+  automático al enemigo más cercano; energía dorada que sueltan al caer; subir de nivel con 3 mejoras a elegir
+  (7 mejoras en total); vida, golpe con destello blanco y empujón; pantalla de fin y «Otra vez».
+- Se ve con lo aprobado: héroe opción 2 con su halo, enemigos con contorno lila, mapa a mitad de tamaño, cámara 270×480
+  a escala entera (en Fold abierto la vista se ensancha sola).
+- **Camino único del arte:** `python3 herramientas/arte_juego.py` pasa héroe, enemigos, suelo e íconos a `juego/arte/`.
+- **Capturas:** `node herramientas/captura_juego.js [prefijo]` abre el juego en un celular simulado, lo juega con el
+  dedo y deja las capturas en `assets/demos/`. Otro celular: `CELULAR="Galaxy Z Fold 6" node ...`.
+  Mostradas: `assets/demos/e1-juego-1-inicio.png`, `-2-jugando.png`, `-3-nivel.png`, `-4-fin.png`.
+- Probado: carga sin errores, el dedo mueve al héroe, sube de nivel, se elige mejora, cae y reinicia. El jugador de
+  prueba llega a nivel 7 en 1:15 y a nivel 9 en 2:30 sin caer. También probado en Fold abierto.
+- **Provisional (se cambia por arte final dentro del juego):** letras y botones con letra normal (falta la letra de
+  pixeles), suelo = el mapa repetido en espejo (faltan las piezas del mapa sin fin), disparos y energía con figuras
+  simples, héroe y enemigos sin animación de caminar, colores de efectos (`#8fd3ff`, `#4f8fe0`, `#fff1b8`) aún fuera
+  de la paleta, equilibrio a ojo. Sin sonido (los da el dueño). Sin ulti todavía.
+- Para que el dueño lo juegue en su celular: el repositorio es privado y no tiene página pública, así que se sube
+  como página privada de Claude (solo la ve él). Ahí no funciona «instalar», lo demás sí.
+- Costo real del paso: unos 50 minutos y 600 mil tokens.
+
 ### Siguiente
-1. **Falta que el dueño elija opción (1 o 2) del héroe nuevo o diga qué cambiar.**
-2. Con su «sí» a esa muestra: hoja de referencia `assets/referencia/hoja-referencia.png`, fijar medidas en
-   `docs/estilo.md`, cerrar etapa 0. Costo estimado: unos 20 minutos y 100 mil tokens.
-3. Piezas del mapa sin fin y prueba de que no se nota la repetición.
-4. Ulti y poderes: 3–4 imágenes fijas y luego video corto.
-- Pendiente del dueño: lista de los demás escenarios.
+1. **Que el dueño lo pruebe en su celular y diga qué se siente mal** (velocidad, tamaño, dificultad, la palanca).
+2. Arte directo en el juego, una cosa a la vez y con captura: caminar del héroe, disparo y energía dibujados,
+   letra de pixeles para la interfaz, piezas del mapa sin fin.
+3. Hoja de referencia `assets/referencia/hoja-referencia.png` y medidas fijas en `docs/estilo.md` (héroe 18×28).
+4. Ulti y poderes, ya dentro del juego.
+- Pendiente del dueño: lista de los demás escenarios. Pendiente menor: zapatos del héroe poco visibles en suelo oscuro.
