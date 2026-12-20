@@ -760,7 +760,7 @@ Pedido: la cinta se queda; cúpula totalmente negra; más cortes; suelo de sangr
 - Siguiente, en orden propuesto: equipamiento (elegir habilidades antes de la partida), menú de inicio, siguiente
   personaje (Gojo reusa el Santuario y abre la puerta al choque de dominios).
 
-## Siguiente etapa: el juego en sí (propuesta escrita, espera el «sí»)
+## Siguiente etapa: el juego en sí (el dueño dijo que se empieza por la entrega 1)
 - El dueño decidió enfocarse en el juego antes del siguiente personaje: título, botón de jugar, opciones, elegir
   habilidades y objetos para curarse.
 - Propuesta completa en `docs/diseno-etapa-juego.md`: pantallas, objetos rompibles con temas de anime y 3 entregas.
@@ -784,3 +784,11 @@ Pedido: la cinta se queda; cúpula totalmente negra; más cortes; suelo de sangr
   apaga y al cerrarse en negro (tras la frase) entra `musica-dominio.mp3` (tema del dueño: intro hasta 2.04 s y luego bucle hasta
   43.42 s). Al acabar el dominio vuelve la de partida con cambio suave. Volumen aparte en `as-vol-musica`.
 - Pendiente: música del menú y del jefe. romper/comer/reloj/explosion ya están bajados para los objetos de la entrega 3.
+
+## Estado al cerrar esta parte (v25)
+- El dueño aprobó la expansión del dominio al 100 % (audio, silencio tras el campanazo, frase, tema y sincronía).
+- Pedidos nuevos de sonido anotados en `docs/diseno-etapa-juego.md` sección 5 (gema bajita y nueva, golpe ligero en
+  el ataque básico, todo más bajo, otra música de partida). Van al inicio de la entrega 1.
+- Elegir cartas (sonido e interfaz): no le gusta; se rediseña después (sección 6 del mismo archivo).
+- Siguiente: entrega 1 = ajustes de sonido + título, opciones, pausa y fin. El dueño pidió preparar todo y no empezar
+  todavía. Aviso: pasa de 1 hora (~2 h, ~700 mil tokens).

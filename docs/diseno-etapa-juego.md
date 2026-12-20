@@ -1,4 +1,4 @@
-# Etapa «El juego en sí» — propuesta del director (espera el «sí» del dueño)
+# Etapa «El juego en sí» — propuesta del director (el dueño dijo «vamos por título, opciones, pausa y fin»: entrega 1)
 
 Objetivo: que se sienta un juego completo. Abres, ves el título, eliges personaje y habilidades, juegas, pausas, mueres
 o ganas, ves tu resumen y vuelves a empezar. Además, objetos en el suelo para curarse y para sorpresas.
@@ -50,7 +50,7 @@ reloj y el talismán dan esos momentos de «¡me salvé!» que hacen divertido a
 
 | Entrega | Qué lleva | Costo aproximado |
 |---|---|---|
-| **1** | Título, Opciones, Pausa y Fin de partida | ~1 h 30 min, ~600 mil tokens |
+| **1** | Ajustes de sonido (sección 5) + Título, Opciones, Pausa y Fin de partida | ~2 h, ~700 mil tokens |
 | **2** | Elegir personaje y Equipamiento (las 6 habilidades) | ~1 h 30 min, ~600 mil tokens |
 | **3** | Objetos rompibles de la calle y los 7 objetos | ~1 h 30 min, ~700 mil tokens |
 
@@ -61,3 +61,20 @@ programa, y luego pasan el revisor y el verificador.
 
 Música: menú, partida y jefe. Efectos: botón, subir de nivel, recoger gema, golpe, romper objeto, comer (cura),
 reloj (congelar), explosión del talismán, expansión del dominio y caer derrotado. Formato .ogg o .mp3, cortos.
+
+## 5. Ajustes de sonido pedidos por el dueño (van al inicio de la entrega 1)
+
+El dominio quedó al 100 % (v25): no se toca. Lo demás:
+1. **Gema (recoger experiencia):** sonido nuevo, muy bajito y suave. Con cientos de gemas no debe lastimar el oído:
+   volumen bajo, pausa mínima mayor entre uno y otro y que no se amontonen (máximo pocos a la vez).
+2. **Ataque básico de Itadori:** hoy no suena nada y se siente raro. Poner un golpe ligero y bajito en cada puñetazo
+   del combo (el remate un poco más marcado).
+3. **Todos los efectos de habilidades, experiencia y demás:** bajarlos en general. La idea del dueño: «simplemente que
+   haya un sonido», nunca fuertes. El dominio y su música se quedan como están.
+4. **Música de la partida:** no le gusta. Buscar otra (máximo 2 opciones), más tranquila y de fondo.
+5. Las barras de volumen de música y efectos quedan en la pantalla de Opciones de esta misma entrega.
+
+## 6. Para después (el dueño lo pidió, va en su orden)
+
+- Elegir cartas al subir de nivel: no le gusta ni el sonido ni cómo se ve la pantalla. Se rediseña más adelante
+  (propuesta: junto con la entrega 2, equipamiento, porque usa las mismas fichas de habilidad).
