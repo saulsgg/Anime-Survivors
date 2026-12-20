@@ -335,7 +335,7 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   (caminando hacia arriba se le ve la cara). Los otros 3 monstruos
   se quedan con 1 dibujo y su movimiento ligero mientras él no pida más (dijo que así están bien).
 
-### Paso 2 — Básico de 3 golpes y esquivar (hecho, falta el «sí» del dueño)
+### Paso 2 — Básico de 3 golpes y esquivar (APROBADO por el dueño)
 - **Hecho con Fable:** todo el dibujo (poses, efectos, botón) y las reglas y tiempos del combo y del esquivar.
   La programación la hizo el ayudante; las pruebas, el verificador.
 - **Ya no dispara.** El héroe da solo un combo de 3 golpes al monstruo más cercano que tenga a tiro (24 px):
@@ -369,11 +369,17 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 - **Pendientes anotados, sin hacer:** el control (gamepad) todavía no existe en el juego; las poses de golpe son
   solo de lado (hacia arriba o abajo pega con la pose de lado y el efecto sí va en su dirección); falta que el
   dueño diga de qué lado quiere el botón y si el esquivar se queda.
+- **Respuesta del dueño (lo jugó):** el combo «está bien», le gusta que vibre en el tercer golpe. **El esquivar se
+  queda, con el botón a la derecha** (pulgar izquierdo mueve, pulgar derecho esquiva).
+- **Anotado para cuando se haga el menú:** opción para **apagar la vibración**.
+- **Pregunta abierta del dueño:** con habilidades manuales, ¿botones a la derecha, juego horizontal o ambos?
+  Se decide al empezar el paso 3.
 
 ### Siguiente (orden aprobado)
 1. Movimiento natural y animación de caminar (héroe y monstruos). ← HECHO (filo azul, caminar tranquilo, caminar de lado).
-2. Básico de 3 golpes y esquivar. ← HECHO, esperando el «sí» del dueño (y su decisión sobre el esquivar).
-3. Las 5 habilidades libres de Itadori, una por una. ← SIGUE ESTE cuando dé el «sí».
+2. Básico de 3 golpes y esquivar. ← HECHO y aprobado (esquivar se queda, botón a la derecha).
+3. Las 5 habilidades libres de Itadori, una por una. ← SIGUE ESTE.
 4. Forma Sukuna.
 5. Equipamiento y objetos.
+- Para el menú (cuando se haga): apagar vibración.
 - Pendiente del dueño: lista de los demás escenarios. Pendiente menor: zapatos del héroe poco visibles en suelo oscuro.

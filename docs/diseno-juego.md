@@ -27,7 +27,8 @@ eliges) y **Halls of Torment** (equipas objetos a tu personaje). Tú controlas a
   - Automático: las 4 habilidades se tiran solas; solo la ulti lleva botón.
   - Manual: 4 botones a la derecha + ulti. PC: teclas 1–4 y Q.
 - **Esquivar:** salto rápido hacia donde caminas, con un instante sin recibir daño y unos segundos de espera.
-  Es de prueba: el dueño decide después si se queda (se juega con una mano). Probar en qué lado va el botón.
+  **Aprobado: se queda, botón abajo a la derecha.**
+- Menú (cuando se haga): opción para apagar la vibración.
 - Ulti: botón abajo a la derecha que se llena matando monstruos.
 
 ## 3. Daño y personajes
