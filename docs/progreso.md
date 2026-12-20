@@ -742,10 +742,20 @@ Pedido: la cinta se queda; cúpula totalmente negra; más cortes; suelo de sangr
 - El domo que se ve desde la calle tiene ahora su propio dibujo completo (`santuario-domo.png`).
 - Capturas y GIF en `assets/demos/forma8/`.
 
-## Correcciones 6 de la Forma Sukuna (v21, espera revisión del dueño)
+## Correcciones 6 de la Forma Sukuna (v21, APROBADO por el dueño)
 - El cierre de la cúpula ya no usa dibujo pegado. El juego lo pinta en vivo, pixel por pixel (`pintaTinta` en `juego/forma.js`), así que va igual de suave que el juego.
 - La tinta negra sale primero por abajo y luego por los lados, con dedos que se adelantan. Tiene un filo con brillo que corre, un espesor angosto y una sombra corta sobre el suelo.
 - Se cierra justo sobre el héroe, en medio de la pantalla. Barre la pantalla, frena un instante sobre el héroe y se cierra de golpe. Después viene el negro con una onda que sale del héroe, y luego la sangre.
 - Tiempos: cierre de 2.0 a 3.0 s, negro de 3.0 a 3.14 s, onda de 0.3 s, suelo de 3.14 a 3.8 s, templo de 3.35 a 4.0 s y fin a los 4.0 s. Se quitó `santuario-cierre.png`.
 - Revisor: dio REJECT a la primera versión porque la orilla se veía borrosa. Se arregló con el filo nítido y la sombra corta. Las «grietas» que mencionó son de la calle vista por el hueco.
 - Capturas y GIF en `assets/demos/forma9/`.
+
+## Forma Sukuna y Santuario: etapa CERRADA (v21)
+- El dueño aprobó todo: «ya se ve líquido», y el domo desde afuera «se ve muy grande, se ve chido».
+- **Pendiente para después — Choque de dominios:** si dos dominios se activan a la vez (por ejemplo, en línea con la
+  familia, o contra un jefe con dominio), hay una mecánica para ver cuál gana, con su propia animación vistosa (los dos
+  domos empujándose). Diseñarlo cuando haya un segundo dominio (Gojo o un jefe).
+- Pendientes que siguen: el sonido de la expansión (lo da el dueño), probar el rendimiento en celular con tantos
+  cortes, y decidir cómo recupera vida el héroe (hoy casi nunca se cura).
+- Siguiente, en orden propuesto: equipamiento (elegir habilidades antes de la partida), menú de inicio, siguiente
+  personaje (Gojo reusa el Santuario y abre la puerta al choque de dominios).
