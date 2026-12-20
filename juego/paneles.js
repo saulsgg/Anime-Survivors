@@ -39,6 +39,7 @@ function empieza() {
   J.estado = 'jugando';
   panel.hidden = true;
   marcador.hidden = false;
+  SONIDO.musica('partida');
 }
 
 function panelInicio() {
@@ -96,6 +97,7 @@ function reloj(t) {
 function termina() {
   J.estado = 'fin';
   SONIDO.toca('derrota');
+  SONIDO.musica(null);
   muestra('CAÍSTE', ['Aguantaste ' + reloj(J.t), 'Nivel ' + J.nivel + ' · ' + J.bajas + ' enemigos'],
     [boton('Otra vez', '', 'principal', empieza)]);
 }

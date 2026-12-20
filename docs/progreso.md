@@ -766,14 +766,19 @@ Pedido: la cinta se queda; cúpula totalmente negra; más cortes; suelo de sangr
 - Propuesta completa en `docs/diseno-etapa-juego.md`: pantallas, objetos rompibles con temas de anime y 3 entregas.
 - El dueño está buscando los sonidos; la lista de lo que conviene buscar está en ese mismo archivo.
 
-## Sonidos de efectos (v22)
+## Sonidos y música (v22–v24)
 - El dueño pidió buscar sonidos antes de seguir. Se bajaron de Freesound, todos con licencia CC0 (libres), y se
   recortaron y emparejaron de volumen. Lista y enlaces en `sonidos/CREDITOS.md`.
 - `sonidos/<nombre>.mp3` es el que suena en el juego; `sonidos/alt/<nombre>.mp3` es la opción B.
 - Página para escucharlos: `assets/demos/sonidos/` (en línea: …/Anime-Survivors/assets/demos/sonidos/).
 - El juego los toca con `juego/sonido.js` (Web Audio, volumen guardado en `as-vol-efectos`, pausa mínima por sonido).
-- `expansion.mp3` es el audio que dio el dueño, cortado en 5.2 s: voz (0.2–1.6 s), silencio y campanazo (2.5 s) que se
-  apaga solo. Suena al salir la cinta (0.5 s de la cinemática), así el campanazo cae justo cuando la cúpula se cierra
-  en negro (3.0 s). La mezcla provisional quedó como opción B en `sonidos/alt/`.
-- Pendiente: música (menú, partida, jefe); el dueño la busca o se ve después. romper/comer/reloj/explosion ya están
-  bajados para los objetos de la entrega 3.
+- `expansion.mp3` (v24) es el audio del dueño rearmado en 4.7 s: voz «Ryoiki Tenkai» (0.2–1.6 s), campanazo (1.83 s)
+  y la frase final (2.6–4.65 s); se quitó el ruido de fondo que había entre el campanazo y la frase. Suena desde 0.3 s
+  de la cinemática. Nuevo orden de la cinemática: banner con la voz → campanazo → frase → se cierra la tinta (5.0 s)
+  → negro → suelo → templo; termina en 7.0 s (antes 4.0). La mezcla provisional quedó como opción B.
+- v24: se quitó el sonido cuando un monstruo le pega al héroe (al dueño no le gustó); los monstruos no suenan al morir
+  (como en Vampire Survivors, que solo tiene un golpecito al pegar). Gema nueva: cristal (B: campanita).
+- Música (v24): `musica-partida.mp3` (8 bits, bucle; B: batalla de aldea) suena en la partida; durante la expansión se
+  apaga y al terminar la cinemática entra `musica-dominio.mp3` (tema del dueño: intro hasta 2.04 s y luego bucle hasta
+  43.42 s). Al acabar el dominio vuelve la de partida con cambio suave. Volumen aparte en `as-vol-musica`.
+- Pendiente: música del menú y del jefe. romper/comer/reloj/explosion ya están bajados para los objetos de la entrega 3.

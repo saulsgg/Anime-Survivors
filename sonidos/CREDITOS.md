@@ -2,7 +2,8 @@
 
 Todos son de Freesound con licencia CC0 (dominio público: se pueden usar libremente).
 Los recortamos, mezclamos y les igualamos el volumen.
-expansion.mp3 es el audio que dio el dueño (uso personal), cortado justo después del campanazo.
+expansion.mp3 es el audio que dio el dueño (uso personal): voz, campanazo y la frase final, sin el ruido de en medio.
+musica-dominio.mp3 es el tema que dio el dueño (uso personal).
 
 | Archivo | Sonido original | Enlace |
 |---|---|---|
@@ -41,12 +42,10 @@ expansion.mp3 es el audio que dio el dueño (uso personal), cortado justo despu�
 | alt/fuego.mp3 | Combust.wav | https://freesound.org/s/412558/ |
 | nivel.mp3 | Level Up | https://freesound.org/s/442943/ |
 | alt/nivel.mp3 | Retro &quot;Accomplished&quot; SFX | https://freesound.org/s/253177/ |
-| gema.mp3 | coin object | https://freesound.org/s/146723/ |
-| alt/gema.mp3 | Retro, Coin 03.wav | https://freesound.org/s/402767/ |
+| gema.mp3 | Crystal bowl nail E4 (caiogracco) | https://freesound.org/s/150456/ |
+| alt/gema.mp3 | Fantasy_ui_Button_5 (ZenithInfinitiveStudios) | https://freesound.org/s/376749/ |
 | boton.mp3 | SFX UI Button Click | https://freesound.org/s/253168/ |
 | alt/boton.mp3 | UI Button Click | https://freesound.org/s/467951/ |
-| herido.mp3 | PlayerHurt2 | https://freesound.org/s/515624/ |
-| alt/herido.mp3 | Voice_AdultMale_PainGrunts_09.wav | https://freesound.org/s/547209/ |
 | derrota.mp3 | Life Lost Game Over | https://freesound.org/s/159408/ |
 | alt/derrota.mp3 | game over | https://freesound.org/s/133283/ |
 | explosion.mp3 | Explosion | https://freesound.org/s/182429/ |
@@ -60,3 +59,5 @@ expansion.mp3 es el audio que dio el dueño (uso personal), cortado justo despu�
 | alt/expansion.mp3 (mezcla provisional) | Whosh - Reversed/Reverbed breath | https://freesound.org/s/181889/ |
 | alt/expansion.mp3 (mezcla provisional) | sub bass 4 secondsssss.wav | https://freesound.org/s/59540/ |
 | alt/expansion.mp3 (mezcla provisional) | también lleva explosion.mp3 de fondo | |
+| musica-partida.mp3 | 8-bit Brisk Music Loop (EVRetro) | https://freesound.org/s/583613/ |
+| alt/musica-partida.mp3 | Battle Music (Village) (Migfus20) | https://freesound.org/s/683261/ |

@@ -498,7 +498,7 @@ function servidor() {
     // Santuario en medio de la horda
     await anillo(40, 14, 80, 60);
     await pagina.evaluate(() => window.__juego.santuario());
-    for (const [nom, ta] of [['6a-santuario-oscuro', 0.3], ['6b-santuario-cinta', 1.2], ['6c-santuario-tinta-sube', 2.3], ['6c1-santuario-tinta-media', 2.55], ['6c2-santuario-tinta-casi', 2.8], ['6c3-santuario-tinta-cierra', 2.95], ['6c4-santuario-onda', 3.08], ['6d-santuario-suelo-sale', 3.35], ['6e-santuario-suelo-templo', 3.7]]) {
+    for (const [nom, ta] of [['6a-santuario-oscuro', 0.3], ['6b-santuario-cinta', 2.5], ['6c-santuario-tinta-sube', 5.3], ['6c1-santuario-tinta-media', 5.55], ['6c2-santuario-tinta-casi', 5.8], ['6c3-santuario-tinta-cierra', 5.95], ['6c4-santuario-onda', 6.08], ['6d-santuario-suelo-sale', 6.35], ['6e-santuario-suelo-templo', 6.7]]) {
       if (await avanza('J.forma.sant && J.forma.sant.fase === "abre" && J.forma.sant.ta >= ' + ta, 4)) await saca(nom); else console.log('no se logró ' + nom);
     }
     if (!(await avanza('J.forma.sant && J.forma.sant.fase === "normal" && J.forma.sant.t > 1', 4))) console.log('no se logró 6-santuario');

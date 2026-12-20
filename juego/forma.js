@@ -18,7 +18,7 @@ const FORMA = {
   santuario: { rx: 220, ry: 440, dura: 12, tick: 0.15, danoTick: 1.8, maxFuerte: 0.35, cortesPorSeg: 96, tajosPorSeg: 40, tajoGrandeCada: 0.3,
     cruzadoCada: 0.35, chd: 187, rompe: 0.45 },
   // Cinemática de apertura (segundos del reloj ta): todo el mundo congelado.
-  cine: { blanco: 0.08, tramado: [0.08, 0.5], cinta: [0.5, 2.0], cierre: [2.0, 3.0], negro: [3.0, 3.14], onda: 0.3, suelo: [3.14, 3.8], templo: [3.35, 4.0], fin: 4.0, cintaAlto: 150, cintaInc: 0.22 },
+  cine: { blanco: 0.08, tramado: [0.08, 0.5], sonido: 0.3, cinta: [0.5, 5.0], cierre: [5.0, 6.0], negro: [6.0, 6.14], onda: 0.3, suelo: [6.14, 6.8], templo: [6.35, 7.0], fin: 7.0, cintaAlto: 150, cintaInc: 0.22 },
 };
 const ULTI_MULT = 1.6;                          // el medidor se llena 1.6 veces más rápido (con ~63 bajas; un jugador real llega hacia el minuto 2)
 const ULTI_GANA = { comun: 1 * ULTI_MULT, fuerte: 3 * ULTI_MULT, elite: 15 * ULTI_MULT, jefe: 40 * ULTI_MULT };
@@ -448,6 +448,7 @@ function abreSantuario() {
 
 // Sonido de la expansión: el archivo lo pone el dueño (si no existe, no pasa nada).
 function suenaSantuario() {
+  SONIDO.musica(null);
   SONIDO.toca('expansion', { varia: 0 });
 }
 
@@ -464,7 +465,7 @@ function pasoCineSantuario(dt) {
   const ta = S.ta;
   for (const f of S.fx) f.t += dt;
   S.fx = S.fx.filter((f) => f.t < f.total);
-  if (!S.sono && ta >= K.cinta[0]) { S.sono = true; suenaSantuario(); }
+  if (!S.sono && ta >= K.sonido) { S.sono = true; suenaSantuario(); }
   let sacude = ta >= K.cierre[0] + 0.5 && ta < K.negro[1];
   if (ta >= K.suelo[0] && ta < K.fin) {                    // adentro: tajos en el frente de la elipse que crece
     const e = easeOut((ta - K.suelo[0]) / (K.suelo[1] - K.suelo[0]));
@@ -490,6 +491,7 @@ function pasoCineSantuario(dt) {
   J.sacude = sacude ? 0.04 : 0;
   if (ta >= K.fin) {                                       // termina: el mundo se descongela y empieza a contar el Santuario
     S.fase = 'normal'; S.fx = []; S.t = 0;
+    SONIDO.musica('dominio', { entra: 0.3 });
     for (const e of J.enemigos) { e.atrapado = false; e.sdano = 0; }
     cortePropio(S, 'santuario-tajo-grande', azar(4), 4, [0.03, 0.06, 0.06, 0.09], S.x, S.y - 10);
     J.sacude = 0.35;
@@ -532,6 +534,7 @@ function actualizaSantuario(dt) {
   S.t += dt;
   if (S.t >= C.dura) {                                   // se rompe
     S.fase = 'rompe'; S.tr = 0;
+    SONIDO.musica('partida', { entra: 1.2 });
     S.dentroRompe = heroeDentro(S);
     for (let i = 0; i < 3; i++) {
       const p = puntoVisible(S, 0.92);
@@ -915,8 +918,8 @@ function pintaCintaCine(S) {
   // Se pinta por columnas de 1 px para que la orilla quede en escalón de pixel, sin medios tonos.
   const K = FORMA.cine, ta = S.ta, H = K.cintaAlto, inc = K.cintaInc, yc = VH * 0.45;
   let dx = 0;
-  if (ta < 0.7) dx = -Math.round(VW * (1 - easeOut((ta - 0.5) / 0.2)));
-  else if (ta >= 1.8) dx = Math.round(VW * easeIn((ta - 1.8) / 0.2));
+  if (ta < K.cinta[0] + 0.2) dx = -Math.round(VW * (1 - easeOut((ta - K.cinta[0]) / 0.2)));
+  else if (ta >= K.cinta[1] - 0.2) dx = Math.round(VW * easeIn((ta - (K.cinta[1] - 0.2)) / 0.2));
   // Todo en bloques de 2 px, igual que el personaje y las letras de la cinta.
   const arriba = x => 2 * Math.round((yc + (VW / 2 - x) * inc - H / 2) / 2);
   const x0 = Math.max(0, dx), x1 = Math.min(VW, dx + VW);

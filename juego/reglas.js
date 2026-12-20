@@ -361,7 +361,6 @@ function paso(dt) {
     if (e.atur <= 0 && d < e.radio + 5 && h.inv <= 0 && h.intocable <= 0) {
       h.vida -= e.dano * producto(MULT_DANO_RECIBIDO);
       h.inv = 0.6;
-      SONIDO.toca('herido', { vol: 0.7 });
       J.sacude = 0.15;
       try { if (navigator.vibrate) navigator.vibrate(30); } catch (_) { /* sin vibración */ }
     }
