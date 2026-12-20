@@ -470,6 +470,7 @@ function servidor() {
     await pagina.evaluate(() => window.__juego.llenaUlti());
     await saca('1-ulti-lleno');
     await pagina.evaluate(() => window.__juego.transforma());
+    if (process.env.HABS_FORMA) await pagina.evaluate((l) => { window.__juego.J.forma.habs = l.split(',').map((id) => ({ id, espera: 0.3 })); }, process.env.HABS_FORMA);   // HABS_FORMA=flecha,red,dedos
     if (!(await avanza('J.forma.fase === "entrada" && J.forma.entT > 0.4', 2))) console.log('no se logró 2-entrada');
     else await saca('2-entrada');
     await anillo(10, 16, 44, 400);
@@ -482,6 +483,13 @@ function servidor() {
     await pagina.evaluate(() => window.__juego.ponModo('auto'));
     await avanza('J.efectos.some((f) => f.hoja === "desmantelar" || f.hoja === "partir" || f.hoja === "red-cortes") || J.forma.flechas.length > 0 || J.forma.carga', 4);
     await saca('5-habilidad');
+    if ((process.env.HABS_FORMA || '').includes('flecha')) {
+      await anillo(30, 60, 150, 300);
+      await pagina.evaluate(() => { const F = window.__juego.J.forma; F.habs.forEach((hb) => { hb.espera = hb.id === 'flecha' ? 0 : 99; }); });
+      if (await avanza('J.forma.carga && J.forma.carga.t > 1.1', 9)) await saca('5b-carga'); else console.log('no se logró 5b-carga');
+      if (await avanza('J.efectos.some((f) => f.hoja === "flecha-explosion" && f.t > 0.07)', 4)) await saca('5c-explosion'); else console.log('no se logró 5c-explosion');
+      if (await avanza('J.efectos.some((f) => f.hoja === "flecha-explosion" && f.t > 0.26)', 2)) await saca('5d-humo');
+    }
     console.log('estado forma:', JSON.stringify(await pagina.evaluate(() => window.__juego.estadoForma())));
     // Santuario en medio de la horda
     await anillo(40, 14, 80, 60);
@@ -510,6 +518,7 @@ function servidor() {
     if (conEsc) await pagina.evaluate(() => window.__juego.daHabilidad('escombros'));
     for (const id of [...(conBar ? ['barrido'] : []), ...(conEmb ? ['embestida'] : []), ...GEN]) await pagina.evaluate((x) => window.__juego.daHabilidad(x), id);   // cualquier otra habilidad
     for (const id of (process.env.SELLOS || '').split(',').filter(Boolean)) await pagina.evaluate((x) => window.__juego.daSello(x), id);   // SELLOS=onda,doble   // modo auto: la usa sola
+    if (process.env.MINUTO) await pagina.evaluate((m) => { window.__juego.J.t = m * 60; }, Number(process.env.MINUTO));   // MINUTO=2: más monstruos desde el principio
     const espera = Number(process.env.ESPERA || 14), graba = Number(process.env.SEGUNDOS || 16);
     const revisaNivel = async () => {
       if ((await estado()).estado === 'nivel') { await toca('touchEnd'); await pagina.tap('#panel button'); return true; }
@@ -527,6 +536,7 @@ function servidor() {
     await toca('touchEnd');
     if (process.env.FORMA === '1') {   // FORMA=1: la forma arranca con la grabación; el Santuario se abre a los ~6 s
       await pagina.evaluate(() => { window.__juego.llenaUlti(); window.__juego.transforma(); setTimeout(() => window.__juego.santuario(), 6000); });
+      if (process.env.HABS_FORMA) await pagina.evaluate((l) => { window.__juego.J.forma.habs = l.split(',').map((id) => ({ id, espera: 0.3 })); }, process.env.HABS_FORMA);
     }
     // Grabación: cuadros lo más seguido posible (mínimo 66 ms entre uno y otro).
     const tiempos = [];

@@ -685,3 +685,15 @@ minuto).
 `forma-y-prueba.png` (forma, Santuario y modo de prueba en celular), `video-forma.gif` y un video por habilidad
 (`video-blackflash/rafaga/agarre/patada/sangre.gif`, 12 s), cuadros seguidos de cada habilidad (`*-cuadros.png`) y
 `zapatos.png`.
+
+## Correcciones 1 de la Forma Sukuna (espera revisión del dueño)
+Pedido: dominio enorme, barra que diga cuándo se acaba la forma, Flecha de fuego como mini ulti explosiva (2 por forma).
+- **Santuario enorme:** domo de unos 224×180 px (casi todo el ancho de la pantalla), 24 cortes por segundo; suelo,
+  pared y rotura redibujados al nuevo tamaño.
+- **Barra de la forma:** roja y grande arriba, con los segundos que quedan; destello dorado al comer un Dedo maldito;
+  parpadea en blanco los últimos 3 s.
+- **Flecha de fuego (mini ulti):** carga 1.5 s con bola de fuego creciendo en la mano; vuela por encima de los
+  cercanos y explota lejos (110–250 px), radio 72, daño 70 en el centro y 40 en la orilla, empuja, sacude la pantalla
+  y deja fuego en el suelo. Máximo 2 por forma (el botón cuenta 2→1→0), espera de 7.5 s. Explosión nueva de 7 cuadros
+  (destello, bola de fuego, humo). Valores en `FORMA.flecha` (`juego/forma.js`).
+- Capturas: `assets/demos/forma2/` (`hoja-forma2.png`, `video-forma2.gif`).

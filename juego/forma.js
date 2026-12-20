@@ -13,8 +13,9 @@ const FORMA = {
   viento: { radio: 60, dano: 20, fuerza: 240, tEmp: 0.25 },
   zarpazo: { cada: 0.25, alcance: 30, danos: [12, 12, 20], poses: [0, 1, 3] },
   dedos: { porBaja: 0.05, tope: 5 },
-  flecha: { carga: 1, vel: 280, rango: 230, dano: 80, ancho: 5, fuegoVida: 2, fuegoCada: 0.4, fuegoDano: 6, sep: 9 },
-  santuario: { rx: 60, ry: 48, dura: 8, tick: 0.15, danoTick: 1.2, maxFuerte: 0.35, cortesPorSeg: 9, sube: 0.08, subeN: 6 },
+  flecha: { carga: 1.5, vel: 340, rango: 250, minimo: 110, ancho: 6, radio: 72, danoCentro: 70, danoBorde: 40, fuerza: 200, tEmp: 0.25, usos: 2,
+    fuegos: 14, fuegoVida: 2.5, fuegoCada: 0.4, fuegoDano: 6 },
+  santuario: { rx: 112, ry: 90, dura: 8, tick: 0.15, danoTick: 1.2, maxFuerte: 0.35, cortesPorSeg: 24, sube: 0.08, subeN: 6 },
 };
 const ULTI_MULT = 1.6;                          // el medidor se llena 1.6 veces más rápido (con ~63 bajas; un jugador real llega hacia el minuto 2)
 const ULTI_GANA = { comun: 1 * ULTI_MULT, fuerte: 3 * ULTI_MULT, elite: 15 * ULTI_MULT, jefe: 40 * ULTI_MULT };
@@ -42,8 +43,9 @@ registraArte('zarpazo-cruz', 4);
 registraArte('desmantelar', 4, 4);
 registraArte('partir', 5);
 registraArte('red-cortes', 5);
-registraArte('flecha-carga', 4);
+registraArte('flecha-carga', 6);
 registraArte('flecha', 2, 8);
+registraArte('flecha-explosion', 7);
 registraArte('fuego-suelo', 3);
 registraArte('santuario-templo', 8);
 registraArte('santuario-suelo', 2);
@@ -129,7 +131,7 @@ function transformaForma(forzar) {
   if (F.fase !== 'no') return false;
   if (J.ulti < FORMA.ulti) { if (!forzar) return false; J.ulti = FORMA.ulti; }
   J.ulti = 0;
-  F.fase = 'entrada'; F.entT = 0; F.ganado = 0; F.santUsado = false; F.carga = null;
+  F.fase = 'entrada'; F.entT = 0; F.ganado = 0; F.santUsado = false; F.carga = null; F.flechasUsadas = 0;
   F.zf = 0; F.zr = 0; F.zSin = 0;
   const ids = Object.keys(HABS_FORMA).sort(() => Math.random() - 0.5).slice(0, 3);
   F.habs = ids.map((id) => ({ id, espera: 0.3 }));
@@ -181,6 +183,7 @@ function actualizaForma(dt) {
   }
   if (F.fase !== 'forma') return;
   F.rest -= dt;
+  if (F.destello > 0) F.destello -= dt;
   if (F.rest <= 0) { saleForma(); return; }
   zarpazos(dt);
   for (const hb of F.habs) if (hb.espera > 0) hb.espera -= dt;
@@ -285,10 +288,11 @@ const HABS_FORMA = {
     },
   },
   flecha: {
-    nombre: 'Flecha de fuego', espera: 6, hay: () => hayEn(180),
+    nombre: 'Flecha de fuego', espera: 7.5, hay: () => hayEn(220),
     lanza() {
       const F = J.forma;
-      if (F.carga) return false;
+      if (F.carga || (F.flechasUsadas || 0) >= FORMA.flecha.usos) return false;
+      F.flechasUsadas = (F.flechasUsadas || 0) + 1;
       const d = direccionMasMonstruos();
       F.carga = { t: 0, dx: d[0], dy: d[1], re: 0 };
       return true;
@@ -325,7 +329,7 @@ function activaHabForma(i) {
   return true;
 }
 
-// Flecha de fuego: carga 1 s caminando, luego sale la flecha.
+// Flecha de fuego: carga 1.5 s caminando, sale la flecha y explota en el primer monstruo (o al final del rango).
 function actualizaCarga(dt) {
   const F = J.forma, c = F.carga, P = FORMA.flecha;
   if (!c) return;
@@ -333,31 +337,47 @@ function actualizaCarga(dt) {
   if (c.re <= 0) { const d = direccionMasMonstruos(); c.dx = d[0]; c.dy = d[1]; c.re = 0.2; }
   if (c.t < P.carga) return;
   const o = pecho();
-  F.flechas.push({ x: o.x + c.dx * 8, y: o.y + c.dy * 8, dx: c.dx, dy: c.dy, rec: 0, t: 0, tocados: new Set(), sig: 0 });
+  F.flechas.push({ x: o.x + c.dx * 8, y: o.y + c.dy * 8, dx: c.dx, dy: c.dy, rec: 0, t: 0 });
   F.carga = null;
   J.sacude = Math.max(J.sacude, 0.08);
 }
 
-function actualizaFlechas(dt) {
+function explotaFlecha(x, y) {
   const F = J.forma, P = FORMA.flecha;
+  efecto('flecha-explosion', 0, 7, 0.06, x, y);
+  for (const e of J.enemigos) {
+    if (e.muerto) continue;
+    const ey = centroY(e), dx = e.x - x, dy = ey - y, d = Math.hypot(dx, dy);
+    if (d > P.radio + e.radio) continue;
+    const m = d || 1, dano = danoForma(P.danoCentro + (P.danoBorde - P.danoCentro) * Math.min(1, d / P.radio));
+    golpea(e, dx / m, dy / m, dano, P.fuerza, P.tEmp);
+  }
+  J.sacude = Math.max(J.sacude, 0.3);
+  try { if (navigator.vibrate) navigator.vibrate([20, 10, 50]); } catch (_) { /* sin vibración */ }
+  for (let i = 0; i < P.fuegos; i++) {                   // fuegos en el suelo (a la altura de los pies)
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.8 * P.radio;
+    F.fuegos.push({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r + PECHO, t: 0, ph: Math.random() * 3 });
+  }
+}
+
+function actualizaFlechas(dt) {
+  const F = J.forma, P = FORMA.flecha, quedan = [];
   for (const f of F.flechas) {
     const paso = Math.min(P.vel * dt, P.rango - f.rec), nx = f.x + f.dx * paso, ny = f.y + f.dy * paso;
+    let choque = null, mejor = 1e9;
     for (const e of J.enemigos) {
-      if (e.muerto || f.tocados.has(e)) continue;
+      if (e.muerto || f.rec < P.minimo) continue;   // vuela por encima de los cercanos: explota lejos
       if (distSegmento(e.x, centroY(e), f.x, f.y, nx, ny) > P.ancho + e.radio) continue;
-      f.tocados.add(e);
-      lastima(e, danoForma(P.dano));
-      chispa(e.x, centroY(e), '#fcc03a', 4);
+      const d = Math.hypot(e.x - f.x, centroY(e) - f.y);
+      if (d < mejor) { mejor = d; choque = e; }
     }
     f.t += dt;
+    if (choque) { explotaFlecha(choque.x, centroY(choque)); continue; }
     f.rec += paso; f.x = nx; f.y = ny;
-    while (f.sig <= f.rec) {                          // deja la línea ardiendo en el suelo (a la altura de los pies)
-      const k = f.sig;
-      F.fuegos.push({ x: f.x - f.dx * (f.rec - k), y: f.y - f.dy * (f.rec - k) + PECHO, t: 0, ph: Math.random() * 3 });
-      f.sig += P.sep;
-    }
+    if (f.rec >= P.rango) { explotaFlecha(f.x, f.y); continue; }
+    quedan.push(f);
   }
-  F.flechas = F.flechas.filter((f) => f.rec < P.rango);
+  F.flechas = quedan;
 }
 
 function actualizaFuego(dt) {
@@ -463,7 +483,8 @@ CAPAS.heroeFrente.push((hx, hy) => {
   if (F.fase === 'entrada') ctx.drawImage(ARTE['forma-entrada'].cuad[Math.min(5, Math.floor(F.entT / 0.1))].der, hx - 20, hy - 46);
   if (F.carga) {
     const c = F.carga;
-    ctx.drawImage(ARTE['flecha-carga'].cuad[Math.floor(c.t / 0.1) % 4].der, Math.round(hx + c.dx * 8 - 12), Math.round(hy - PECHO + c.dy * 8 - 12));
+    const T = FORMA.flecha.carga * 0.66, k = Math.max(0, Math.min(5, c.t < T ? Math.floor(c.t / T * 4) : 4 + Math.floor(c.t / 0.08) % 2));
+    ctx.drawImage(ARTE['flecha-carga'].cuad[k].der, Math.round(hx + c.dx * 10 - 20), Math.round(hy - PECHO + c.dy * 10 - 20));
   }
 });
 CAPAS.encima.push(() => {
@@ -505,9 +526,13 @@ function pintaBotonesForma(manual) {
     const p = ESPACIOS[i], bx = VW - p[0] - 12, by = VH - p[1] - 12, hb = F.habs[i];
     if (!hb) { if (manual) ctx.drawImage(ARTE['boton-vacio'].cuad[0].der, bx, by); continue; }
     const def = HABS_FORMA[hb.id], sp = ARTE['boton-' + hb.id];
-    pintaBoton(sp, bx, by, def.pasiva || hb.espera <= 0 ? 1 : Math.max(0, 1 - hb.espera / def.espera));
+    const sinUsos = hb.id === 'flecha' && (F.flechasUsadas || 0) >= FORMA.flecha.usos;
+    pintaBoton(sp, bx, by, sinUsos ? 0 : def.pasiva || hb.espera <= 0 ? 1 : Math.max(0, 1 - hb.espera / def.espera));
     if (def.pasiva) {
       const txt = '+' + F.ganado.toFixed(1);
+      pintaCifras(txt, bx + ((sp.w - anchoCifras(txt)) >> 1), by + sp.h - 7);
+    } else if (hb.id === 'flecha') {
+      const q = Math.max(0, FORMA.flecha.usos - (F.flechasUsadas || 0)), txt = String(q);
       pintaCifras(txt, bx + ((sp.w - anchoCifras(txt)) >> 1), by + sp.h - 7);
     }
   }
@@ -554,14 +579,25 @@ CAPAS.interfaz.push(() => {
     ctx.fillRect(0, 0, VW, VH);
     ctx.globalAlpha = 1;
   }
-  if (F.fase === 'forma') {                                   // barrita del tiempo que queda, junto al reloj
-    const w = 60, x = (VW - w) >> 1, y = 30, frac = Math.max(0, Math.min(1, F.rest / (FORMA.dura + F.ganado)));
-    ctx.fillStyle = '#5c1030';
-    ctx.fillRect(x - 1, y - 1, w + 2, 6);
+  if (F.fase === 'forma') {                                   // barra grande del tiempo que queda (debajo del reloj)
+    const tot = FORMA.dura + F.ganado, frac = Math.max(0, Math.min(1, F.rest / tot));
+    if (F.ganadoVisto === undefined || F.ganadoVisto > F.ganado) F.ganadoVisto = F.ganado;
+    if (F.ganado > F.ganadoVisto) { F.destello = 0.4; F.ganadoVisto = F.ganado; }
+    const w = 150, x = (VW - w) >> 1, y = 30, h = 5;
+    ctx.fillStyle = COLOR.oscuro;
+    ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
     ctx.fillStyle = COLOR.sombra;
-    ctx.fillRect(x, y, w, 4);
-    ctx.fillStyle = '#b0203a';
-    ctx.fillRect(x, y + 1, Math.round(w * frac), 2);
+    ctx.fillRect(x, y, w, h);
+    const rw = Math.round(w * frac), dest = F.destello > 0;
+    let c1 = '#d62b33', c2 = '#f04848';
+    if (dest) { c1 = COLOR.oro; c2 = COLOR.oroClaro; }
+    else if (F.rest <= 3 && Math.floor(F.rest / 0.15) % 2 === 1) { c1 = c2 = '#fcfbf9'; }
+    if (rw > 0) {
+      ctx.fillStyle = c1; ctx.fillRect(x, y, rw, h);
+      ctx.fillStyle = c2; ctx.fillRect(x, y, rw, 1);
+    }
+    const txt = String(Math.ceil(Math.max(0, F.rest)));
+    pintaCifras(txt, x + w + 4, y);
   }
 });
 

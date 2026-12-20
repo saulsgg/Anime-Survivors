@@ -489,17 +489,160 @@ def bola_fuego(c, cx, cy, r):
 
 
 def flecha_carga():
+    """6 cuadros de 40×40: la bola crece en 4 pasos y luego tiembla llena (2 cuadros)."""
     sal = []
-    for k in range(4):
-        c = L(24, 24)
-        bola_fuego(c, 12, 12, 3.6 if k % 2 else 3.0)
-        for i in range(6):
-            a = i * math.pi / 3 + k * 0.45
-            rr = 10 - ((k + i) % 4) * 2
-            x, y = 12 + math.cos(a) * rr, 12 + math.sin(a) * rr
-            c.p(x, y, 'O3' if rr < 6 else 'O2')
-            c.p(x + math.cos(a + 1.2) * 1.2, y + math.sin(a + 1.2) * 1.2, 'R')
+    radios = [3.0, 5.0, 7.0, 9.0, 10.5, 10.0]
+    for k in range(6):
+        c = L(40, 40)
+        r = radios[k]
+        rnd = random.Random(40 + k)
+        # bola con borde desigual y luz arriba a la izquierda
+        for y in range(40):
+            for x in range(40):
+                dx, dy = x + 0.5 - 20, y + 0.5 - 20
+                d = math.hypot(dx, dy)
+                a = math.atan2(dy, dx)
+                rr = r * (1 + 0.14 * math.sin(5 * a + k * 1.9) + 0.08 * math.sin(9 * a - k))
+                if d > rr:
+                    continue
+                f = math.hypot(dx + r * 0.25, dy + r * 0.25) / max(rr, 1)
+                col = 'W' if f < 0.25 else 'O3' if f < 0.5 else 'O2' if f < 0.78 else 'R'
+                if r >= 7 and d > rr - 1.2:
+                    col = 'RD'
+                c.p(x, y, col)
+        # chispas que se juntan hacia la bola
+        n = 4 + k * 2
+        for i in range(n):
+            a = i * 2 * math.pi / n + k * 0.5 + rnd.random() * 0.3
+            dist = r + 3 + ((i + k) % 4) * 2.5
+            x, y = 20 + math.cos(a) * dist, 20 + math.sin(a) * dist
+            c.p(x, y, 'O3' if (i + k) % 3 else 'W')
+            c.p(x + math.cos(a), y + math.sin(a), 'O2')
+            if k >= 3:
+                c.p(x + math.cos(a) * 2, y + math.sin(a) * 2, 'R')
         sal.append(c.im)
+    return sal
+
+
+def _lumpy(a, ph, amp1=0.08, amp2=0.05):
+    return 1 + amp1 * math.sin(5 * a + ph) + amp2 * math.sin(9 * a + ph * 1.7) + 0.04 * math.sin(14 * a - ph)
+
+
+def _bola_fuego_grande(c, cx, cy, R, ph, bandas, borde=None, tramado=True):
+    """Bola de fuego de borde desigual. bandas: lista (hasta, color) por distancia normalizada (luz arriba-izq)."""
+    for y in range(c.h):
+        for x in range(c.w):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            a = math.atan2(dy, dx)
+            rr = R * _lumpy(a, ph)
+            d = math.hypot(dx, dy)
+            if d > rr:
+                continue
+            f = math.hypot(dx + R * 0.18, dy + R * 0.22) / rr
+            col = bandas[-1][1]
+            for i, (hasta, cc) in enumerate(bandas):
+                if f < hasta:
+                    col = cc
+                    # tramado en la frontera con la banda siguiente
+                    if tramado and i + 1 < len(bandas) and f > hasta - 0.05 and (x + y) % 2:
+                        col = bandas[i + 1][1]
+                    break
+            if borde and d > rr - 1.3:
+                col = borde
+            c.p(x, y, col)
+
+
+def _humo(c, puffs, k):
+    """Bolitas de humo: cuerpo G1, luz G2 arriba-izq, sombra K abajo-der, borde N."""
+    pintados = {}
+    for (px, py, r) in puffs:
+        for y in range(int(py - r - 1), int(py + r + 2)):
+            for x in range(int(px - r - 1), int(px + r + 2)):
+                d = math.hypot(x + 0.5 - px, y + 0.5 - py)
+                if d > r:
+                    continue
+                luz = ((x + 0.5 - px) + (y + 0.5 - py)) / max(r, 1)
+                alto = (y + 0.5 - py) / max(r, 1)
+                col = 'G3' if luz < -0.95 else 'G2' if (luz < -0.3 or alto < -0.55) else 'K' if luz > 0.6 else 'G1'
+                if col == 'G2' and luz > -0.45 and (x + y + k) % 2:
+                    col = 'G1'
+                pintados[(x, y)] = col
+    for (x, y), col in pintados.items():
+        borde = any((x + a, y + b) not in pintados for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        c.p(x, y, 'N' if borde else col)
+
+
+def flecha_explosion():
+    """7 cuadros de 160×160: destello, bola de fuego que crece (radio ~70), estallido, humo que se va."""
+    T = 160
+    cx = cy = T / 2
+    rnd = random.Random(33)
+    sal = []
+    # chispas/escombros que salen volando (mismos en todos los cuadros, avanzan)
+    chispas = [(rnd.random() * 2 * math.pi, rnd.uniform(0.75, 1.05), rnd.choice('WO3O2')) for _ in range(28)]
+    puffs0 = []
+    for i in range(16):
+        a = i * 2 * math.pi / 16 + rnd.uniform(-0.15, 0.15)
+        rr = rnd.uniform(0.45, 0.85)
+        puffs0.append((a, rr, rnd.uniform(10, 16)))
+    for i in range(7):
+        puffs0.append((rnd.random() * 2 * math.pi, rnd.uniform(0.0, 0.4), rnd.uniform(12, 17)))
+    for k in range(7):
+        c = L(T, T)
+        ph = k * 0.9
+        if k == 0:              # destello: chico y blanquísimo
+            _bola_fuego_grande(c, cx, cy, 22, ph, [(0.45, 'W'), (0.75, 'O3'), (1.01, 'O2')])
+            for i in range(10):
+                a = i * 2 * math.pi / 10 + 0.2
+                for t in range(24, 34):
+                    c.p(cx + math.cos(a) * t, cy + math.sin(a) * t, 'W' if t < 29 else 'O3')
+        elif k == 1:            # bola grande, muy caliente
+            _bola_fuego_grande(c, cx, cy, 50, ph, [(0.3, 'W'), (0.55, 'O3'), (0.8, 'O2'), (1.01, 'R')], borde='RD')
+        elif k == 2:            # crece al máximo
+            _bola_fuego_grande(c, cx, cy, 64, ph, [(0.22, 'W'), (0.5, 'O3'), (0.8, 'O2'), (0.95, 'R'), (1.01, 'RD')], borde='RO')
+        elif k == 3:            # llega al borde; el humo empieza a salir por la orilla de arriba
+            _bola_fuego_grande(c, cx, cy, 70, ph, [(0.38, 'O3'), (0.74, 'O2'), (0.93, 'R'), (1.01, 'RD')], borde='RO')
+            _humo(c, [(cx + math.cos(a) * 70, cy + math.sin(a) * 66 - 2, r * 0.75)
+                      for (a, rr, r) in puffs0 if math.sin(a) < -0.35 and rr > 0.6], k)
+        elif k == 4:            # el fuego baja y el humo lo rodea
+            _bola_fuego_grande(c, cx, cy - 2, 56, ph, [(0.25, 'O3'), (0.55, 'O2'), (0.85, 'R'), (1.01, 'RD')], borde='RO')
+            _humo(c, [(cx + math.cos(a) * 70 * max(rr, 0.85), cy + math.sin(a) * 66 * max(rr, 0.85) - 6, r * 1.2)
+                      for (a, rr, r) in puffs0 if rr > 0.6] +
+                  [(cx + math.cos(a) * 70 * rr, cy + math.sin(a) * 66 * rr - 8, r * 0.95)
+                   for (a, rr, r) in puffs0 if rr <= 0.6 and math.sin(a) < 0], k)
+        else:                   # 5–6: humo lleno con brasas, y se va
+            j = k - 5
+            puffs = [(cx + math.cos(a) * 70 * rr * (1 + j * 0.06), cy + math.sin(a) * 66 * rr * (1 + j * 0.06) - 8 - j * 6,
+                      r * (1.2 + j * 0.12)) for (a, rr, r) in puffs0]
+            _humo(c, puffs, k)
+            nf = [8, 3][j]
+            for i in range(nf):
+                a = i * 2 * math.pi / nf + j
+                rr = 0.2 + ((i * 7) % 5) * 0.12
+                fx, fy = cx + math.cos(a) * 70 * rr, cy + math.sin(a) * 66 * rr - 8 - j * 4
+                rad = [6, 3][j] * (1 + 0.3 * ((i % 3) - 1))
+                _bola_fuego_grande(c, fx, fy, rad, ph + i, [(0.35, 'O3'), (0.7, 'O2'), (1.01, 'R')], tramado=False)
+            if j == 1:                  # se va: solo quedan jirones en bloques de 2×2, muy abiertos
+                c.im = apaga(c.im, ralo=False)
+                for y in range(T):
+                    for x in range(T):
+                        q = c.im.getpixel((x, y))
+                        if q[3] and (random.Random((x >> 1) * 977 + (y >> 1) * 31).random() > 0.33 or math.hypot(x + 0.5 - cx, y + 0.5 - cy + 14) < 34):
+                            c.im.putpixel((x, y), (0, 0, 0, 0))
+        # chispas volando hacia fuera
+        if 1 <= k <= 5:
+            for i, (a, v, col) in enumerate(chispas):
+                dist = (40 + k * 9) * v
+                if dist > T / 2 - 3:
+                    continue
+                x, y = cx + math.cos(a) * dist, cy + math.sin(a) * dist
+                if k >= 4 and c.col(int(x), int(y)) in ('G1', 'G2', 'K', 'N'):
+                    continue
+                cc = {'W': 'W', 'O': 'O3', '2': 'O2', '3': 'O3'}.get(col[0] if col == 'W' else col[-1], 'O2')
+                cc = cc if k < 3 else ('O2' if k < 5 else 'R')
+                c.p(x, y, cc)
+                c.p(x - math.cos(a), y - math.sin(a), 'R' if k < 4 else 'RD')
+        sal.append(sin_sueltos(c.im) if k >= 6 else c.im)
     return sal
 
 
@@ -705,27 +848,36 @@ def _ovalo(x, y, cx, cy, rx, ry):
     return math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry)
 
 
+SRX, SRY = 112, 90                       # tamaño del domo (igual que FORMA.santuario.rx / ry en el juego)
+SW, SH = 2 * SRX + 8, 2 * SRY + 4        # lienzo del suelo y la pared
+SCX, SCY = SW // 2, SH // 2
+
+
 def santuario_suelo():
     sal = []
     rnd = random.Random(21)
     grietas = []
-    for i in range(7):
-        a = i * 2 * math.pi / 7 + rnd.random() * 0.4
-        pts = [(64, 50)]
+    for i in range(12):
+        a = i * 2 * math.pi / 12 + rnd.random() * 0.35
+        pts = [(SCX, SCY)]
         r = 0
-        while r < 0.85:
-            r += 0.12 + rnd.random() * 0.08
-            aa = a + (rnd.random() - 0.5) * 0.35
-            pts.append((64 + math.cos(aa) * 60 * r, 50 + math.sin(aa) * 48 * r))
+        while r < 0.88:
+            r += 0.07 + rnd.random() * 0.05
+            aa = a + (rnd.random() - 0.5) * 0.3
+            pts.append((SCX + math.cos(aa) * SRX * r, SCY + math.sin(aa) * SRY * r))
+            if rnd.random() < 0.18 and r > 0.3:          # ramita que sale de la grieta
+                ab = aa + rnd.choice((-1, 1)) * (0.5 + rnd.random() * 0.4)
+                r2 = r + 0.1 + rnd.random() * 0.08
+                grietas.append([pts[-1], (SCX + math.cos(ab) * SRX * r2, SCY + math.sin(ab) * SRY * r2)])
         grietas.append(pts)
     for k in range(2):
-        c = L(128, 100)
-        for y in range(100):
-            for x in range(128):
-                d = _ovalo(x, y, 64, 50, 60, 48)
+        c = L(SW, SH)
+        for y in range(SH):
+            for x in range(SW):
+                d = _ovalo(x, y, SCX, SCY, SRX, SRY)
                 if d > 1:
                     continue
-                if d > 0.9 or (x + y) % 2 == 0 or (d > 0.75 and (x * 3 + y) % 4 == 0):
+                if d > 0.94 or (x + y) % 2 == 0 or (d > 0.8 and (x * 3 + y) % 4 == 0):
                     c.p(x, y, 'N')
         for pts in grietas:
             for (a, b) in zip(pts, pts[1:]):
@@ -736,27 +888,28 @@ def santuario_suelo():
 
 def santuario_pared():
     sal = []
-    n = 34
+    n = 64
     rnd = random.Random(8)
-    cortes = [(rnd.uniform(-40, 40), rnd.uniform(9, 15), rnd.choice((1.0, 0.95, 0.9))) for _ in range(n)]
+    cortes = [(rnd.uniform(-40, 40), rnd.uniform(10, 17), rnd.choice((1.0, 0.96, 0.92))) for _ in range(n)]
+    vueltas = 1600
     for k in range(4):
-        c = L(128, 100)
-        for i in range(900):     # banda del óvalo: dos líneas que corren
-            a = i * 2 * math.pi / 900
-            for rr, col in ((1.0, 'RD'), (0.97, 'RO')):
-                if (i // 15 + k * (1 if rr == 1.0 else -1)) % 4 == 0:
+        c = L(SW, SH)
+        for i in range(vueltas):     # banda del óvalo: dos líneas que corren
+            a = i * 2 * math.pi / vueltas
+            for rr, col in ((1.0, 'RD'), (0.975, 'RO')):
+                if (i // 22 + k * (1 if rr == 1.0 else -1)) % 4 == 0:
                     continue
-                c.p(64 + math.cos(a) * 60 * rr, 50 + math.sin(a) * 48 * rr, col)
+                c.p(SCX + math.cos(a) * SRX * rr, SCY + math.sin(a) * SRY * rr, col)
         for i, (incl, largo, rr) in enumerate(cortes):
             a = (i + k / 4) * 2 * math.pi / n
-            px, py = 64 + math.cos(a) * 59 * rr, 50 + math.sin(a) * 47 * rr
-            g = math.atan2(math.cos(a) * 48, -math.sin(a) * 60) + math.radians(incl)
+            px, py = SCX + math.cos(a) * (SRX - 1) * rr, SCY + math.sin(a) * (SRY - 1) * rr
+            g = math.atan2(math.cos(a) * SRY, -math.sin(a) * SRX) + math.radians(incl)
             ux, uy = math.cos(g), math.sin(g)
             brillo = (i * 3 + k) % 4
             x0, y0 = px - ux * largo / 2, py - uy * largo / 2
             x1, y1 = px + ux * largo / 2, py + uy * largo / 2
-            x0, y0 = max(1, min(126, x0)), max(1, min(98, y0))
-            x1, y1 = max(1, min(126, x1)), max(1, min(98, y1))
+            x0, y0 = max(1, min(SW - 2, x0)), max(1, min(SH - 2, y0))
+            x1, y1 = max(1, min(SW - 2, x1)), max(1, min(SH - 2, y1))
             if brillo == 0:
                 tajo(c, x0, y0, x1, y1, 2.6)
             elif brillo == 1:
@@ -769,27 +922,31 @@ def santuario_pared():
     return sal
 
 
+RW, RH = int(2 * SRX * 1.11) + 16, int(2 * SRY * 1.11) + 12
+RCX, RCY = RW // 2, RH // 2
+
+
 def santuario_rompe():
     sal = []
     rnd = random.Random(15)
-    trozos = [(i * 2 * math.pi / 30 + rnd.random() * 0.15, rnd.uniform(5, 10), rnd.uniform(-40, 40))
-              for i in range(30)]
+    trozos = [(i * 2 * math.pi / 56 + rnd.random() * 0.15, rnd.uniform(7, 13), rnd.uniform(-40, 40))
+              for i in range(56)]
     escalas = [1.0, 1.03, 1.06, 1.08, 1.1, 1.11]
     for k in range(6):
-        c = L(136, 108)
+        c = L(RW, RH)
         e = escalas[k]
         if k == 0:
-            for y in range(108):
-                for x in range(136):
-                    d = _ovalo(x, y, 68, 54, 60, 48)
+            for y in range(RH):
+                for x in range(RW):
+                    d = _ovalo(x, y, RCX, RCY, SRX, SRY)
                     if 0.93 <= d <= 1.03:
                         c.p(x, y, 'W' if 0.96 <= d <= 1.0 else 'R3')
                     elif d < 0.93 and (x * 7 + y * 13) % 23 == 0:
                         c.p(x, y, 'R3' if (x + y) % 2 else 'R')
         else:
             for (a, largo, incl) in trozos:
-                px, py = 68 + math.cos(a) * 60 * e, 54 + math.sin(a) * 48 * e
-                g = math.atan2(math.cos(a) * 48, -math.sin(a) * 60) + math.radians(incl)
+                px, py = RCX + math.cos(a) * SRX * e, RCY + math.sin(a) * SRY * e
+                g = math.atan2(math.cos(a) * SRY, -math.sin(a) * SRX) + math.radians(incl)
                 ux, uy = math.cos(g), math.sin(g)
                 lg = largo * (1.2 - k * 0.15)
                 x0, y0, x1, y1 = px - ux * lg / 2, py - uy * lg / 2, px + ux * lg / 2, py + uy * lg / 2
@@ -806,11 +963,11 @@ def santuario_rompe():
             if k >= 3:
                 c.im = apaga(c.im, fase=k) if k >= 4 else c.im
             if k <= 3:
-                for i in range(40):
+                for i in range(110):
                     a = rnd.random() * 2 * math.pi
                     rr = rnd.uniform(0.2, 0.9)
                     if (k + i) % 2:
-                        c.p(68 + math.cos(a) * 60 * rr, 54 + math.sin(a) * 48 * rr, 'K' if k > 1 else 'RD')
+                        c.p(RCX + math.cos(a) * SRX * rr, RCY + math.sin(a) * SRY * rr, 'K' if k > 1 else 'RD')
         sal.append(sin_sueltos(c.im) if k >= 4 else c.im)
     return sal
 
@@ -973,6 +1130,7 @@ def hojas():
         'red-cortes.png': tira(red_cortes()),
         'flecha-carga.png': tira(flecha_carga()),
         'flecha.png': hoja(flecha()),
+        'flecha-explosion.png': tira(flecha_explosion()),
         'fuego-suelo.png': tira(fuego_suelo()),
         'santuario-templo.png': tira(santuario_templo()),
         'santuario-suelo.png': tira(santuario_suelo()),
