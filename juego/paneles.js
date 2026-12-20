@@ -1,0 +1,95 @@
+'use strict';
+/* Paneles: inicio, subir de nivel y fin. */
+// ---------- paneles ----------
+function boton(titulo, detalle, clase, alTocar) {
+  const b = document.createElement('button');
+  if (clase) b.className = clase;
+  b.textContent = titulo;
+  if (detalle) { const s = document.createElement('small'); s.textContent = detalle; b.appendChild(s); }
+  b.addEventListener('click', alTocar);
+  return b;
+}
+
+function muestra(titulo, lineas, botones) {
+  panel.textContent = '';
+  const t = document.createElement('h1');
+  t.textContent = titulo;
+  panel.appendChild(t);
+  for (const l of lineas) { const p = document.createElement('p'); p.textContent = l; panel.appendChild(p); }
+  for (const b of botones) panel.appendChild(b);
+  panel.hidden = false;
+  palanca = null;
+  teclas.clear();
+}
+
+function pantallaCompleta() {
+  try {
+    const tactil = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const raiz = document.documentElement;
+    if (tactil && !document.fullscreenElement && raiz.requestFullscreen) {
+      const p = raiz.requestFullscreen({ navigationUI: 'hide' });
+      if (p && p.catch) p.catch(() => {});
+    }
+  } catch (_) { /* si no se puede, se juega igual */ }
+}
+
+function empieza() {
+  nueva();
+  J.estado = 'jugando';
+  panel.hidden = true;
+  marcador.hidden = false;
+}
+
+function panelInicio() {
+  muestra('ANIME SURVIVORS', ['Arrastra el dedo para moverte.', 'El héroe ataca solo.'],
+    [boton('Jugar', '', 'principal', () => { pantallaCompleta(); empieza(); })]);
+}
+
+function subeNivel() {
+  J.xp -= J.xpMeta;
+  J.nivel += 1;
+  J.xpMeta = Math.round(J.xpMeta * 1.2 + 3);
+  J.estado = 'nivel';
+  const baraja = MEJORAS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+  const especiales = [];                                   // cartas especiales: van primero
+  const faltan = Object.keys(HABILIDADES).filter((k) => !J.habs.some((x) => x.id === k));
+  if (faltan.length && J.habs.length < 4) {                // una habilidad nueva al azar entre las que faltan
+    const id = faltan[Math.floor(Math.random() * faltan.length)], hd = HABILIDADES[id];
+    especiales.push({ nombre: hd.nombre, texto: hd.texto, etiqueta: 'HABILIDAD NUEVA', aplica: (j) => { daHabilidad(id); } });
+  }
+  const hdiv = J.habs.find((x) => x.id === 'divergente');
+  const libres = hdiv && hdiv.sellos.length < ESPACIOS_SELLO ? Object.keys(SELLOS).filter((k) => !hdiv.sellos.includes(k)) : [];
+  if (libres.length) {
+    const id = libres[Math.floor(Math.random() * libres.length)], sd = SELLOS[id];
+    especiales.push({ nombre: sd.nombre, texto: sd.texto, etiqueta: 'SELLO · PUÑO DIVERGENTE', aplica: (j) => { daSello(id); } });
+  }
+  const cartas = especiales.concat(baraja).slice(0, 3);
+  muestra('¡NIVEL ' + J.nivel + '!', ['Elige una mejora'],
+    cartas.map((m) => {
+      const b = boton(m.nombre, m.texto, '', () => elige(m));
+      if (m.etiqueta) {
+        const et = document.createElement('small');
+        et.className = 'etiqueta';
+        et.textContent = m.etiqueta;
+        b.insertBefore(et, b.firstChild);
+      }
+      return b;
+    }));
+}
+
+function elige(mejora) {
+  mejora.aplica(J);
+  J.estado = 'jugando';
+  panel.hidden = true;
+}
+
+function reloj(t) {
+  const s = Math.floor(t);
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+function termina() {
+  J.estado = 'fin';
+  muestra('CAÍSTE', ['Aguantaste ' + reloj(J.t), 'Nivel ' + J.nivel + ' · ' + J.bajas + ' enemigos'],
+    [boton('Otra vez', '', 'principal', empieza)]);
+}

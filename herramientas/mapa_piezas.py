@@ -3,13 +3,13 @@
 Se basa en `assets/aportes/mapa-shibuya-referencia.webp`: mismo cruce destruido, mismos elementos y colores,
 pero cada pieza se dibuja directo al tamaño de pixel del juego, con pocos colores y bordes nítidos.
 
-Piezas (el juego arma con ellas una ciudad sin fin, ver juego/juego.js):
+Piezas (el juego arma con ellas una ciudad sin fin, ver juego/base.js):
   - manzana    116×116  acera con bordillo, losas, guía táctil, manchas, grietas
   - tramo      140×116  calle entre dos manzanas (paso de cebra o rayas); acostado sirve para la otra dirección
   - cruce      140×140  asfalto abierto con grietas, charcos de energía, parches, coladera
 Cada pieza se puede voltear (y las cuadradas también girar) sin que se note el corte.
 
-Salida: una sola hoja `juego/arte/suelo.png` (las medidas y cuentas van iguales en juego/juego.js).
+Salida: una sola hoja `juego/arte/suelo.png` (las medidas y cuentas van iguales en juego/base.js).
 """
 import math
 import os

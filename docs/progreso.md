@@ -476,3 +476,17 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 5. Equipamiento y objetos.
 - Para el menú (cuando se haga): apagar vibración.
 - Pendiente del dueño: lista de los demás escenarios. Pendiente menor: zapatos del héroe poco visibles en suelo oscuro.
+
+## Paso A — Juego separado en partes (hecho, falta que el dueño lo juegue)
+- Punto de regreso: commit `6a39a75` (la etiqueta `antes-de-separar` existe solo en local: el sistema no deja subir etiquetas).
+- `juego/juego.js` se repartió, solo moviendo código, en 8 archivos cargados en orden desde `index.html`:
+  `base.js`, `controles.js`, `habilidades/divergente.js`, `habilidades/sismico.js`, `reglas.js`, `paneles.js`,
+  `dibujo.js`, `arranque.js`. Comparten nombres por ser scripts normales (sin envoltura). `sw.js` sube a v11.
+- Comprobado: mismas líneas que el original; 80 capturas con azar fijo idénticas pixel a pixel; prueba con reloj falso
+  en celular y Fold abierto/cerrado (teclado, dedo, mejoras, morir, otra vez) idéntica; sin errores; abre sin conexión.
+- Nota para después: `habilidades(dt)` en `reglas.js` todavía tiene la parte de ecos/ondas del Puño, y `SELLOS` del Puño
+  también está ahí; moverlos a su archivo sería un cambio de código (hacerlo junto con la entrega 1).
+
+## Paso B — Diseño escrito de lo que falta de Itadori (espera el «sí»)
+- En `docs/diseno-itadori-habilidades.md`: sellos del Sísmico, Lanzar escombros, Barrido y Embestida con sus sellos,
+  sinergias y pregunta sobre la marca (recomendado: +15 % de daño a marcados hasta que exista Black Flash).
