@@ -72,4 +72,10 @@ Reglas completas en `docs/estilo.md` (la biblia de estilo, manda sobre todo lo d
 - No instalar skills ni plugins de terceros. Única excepción autorizada: las skills `pixel-art` y `pixel-art-sprites` (solo en este proyecto) y el ayudante `revisor-pixel` (adaptado de Pactaria). Origen y licencias en `.claude/ORIGEN-SKILLS.md`.
 
 ## Configuración
-- `.claude/settings.json`: compactación automática del contexto cerca de 200 mil tokens.
+- `.claude/settings.json`: compactación automática del contexto cerca de 200 mil tokens. Nombres revisados en la
+  documentación oficial: `autoCompactWindow: 200000` (el ajuste documentado), más las variables
+  `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (tamaño de la ventana) y `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (95 % de la ventana).
+- Ayudantes: en cada archivo de `.claude/agents/` van `model:` (haiku, sonnet…) y `effort:` (low, medium, high…),
+  ambos válidos según la documentación oficial.
+- Comandos para el dueño: `/model <nombre>` cambia el modelo, `/effort <nivel>` cambia el esfuerzo
+  (low, medium, high, xhigh, max) y la palabra `ultrathink` en un mensaje sube el esfuerzo solo en ese mensaje.
