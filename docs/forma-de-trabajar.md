@@ -7,13 +7,27 @@
 ## Roles
 | Rol | Modelo | Esfuerzo | Qué hace |
 |---|---|---|---|
-| Director | Opus | según etapa | Decide, diseña y aprueba el pixel art, habla con el usuario, revisa el trabajo de los ayudantes. |
+| Director | Opus o Fable (ver abajo) | según el paso | Decide, diseña y aprueba el pixel art, habla con el usuario, revisa el trabajo de los ayudantes. |
 | lector | Haiku | bajo | Lee archivos o documentación y devuelve un resumen corto. No cambia nada. |
 | verificador | Haiku | bajo | Corre las pruebas y revisiones. Reporta solo lo que falla. |
 | ejecutor | Sonnet | medio | Programa exactamente lo que el director decidió. No toma decisiones de diseño. |
 | revisor-pixel | Sonnet (o mayor si el director lo pide) | — | Califica cada dibujo contra `docs/estilo.md` sin saber cómo se hizo. Da PASS, HOLD o REJECT con arreglos. |
 
 Los ayudantes viven en `.claude/agents/`. El pixel art nunca se delega: lo hace y aprueba el director.
+
+**Delegar sin preguntar:** todo lo de código, integrar, arreglar, leer muchos archivos y correr pruebas va a los
+ayudantes, sin pedir permiso al dueño. El director se queda con el diseño, el arte, las decisiones y revisar el
+resultado. En Fable se delega todavía más, porque es el modelo más caro.
+
+## Qué modelo y esfuerzo usar
+Al final de cada paso, antes de esperar respuesta, el director recomienda en una frase qué conviene para el siguiente
+y por qué. El dueño acepta estas recomendaciones.
+- **Fable:** arte desde cero o definir un estilo nuevo que se va a repetir.
+- **Opus:** ajustes de arte ya aprobado, diseño de reglas y todo lo demás.
+- **Esfuerzo:** medio para programar o ajustar; alto para diseño nuevo; ultrathink (escrito en un solo mensaje)
+  para algo difícil.
+- El cambio de modelo se hace **después de un /clear**. Se le dan al dueño las líneas exactas, en orden, por ejemplo:
+  `/clear`, luego `/model claude-fable-5-2` (u `/model claude-opus-5-5`), luego `/effort high` (o `medium`).
 
 ## Pixel art: cómo se hace cada dibujo
 Reglas completas en `docs/estilo.md` (la biblia de estilo, manda sobre todo lo demás). Paleta en `assets/referencia/paleta.json`.
@@ -42,12 +56,10 @@ Reglas completas en `docs/estilo.md` (la biblia de estilo, manda sobre todo lo d
 - Dar el costo aproximado de cada paso (tiempo y tokens), solo como dato informativo.
 
 ## Cierre de etapa
-1. Anotar en `docs/progreso.md`: qué se hizo, decisiones, pendientes y archivos de demo.
-2. Decir «listo para /clear» con la línea de esfuerzo a escribir:
-   - **medio**: programar o ajustar.
-   - **alto**: diseño nuevo.
-   - **ultrathink**: algo difícil (rendimiento, sistemas complejos).
-   - Explicar en una frase por qué.
+1. Anotar en `docs/progreso.md`: qué se hizo, decisiones, pendientes, archivos de demo y **qué partes se hicieron
+   con Fable**.
+2. Decir «listo para /clear» con las líneas exactas a escribir (`/clear`, `/model …`, `/effort …`) y en una frase
+   por qué ese modelo y ese esfuerzo.
 
 ## Repositorio
 - Autor de commits: `Horda <saulsgg@users.noreply.github.com>`.

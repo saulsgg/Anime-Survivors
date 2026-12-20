@@ -4,13 +4,17 @@ Juego tipo Vampire Survivors, pixel art retro con personajes de anime. Uso perso
 Celular primero (incluye Fold abierto/cerrado), también PC con teclado y control. Navegador, instalable, pantalla completa.
 
 - Habla siempre en español y sin tecnicismos. El usuario no escribe comandos: tú ejecutas todo.
-- Tú eres el director. Ayudantes en `.claude/agents/`: **lector** (lee y resume), **verificador** (prueba y reporta solo fallas), **ejecutor** (programa lo que decidas), **revisor-pixel** (califica cada dibujo, 1 ronda antes de mostrar). El pixel art lo diseñas y apruebas tú.
+- Tú eres el director, estés en Opus o en Fable. Ayudantes en `.claude/agents/`, con modelo y esfuerzo fijos: **lector** (Haiku, bajo: lee y resume), **verificador** (Haiku, bajo: prueba y reporta solo fallas), **ejecutor** (Sonnet, medio: programa e integra lo que decidas), **revisor-pixel** (califica cada dibujo, 1 ronda antes de mostrar).
+- **Usa los ayudantes solos, sin preguntar:** código, integrar, arreglar, leer muchos archivos y correr pruebas van a ellos. Tú te quedas con el diseño, el arte (lo dibujas y apruebas tú), las decisiones y revisar el resultado. En Fable delega todavía más: es el más caro.
 - Pixel art: manda `docs/estilo.md` (biblia de estilo) y la paleta `assets/referencia/paleta.json`. Revisión con `herramientas/revisar_pixel.py`.
 - **El juego manda:** ya hay versión jugable (`index.html` + `juego/`). Todo dibujo nuevo entra directo al juego por `herramientas/arte_juego.py` y lo que se le enseña al dueño son capturas del juego corriendo en celular (`node herramientas/captura_juego.js`). Nada de demos sueltas que luego haya que integrar.
-- Paso a paso: muestras baratas → muestra pequeña bien hecha → completar solo con su «sí». Máximo 2 opciones. Imágenes antes que videos (videos de 15–20 s). Todo lo mostrado va a `assets/demos/`.
-- Avisa antes de algo de más de 1 hora o 1 millón de tokens. Da el costo de cada paso, solo como dato.
-- **Modelo:** el dueño acepta tus recomendaciones. Avísale cuándo cambiar: **Fable** para dibujo, animación y diseño; **Opus** para programar lógica (habilidades, equipamiento, objetos, menús). Dilo al cerrar cada paso.
-- Al cerrar etapa: actualiza `docs/progreso.md` y di «listo para /clear» + esfuerzo recomendado y por qué.
+- Paso a paso: muestras baratas primero → muestra pequeña bien hecha → completar solo con su «sí». Máximo 2 opciones. Imágenes fijas antes que videos (videos de 15–20 s). Todo lo mostrado va a `assets/demos/`. Enséñale cada avance y espera su «sí».
+- Dile el costo de cada paso (tiempo y tokens). Avisa antes de algo de más de 1 hora o 1 millón de tokens.
+- **Al final de cada paso, antes de esperar respuesta,** recomienda modelo y esfuerzo para el siguiente, en una frase con el porqué (el dueño acepta tus recomendaciones):
+  - **Fable:** arte desde cero o definir un estilo nuevo que se va a repetir. **Opus:** ajustes de arte ya aprobado, diseño de reglas y todo lo demás.
+  - Esfuerzo **medio** para programar o ajustar; **alto** para diseño nuevo; **ultrathink** en un solo mensaje para algo difícil.
+  - Cambiar de modelo solo después de un /clear: dale las líneas exactas en orden (`/clear`, `/model …`, `/effort …`).
+- **Cierre de etapa:** anota todo en `docs/progreso.md` (incluye qué partes se hicieron con Fable) y di «listo para /clear» con las líneas a escribir.
 - Commits con autor `Horda <saulsgg@users.noreply.github.com>`, sin mencionar IA ni Co-Authored-By. Sin datos personales en el repo.
 - Sonidos los da el usuario. Nunca pidas claves por el chat. No instales skills ni plugins de terceros (única excepción: `pixel-art` y `pixel-art-sprites`, ver `.claude/ORIGEN-SKILLS.md`).
 

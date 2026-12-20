@@ -257,7 +257,7 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 - Repositorio principal ahora **público**; se quitó su correo del primer cambio (rehecho como «Horda» en `main` y en
   la rama de trabajo). Página del juego: https://saulsgg.github.io/Anime-Survivors/ (sale de la rama de trabajo).
 
-### Mapa redibujado (pedido directo del dueño: «lo que habías hecho era poner literal la imagen de fondo»)
+### Mapa redibujado — hecho con Fable (pedido directo del dueño: «lo que habías hecho era poner literal la imagen de fondo»)
 - Ya **no se usa su imagen**: el mapa se dibuja pixel por pixel con `herramientas/mapa_piezas.py`, mirando su imagen
   como guía. Sale a `juego/arte/suelo.png` (8 aceras, 8 tramos de calle, 8 cruces) y entra al juego con
   `herramientas/arte_juego.py`. El juego arma con esas piezas una ciudad sin fin (ver `docs/estilo.md` 4b).
@@ -269,7 +269,7 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 - **Mapa aprobado por el dueño** («se ve todo bien»).
 - Costo real del paso: cerca de 1 hora y unos 550 mil tokens (incluye el intento que se desechó).
 
-### Diseño del juego cerrado (con el dueño)
+### Diseño del juego cerrado (con el dueño) — hecho con Opus
 - Todo lo decidido está en **`docs/diseno-juego.md`**: mezcla Vampire Survivors + Path of Exile + Halls of Torment;
   4 habilidades + ulti, 6 elegidas antes de jugar, cartas al azar, mejoras y sellos con lista cerrada, botón
   automático/manual, esquivar de prueba, partidas de 20 min, equipamiento con objetos por rareza, monstruos más
