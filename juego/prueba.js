@@ -1,6 +1,6 @@
 'use strict';
 /* Modo de prueba: elegir habilidades y sellos, jefe de prueba, "Llenar ulti" y héroe que no muere.
-   Se engancha por CAPAS.interfaz / CAPAS.encima y GANCHOS_PRUEBA; el panel lo abre panelInicio (paneles.js). */
+   Se engancha por CAPAS.interfaz / CAPAS.encima y GANCHOS_PRUEBA; el panel lo abre panelTitulo (paneles.js). */
 
 const NOMBRE_JEFE = 'Jefe de prueba';
 const SEL_PRUEBA = { habs: [], sellos: {} };            // lo elegido en el panel (se recuerda mientras no recargues)
@@ -20,7 +20,7 @@ const SEL_PRUEBA = { habs: [], sellos: {} };            // lo elegido en el pane
   #panel.prueba .sellos-p button { flex: 1; width: auto; padding: calc(var(--px) * 4) calc(var(--px) * 2); font-size: calc(var(--px) * 8); background: #22243b; }
   #panel.prueba .sellos-p button.marcada { background: #fcc03a; color: #191622; border-color: #fff1b8; }
   #panel.prueba .jugar-p { position: sticky; bottom: 0; margin-top: auto; flex: none; display: flex; flex-direction: column; align-items: center; gap: calc(var(--px) * 3); width: 100%; }
-  .btn-prueba { position: fixed; z-index: 5; top: calc(env(safe-area-inset-top) + var(--px) * 44); font: inherit; font-weight: 700;
+  .btn-prueba { position: fixed; z-index: 5; top: calc(env(safe-area-inset-top) + var(--px) * 44); font: inherit; font-weight: 400;
     font-size: calc(var(--px) * 8); color: #f4efe6; background: rgba(49, 55, 87, .9); border: var(--px) solid #f4efe6;
     padding: calc(var(--px) * 4) calc(var(--px) * 5); box-shadow: 0 calc(var(--px) * 2) 0 #191622; cursor: pointer; touch-action: manipulation; }
   .btn-prueba:active { transform: translateY(calc(var(--px) * 2)); box-shadow: none; }
@@ -85,7 +85,7 @@ function panelPrueba() {
       pantallaCompleta();
       iniciaPrueba(SEL_PRUEBA.habs.slice(), SEL_PRUEBA.sellos);
     }),
-    boton('Volver', '', '', panelInicio));
+    boton('Volver', '', '', () => { panel.classList.remove('prueba'); panelTitulo(); }));
   panel.appendChild(pie);
   panel.hidden = false;
   panel.scrollTop = 0;
@@ -154,7 +154,7 @@ function creaBtn(texto, izq, alTocar) {
   return b;
 }
 const btnJefe = creaBtn('Jefe', 'calc(var(--px) * 4)', sueltaJefe);
-const btnUlti = creaBtn('Llenar ulti', 'calc(var(--px) * 40)', llenaUltiPrueba);
+const btnUlti = creaBtn('Llenar ulti', 'calc(var(--px) * 54)', llenaUltiPrueba);
 let btnVisible = false;
 
 // ---------- anillo bajo el jefe y barra de vida ----------
