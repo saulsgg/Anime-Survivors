@@ -570,3 +570,7 @@ El dueño aprobó toda la entrega 2 menos el giro de la patada, que se veía ext
   quizá sin camisa. Ulti siempre manual. Santuario solo con botón, nunca automático. Pidió pensar duración contra
   fuerza y si el Santuario mata al instante. **Dijo: «todavía no comiences».** Diseño corregido (2.ª versión) con 4
   preguntas al final de `docs/diseno-forma.md`.
+- **Diseño de la forma APROBADO** (3.ª versión): con uniforme; pelo rosa, tatuajes, segundo par de ojos, aura oscura
+  con chispas rojas; ulti y Santuario siempre con botón; 15 s y 30 % más fuerte; Dedos malditos +0.05 s por baja
+  (máx. +5 s); el Santuario no acaba la forma (tiempos separados); nadie muere de un golpe en el Santuario y a
+  élites/jefes les quita como máximo el 20 % de su vida. **Sigue: muestra del aspecto** (Opus, esfuerzo alto).
