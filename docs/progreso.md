@@ -709,3 +709,15 @@ Pedido: dominio más grande, suelo sin «rayos rojos», cortes muy vistosos, dom
 - Arte en `herramientas/forma_efectos.py` (santuario_suelo, santuario_domo, santuario_pared, santuario_tajo(_grande), flecha_columna). Revisor: domo y tajo pasaron tras arreglos; columna PASS 84.
 - Muestras: `assets/demos/forma3/` (hoja-forma3.png, video-forma3.gif). Caja v17.
 - Pendiente: prueba de rendimiento en celular con el domo + 10 tajos/s.
+
+## Correcciones 3 de la Forma Sukuna (v18, espera revisión del dueño)
+
+Pedido: dominio más grande con todo lo de afuera en negro, cinemática de expansión, barra «SUKUNA», flecha con arco de fuego y humo con detalle.
+
+- **Santuario** de tamaño fijo rx 190, ry 170 (más grande que la pantalla del Fold cerrado). Dura 12 s y hace +50 % de daño (danoTick 1.8). Afuera queda negro. Suelo nuevo con 64 marcas que dejan libre el templo y al héroe; orilla con cortes rojos que laten (`santuario-borde`).
+- **Cinemática (3.4 s, todo congelado):** destello, tramado, cinta diagonal «RYOIKI / TENKAI · SANTUARIO · JUGADOR 1» (rojo = jugador 1; luego habrá un color y un nombre por jugador), domo negro que se cierra desde la orilla (`santuario-cierre`, 6 cuadros, termina agrietado), suelo y templo que salen, tajo gigante. Sonido: `sonidos/expansion.mp3` (lo pone el dueño; si no existe, no suena nada).
+- **Barra de la forma** más gruesa, con el letrero «SUKUNA».
+- **Flecha de fuego:** al cargar se forma un arco de fuego que apunta hacia donde vas (8 direcciones × 6 cuadros, con la flecha puesta al final). La columna sale directa, sin rayo, y es más grande (190×320). Humo nuevo con volumen, tipo algodón (bolitas con luz arriba a la izquierda y pliegues), que se deshace con tramado.
+- Revisor: el arco y la orilla pasaron. El domo y el humo se corrigieron después (anillo más fino, luz con tramado, humo rehecho).
+- Muestras en `assets/demos/forma5/`: `correcciones3.png` y `dominio-y-flecha.gif`. Caja v18.
+- Pendiente: el sonido de la expansión (lo da el dueño), decidir si sube `maxFuerte`, y quitar el retrato viejo de la cinta (ya no se usa).

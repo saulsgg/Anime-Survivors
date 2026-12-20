@@ -45,7 +45,7 @@ registraArte('zarpazo-cruz', 4);
 registraArte('desmantelar', 4, 4);
 registraArte('partir', 5);
 registraArte('red-cortes', 5);
-registraArte('flecha-carga', 6);
+registraArte('flecha-carga', 6, 8);
 registraArte('flecha', 2, 8);
 registraArte('flecha-columna', 8);
 registraArte('fuego-suelo', 3);
@@ -353,7 +353,7 @@ function actualizaCarga(dt) {
 
 function explotaFlecha(x, y) {
   const F = J.forma, P = FORMA.flecha;
-  efecto('flecha-columna', 0, 8, [0.05, 0.06, 0.1, 0.1, 0.1, 0.12, 0.14, 0.14], x, y - 102);
+  efecto('flecha-columna', 0, 8, [0.05, 0.06, 0.1, 0.1, 0.1, 0.12, 0.14, 0.14], x, y - 124);
   for (const e of J.enemigos) {
     if (e.muerto) continue;
     const ey = centroY(e), dx = e.x - x, dy = ey - y, d = Math.hypot(dx, dy);
@@ -579,7 +579,7 @@ CAPAS.heroeFrente.push((hx, hy) => {
   if (F.carga) {
     const c = F.carga;
     const T = FORMA.flecha.carga * 0.66, k = Math.max(0, Math.min(5, c.t < T ? Math.floor(c.t / T * 4) : 4 + Math.floor(c.t / 0.08) % 2));
-    ctx.drawImage(ARTE['flecha-carga'].cuad[k].der, Math.round(hx + c.dx * 10 - 20), Math.round(hy - PECHO + c.dy * 10 - 20));
+    ctx.drawImage(ARTE['flecha-carga'].cuad[renglonDireccion(c.dx, c.dy) * 6 + k].der, Math.round(hx + c.dx * 10 - 24), Math.round(hy - PECHO + c.dy * 10 - 24));
   }
 });
 // Tramado de oscurecimiento (sin transparencia): patrones de puntos 4×4 hechos una vez (25, 50 y 75 %).
