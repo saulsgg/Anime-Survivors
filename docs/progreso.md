@@ -721,3 +721,16 @@ Pedido: dominio más grande con todo lo de afuera en negro, cinemática de expan
 - Revisor: el arco y la orilla pasaron. El domo y el humo se corrigieron después (anillo más fino, luz con tramado, humo rehecho).
 - Muestras en `assets/demos/forma5/`: `correcciones3.png` y `dominio-y-flecha.gif`. Caja v18.
 - Pendiente: el sonido de la expansión (lo da el dueño), decidir si sube `maxFuerte`, y quitar el retrato viejo de la cinta (ya no se usa).
+
+## Correcciones 4 de la Forma Sukuna (v19, espera revisión del dueño)
+
+Pedido: la cinta se queda; cúpula totalmente negra; más cortes; suelo de sangre con cráneos y esqueletos; cicatrices que se borran solas; los cortes no salen del domo; el dominio tapa toda la pantalla y es un domo real en el juego; al salir se ve la calle con la cúpula negra parada.
+
+- **Dominio** fijo rx 220, ry 440: desde donde se tira cubre toda la pantalla del Fold cerrado (con margen para la orilla). Es el mismo tamaño para el daño, los monstruos atrapados y la vista.
+- **Domo negro** (`santuario-cierre`, 6 cuadros de 448×1081): se cierra como antes, pero sin rojo; solo un brillo gris tenue arriba a la izquierda y un borde gris finito por fuera.
+- **Vista:** adentro, lo de afuera es negro con orilla de tramado; afuera, se ve la calle normal y la cúpula negra cerrada (sin mostrar lo de adentro). Al romperse, la cúpula se deshace con tramado (0.45 s).
+- **Suelo:** charco de sangre animado (rojo vino y negro, ondas y brillos, mosaico de 192 px) + 34 montones de cráneos y huesos (8 dibujos: montaña, cuatro cráneos, huesos cruzados, esqueleto, cráneo de toro, regados, dos cráneos, cráneo hundido). Se quitaron los cortitos rojos fijos.
+- **Cortes:** el doble (96 cortes y 40 tajos por segundo, tajo gigante cada 0.3 s) más líneas finas que cruzan el dominio cada 0.35 s; todo recortado dentro del domo. Cada corte deja una cicatriz que se borra sola en 1.4 s (máximo 60).
+- Arte nuevo en `herramientas/forma_dominio.py`. Revisor: cicatriz PASS 84; charco y cráneos se apagaron un poco tras su revisión (color nuevo de hueso oscuro `#7a6c66` en la paleta). No se le pusieron grietas al domo porque el dueño lo quiere totalmente negro.
+- Muestras en `assets/demos/forma7/` (capturas `base-*.png` y `dominio-v19.gif`). Caja v19.
+- Pendiente: el sonido de la expansión (lo da el dueño), decidir si sube `maxFuerte`, y probar el rendimiento en celular con tantos cortes.

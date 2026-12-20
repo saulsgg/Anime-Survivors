@@ -15,7 +15,8 @@ const FORMA = {
   dedos: { porBaja: 0.05, tope: 5 },
   flecha: { carga: 2.2, vel: 340, rango: 210, minimo: 90, ancho: 6, radio: 72, danoCentro: 70, danoBorde: 40, fuerza: 200, tEmp: 0.25, usos: 2,
     fuegos: 14, fuegoVida: 2.5, fuegoCada: 0.4, fuegoDano: 6 },
-  santuario: { rx: 190, ry: 170, dura: 12, tick: 0.15, danoTick: 1.8, maxFuerte: 0.35, cortesPorSeg: 48, tajosPorSeg: 20, tajoGrandeCada: 0.6 },
+  santuario: { rx: 220, ry: 440, dura: 12, tick: 0.15, danoTick: 1.8, maxFuerte: 0.35, cortesPorSeg: 96, tajosPorSeg: 40, tajoGrandeCada: 0.3,
+    cruzadoCada: 0.35, chd: 187, rompe: 0.45 },
   // Cinemática de apertura (segundos del reloj ta): todo el mundo congelado.
   cine: { blanco: 0.08, tramado: [0.08, 0.5], cinta: [0.5, 2.0], cierre: [2.0, 2.6], blanco2: [2.6, 2.66], suelo: [2.66, 3.2], templo: [2.8, 3.4], fin: 3.4, cintaAlto: 150, cintaInc: 0.22 },
 };
@@ -50,15 +51,15 @@ registraArte('flecha', 2, 8);
 registraArte('flecha-columna', 8);
 registraArte('fuego-suelo', 3);
 registraArte('santuario-templo', 8);
-registraArte('santuario-suelo', 2);
-registraArte('santuario-borde', 2);
-registraArte('santuario-cierre', 6);
-registraArte('santuario-retrato', 1);
+registraArte('santuario-charco', 4);                      // mosaico 128x128 que se repite
+registraArte('santuario-huesos', 8);                      // 8 montones de 56x40 (pie en x, y)
+registraArte('santuario-cicatriz', 4, 8);                 // 8 renglones como el tajo, 4 cuadros de 96x96
+registraArte('santuario-cierre', 6);                      // 6 cuadros de 408x984
+const CIERRE_CX = 224, CIERRE_CY = 633;                   // centro del dominio dentro del cuadro del cierre
 registraArte('santuario-letrero', 1);
 registraArte('forma-nombre', 1);
 registraArte('santuario-tajo', 4, 8);
 registraArte('santuario-tajo-grande', 4, 4);
-registraArte('santuario-rompe', 6);
 for (const id of ['desmantelar', 'partir', 'flecha', 'red', 'dedos']) registraArte('boton-' + id, 2);
 registraArte('boton-forma', 2);
 registraArte('boton-santuario', 2);
@@ -406,13 +407,37 @@ function actualizaFuego(dt) {
 
 // ---------- Santuario Malévolo incompleto ----------
 const dentroDomo = (S, x, y) => ((x - S.x) / FORMA.santuario.rx) ** 2 + ((y - S.y) / FORMA.santuario.ry) ** 2;
+// Vista desde adentro (el héroe está en el domo) o desde afuera (se ve la cúpula negra parada en la calle).
+const heroeDentro = (S) => S.fase === 'abre' || dentroDomo(S, J.heroe.x, J.heroe.y) <= 1;
+const vistaDentro = (S) => (S.fase === 'rompe' ? S.dentroRompe : heroeDentro(S));
+
+// Montones de cráneos: la mitad cerca del templo, el resto repartidos; nunca sobre el templo/héroe y separados entre sí.
+function generaHuesos(S) {
+  const C = FORMA.santuario, lista = [];
+  for (let i = 0; i < 34; i++) {
+    for (let intento = 0; intento < 40; intento++) {
+      let x, y;
+      if (i < 17) { const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * 110; x = S.x + Math.cos(a) * d; y = S.y + Math.sin(a) * d; }
+      else { const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.9; x = S.x + Math.cos(a) * r * C.rx; y = S.y + Math.sin(a) * r * C.ry; }
+      x = Math.round(x); y = Math.round(y);
+      if (dentroDomo(S, x, y) > 0.81) continue;
+      if (Math.abs(x - S.x) < 60 && y > S.y - 95 && y < S.y + 16) continue;
+      if (lista.some((o) => Math.hypot(o.x - x, o.y - y) < 34)) continue;
+      lista.push({ x, y, v: azar(8) });
+      break;
+    }
+  }
+  return lista.sort((a, b) => a.y - b.y);
+}
 
 function abreSantuario() {
   const F = J.forma, h = J.heroe, C0 = FORMA.santuario;
   if (!F || F.fase !== 'forma' || F.santUsado || F.sant) return false;
   F.santUsado = true;
   F.sant = { x: Math.round(h.x), y: Math.round(h.y - 6), fase: 'abre', ta: 0, fx: [], fxT: 0, polvoT: 0, sono: false,
-    t: 0, tick: 0, cortes: 0, tajos: 0, grande: C0.tajoGrandeCada };
+    t: 0, tick: 0, cortes: 0, tajos: 0, grande: C0.tajoGrandeCada, cruz: C0.cruzadoCada,
+    cortesFx: [], cruzados: [], cicatrices: [], huesos: [], tr: 0, dentroRompe: true };
+  F.sant.huesos = generaHuesos(F.sant);
   F.carga = null;
   return true;
 }
@@ -466,21 +491,54 @@ function pasoCineSantuario(dt) {
   if (ta >= K.fin) {                                       // termina: el mundo se descongela y empieza a contar el Santuario
     S.fase = 'normal'; S.fx = []; S.t = 0;
     for (const e of J.enemigos) { e.atrapado = false; e.sdano = 0; }
-    efecto('santuario-tajo-grande', azar(4), 4, [0.03, 0.06, 0.06, 0.09], S.x, S.y - 10);
+    cortePropio(S, 'santuario-tajo-grande', azar(4), 4, [0.03, 0.06, 0.06, 0.09], S.x, S.y - 10);
     J.sacude = 0.35;
     try { if (navigator.vibrate) navigator.vibrate([30, 20, 60]); } catch (_) { /* sin vibración */ }
   }
 }
 
+// Cortes del Santuario: lista propia (se pintan recortados dentro del domo).
+const cortePropio = (S, hoja, renglon, cuadros, dur, x, y) => {
+  S.cortesFx.push({ hoja, renglon, cuadros, t: 0, dur, total: Array.isArray(dur) ? dur.reduce((a, b) => a + b, 0) : dur * cuadros, x, y });
+};
+let ULT_CX = null, ULT_CY = null;                        // último cuadro de cámara que se pintó (qué se ve en pantalla)
+// Punto al azar que se ve en pantalla y cae dentro de la elipse (radio normalizado <= rmax); null si no lo halla en 6 intentos.
+function puntoVisible(S, rmax) {
+  const cx = ULT_CX === null ? S.x - VW / 2 : ULT_CX, cy = ULT_CY === null ? S.y - VH / 2 : ULT_CY;
+  for (let i = 0; i < 6; i++) {
+    const x = cx + Math.random() * VW, y = cy + Math.random() * VH;
+    if (dentroDomo(S, x, y) <= rmax * rmax) return [x, y];
+  }
+  return null;
+}
+function avanzaCortes(S, dt) {
+  for (const f of S.cortesFx) f.t += dt;
+  S.cortesFx = S.cortesFx.filter((f) => f.t < f.total);
+  for (const c of S.cruzados) c.t += dt;
+  S.cruzados = S.cruzados.filter((c) => c.t < 0.28);
+  for (const c of S.cicatrices) c.t += dt;
+  S.cicatrices = S.cicatrices.filter((c) => c.t < 1.4);
+}
+
 function actualizaSantuario(dt) {
   const F = J.forma, S = F.sant, C = FORMA.santuario;
   if (!S || S.fase === 'abre') return;
+  avanzaCortes(S, dt);
+  if (S.fase === 'rompe') {                              // se deshace con tramado: sin daño ni cortes nuevos
+    S.tr += dt;
+    if (S.tr >= C.rompe) F.sant = null;
+    return;
+  }
   S.t += dt;
   if (S.t >= C.dura) {                                   // se rompe
-    efecto('santuario-rompe', 0, 6, 0.07, S.x, S.y);
+    S.fase = 'rompe'; S.tr = 0;
+    S.dentroRompe = heroeDentro(S);
+    for (let i = 0; i < 3; i++) {
+      const p = puntoVisible(S, 0.92);
+      if (p) cortePropio(S, 'santuario-tajo-grande', azar(4), 4, [0.03, 0.06, 0.06, 0.09], p[0], p[1]);
+    }
     J.sacude = 0.3;
     for (const e of J.enemigos) e.atrapado = false;
-    F.sant = null;
     try { if (navigator.vibrate) navigator.vibrate(60); } catch (_) { /* sin vibración */ }
     return;
   }
@@ -505,45 +563,85 @@ function actualizaSantuario(dt) {
       lastima(e, d);
     }
   }
-  // cortes que aparecen sin parar en puntos al azar del domo (solo se ven)
+  // cortes pequeños que aparecen sin parar en lo que se ve del domo (solo se ven)
   S.cortes += C.cortesPorSeg * dt;
   while (S.cortes >= 1) {
     S.cortes -= 1;
-    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.9;
-    efecto('desmantelar', azar(4), 4, 0.04, S.x + Math.cos(a) * r * C.rx, S.y + Math.sin(a) * r * C.ry - 6);
+    const p = puntoVisible(S, 0.92);
+    if (p) cortePropio(S, 'desmantelar', azar(4), 4, 0.04, p[0], p[1] - 6);
   }
-  // tajos grandes visibles
+  // tajos (dejan cicatriz que se borra sola)
   S.tajos += C.tajosPorSeg * dt;
   while (S.tajos >= 1) {
     S.tajos -= 1;
-    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.85;
-    efecto('santuario-tajo', azar(8), 4, [0.03, 0.05, 0.05, 0.07], S.x + Math.cos(a) * r * C.rx, S.y + Math.sin(a) * r * C.ry - 6);
+    const p = puntoVisible(S, 0.92);
+    if (!p) continue;
+    const r = azar(8), y = p[1] - 6;
+    cortePropio(S, 'santuario-tajo', r, 4, [0.03, 0.05, 0.05, 0.07], p[0], y);
+    S.cicatrices.push({ x: p[0], y, renglon: r, t: -0.2 });
+    if (S.cicatrices.length > 60) S.cicatrices.shift();
   }
   // tajo gigante
   S.grande -= dt;
   if (S.grande <= 0) {
     S.grande += C.tajoGrandeCada;
-    efecto('santuario-tajo-grande', azar(4), 4, [0.03, 0.06, 0.06, 0.09], S.x + (Math.random() - 0.5) * C.rx * 0.6, S.y - 10 + (Math.random() - 0.5) * C.ry * 0.6);
+    const p = puntoVisible(S, 0.92);
+    if (p) cortePropio(S, 'santuario-tajo-grande', azar(4), 4, [0.03, 0.06, 0.06, 0.09], p[0], p[1]);
     J.sacude = Math.max(J.sacude || 0, 0.08);
+  }
+  // corte cruzado: línea de borde a borde de la elipse, dibujada con código
+  S.cruz -= dt;
+  while (S.cruz <= 0) {
+    S.cruz += C.cruzadoCada;
+    const a = Math.random() * Math.PI * 2, b = a + Math.PI + (Math.random() * 1.2 - 0.6);
+    S.cruzados.push({ x0: S.x + Math.cos(a) * C.rx * 0.9, y0: S.y + Math.sin(a) * C.ry * 0.9,
+      x1: S.x + Math.cos(b) * C.rx * 0.9, y1: S.y + Math.sin(b) * C.ry * 0.9, t: 0 });
+    if ((J.sacude || 0) < 0.06) J.sacude = 0.06;
   }
 }
 
 // ---------- pintar ----------
-function pintaSantuarioSuelo() {
+let PATRONES_CHARCO = null;
+function patronesCharco() {
+  if (!PATRONES_CHARCO) {
+    const ch = ARTE['santuario-charco'];
+    if (!ch || !ch.cuad) return null;
+    PATRONES_CHARCO = ch.cuad.map((c) => ctx.createPattern(c.der, 'repeat'));
+  }
+  return PATRONES_CHARCO;
+}
+function pintaSantuarioSuelo(cx, cy) {
   const S = J.forma && J.forma.sant;
-  if (!S) return;
-  const su = ARTE['santuario-suelo'], te = ARTE['santuario-templo'], C = FORMA.santuario, K = FORMA.cine;
+  if (!S || S.fase === 'rompe') return;
+  const te = ARTE['santuario-templo'], C = FORMA.santuario, K = FORMA.cine;
   const abre = S.fase === 'abre', ck = abre ? S.ta : S.t;
   if (abre && S.ta < K.blanco2[1]) return;                // visto desde afuera: todavía no hay suelo
+  if (!heroeDentro(S)) return;                            // desde afuera no se ve nada del interior
+  cx = cx || 0; cy = cy || 0;
   const tx = S.x - (te.w >> 1), ty = S.y - 8 - te.h, k = 6 + Math.floor(ck / 0.2) % 2;
   ctx.save();
+  ctx.beginPath();
   if (abre) {                                             // el suelo se revela con una elipse que crece desde el héroe
     const e = easeOut((S.ta - K.suelo[0]) / (K.suelo[1] - K.suelo[0]));
-    ctx.beginPath();
     ctx.ellipse(S.x, S.y, Math.max(0.01, C.rx * e), Math.max(0.01, C.ry * e), 0, 0, Math.PI * 2);
-    ctx.clip();
+  } else ctx.ellipse(S.x, S.y, C.rx, C.ry, 0, 0, Math.PI * 2);
+  ctx.clip();
+  const pat = patronesCharco();
+  if (pat) { ctx.fillStyle = pat[Math.floor(ck / 0.3) % 4]; ctx.fillRect(cx, cy, VW, VH); }
+  const ci = ARTE['santuario-cicatriz'];
+  if (ci && S.cicatrices) {
+    for (const c of S.cicatrices) {
+      if (c.t < 0) continue;
+      ctx.drawImage(ci.cuad[c.renglon * ci.n + Math.min(3, Math.floor(c.t / 0.35))].der, Math.round(c.x) - (ci.w >> 1), Math.round(c.y) - (ci.h >> 1));
+    }
   }
-  ctx.drawImage(su.cuad[Math.floor(ck / 0.25) % 2].der, S.x - (su.w >> 1), S.y - (su.h >> 1));
+  const hu = ARTE['santuario-huesos'];
+  if (hu && S.huesos) {
+    for (const o of S.huesos) {
+      if (o.x + 28 < cx || o.x - 28 > cx + VW || o.y + 10 < cy || o.y - 30 > cy + VH) continue;
+      ctx.drawImage(hu.cuad[o.v].der, o.x - 28, o.y - 30);
+    }
+  }
   ctx.restore();
   if (abre && S.ta < K.templo[0]) return;
   ctx.save();                                             // el templo sube desde el suelo (recortado en su línea de suelo)
@@ -565,7 +663,7 @@ function pintaFuego() {
     ctx.drawImage(sp.cuad[Math.floor(p.t / 0.1 + p.ph) % 3].der, Math.round(p.x) - 6, Math.round(p.y) - 10);
   }
 }
-CAPAS.suelo.push(() => { if (!J || !J.forma) return; pintaSantuarioSuelo(); pintaFuego(); });
+CAPAS.suelo.push((cx, cy) => { if (!J || !J.forma) return; pintaSantuarioSuelo(cx, cy); pintaFuego(); });
 
 CAPAS.heroeAtras.push((hx, hy) => {
   if (!enForma()) return;
@@ -611,21 +709,81 @@ function pintaHeroeCine() {                                  // el héroe encima
   ctx.drawImage(h.mira > 0 ? cu.der : cu.izq, hx - (sp.w >> 1), hy - sp.h + 1);
   if (ARTE['forma-aura-frente']) ctx.drawImage(ARTE['forma-aura-frente'].cuad[Math.floor(J.t / 0.1) % 4].der, hx - 16, hy - 38);
 }
+// Corte cruzado: línea de 1 px recorrida pixel a pixel (los colores y el tramado de desvanecer son por código).
+function pintaCruzado(c) {
+  const dx = c.x1 - c.x0, dy = c.y1 - c.y0, len = Math.hypot(dx, dy) || 1, n = Math.ceil(len);
+  const nx = -dy / len, ny = dx / len, t = c.t;
+  const px = (x, y, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); };
+  const hasta = t < 0.04 ? Math.floor(n * t / 0.04) : n;
+  for (let i = 0; i <= hasta; i++) {
+    const x = c.x0 + dx * i / n, y = c.y0 + dy * i / n;
+    const xr = Math.round(x), yr = Math.round(y);
+    const lado = (m, col) => { px(Math.round(x + nx * m), Math.round(y + ny * m), col); px(Math.round(x - nx * m), Math.round(y - ny * m), col); };
+    if (t < 0.04) px(xr, yr, '#f04848');
+    else if (t < 0.12) { lado(2, '#a01d2b'); lado(1, '#f04848'); px(xr, yr, '#fcfbf9'); }
+    else if (t < 0.2) { lado(1, '#a01d2b'); px(xr, yr, '#d62b33'); }
+    else if (i & 1) px(xr, yr, '#a01d2b');
+  }
+}
+// Cuadro 5 del cierre (domo negro completo) con tramado que se lo va comiendo, en un lienzo aparte.
+let LIENZO_DOMO = null;
+function pintaDomoRompe(S) {
+  const ci = ARTE['santuario-cierre'];
+  if (!LIENZO_DOMO) { LIENZO_DOMO = document.createElement('canvas'); LIENZO_DOMO.width = ci.w; LIENZO_DOMO.height = ci.h; }
+  const g = LIENZO_DOMO.getContext('2d');
+  g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, ci.w, ci.h);
+  g.drawImage(ci.cuad[5].der, 0, 0);
+  g.globalCompositeOperation = 'destination-out';
+  g.fillStyle = tramado(S.tr < 0.15 ? 25 : S.tr < 0.3 ? 50 : 75);
+  g.fillRect(0, 0, ci.w, ci.h);
+  g.globalCompositeOperation = 'source-over';
+  ctx.drawImage(LIENZO_DOMO, S.x - CIERRE_CX, S.y - CIERRE_CY);
+}
 CAPAS.encima.push((cx, cy) => {
   const F = J.forma;
   if (!F) return;
+  ULT_CX = cx; ULT_CY = cy;
   const S = F.sant, K = FORMA.cine, C = FORMA.santuario;
-  if (S && (S.fase !== 'abre' || S.ta >= K.blanco2[1])) {    // adentro: todo lo de afuera, negro sólido (debajo de los botones)
-    ctx.fillStyle = '#13111b';
+  const visible = S && (S.fase !== 'abre' || S.ta >= K.blanco2[1]);
+  const dentro = S && vistaDentro(S);
+  if (visible && dentro) {                                   // adentro: todo lo de afuera, negro sólido (debajo de los botones)
+    const rompe = S.fase === 'rompe';
+    ctx.fillStyle = rompe ? tramado(S.tr < 0.15 ? 75 : S.tr < 0.3 ? 50 : 25) : '#13111b';
     ctx.beginPath();
     ctx.rect(cx, cy, VW, VH);
     ctx.ellipse(S.x, S.y, C.rx, C.ry, 0, 0, Math.PI * 2);
     ctx.fill('evenodd');
+    if (!rompe) {                                            // orilla con tramado
+      for (const [d0, d1, dens] of [[0, 5, 50], [5, 10, 25]]) {
+        ctx.fillStyle = tramado(dens);
+        ctx.beginPath();
+        ctx.ellipse(S.x, S.y, C.rx - d0, C.ry - d0, 0, 0, Math.PI * 2);
+        ctx.ellipse(S.x, S.y, C.rx - d1, C.ry - d1, 0, 0, Math.PI * 2);
+        ctx.fill('evenodd');
+      }
+    }
   }
   for (const f of F.flechas) {
     ctx.drawImage(ARTE.flecha.cuad[renglonDireccion(f.dx, f.dy) * 2 + (Math.floor(f.t / 0.05) & 1)].der, Math.round(f.x) - 16, Math.round(f.y) - 16);
   }
   if (!S) return;
+  if (visible && dentro && S.fase !== 'abre') {              // cortes y cruzados, recortados dentro del domo
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(S.x, S.y, C.rx - 8, C.ry - 8, 0, 0, Math.PI * 2);
+    ctx.clip();
+    for (const f of S.cortesFx) {
+      const sp = ARTE[f.hoja];
+      ctx.drawImage(sp.cuad[f.renglon * sp.n + cuadroEfecto(f)].der, Math.round(f.x) - (sp.w >> 1), Math.round(f.y) - (sp.h >> 1));
+    }
+    for (const c of S.cruzados) pintaCruzado(c);
+    ctx.restore();
+  }
+  if (visible && !dentro) {                                  // desde afuera: la cúpula negra parada en la calle
+    if (S.fase === 'rompe') pintaDomoRompe(S);
+    else ctx.drawImage(ARTE['santuario-cierre'].cuad[5].der, S.x - CIERRE_CX, S.y - CIERRE_CY);
+  }
   if (S.fase === 'abre') {
     const dens = densidadCine(S.ta);
     if (dens) {
@@ -638,16 +796,12 @@ CAPAS.encima.push((cx, cy) => {
     }
     if (S.ta >= K.cierre[0] && S.ta < K.cierre[1]) {         // el domo se cierra visto desde afuera
       const ci = ARTE['santuario-cierre'];
-      ctx.drawImage(ci.cuad[Math.min(5, Math.floor((S.ta - K.cierre[0]) / 0.1))].der, S.x - (ci.w >> 1), S.y - 229);
+      ctx.drawImage(ci.cuad[Math.min(5, Math.floor((S.ta - K.cierre[0]) / 0.1))].der, S.x - CIERRE_CX, S.y - CIERRE_CY);
     }
     for (const f of S.fx) {
       const sp = ARTE[f.hoja];
       ctx.drawImage(sp.cuad[f.renglon * sp.n + cuadroEfecto(f)].der, Math.round(f.x) - (sp.w >> 1), Math.round(f.y) - (sp.h >> 1));
     }
-  }
-  if (S.fase !== 'abre' || S.ta >= K.blanco2[1]) {           // borde del domo, centrado en el centro del dominio
-    const bo = ARTE['santuario-borde'];
-    ctx.drawImage(bo.cuad[Math.floor((S.fase === 'abre' ? S.ta : S.t) / 0.15) % 2].der, S.x - (bo.w >> 1), S.y - (bo.h >> 1));
   }
 });
 
@@ -685,7 +839,7 @@ function pintaCintaCine(S) {
       if (x >= x0 && x + 2 <= x1) ctx.fillRect(x, arriba(x) + ly, 2, 2);
     }
   }
-  const re = ARTE['santuario-retrato'], le = ARTE['santuario-letrero'];
+  const le = ARTE['santuario-letrero'];
   const pon = (sp, u) => {                                    // la imagen va derecha, centrada sobre la línea media de la cinta
     const cx = 2 * Math.round((dx + u) / 2);
     ctx.save();

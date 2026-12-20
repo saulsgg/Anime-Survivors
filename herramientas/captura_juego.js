@@ -504,7 +504,10 @@ function servidor() {
     if (!(await avanza('J.forma.sant && J.forma.sant.fase === "normal" && J.forma.sant.t > 1', 4))) console.log('no se logró 6-santuario');
     else await saca('6-santuario');
     if (await avanza('J.forma.sant && J.forma.sant.t > 8', 10)) await saca('7-santuario-cortes');
-    if (!(await avanza('J.efectos.some((f) => f.hoja === "santuario-rompe" && f.t > 0.1)', 10))) console.log('no se logró 8-rompe');
+    // Desde afuera: el héroe sale del domo por abajo y se ve la cúpula negra en la calle.
+    const tAfuera = await pagina.evaluate(() => { const w = window.__juego, S = w.J.forma.sant; w.J.heroe.x = S.x; w.J.heroe.y = S.y + FORMA.santuario.ry + 50; return S.t; });
+    if (await avanza('J.forma.sant && J.forma.sant.fase === "normal" && J.forma.sant.t > ' + (tAfuera + 0.4), 2)) await saca('9-afuera'); else console.log('no se logró 9-afuera');
+    if (!(await avanza('J.forma.sant && J.forma.sant.fase === "rompe" && J.forma.sant.tr > 0.2', 12))) console.log('no se logró 8-rompe');
     else await saca('8-rompe');
     await avanza('J.forma.fase === "tropiezo"', 20);
     await avanza('J.forma.fase === "no"', 2);
