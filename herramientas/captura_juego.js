@@ -2,7 +2,7 @@
 // Uso: node herramientas/captura_juego.js [prefijo]     (por defecto: e1-juego)
 // Modos: TIRA=1 (tira del caminar), VIDEO=1 (cuadros para video; pulsa esquivar cada ~4 s),
 //        GOLPES=1 (4 capturas del combo y del esquivar, más un recorte ampliado ×6 de cada una),
-//        HABILIDAD=1 (7 capturas del Puño divergente + modo manual, con recortes ampliados; con VIDEO=1 da la habilidad al empezar).
+//        HABILIDAD=1 (7 capturas del Puño divergente + modo manual, con recortes ampliados; con VIDEO=1 da la habilidad al empezar). SELLOS=onda,doble (con HABILIDAD=1) pone sellos antes de capturar.
 const { chromium, devices } = require('playwright');
 const http = require('http');
 const fs = require('fs');
@@ -146,6 +146,7 @@ function servidor() {
   if (process.env.HABILIDAD === '1' && process.env.VIDEO !== '1') {
     fs.mkdirSync(DEMOS, { recursive: true });
     await pagina.evaluate(() => window.__juego.daHabilidad('divergente'));
+    for (const id of (process.env.SELLOS || '').split(',').filter(Boolean)) await pagina.evaluate((x) => window.__juego.daSello(x), id);   // SELLOS=onda,doble
     const congela = () => pagina.evaluate(() => { const J = window.__juego.J; J.pausa = 1e6; J.sacude = 0; });
     const descongela = () => pagina.evaluate(() => { window.__juego.J.pausa = 0; });
     const avanza = (cond, maxSeg) => pagina.evaluate(([c, max]) => {
@@ -195,8 +196,11 @@ function servidor() {
     else await saca('2-golpe', PECHO_H);
     if (!(await avanza('J.ecos.some((c) => !c.e.muerto && c.t < 0.28 && c.t > 0.2)', 5))) console.log('no se logró 3-espera');
     else await saca('3-espera', '[(J.heroe.x + J.ecos[0].x) / 2, (J.heroe.y - 14 + J.ecos[0].y) / 2]');
-    if (!(await avanza('J.efectos.some((f) => f.hoja === "divergente-eco" && f.t >= 0.06 && f.t < 0.18)', 5))) console.log('no se logró 4-eco');
-    else await saca('4-eco', '(() => { const f = J.efectos.find((f) => f.hoja === "divergente-eco"); return [(J.heroe.x + f.x) / 2, (J.heroe.y - 14 + f.y) / 2]; })()');
+    if (!(await avanza('J.efectos.some((f) => f.hoja.startsWith("divergente-eco") && f.t >= 0.06 && f.t < 0.18)', 5))) console.log('no se logró 4-eco');
+    else await saca('4-eco', '(() => { const f = J.efectos.find((f) => f.hoja.startsWith("divergente-eco")); return [(J.heroe.x + f.x) / 2, (J.heroe.y - 14 + f.y) / 2]; })()');
+    if (await avanza('J.efectos.some((f) => f.hoja === "divergente-onda" && f.t >= 0.12)', 1)) {   // sello Onda: la onda ya abierta
+      await saca('4b-onda', '(() => { const f = J.efectos.find((f) => f.hoja === "divergente-onda"); return [f.x, f.y]; })()');
+    }
     if (!(await avanza('J.enemigos.some((e) => e.marca > 3 && e.marca < 4.8 && e.golpe <= 0 && !e.muerto)', 5))) console.log('no se logró 5-marca');
     else await saca('5-marca', '(() => { const e = J.enemigos.find((e) => e.marca > 3 && e.marca < 4.8 && e.golpe <= 0 && !e.muerto); return [(J.heroe.x + e.x) / 2, (J.heroe.y - 14 + e.y - e.sp.h * 0.45) / 2]; })()');
     // 6. modo manual: botones en arco
@@ -220,7 +224,8 @@ function servidor() {
     const salida = process.env.SALIDA || require('path').join(require('os').tmpdir(), 'horda-video');
     fs.mkdirSync(salida, { recursive: true });
     for (const f of fs.readdirSync(salida)) if (/^\d+\.png$|^tiempos\.json$/.test(f)) fs.unlinkSync(path.join(salida, f));
-    if (process.env.HABILIDAD === '1') await pagina.evaluate(() => window.__juego.daHabilidad('divergente'));   // modo auto: la usa sola
+    if (process.env.HABILIDAD === '1') await pagina.evaluate(() => window.__juego.daHabilidad('divergente'));
+    for (const id of (process.env.SELLOS || '').split(',').filter(Boolean)) await pagina.evaluate((x) => window.__juego.daSello(x), id);   // SELLOS=onda,doble   // modo auto: la usa sola
     const espera = Number(process.env.ESPERA || 14), graba = Number(process.env.SEGUNDOS || 16);
     const revisaNivel = async () => {
       if ((await estado()).estado === 'nivel') { await toca('touchEnd'); await pagina.tap('#panel button'); return true; }

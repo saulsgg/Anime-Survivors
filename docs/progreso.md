@@ -421,10 +421,22 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 - Avisado al dueño: cuando toque dibujar un personaje o una forma nueva, será con diseño propio (nombre, figura y
   colores originales); los efectos, reglas y botones siguen como hasta ahora.
 
+### Paso 3b — Los 3 sellos del Puño divergente (hechos y mostrados, falta su «sí»)
+- **Hecho con Opus:** dibujos y reglas; programó el ejecutor, probó el verificador; 1 ronda de revisión de dibujos
+  (la onda parecía aro y el impacto grande parecía estrella: se corrigieron).
+- **Cómo se consiguen:** con Puño divergente ya puesto, al subir de nivel la tercera carta es un sello al azar
+  (etiqueta SELLO · PUÑO DIVERGENTE). 2 espacios por habilidad, nunca repetidos. Rombitos bajo el botón: lleno = sello puesto.
+- **Onda:** el segundo impacto suelta una onda por el suelo (radio 8→40 en 0.3 s), daño 12, empuja y marca.
+- **Impacto retardado:** el segundo impacto llega a 0.70 s (antes 0.45), daño 60, más grande, sacude más.
+- **Doble eco:** tercer impacto 0.30 s después con 70 % del daño (también suelta onda si se tiene Onda).
+- Constantes en `SELLOS` (`juego/juego.js`). Dibujos nuevos: `divergente-onda.png`, `divergente-eco-grande.png`, `sello.png`.
+- Capturas: `assets/demos/e5-sello-*` (`HABILIDAD=1 SELLOS=onda,doble node herramientas/captura_juego.js nombre`).
+- Duda propia: los rombitos de sello son muy chiquitos; agrandarlos si el dueño no los ve.
+
 ### Siguiente (orden aprobado)
 1. Movimiento natural y animación de caminar (héroe y monstruos). ← HECHO (filo azul, caminar tranquilo, caminar de lado).
 2. Básico de 3 golpes y esquivar. ← HECHO y aprobado (esquivar se queda, botón a la derecha).
-3. Las 5 habilidades libres de Itadori, una por una. ← EN CURSO: Puño divergente aprobado; SIGUEN sus 3 sellos y luego las otras 4 (con Opus, esfuerzo alto para los dibujos nuevos) (con Fable, esfuerzo alto: dibujo y diseño desde cero; botones en arco a la derecha).
+3. Las 5 habilidades libres de Itadori, una por una. ← EN CURSO: Puño divergente aprobado; sus 3 sellos hechos (falta «sí»); SIGUEN y luego las otras 4 (con Opus, esfuerzo alto para los dibujos nuevos) (con Fable, esfuerzo alto: dibujo y diseño desde cero; botones en arco a la derecha).
 4. Forma Sukuna.
 5. Equipamiento y objetos.
 - Para el menú (cuando se haga): apagar vibración.

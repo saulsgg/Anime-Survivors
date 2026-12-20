@@ -15,6 +15,15 @@
   const DIV = { espera: 4.0, prepara: 0.16, pose: 0.18, alcance: 34, busca: 60, largo: 34, medio: 10,
     avance: 10, tAvance: 0.08, dano: 20, fuerza: 90, tEmp: 0.10,
     ecoT: 0.45, ecoDano: 30, ecoRadio: 16, ecoFuerza: 60, ecoEmp: 0.08, marca: 5.0 };
+  // Sellos del Puño divergente: cada habilidad tiene 2 espacios (máximo 2 de los 3).
+  const SELLOS = {
+    onda: { nombre: 'Onda', texto: 'El segundo impacto suelta una onda por el suelo que empuja.',
+      dano: 12, fuerza: 120, tEmp: 0.10, rMin: 8, rMax: 40, t: 0.30 },
+    retardado: { nombre: 'Impacto retardado', texto: 'El segundo impacto tarda más, pero pega el doble y más grande.',
+      ecoT: 0.70, dano: 60, radio: 24, fuerza: 90, sacude: 0.16, vibra: 25 },
+    doble: { nombre: 'Doble eco', texto: 'Llega un tercer impacto justo después del segundo.', retraso: 0.30, parte: 0.7 },
+  };
+  const ESPACIOS_SELLO = 2;
   const HABILIDADES = {
     divergente: { nombre: 'Puño divergente', texto: 'Golpe fuerte y un segundo impacto que llega tarde. Deja marca.', espera: DIV.espera },
   };
@@ -88,13 +97,13 @@
   // Cuántos cuadros tiene cada dibujo (tira horizontal). Los que no están aquí tienen 1.
   const CUADROS = { heroe: 10, 'enemigo-masa': 2, 'enemigo-mosca': 1, 'enemigo-flaco': 1, 'enemigo-bestia': 1,
     'heroe-golpes': 10, 'heroe-esquivar': 3, 'golpe-arco': 3, 'golpe-impacto': 3, 'remate-arco': 4, 'remate-impacto': 4,
-    'puno-aura': 3, 'boton-esquivar': 2, 'divergente-puno': 3, 'divergente-espera': 3, 'divergente-eco': 5, marca: 2,
+    'puno-aura': 3, 'boton-esquivar': 2, 'divergente-puno': 3, 'divergente-espera': 3, 'divergente-eco': 5, 'divergente-onda': 5, 'divergente-eco-grande': 6, sello: 2, marca: 2,
     'boton-divergente': 2, 'boton-vacio': 1, 'boton-ulti': 1, 'boton-modo': 2 };
   // Hojas con varios renglones (cuadros por renglón = CUADROS; aquí cuántos renglones).
   const RENGLONES = { 'heroe-golpes': 4, 'golpe-arco': 8, 'remate-arco': 8, 'divergente-puno': 8 };
   // Los efectos y el botón se dibujan tal cual: sin espejo ni versión blanca.
   const SIN_ESPEJO = new Set(['golpe-arco', 'golpe-impacto', 'remate-arco', 'remate-impacto', 'puno-aura', 'boton-esquivar',
-    'divergente-puno', 'divergente-espera', 'divergente-eco', 'marca', 'boton-divergente', 'boton-vacio', 'boton-ulti', 'boton-modo']);
+    'divergente-puno', 'divergente-espera', 'divergente-eco', 'divergente-onda', 'divergente-eco-grande', 'sello', 'marca', 'boton-divergente', 'boton-vacio', 'boton-ulti', 'boton-modo']);
 
   // Cada cuadro en 4 versiones: derecha, izquierda (espejo) y las dos en blanco (destello al recibir golpe).
   // `filas` > 1: hoja con renglones; el cuadro (renglón r, columna k) queda en cuad[r * n + k].
@@ -156,7 +165,7 @@
       arma: { dano: 10, ritmo: 1, alcance: 1, remate: 2, empuje: 1, fase: 0, reloj: 0.4, pose: -1, tPose: 0, durPose: 0.12,
         prepara: 0, dx: 1, dy: 0, sinBlanco: 0 },
       efectos: [], pausa: 0,
-      habs: [], hab: null, ecos: [], modo: MODO,
+      habs: [], hab: null, ecos: [], ecosNuevos: [], ondas: [], modo: MODO,
       iman: 30, enemigos: [], gemas: [], chispas: [], polvo: [], aparece: 0.5, sacude: 0, cdx: 0, cdy: 0,
     };
   }
@@ -437,7 +446,15 @@
   // ---------- habilidades ----------
   function daHabilidad(id) {
     if (!J || !HABILIDADES[id] || J.habs.some((x) => x.id === id) || J.habs.length >= 4) return false;
-    J.habs.push({ id, espera: 0 });
+    J.habs.push({ id, espera: 0, sellos: [] });
+    return true;
+  }
+
+  // Pone un sello en la habilidad (si hay espacio y no lo tiene).
+  function daSello(id, i) {
+    const hb = J && J.habs[i === undefined ? J.habs.findIndex((x) => x.id === 'divergente') : i];
+    if (!hb || !SELLOS[id] || hb.sellos.includes(id) || hb.sellos.length >= ESPACIOS_SELLO) return false;
+    hb.sellos.push(id);
     return true;
   }
 
@@ -467,7 +484,11 @@
       if (p < -4 || p > DIV.largo + e.radio || lado > DIV.medio + e.radio) continue;
       golpea(e, dx, dy, DIV.dano, DIV.fuerza, DIV.tEmp);
       efecto('golpe-impacto', 0, 3, 0.04, e.x, centroY(e));
-      J.ecos.push({ e, x: e.x, y: centroY(e), t: DIV.ecoT, dx, dy });
+      const sl = J.habs.find((x) => x.id === 'divergente').sellos, ret = sl.includes('retardado');
+      const dur = ret ? SELLOS.retardado.ecoT : DIV.ecoT;
+      J.ecos.push({ e, x: e.x, y: centroY(e), px: e.x, py: e.y, t: dur, dur, dx, dy, espera: true, rep: false,
+        dano: ret ? SELLOS.retardado.dano : DIV.ecoDano, radio: ret ? SELLOS.retardado.radio : DIV.ecoRadio,
+        fuerza: ret ? SELLOS.retardado.fuerza : DIV.ecoFuerza, grande: ret, onda: sl.includes('onda'), doble: sl.includes('doble') });
       dados++;
     }
     // La estela solo existe en 8 direcciones: se coloca siguiendo la dirección dibujada para que salga del puño.
@@ -506,26 +527,54 @@
       for (let i = 0; i < J.habs.length; i++) if (J.habs[i].espera <= 0) { activaHab(i); break; }
     }
     // ecos: segundo impacto retardado
-    let estalla = false;
+    let estalla = false, sacudeMax = 0.10, vibra = 15;
     for (const c of J.ecos) {
-      if (!c.e.muerto) { c.x = c.e.x; c.y = centroY(c.e); }
+      if (!c.e.muerto) { c.x = c.e.x; c.y = centroY(c.e); c.px = c.e.x; c.py = c.e.y; }
       c.t -= dt;
       if (c.t > 0) continue;
       estalla = true;
-      efecto('divergente-eco', 0, 5, 0.06, c.x, c.y);
+      if (c.grande) efecto('divergente-eco-grande', 0, 6, 0.06, c.x, c.y);
+      else efecto('divergente-eco', 0, 5, 0.06, c.x, c.y);
       for (const e2 of J.enemigos) {
         if (e2.muerto) continue;
         const vx = e2.x - c.x, vy = centroY(e2) - c.y, d = Math.hypot(vx, vy);
-        if (d > DIV.ecoRadio + e2.radio) continue;
-        golpea(e2, d > 0.001 ? vx / d : c.dx, d > 0.001 ? vy / d : c.dy, DIV.ecoDano, DIV.ecoFuerza, DIV.ecoEmp);
+        if (d > c.radio + e2.radio) continue;
+        golpea(e2, d > 0.001 ? vx / d : c.dx, d > 0.001 ? vy / d : c.dy, c.dano, c.fuerza, DIV.ecoEmp);
+        if (!e2.muerto) e2.marca = DIV.marca;
+      }
+      if (c.onda) {                                          // sale desde los pies
+        J.ondas.push({ x: c.px, y: c.py, t: 0, dados: new Set() });
+        efecto('divergente-onda', 0, 5, 0.06, c.px, c.py);
+      }
+      if (c.doble && !c.rep) {                               // tercer impacto: sin dibujo de espera y sin crear otro
+        J.ecosNuevos.push({ ...c, t: SELLOS.doble.retraso, dur: SELLOS.doble.retraso, espera: false, rep: true,
+          dano: Math.round(c.dano * SELLOS.doble.parte) });
+      }
+      if (c.grande) { sacudeMax = Math.max(sacudeMax, SELLOS.retardado.sacude); vibra = SELLOS.retardado.vibra; }
+    }
+    if (estalla) {
+      J.ecos = J.ecos.filter((c) => c.t > 0).concat(J.ecosNuevos);
+      J.ecosNuevos = [];
+      J.sacude = sacudeMax;
+      try { if (navigator.vibrate) navigator.vibrate(vibra); } catch (_) { /* sin vibración */ }
+    }
+    // ondas: óvalo aplastado que crece por el suelo; cada monstruo la recibe una sola vez
+    const S = SELLOS.onda;
+    for (const o of J.ondas) {
+      o.t += dt;
+      const r = S.rMin + (S.rMax - S.rMin) * Math.min(1, o.t / S.t);
+      o.r = r;
+      for (const e2 of J.enemigos) {
+        if (e2.muerto || o.dados.has(e2)) continue;
+        const vx = e2.x - o.x, vy = e2.y - o.y, d = Math.hypot(vx, vy * 2);
+        if (d > r + e2.radio) continue;
+        o.dados.add(e2);
+        const m = Math.hypot(vx, vy);
+        golpea(e2, m > 0.001 ? vx / m : 1, m > 0.001 ? vy / m : 0, S.dano, S.fuerza, S.tEmp);
         if (!e2.muerto) e2.marca = DIV.marca;
       }
     }
-    if (estalla) {
-      J.ecos = J.ecos.filter((c) => c.t > 0);
-      J.sacude = 0.10;
-      try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) { /* sin vibración */ }
-    }
+    J.ondas = J.ondas.filter((o) => o.t < S.t);
   }
 
   function paso(dt) {
@@ -718,6 +767,12 @@
     J.xpMeta = Math.round(J.xpMeta * 1.2 + 3);
     J.estado = 'nivel';
     let baraja = MEJORAS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    const hdiv = J.habs.find((x) => x.id === 'divergente');
+    const libres = hdiv && hdiv.sellos.length < ESPACIOS_SELLO ? Object.keys(SELLOS).filter((k) => !hdiv.sellos.includes(k)) : [];
+    if (libres.length) {                                     // un sello al azar reemplaza una mejora
+      const id = libres[Math.floor(Math.random() * libres.length)], sd = SELLOS[id];
+      baraja[2] = { nombre: sd.nombre, texto: sd.texto, etiqueta: 'SELLO · PUÑO DIVERGENTE', aplica: (j) => { daSello(id); } };
+    }
     if (!J.habs.some((x) => x.id === 'divergente') && J.habs.length < 4) {   // la primera carta es la habilidad nueva
       const hd = HABILIDADES.divergente;
       baraja = [{ nombre: hd.nombre, texto: hd.texto, etiqueta: 'HABILIDAD NUEVA', aplica: (j) => { daHabilidad('divergente'); } }, baraja[0], baraja[1]];
@@ -932,7 +987,8 @@
       ctx.drawImage(sp.cuad[f.renglon * sp.n + k].der, Math.round(f.x) - (sp.w >> 1), Math.round(f.y) - (sp.h >> 1));
     }
     for (const c of J.ecos) {                                   // chispas juntándose donde va a caer el eco
-      const sp = ARTE['divergente-espera'], k = Math.max(0, Math.min(2, Math.floor((1 - c.t / DIV.ecoT) * 3)));
+      if (!c.espera) continue;
+      const sp = ARTE['divergente-espera'], k = Math.max(0, Math.min(2, Math.floor((1 - c.t / c.dur) * 3)));
       ctx.drawImage(sp.cuad[k].der, Math.round(c.x) - (sp.w >> 1), Math.round(c.y) - (sp.h >> 1));
     }
     for (const c of J.chispas) {
@@ -963,7 +1019,13 @@
       ESPACIOS.forEach((p, i) => {
         const hb = J.habs[i], bx = VW - p[0] - 12, by = VH - p[1] - 12;
         if (!hb) { if (manual) ctx.drawImage(ARTE['boton-vacio'].cuad[0].der, bx, by); }
-        else pintaBoton(ARTE['boton-' + hb.id], bx, by, hb.espera > 0 ? Math.max(0, 1 - hb.espera / HABILIDADES[hb.id].espera) : 1);
+        else {
+          const sp = ARTE['boton-' + hb.id];
+          pintaBoton(sp, bx, by, hb.espera > 0 ? Math.max(0, 1 - hb.espera / HABILIDADES[hb.id].espera) : 1);
+          const ss = ARTE.sello, sw = ss.w, tot = ESPACIOS_SELLO * sw + (ESPACIOS_SELLO - 1) * 2;
+          const sx = bx + ((sp.w - tot) >> 1), sy = by + sp.h + 1;          // rombitos de sello bajo el botón
+          for (let k = 0; k < ESPACIOS_SELLO; k++) ctx.drawImage(ss.cuad[k < hb.sellos.length ? 1 : 0].der, sx + k * (sw + 2), sy);
+        }
       });
     }
     pintaMarcador();
@@ -981,7 +1043,7 @@
 
   const IMAGENES = ['heroe', 'enemigo-masa', 'enemigo-mosca', 'enemigo-flaco', 'enemigo-bestia', 'suelo',
     'heroe-golpes', 'heroe-esquivar', 'golpe-arco', 'golpe-impacto', 'remate-arco', 'remate-impacto', 'puno-aura', 'boton-esquivar',
-    'divergente-puno', 'divergente-espera', 'divergente-eco', 'marca', 'boton-divergente', 'boton-vacio', 'boton-ulti', 'boton-modo'];
+    'divergente-puno', 'divergente-espera', 'divergente-eco', 'divergente-onda', 'divergente-eco-grande', 'sello', 'marca', 'boton-divergente', 'boton-vacio', 'boton-ulti', 'boton-modo'];
   Promise.all(IMAGENES.map(carga))
     .then((lista) => {
       for (const [nombre, im] of lista) {
@@ -1003,5 +1065,5 @@
 
   // Para las pruebas automáticas.
   window.__juego = { get J() { return J; }, paso, esquiva, empieza, elige, MEJORAS, DIV,
-    daHabilidad, usaHabilidad: (i) => activaHab(i), ponModo };
+    daHabilidad, daSello, usaHabilidad: (i) => activaHab(i), ponModo };
 })();

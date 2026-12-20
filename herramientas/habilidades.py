@@ -9,6 +9,9 @@ Hojas que deja en juego/arte/ (las usa herramientas/arte_juego.py):
                          Estocada recta: cometa blanco que sale del puño.
   divergente-espera.png  3 cuadros de 24×24: chispas azules que se juntan hacia el monstruo (viene el 2.º impacto).
   divergente-eco.png     5 cuadros de 48×48: el segundo impacto, llamarada azul en remolino.
+  divergente-onda.png    5 cuadros de 80×44: sello Onda, onda de choque aplastada que corre por el suelo.
+  divergente-eco-grande.png 6 cuadros de 64×64: sello Impacto retardado, llamarada más grande.
+  sello.png              2 celdas de 5×5: rombito de espacio de sello (vacío / lleno), va bajo el botón.
   marca.png              2 cuadros de 7×8: flamita azul que queda sobre el monstruo marcado.
   boton-divergente.png   2 celdas de 24×24 (listo / en espera).
   boton-vacio.png        1 celda de 24×24 (espacio de habilidad sin llenar).
@@ -170,6 +173,84 @@ def divergente_eco():
     return A.tira(cuadros)
 
 
+# ---------- sellos de Puño divergente ----------
+def _onda(w, h, rx, grueso, capas, cortes=5, giro=0.0, trama=False, polvo=0.0):
+    """Onda de choque que corre por el suelo: banda gruesa en óvalo aplastado (el suelo se ve en perspectiva),
+    más gruesa adelante que atrás, con picos bajos en la orilla de afuera (la que empuja, más clara) y pocos
+    cortes. `polvo` = hasta qué parte del radio se rellena el centro con azul oscuro tramado, para que no quede
+    hueco como mira."""
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    for y in range(h):
+        for x in range(w):
+            px, py = x + 0.5 - w / 2, (y + 0.5 - h / 2) * 2
+            d = math.hypot(px, py)
+            a = math.atan2(py, px)
+            frente = max(0.0, math.sin(a))                      # 1 adelante (abajo), 0 atrás
+            g = grueso * (0.6 + 0.8 * frente)
+            pico = abs(math.sin(4 * a + giro)) ** 4 * 0.16 + abs(math.sin(7 * a - giro * 2)) ** 6 * 0.08
+            borde = rx * (1 + pico + 0.03 * math.sin(3 * a + giro))
+            k = (borde - d) / (g * 2)
+            if k < 0:
+                continue
+            if k >= 1:
+                # centro: polvo oscuro tramado, cada vez menos hacia el medio
+                if polvo and d > rx * (1 - polvo) and (x + y) % 2 == 0 and (x * 3 + y) % 4 < 2:
+                    im.putpixel((x, y), _rgba('1'))
+                continue
+            t = (math.degrees(a) + giro * 40) % (360 / cortes)
+            if t > 360 / cortes * (0.84 + 0.08 * math.sin(a * 2)) and k > 0.15:
+                continue
+            if trama and (x + y) % 2:
+                continue
+            c = capas[min(len(capas) - 1, int(k * len(capas)))]
+            if frente > 0.3 and k > 0.75 and c != '1':           # el pie de la banda adelante, en sombra
+                c = '1'
+            im.putpixel((x, y), _rgba(c))
+    return im if trama else G._sin_sueltos(im)
+
+
+def divergente_onda():
+    """Sello Onda: el segundo impacto suelta una onda que corre por el suelo y empuja."""
+    cuadros = [
+        _onda(80, 44, 12, 3.6, '4321', cortes=6, giro=0.0, polvo=0.5),
+        _onda(80, 44, 20, 4.4, '44321', cortes=5, giro=0.3, polvo=0.45),
+        _onda(80, 44, 27, 4.2, '43321', cortes=5, giro=0.6, polvo=0.3),
+        _onda(80, 44, 32, 3.6, '3221', cortes=4, giro=0.9, polvo=0.15),
+        _onda(80, 44, 35, 3.2, '221', cortes=4, giro=1.2, trama=True),
+    ]
+    return A.tira(cuadros)
+
+
+def divergente_eco_grande():
+    """Sello Impacto retardado: el segundo impacto tarda más pero estalla más grande. Una lengua alta manda,
+    el núcleo queda oscuro abajo (sin hueco) y todo sube un poco en cada cuadro."""
+    cuadros = [
+        _llamarada(64, 17, 0.5, '34ww', torsion=0.03, giro=-6, alza=0.06, sube=-5),
+        _llamarada(64, 24, 0.4, '233444', torsion=0.03, giro=-4, alza=0.12, sube=-4),
+        _llamarada(64, 25, 0.3, '23343', torsion=0.03, giro=-2, alza=0.16, sube=-1),
+        _llamarada(64, 25, 0.24, '2232', torsion=0.03, hueco=0.3, giro=0, alza=0.19, sube=2),
+        _llamarada(64, 25, 0.22, '223', torsion=0.03, hueco=0.55, giro=2, alza=0.2, sube=4),
+        _llamarada(64, 25, 0.22, '22', torsion=0.03, hueco=0.65, giro=4, alza=0.2, sube=5, trama=True),
+    ]
+    return A.tira(cuadros)
+
+
+# Rombito bajo el botón: un espacio de sello (vacío / lleno).
+SELLO = ["""
+..k..
+.kgk.
+kg.gk
+.kgk.
+..k..
+""", """
+..k..
+.k4k.
+k434k
+.k3k.
+..k..
+"""]
+
+
 # ---------- marca ----------
 MARCA = ["""
 ...3...
@@ -292,6 +373,9 @@ def hojas():
         'divergente-puno.png': divergente_puno(),
         'divergente-espera.png': divergente_espera(),
         'divergente-eco.png': divergente_eco(),
+        'divergente-onda.png': divergente_onda(),
+        'divergente-eco-grande.png': divergente_eco_grande(),
+        'sello.png': A.tira([_rejilla(t) for t in SELLO]),
         'marca.png': A.tira([_rejilla(t) for t in MARCA]),
         'boton-divergente.png': boton_divergente(),
         'boton-vacio.png': _aro(24, 1.4, 'h', guiones=8),
