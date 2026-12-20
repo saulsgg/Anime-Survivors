@@ -1,7 +1,7 @@
 'use strict';
 /* Golpe sísmico: sus medidas (SIS), sus sellos, su golpe, la réplica y las grietas. */
 // Golpe sísmico: todas las medidas juntas.
-const SIS = { espera: 6.0, prepara: 0.20, pose: 0.20, alcance: 30, radio: 36, dano: 25, fuerza: 60, tEmp: 0.08,
+const SIS = { espera: 6.0, prepara: 0.20, pose: 0.20, alcance: 30, radio: 36, dano: 37.5, fuerza: 60, tEmp: 0.08,
   aturde: 1.2, sacude: 0.18, vibra: 30, tiempos: [0.05, 0.07, 0.08, 0.09, 0.12, 0.25, 0.30],   // segundos por cuadro del dibujo
   escombros: 3, dMin: 14, dMax: 30, duran: 12, parpadea: 1.5, maxEscombros: 12 };
 

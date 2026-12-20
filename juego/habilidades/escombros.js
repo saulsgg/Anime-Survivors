@@ -1,14 +1,14 @@
 'use strict';
 /* Lanzar escombros: sus medidas (ROC), sus sellos y la roca (vuelo, choque, astillas y pedazos). */
 const ROC = { espera: 3.5, alcance: 120, prepara: 0.15, pose: 0.10, mano: 8,
-  vIni: 220, vFin: 140, vuelo: 150, dano: 30, fuerza: 70, tEmp: 0.08, choque: 4, sombraAbajo: 10,
+  vIni: 220, vFin: 140, vuelo: 150, dano: 39, fuerza: 70, tEmp: 0.08, choque: 4, sombraAbajo: 10,
   astillas: { radio: 14, dano: 10, fuerza: 40, tEmp: 0.08 }, sacude: 0.06, tCuadro: 0.06, cuadrosRompe: 0.05 };
 
 // Sellos de Lanzar escombros (máximo 2 de los 3).
 const SELLOS_ROC = {
   divide: { nombre: 'Se divide en 3', texto: 'Al romperse, la roca se parte en 3 pedazos que siguen volando.',
     angulo: 28 * Math.PI / 180, vel: 180, vuelo: 50, dano: 12, choque: 3, fuerza: 40, tEmp: 0.08, ignora: 0.08 },
-  atraviesa: { nombre: 'Atraviesa', texto: 'La roca no se rompe: atraviesa hasta 3 monstruos.', danos: [30, 24, 18] },
+  atraviesa: { nombre: 'Atraviesa', texto: 'La roca no se rompe: atraviesa hasta 3 monstruos.', danos: [39, 31, 23] },
   recoge: { nombre: 'Usa escombros del suelo', texto: 'Lanza también los escombros que hay cerca de ti.', radio: 48, cuantos: 2, abajo: 8 },
 };
 

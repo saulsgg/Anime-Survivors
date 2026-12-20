@@ -16,7 +16,8 @@ const FORMA = {
   flecha: { carga: 1, vel: 280, rango: 230, dano: 80, ancho: 5, fuegoVida: 2, fuegoCada: 0.4, fuegoDano: 6, sep: 9 },
   santuario: { rx: 60, ry: 48, dura: 8, tick: 0.15, danoTick: 1.2, maxFuerte: 0.35, cortesPorSeg: 9, sube: 0.08, subeN: 6 },
 };
-const ULTI_GANA = { comun: 1, fuerte: 3, elite: 15, jefe: 40 };
+const ULTI_MULT = 1.6;                          // el medidor se llena 1.6 veces más rápido (con ~63 bajas; un jugador real llega hacia el minuto 2)
+const ULTI_GANA = { comun: 1 * ULTI_MULT, fuerte: 3 * ULTI_MULT, elite: 15 * ULTI_MULT, jefe: 40 * ULTI_MULT };
 // Cuántos puntos de ulti da un monstruo al morir.
 function puntosUlti(e) {
   if (e.jefe) return ULTI_GANA.jefe;
@@ -25,7 +26,7 @@ function puntosUlti(e) {
 }
 // El Santuario trata distinto a élites, jefes y a los que tienen vida de bestia o más (pierden como máximo 35 % de su vida total).
 function esFuerteSantuario(e) {
-  return !!(e.elite || e.jefe || e.tipo === 'bestia' || e.vidaMax >= 60 * (1 + J.t / 150));
+  return !!(e.elite || e.jefe || e.tipo === 'bestia' || e.vidaMax >= 80 * (1 + J.t / 200));
 }
 
 // ---------- dibujos ----------

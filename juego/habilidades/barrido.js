@@ -1,6 +1,6 @@
 'use strict';
 /* Barrido: patada giratoria que avienta (o jala) a todos los de alrededor. Sus medidas (BAR), sus sellos y el choque de los aventados. */
-const BAR = { espera: 5.0, prepara: 0.04, giro: 0.25, radio: 30, auto: 26, dano: 18, fuerza: 140, tEmp: 0.12,
+const BAR = { espera: 5.0, prepara: 0.04, giro: 0.25, radio: 30, auto: 26, dano: 23.4, fuerza: 140, tEmp: 0.12,
   tArco: 0.0625, sacude: 0.08, pausa: 0.03, margenChoque: 0.2 };
 
 // Sellos del Barrido (máximo 2 de los 3).

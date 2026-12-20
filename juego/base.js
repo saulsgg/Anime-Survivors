@@ -18,10 +18,10 @@ const MZ = 116, CL = 140, PASO = MZ + CL;       // manzana, calle y cada cuánto
 const N_MANZANAS = 8, N_CEBRAS = 6, N_TRAMOS = 8, N_CRUCES = 8;
 
 const TIPOS = {
-  masa:   { vida: 10, vel: 20, dano: 6,  radio: 8,  xp: 1, desde: 0,  peso: 5 },
-  mosca:  { vida: 6,  vel: 37, dano: 5,  radio: 8,  xp: 1, desde: 20, peso: 4 },
-  flaco:  { vida: 20, vel: 27, dano: 9,  radio: 7,  xp: 2, desde: 50, peso: 3 },
-  bestia: { vida: 60, vel: 17, dano: 14, radio: 11, xp: 5, desde: 90, peso: 1 },
+  masa:   { vida: 14, vel: 20, dano: 6,  radio: 8,  xp: 1, desde: 0,  peso: 5 },
+  mosca:  { vida: 8,  vel: 37, dano: 5,  radio: 8,  xp: 1, desde: 20, peso: 4 },
+  flaco:  { vida: 26, vel: 27, dano: 9,  radio: 7,  xp: 2, desde: 50, peso: 3 },
+  bestia: { vida: 80, vel: 17, dano: 14, radio: 11, xp: 5, desde: 90, peso: 1 },
 };
 
 const MEJORAS = [

@@ -124,7 +124,7 @@ function spGrande() {                                    // la bestia al doble d
 
 function sueltaJefe() {
   if (!J || J.estado !== 'jugando') return null;
-  const h = J.heroe, tp = TIPOS.bestia, vida = 3000 * (1 + J.t / 150);
+  const h = J.heroe, tp = TIPOS.bestia, vida = 3000 * (1 + J.t / 200);
   const e = {
     tipo: 'bestia', sp: spGrande(), x: h.x, y: h.y - 70,
     vida, vidaMax: vida, vel: 9, dano: 20, radio: 22, xp: 30,

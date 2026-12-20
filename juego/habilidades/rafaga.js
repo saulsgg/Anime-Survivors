@@ -3,7 +3,7 @@
 registraArte('rafaga', 4, 8);
 registraArte('boton-rafaga', 2, 1);
 
-const RAF = { espera: 7.0, prepara: 0.05, dura: 1.0, golpes: 10, largo: 36, ancho: 30, dano: 6, fuerza: 12, tEmp: 0.04,
+const RAF = { espera: 7.0, prepara: 0.05, dura: 1.0, golpes: 10, largo: 36, ancho: 30, dano: 9, fuerza: 12, tEmp: 0.04,
   velocidad: 0.5, tCuadro: 0.05, remate: 40, remateFuerza: 230, remateEmp: 0.16, atras: 4 };
 
 // Sellos de la Ráfaga (máximo 2 de los 3).

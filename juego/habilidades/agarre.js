@@ -10,7 +10,7 @@ const AGA = { espera: 6.0, prepara: 0.10, pose: 0.30, alcance: 24, busca: 40, la
 // Sellos del Agarre (máximo 2 de los 3).
 const SELLOS_AGA = {
   lejos: { nombre: 'Lanza más lejos', texto: 'Vuela mucho más y golpea a los que cruza.', lanza: 150, danoCruce: 15 },
-  explota: { nombre: 'Explota al caer', texto: 'El golpe al caer es más grande y pega más fuerte.', radio: 44, dano: 45 },
+  explota: { nombre: 'Explota al caer', texto: 'El golpe al caer es más grande y pega más fuerte.', radio: 44, dano: 31.5 },
   agarra2: { nombre: 'Agarra 2', texto: 'Agarra también al segundo más cercano y los lanza a dos sitios.' },
 };
 

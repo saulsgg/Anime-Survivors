@@ -24,7 +24,7 @@ function creaEnemigo() {
   J.enemigos.push({
     tipo: nombre, sp: ARTE['enemigo-' + nombre],
     x, y,
-    vida: tp.vida * (1 + J.t / 150), vidaMax: tp.vida * (1 + J.t / 150), vel: tp.vel * (0.88 + Math.random() * 0.24), dano: tp.dano, radio: tp.radio, xp: tp.xp,
+    vida: tp.vida * (1 + J.t / 200), vidaMax: tp.vida * (1 + J.t / 200), vel: tp.vel * (0.88 + Math.random() * 0.24), dano: tp.dano, radio: tp.radio, xp: tp.xp,
     mira: 1, golpe: 0, empuje: 0, ex: 0, ey: 0, fase: Math.random(), muerto: false, marca: 0, atur: 0,
     ang: Math.atan2(J.heroe.y - y, J.heroe.x - x), cuadro: 0,
   });
@@ -33,8 +33,8 @@ function creaEnemigo() {
 function apareceEnemigos(dt) {
   J.aparece -= dt;
   if (J.aparece > 0 || J.enemigos.length >= 220) return;
-  J.aparece = Math.max(0.22, 0.7 - J.t * 0.003);
-  const lote = 1 + Math.floor(J.t / 70);
+  J.aparece = Math.max(0.25, 0.9 - J.t * 0.0011);
+  const lote = 1 + Math.floor(J.t / 150);
   for (let i = 0; i < lote; i++) creaEnemigo();
 }
 

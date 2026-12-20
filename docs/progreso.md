@@ -610,3 +610,78 @@ enlace del juego (solo si ya se publicó). Opus, esfuerzo alto, sin /clear.
    recibido, horda pesada hacia el minuto 10); subir vida de los monstruos y ajustar lo que se salga. Tabla antes/después.
 9. **Prueba de rendimiento** con mucha horda en celular y Fold.
 10. **Resumen final.**
+
+## RESUMEN DE LA NOCHE (trabajo solo, sin el dueño)
+
+### Qué quedó en el juego
+1. **Forma Sukuna completa** (`juego/forma.js`): botón de ulti que se llena matando (siempre manual, también en
+   automático); entrada que congela, aura oscura con chispas rojas y viento que empuja; 15 s, 30 % más daño, mitad
+   de daño recibido, más velocidad y zarpazos. Aspecto: pelo rosa, tatuajes, ojos rojos y segundo par de ojos, con
+   uniforme. Desmantelar, Partir, Red de cortes, Flecha de fuego y Dedos malditos (+0.05 s por baja, máx. +5 s);
+   3 de 5 al azar por partida.
+2. **Santuario** (domo fijo, se entra y se sale libre, 8 s para probar, cortes que no paran, templo animado; jefes y
+   élites pierden como máximo 35 % de su vida; nadie muere de un golpe).
+3. **Las 5 habilidades por conseguir** de Itadori con sus sellos: Black Flash, Ráfaga, Agarre, Patada y Punta de
+   sangre, con arte propio, botones y la **marca nueva** (llamita azul sobre el monstruo marcado).
+4. **Las 10 habilidades** ya pueden salir en las cartas al subir de nivel (hasta 4 por partida).
+5. **Modo de prueba**: menú al empezar para elegir habilidades y sellos, botón «Llenar ulti», héroe que no muere y
+   **jefe de prueba** (bestia grande con barra de vida).
+6. **Arreglos chicos**: zapatos del héroe visibles (tenis rojos con punta clara); los monstruos parpadean en blanco
+   al recibir golpe.
+7. **Balance** (tabla abajo) y **herramienta de balance** automática (`herramientas/balance.js`: daño por segundo de
+   cada habilidad y sello, y partidas jugadas por un bot).
+8. **Prueba de rendimiento**: 220 monstruos + 4 habilidades = 60 cuadros por segundo; con la forma y el Santuario
+   abierto en un celular lento simulado, 54 cuadros por segundo (peor cuadro 50 ms). No hizo falta arreglar nada.
+
+### Balance aplicado
+- Vida de monstruos: masa 10→14, mosca 6→8, flaco 20→26, bestia 80 (antes 60). Ya no mueren de un solo golpe normal.
+  Crecen más lento con el minuto (40 % → 30 % por minuto).
+- La horda crece poco a poco: a los 2 min hay ~130 vivos (antes ya estaba llena con 220); se llena hacia el min 5.
+- Ulti 1.6 veces más rápida (63 bajas la llenan).
+- Más daño a las flojas: Ráfaga ×1.5, Golpe sísmico ×1.5, Escombros ×1.3 (y su sello Atraviesa), Barrido ×1.3.
+  Menos a Agarre + Explota (×0.7).
+
+| partida del bot (10 min) | antes | después |
+|---|---|---|
+| muere en el minuto | 5.6 / vive / vive | 8.9 / 7.7 / vive |
+| primera ulti (min) | 2.8 / 4.6 / 3.3 | 4.8 / 2.8 / 3.5 |
+| formas por partida | 2 / 2 / 3 | 3 / 3 / 4 |
+| monstruos vivos al min 2 | 220 | ~130 |
+
+El bot solo huye y siempre toma la primera carta (nunca mejora el golpe), así que juega mucho peor que una persona:
+sirve para comparar, no como medida real. Por eso no subí más la ulti (con 2.2 un jugador real la tendría casi cada
+minuto).
+
+### Fallos y cosas que no quedaron
+- Ningún paso se atoró: no hubo que dejar nada a medias por reintentos.
+- El agarre: el monstruo se lanza bien, pero la caída queda fuera de las capturas (no la confirmé a ojo).
+- El Black Flash tapa al héroe un instante cuando el monstruo está pegado a él.
+- La pose de la patada hacia abajo está algo suelta.
+- Pendientes menores de la forma: arco y flecha diagonal del zarpazo, red de cortes algo recargada, un cuadro de
+  1 px en Partir.
+- El sello «Usa escombros del suelo» solo sirve si también tienes Golpe sísmico (es quien suelta escombros).
+- Blackflash + Cadena solo salta si hay monstruos marcados.
+
+### Decisiones del director (para que el dueño opine)
+- **La marca:** el revisor de dibujo dijo que se confunde con «llamas azules», pero esa llamita azul ES la marca. La
+  dejé así.
+- Los ayudantes ajustaron solos: el daño del agarre al caer, que élites cuenten como jefes en el Santuario, remate
+  de Ráfaga de 40 fijos, abanico de sangre de hasta 90, patada que pega en óvalo (por la vista inclinada), tropezón
+  sin dibujo propio y una inversión de colores al salir el Black Flash.
+- **El héroe no recupera vida nunca** (solo la carta Aguante cura 25). Con la horda más dura, el bot muere hacia el
+  minuto 8. Propuesta: que algunos monstruos suelten un corazón chico (cura 10) o una regeneración lenta. Decide tú.
+
+### Ideas para el siguiente personaje (elige una, o ninguna todavía)
+1. **Gojo** (mismo mundo): Infinito que frena a los que se acercan, Azul que jala, Rojo que empuja, Púrpura como ulti
+   y su dominio. Reusa mucho de lo hecho (Santuario → otro dominio).
+2. **Tanjiro**: cortes de agua en arco con 10 formas como habilidades; forma de fuego (Danza del dios del fuego).
+3. **Naruto**: clones de sombra que pelean solos (otra forma de jugar: ejército), Rasengan y modo sabio como forma.
+
+### Siguiente
+- El dueño prueba en el celular (modo de prueba incluido) y junta correcciones en un mensaje.
+- Luego: equipamiento (elegir habilidades antes de la partida), sonidos (los da el dueño), menú, siguiente personaje.
+
+### Capturas y videos de la noche (`assets/demos/noche/`)
+`forma-y-prueba.png` (forma, Santuario y modo de prueba en celular), `video-forma.gif` y un video por habilidad
+(`video-blackflash/rafaga/agarre/patada/sangre.gif`, 12 s), cuadros seguidos de cada habilidad (`*-cuadros.png`) y
+`zapatos.png`.
