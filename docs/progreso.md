@@ -565,3 +565,8 @@ El dueño aprobó toda la entrega 2 menos el giro de la patada, que se veía ext
 - Sin equipamiento todavía: 3 de 5 al azar por partida (pregunta al dueño).
 - Plan: muestra barata del aspecto → Entrega 1 (núcleo + Tajo, Corte, Red) → Entrega 2 (Flecha, Banquete, azar).
 - Costo de este paso: ~15 min, ~120 mil tokens.
+- **Respuesta del dueño (1.ª versión):** nombres = los originales (Desmantelar, Partir, Flecha de fuego, Red de cortes,
+  Dedos malditos, Santuario Malévolo incompleto). Aspecto: pelo rosa (no gris), tatuajes, ojos que se abren, mucha aura;
+  quizá sin camisa. Ulti siempre manual. Santuario solo con botón, nunca automático. Pidió pensar duración contra
+  fuerza y si el Santuario mata al instante. **Dijo: «todavía no comiences».** Diseño corregido (2.ª versión) con 4
+  preguntas al final de `docs/diseno-forma.md`.
