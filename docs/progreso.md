@@ -140,12 +140,26 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   lo mismo que el héroe entero. Salida propuesta: reducir el mapa a la mitad (ya probado: sigue nítido y cabe el cruce
   entero en la pantalla) y, si aún se ve chico, acercar un poco la cámara.
 
+### Muestra corregida (mostrada, falta su «sí» y elegir cámara A o B)
+- Imagen: `assets/demos/e0-muestra-corregida.png`. Se arma con `python3 herramientas/muestra_corregida.py`
+  (piezas sueltas en `assets/kit/corregida/`). No volver a correr `muestra_detallada.py`: pisa la paleta con el héroe viejo.
+- **Héroe (18×33):** la cabeza es su dibujo pixel por pixel (filas 0–15 de `heroe-original.png`, sin tocar). El cuerpo es
+  nuevo pero solo con sus 12 colores: uniforme casi negro, capucha roja, puños cerrados; más delgado y con piernas más
+  largas. Sin las chispas rojas (irán aparte, como efecto). Conserva el borde claro `#f4efe6`.
+- **Mapa:** el suyo a la mitad (672×378), un poco más apagado (color ×0.85, brillo ×0.88), 64 colores. Como a la mitad no
+  llena la pantalla a lo alto, en la muestra se repite en espejo hacia abajo; la ciudad sin fin de verdad es paso aparte.
+- **Enemigos:** sus dibujos, aclarados ×1.2 y con contorno lila de 1 px (`#9a8ad6`) alrededor de todo el cuerpo.
+- **Cámaras:** A = como ahora (270×480, ×4). B = más cerca (216×384, ×5; todo 25 % más grande). B es un recorte de la
+  misma escena, por eso muestra menos enemigos.
+- **Ronda de revisor-pixel (la única):** héroe 80 («corregir», casi pasa), pantalla A 82 (pasa), pantalla B 78 («corregir»).
+  Dijo: cabeza idéntica a la del dueño; faltaría marcar mejor puños, cintura y un brillo en hombros y zapatos; el lila
+  cargaba un poco; el mapa aún se ve algo grande; si hay que elegir, cámara B con ~20 % menos enemigos a la vista.
+  Arreglo hecho después: lila más oscuro. No se volvió a calificar. Revisión automática: todo dentro de la paleta, pixel 1×1.
+- El director recomienda la cámara B. Ideas del revisor para el cuerpo quedan para cuando el dueño apruebe el héroe.
+- Costo real del paso: cerca de lo avisado (unos 30 minutos y 150 mil tokens).
+
 ### Siguiente
-1. **Muestra corregida (falta su «sí» para empezar):** una imagen con dos pantallas. En las dos: mapa a la mitad, héroe
-   partiendo de su dibujo pixel por pixel (misma cara, cejas, pelo, uniforme oscuro y puños; solo más delgado y con las
-   piernas un poco más largas) y enemigos con contorno claro de otro color, con el suelo apenas más apagado.
-   Opción A: cámara como ahora. Opción B: cámara un poco más cerca (todo 25 % más grande). Una ronda de revisor-pixel.
-   Costo estimado: unos 30 minutos y 150 mil tokens.
+1. **Falta su respuesta a la muestra corregida:** si el héroe ya lo convence y qué cámara prefiere (A o B).
 2. Con su «sí» a esa muestra: hoja de referencia `assets/referencia/hoja-referencia.png`, fijar medidas en
    `docs/estilo.md`, cerrar etapa 0. Costo estimado: unos 20 minutos y 100 mil tokens.
 3. Piezas del mapa sin fin y prueba de que no se nota la repetición.
