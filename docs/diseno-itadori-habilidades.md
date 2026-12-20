@@ -1,4 +1,4 @@
-# Itadori — diseño de lo que le falta (para aprobar)
+# Itadori — diseño de lo que le falta (APROBADO, dic 2026)
 
 Parte de la lista ya aprobada en `docs/diseno-juego.md` (sección 7). Aquí van las reglas exactas.
 Puño divergente y sus sellos ya están aprobados; el Golpe sísmico está hecho pero el dueño aún no lo prueba.
@@ -100,10 +100,9 @@ marcados.
 - **Aturdir:** Golpe sísmico, Réplica y Barrido con «Más empuje» aturden (para la Ráfaga, por conseguir).
 - **Marca:** Puño divergente y Embestida marcan (para Black Flash, por conseguir).
 
-## Una pregunta para el dueño
-La **marca** hoy solo se ve (no hace nada hasta que exista Black Flash, que se consigue después).
-- **Opción 1 (recomendada):** mientras tanto, los marcados reciben 15 % más de daño de todo. Así marcar ya sirve.
-- **Opción 2:** dejarla solo visual hasta Black Flash.
+## Marca (decidido por el dueño)
+- Se queda **solo de adorno** hasta que exista Black Flash (no da daño extra).
+- Pendiente: más adelante, que la marca **de verdad se vea** sobre el monstruo (hoy es un dibujito chico sobre la cabeza).
 
 ## Orden de trabajo y costo aproximado
 - **Entrega 1:** 3 sellos del Sísmico + Lanzar escombros con sus 3 sellos. Unas 3–4 horas y ~1.5 millones de tokens

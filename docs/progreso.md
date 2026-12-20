@@ -490,3 +490,8 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 ## Paso B — Diseño escrito de lo que falta de Itadori (espera el «sí»)
 - En `docs/diseno-itadori-habilidades.md`: sellos del Sísmico, Lanzar escombros, Barrido y Embestida con sus sellos,
   sinergias y pregunta sobre la marca (recomendado: +15 % de daño a marcados hasta que exista Black Flash).
+- **Respuesta del dueño:** jugó el juego separado («bastante bien», incluye el Golpe sísmico) → **Paso A APROBADO**.
+  **Diseño APROBADO completo.** Marca: solo de adorno hasta Black Flash; pendiente hacer que la marca se vea de verdad.
+- **Sigue: Entrega 1** = 3 sellos del Golpe sísmico (Réplica, Área grande, Grietas que dañan) + Lanzar escombros con sus
+  3 sellos (Se divide en 3, Atraviesa, Usa escombros del suelo). Con Opus, esfuerzo alto (dibujos nuevos). Aprovechar
+  para mover a sus archivos la parte del Puño que quedó en `reglas.js` (`SELLOS`, ecos y ondas de `habilidades(dt)`).
