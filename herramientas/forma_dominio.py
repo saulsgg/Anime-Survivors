@@ -1,7 +1,7 @@
 """Santuario (dominio) a tamaño de pantalla completa: domo negro que se cierra, charco de sangre que se repite,
 montones de cráneos y cicatrices de los cortes que se borran solas.
 
-Medidas iguales a FORMA.santuario en juego/forma.js: rx 200, ry 400, la cúpula sube 170 px en pantalla.
+Medidas iguales a FORMA.santuario en juego/forma.js: rx 220, ry 440, la cúpula sube 187 px en pantalla.
 Sin transparencias a medias: cada pixel es opaco o vacío; los degradados van con tramado.
 """
 import math
@@ -21,15 +21,23 @@ def bayer(x, y):
 SRX, SRY, CHD = 220, 440, 187
 CCX, CCY = SRX + 4, CHD + SRY + 6            # centro del dominio dentro del cuadro (ancla del juego: 224, 633)
 DOW, DOH = 2 * SRX + 8, CCY + SRY + 8        # 448 × 1081
-CIERRE_LAT = [40, 55, 66, 76, 84, 90]        # hasta qué altura (grados) llega la pared en cada cuadro
+# Cierre visto por el héroe: 16 cuadros recortados a lo que cabe en pantalla (más fluido y ligero).
+# 14 cuadros con la pared subiendo (34° → 88°), 1 cerrado y 1 cerrado con el brillo apagándose (pasa a negro).
+CIERRE_LAT = [34 + 54 * i / 13 for i in range(14)] + [90, 90]
+CRX0, CRY0, CRW, CRH = CCX - 152, CCY - 350, 304, 660   # recorte: centro del dominio en (152, 350)
 
 
-def santuario_cierre():
-    """6 cuadros: la cúpula negra sube desde la orilla y se cierra. El último es el domo completo (visto desde afuera)."""
+_INFO = None
+
+
+def _info_domo():
+    """Cada pixel del cuadro grande: (altura z de 0 a 1, luz) de la cara de adelante y de la de atrás."""
     R = float(SRX)
     cz, sz = SRY / R, CHD / R                # pantalla: x = X, y = cz*Y - sz*Z (esfera de radio R)
     A = sz * sz + cz * cz
-    # cada pixel: alturas de la cara de adelante y la de atrás (z de 0 a 1) y su luz
+    global _INFO
+    if _INFO is not None:
+        return _INFO
     info = {}
     for py in range(DOH):
         y = py + 0.5 - CCY
@@ -48,57 +56,76 @@ def santuario_cierre():
                 else:
                     caras.append(None)
             info[(px, py)] = caras
-    sal = []
-    for lt in CIERRE_LAT:
-        Lz = math.sin(math.radians(lt)) if lt < 90 else 1.01
-        Lr = math.sin(math.radians(max(0, lt - 2.5)))
-        c = L(DOW, DOH)
-        for (px, py), caras in info.items():
-            for cara, q in enumerate(caras):
-                if q is None or q[0] > Lz:
-                    continue
-                z, luz = q
-                b = bayer(px, py)
-                if z > Lr and lt < 90:                     # filo de la pared que sube: gris muy oscuro
-                    col = 'G1'
-                elif cara == 0:                            # cara de afuera: negra, con brillo tenue arriba a la izquierda
-                    if luz > 0.8:
-                        col = 'G2' if b < 0.25 else 'G1'
-                    elif luz > 0.7:
-                        col = 'G1'
-                    elif luz > 0.6:
-                        col = 'G1' if b < 0.5 else 'N'
-                    elif luz > 0.5:
-                        col = 'G1' if b < 0.25 else 'N'
-                    else:
-                        col = 'N'
-                else:                                      # pared de atrás vista por dentro
-                    col = 'K'
-                c.p(px, py, col)
-                break
-        # borde de afuera de la silueta: 1 px gris muy oscuro y otro a medias (se lee sólida desde la calle)
-        borde1, borde2 = [], []
-        for (px, py) in info:
-            if c.vacio(px, py) or c.col(px, py) != 'N':
+    _INFO = info
+    return info
+
+
+def _pinta_domo(info, lt, x0, y0, w, h, apaga=0.0):
+    """La cúpula con la pared hasta la latitud lt, en el recorte (x0, y0, w, h). apaga baja el brillo."""
+    Lz = math.sin(math.radians(lt)) if lt < 90 else 1.01
+    Lr = math.sin(math.radians(max(0, lt - 2.5)))
+    Lf = math.sin(math.radians(max(0, lt - 0.8)))
+    c = L(w, h)
+    for (px, py), caras in info.items():
+        if not (x0 <= px < x0 + w and y0 <= py < y0 + h):
+            continue
+        for cara, q in enumerate(caras):
+            if q is None or q[0] > Lz:
                 continue
-            cerca = [(px + dx, py + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-            if any(q not in info for q in cerca):
-                borde1.append((px, py))
-            elif any((px + 2 * dx, py + 2 * dy) not in info for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                if (px + py) % 2 == 0:
-                    borde2.append((px, py))
-        for q in borde1 + borde2:
-            c.p(q[0], q[1], 'G1')
-        # sombra al pie, sobre la calle (tramado), solo donde la pared ya toca el suelo
-        for py in range(CCY, DOH):
-            for px in range(DOW):
-                if not c.vacio(px, py):
-                    continue
-                d = fe._ovalo(px, py, CCX, CCY, SRX + 4, SRY + 4)
-                if d <= 1 and (px + py) % 2 == 0:
-                    c.p(px, py, 'N')
-        sal.append(c.im)
+            z, luz = q
+            luz -= apaga
+            b = bayer(px, py)
+            if z > Lf and lt < 90:                     # labio de la pared que sube: 1 px gris
+                col = 'G2'
+            elif z > Lr and lt < 90:                   # filo: gris muy oscuro
+                col = 'G1'
+            elif cara == 0:                            # cara de afuera: negra, con brillo tenue arriba a la izquierda
+                if luz > 0.8:
+                    col = 'G2' if b < 0.25 else 'G1'
+                elif luz > 0.7:
+                    col = 'G1'
+                elif luz > 0.6:
+                    col = 'G1' if b < 0.5 else 'N'
+                elif luz > 0.5:
+                    col = 'G1' if b < 0.25 else 'N'
+                else:
+                    col = 'N'
+            else:                                      # pared de atrás vista por dentro
+                col = 'K'
+            c.p(px - x0, py - y0, col)
+            break
+    return c
+
+
+def santuario_cierre():
+    """16 cuadros de 304×660: la cúpula negra sube desde la orilla y se cierra sobre el héroe."""
+    info = _info_domo()
+    sal = []
+    for i, lt in enumerate(CIERRE_LAT):
+        sal.append(_pinta_domo(info, lt, CRX0, CRY0, CRW, CRH, apaga=0.12 if i == len(CIERRE_LAT) - 1 else 0).im)
     return sal
+
+
+def santuario_domo():
+    """El domo cerrado completo (448×1081), visto desde la calle: borde gris finito y sombra al pie."""
+    info = _info_domo()
+    c = _pinta_domo(info, 90, 0, 0, DOW, DOH)
+    borde1, borde2 = [], []
+    for (px, py) in info:
+        if c.vacio(px, py) or c.col(px, py) != 'N':
+            continue
+        if any((px + dx, py + dy) not in info for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            borde1.append((px, py))
+        elif any((px + 2 * dx, py + 2 * dy) not in info for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            if (px + py) % 2 == 0:
+                borde2.append((px, py))
+    for q in borde1 + borde2:
+        c.p(q[0], q[1], 'G1')
+    for py in range(CCY, DOH):                         # sombra al pie, sobre la calle (tramado)
+        for px in range(DOW):
+            if c.vacio(px, py) and fe._ovalo(px, py, CCX, CCY, SRX + 4, SRY + 4) <= 1 and (px + py) % 2 == 0:
+                c.p(px, py, 'N')
+    return c.im
 
 
 # ---------- charco de sangre (mosaico que se repite) ----------
@@ -421,8 +448,10 @@ def santuario_cicatriz():
 
 
 def hojas():
+    cierre = santuario_cierre()
     return {
-        'santuario-cierre.png': fe.tira(santuario_cierre()),
+        'santuario-cierre.png': fe.hoja([cierre[:8], cierre[8:]]),
+        'santuario-domo.png': santuario_domo(),
         'santuario-charco.png': fe.tira(santuario_charco()),
         'santuario-huesos.png': fe.tira(santuario_huesos()),
         'santuario-cicatriz.png': fe.hoja(santuario_cicatriz()),
@@ -437,4 +466,4 @@ if __name__ == '__main__':
         fe.tira(f()).save(out + '/' + nombre)
     fe.hoja(santuario_cicatriz()).save(out + '/santuario-cicatriz.png')
     if '--domo' in sys.argv:
-        fe.tira(santuario_cierre()).save(out + '/santuario-cierre.png')
+        fe.tira(santuario_cierre()).save(out + "/santuario-cierre.png")

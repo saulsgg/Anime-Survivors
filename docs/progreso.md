@@ -734,3 +734,10 @@ Pedido: la cinta se queda; cúpula totalmente negra; más cortes; suelo de sangr
 - Arte nuevo en `herramientas/forma_dominio.py`. Revisor: cicatriz PASS 84; charco y cráneos se apagaron un poco tras su revisión (color nuevo de hueso oscuro `#7a6c66` en la paleta). No se le pusieron grietas al domo porque el dueño lo quiere totalmente negro.
 - Muestras en `assets/demos/forma7/` (capturas `base-*.png` y `dominio-v19.gif`). Caja v19.
 - Pendiente: el sonido de la expansión (lo da el dueño), decidir si sube `maxFuerte`, y probar el rendimiento en celular con tantos cortes.
+
+## Correcciones 5 de la Forma Sukuna (v20, espera revisión del dueño)
+- La cúpula ahora se arma con 16 cuadros en lugar de 6, cada uno de 0.05 s. El cierre dura 0.8 s y sube de forma pareja.
+- Se quitó el destello blanco del final. Cuando la cúpula se cierra, la pantalla queda negra un instante, con el héroe y una sacudida.
+- El suelo del dominio sale del héroe como sangre que se derrama, con una orilla ondulada y roja. Ya no se ve la calle dentro del domo.
+- El domo que se ve desde la calle tiene ahora su propio dibujo completo (`santuario-domo.png`).
+- Capturas y GIF en `assets/demos/forma8/`.
