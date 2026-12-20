@@ -158,8 +158,27 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 - El director recomienda la cámara B. Ideas del revisor para el cuerpo quedan para cuando el dueño apruebe el héroe.
 - Costo real del paso: cerca de lo avisado (unos 30 minutos y 150 mil tokens).
 
+### Respuesta del dueño a la muestra corregida (manda sobre lo de arriba)
+- **Aprobados: mapa (a la mitad), enemigos (con contorno lila) y cámara A** (270×480). La cámara B queda descartada.
+- **Héroe: mejor, pero aún no lo convence**, sobre todo la cara («tal vez no pega»). Aclaró que su dibujo es **base, no
+  regla**: el director tiene libertad de probar otras caras. Se mantiene el acuerdo de siempre: se parte de su dibujo
+  (pelo rosa en picos con lados oscuros, capucha roja, uniforme casi negro, puños cerrados) y no se copia arte oficial.
+
+### Caras nuevas del héroe (muestra barata, mostrada, falta elegir 1 o 2)
+- Imagen: `assets/demos/e0-heroe-caras.png`. Se arma con `python3 herramientas/heroe_caras.py`
+  (piezas en `assets/kit/caras/`). Colores nuevos: blanco del ojo `#f4efe6` y luz del uniforme `#46507a` (hombro).
+- **Opción 1 (18×33):** el pelo de su dibujo tal cual; cara de frente con ceja marcada, ojos grandes con brillo,
+  flequillo en puntas y mechones oscuros a los lados. Más «anime», más amable.
+- **Opción 2 (16×32):** cabeza más chica, ceja gruesa y ojo oscuro sin blanco. Más seria, menos «muñeco».
+- **Ronda de revisor-pixel (la única, antes de los arreglos):** opción 1: 72, opción 2: 66, las dos «corregir».
+  Pidió cejas marcadas, mechones oscuros a los lados, flequillo en puntas, y en la 2 más picos en el pelo y ojos de
+  2×2. Ya aplicado; no se volvió a calificar. Recomienda la 1 (mejor pelo y mejor lectura en la horda).
+  Revisión automática: todo dentro de la paleta, pixel 1×1.
+- Costo real del paso: unos 20 minutos y 150 mil tokens.
+
 ### Siguiente
-1. **Falta su respuesta a la muestra corregida:** si el héroe ya lo convence y qué cámara prefiere (A o B).
+1. **Falta que el dueño elija cara (1 o 2) o diga qué cambiar.** Si ninguna lo convence, pedirle que diga qué rasgo
+   echa de menos, o que lo ponga en su dibujo.
 2. Con su «sí» a esa muestra: hoja de referencia `assets/referencia/hoja-referencia.png`, fijar medidas en
    `docs/estilo.md`, cerrar etapa 0. Costo estimado: unos 20 minutos y 100 mil tokens.
 3. Piezas del mapa sin fin y prueba de que no se nota la repetición.
