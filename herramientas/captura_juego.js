@@ -30,6 +30,9 @@ function servidor() {
   const celular = devices[process.env.CELULAR || 'Pixel 7'];
   const contexto = await navegador.newContext({ ...celular });
   const pagina = await contexto.newPage();
+  if (process.env.HEROE) {   // comparar otro dibujo del héroe sin tocar el juego
+    await pagina.route('**/juego/arte/heroe.png', (r) => r.fulfill({ path: process.env.HEROE, contentType: 'image/png' }));
+  }
   const fallas = [];
   pagina.on('pageerror', (e) => fallas.push('error: ' + e.message));
   pagina.on('console', (m) => { if (m.type() === 'error') fallas.push('consola: ' + m.text()); });
@@ -110,25 +113,56 @@ function servidor() {
         if (resto > 0) await pagina.waitForTimeout(resto);
       }
     })();
-    const RUTA = [[1, 0, 1600], [0, 0, 700], [-1, 1, 1600], [0, -1, 1400], [0, 0, 700], [-1, 0, 1600], [1, -1, 1400]];
+    // Radio de la palanca en px CSS (igual que el juego: 22 px de juego × escala / DPR).
+    const dpr = celular.deviceScaleFactor || 1;
+    const fw = Math.round(ancho * dpr), fh = Math.round(alto * dpr);
+    const esc = Math.max(1, Math.floor(Math.min(Math.min(fw, fh) / 270, Math.max(fw, fh) / 480)));
+    const R = 22 * esc / dpr;
+    // [dx, dy, ms, fracción del recorrido de la palanca]; (0,0) = soltar
+    const RUTA = [[1, 0, 1600, 1], [0, 0, 700, 1], [-1, 1, 1600, 1], [0, -1, 2000, 0.35], [0, 0, 700, 1], [-1, 0, 1600, 1], [1, -1, 1600, 0.35]];
+    let abajo = false, aro = null, dedoP = null;   // el aro del juego sigue al dedo si se pasa del radio
+    const apunta = async (dx, dy, frac) => {
+      const m = Math.hypot(dx, dy);
+      if (!abajo) {
+        aro = { x: ancho * 0.5, y: alto * 0.75 };
+        dedoP = { ...aro };
+        await toca('touchStart', dedoP.x, dedoP.y);
+        abajo = true;
+      }
+      const fin = { x: aro.x + dx / m * R * frac, y: aro.y + dy / m * R * frac };
+      const ini = dedoP;
+      for (let k = 1; k <= 6; k++) {
+        const p = { x: ini.x + (fin.x - ini.x) * k / 6, y: ini.y + (fin.y - ini.y) * k / 6 };
+        const d = Math.hypot(p.x - aro.x, p.y - aro.y);
+        if (d > R) { aro.x += (p.x - aro.x) / d * (d - R); aro.y += (p.y - aro.y) / d * (d - R); }
+        await toca('touchMove', p.x, p.y);
+        dedoP = p;
+      }
+    };
+    const suelta = async () => { if (abajo) { await toca('touchEnd'); abajo = false; } };
+    const muestras = [];
     fin = Date.now() + graba * 1000;
     for (let i = 0; Date.now() < fin; i++) {
-      const [dx, dy, ms] = RUTA[i % RUTA.length];
+      const [dx, dy, ms, frac] = RUTA[i % RUTA.length];
       const hasta = Math.min(fin, Date.now() + ms);
-      if (dx === 0 && dy === 0) await toca('touchEnd');
-      else {
-        await toca('touchStart', ancho * 0.5, alto * 0.75);
-        for (let k = 1; k <= 8; k++) await toca('touchMove', ancho * 0.5 + dx * k * 6, alto * 0.75 + dy * k * 6);
-      }
+      const lento = frac < 1;
+      if (dx === 0 && dy === 0) await suelta(); else await apunta(dx, dy, frac);
       while (Date.now() < hasta) {
         await pagina.waitForTimeout(Math.min(100, Math.max(1, hasta - Date.now())));
-        if (await revisaNivel() && !(dx === 0 && dy === 0)) {
-          await toca('touchStart', ancho * 0.5, alto * 0.75);
-          for (let k = 1; k <= 8; k++) await toca('touchMove', ancho * 0.5 + dx * k * 6, alto * 0.75 + dy * k * 6);
+        if ((await estado()).estado === 'nivel') {
+          await suelta();
+          await pagina.tap('#panel button');
+          if (dx !== 0 || dy !== 0) await apunta(dx, dy, frac);
+        } else if (lento && hasta - Date.now() < ms - 700) {
+          muestras.push(await pagina.evaluate(() => { const h = window.__juego.J.heroe; return [Math.hypot(h.vx, h.vy) / h.vel, h.cuadro]; }));
         }
       }
     }
-    await toca('touchEnd').catch(() => {}); // puede que el dedo ya esté levantado
+    if (muestras.length) {
+      const prom = muestras.reduce((a, m) => a + m[0], 0) / muestras.length;
+      console.log('despacio: velocidad media', (prom * 100).toFixed(0) + '% del tope, cuadros vistos:', [...new Set(muestras.map((m) => m[1]))].sort().join(','));
+    }
+    await suelta();
     grabando = false;
     await grabador;
     fs.writeFileSync(path.join(salida, 'tiempos.json'), JSON.stringify(tiempos));

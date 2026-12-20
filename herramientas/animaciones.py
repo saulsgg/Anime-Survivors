@@ -3,11 +3,14 @@
 Todo sale del dibujo aprobado moviendo sus partes, pixel por pixel (biblia de estilo, sección 7):
 no se redibuja al personaje, se mueven piernas, brazos y cuerpo.
 
-Héroe (opción 2, 18×28) — 6 cuadros de 20×31 en una tira, cada uno con su borde claro. El cuerpo rebota\n2 px al caminar: baja 1 px en la pisada y sube 1 px al pasar el pie.
+Héroe (opción 2, 18×28) — 6 cuadros de 18×28 en una tira, SIN borde claro por fuera (al dueño le parecía
+calcomanía). Caminar tranquilo, sin pisotones: el cuerpo baja solo 1 px en la pisada.
   0 quieto            1 quieto, respira (cuerpo 1 px abajo)
-  2 paso: pie izquierdo al frente, cuerpo abajo      3 pasa: pie derecho en el aire, cuerpo arriba
-  4 paso: pie derecho al frente, cuerpo abajo        5 pasa: pie izquierdo en el aire, cuerpo arriba
-Los brazos van al revés que las piernas (uno se alarga 1 px, el otro se acorta 1 px).
+  2 paso: pie izquierdo al frente, cuerpo 1 px abajo   3 pasa: pie derecho apenas levantado (2 px)
+  4 paso: pie derecho al frente, cuerpo 1 px abajo     5 pasa: pie izquierdo apenas levantado (2 px)
+Brazos sueltos: en cada paso solo sube 1 px la mano del lado del pie que va al frente.
+Borde: 'sin' (solo su contorno oscuro) o 'filo' (el contorno de la ropa, del cuello hacia abajo, en azul apagado
+para que el uniforme oscuro no se pierda en el suelo oscuro).
 
 Enemigos — 2 cuadros en una tira (el dibujo aprobado y su segundo paso).
 
@@ -69,12 +72,11 @@ PIERNAS = {
 ...AHHNA..AAAAA...
 ...AAAAA..........
 """,
-    # pierna izquierda estirada (cuerpo arriba); la derecha cruza en el aire, 3 px sobre el suelo
+    # pierna izquierda plantada; la derecha pasa apenas levantada, 2 px sobre el suelo
     'pasa_der': """
 ....APPQPAPQQA....
-....APQPAANHHA....
-....APQA.AAAAA....
-....ANNA..........
+....APQPA.ANHHA...
+....ANNA..AAAAA...
 ...AHHNA..........
 ...AAAAA..........
 """,
@@ -86,9 +88,8 @@ PIERNAS = {
 """,
     'pasa_izq': """
 ....APPQPAPQQA....
-....AHHNA.APQA....
-....AAAAA.APQA....
-..........ANNA....
+...AHHNA..APQA....
+...AAAAA..ANNA....
 ..........ANHHA...
 ..........AAAAA...
 """,
@@ -96,14 +97,16 @@ PIERNAS = {
 
 # cuadro: (piernas, brazo izquierdo, brazo derecho, cuánto baja el cuerpo)
 CUADROS_HEROE = [
-    ('de_pie', 'normal', 'normal', 1),
-    ('agachado', 'normal', 'normal', 2),
-    ('paso_izq', 'corto', 'largo', 2),
+    ('de_pie', 'normal', 'normal', 0),
+    ('agachado', 'normal', 'normal', 1),
+    ('paso_izq', 'corto', 'normal', 1),
     ('pasa_der', 'normal', 'normal', 0),
-    ('paso_der', 'largo', 'corto', 2),
+    ('paso_der', 'normal', 'corto', 1),
     ('pasa_izq', 'normal', 'normal', 0),
 ]
-ALTO = 29        # 28 del héroe + 1 de aire arriba: al pasar el pie, el cuerpo sube 1 px sobre su altura de quieto
+ALTO = 28
+BORDE = 'sin'            # 'sin' o 'filo' (ver arriba); lo elige el dueño
+FILO = '#46507a'         # azul apagado del filo de la ropa
 
 
 def _filas(texto):
@@ -129,9 +132,39 @@ def cuadro_heroe(piernas, izq, der, baja):
     return C.dibuja('\n'.join(''.join(f) for f in filas))
 
 
-def heroe_cuadros():
-    """Los 6 cuadros del héroe, cada uno con su borde claro (20×31)."""
-    return [M.con_halo(cuadro_heroe(*c)) for c in CUADROS_HEROE]
+def con_filo(im, desde, color=FILO):
+    """Pinta de `color` el contorno oscuro que da hacia afuera, de la fila `desde` hacia abajo (la ropa)."""
+    im = im.copy()
+    px = im.load()
+    w, h = im.size
+    c = C.COLORES['A']                           # el color del contorno
+    oscuro = (int(c[1:3], 16), int(c[3:5], 16), int(c[5:7], 16), 255)
+    toca = []
+    for y in range(desde, h):
+        for x in range(w):
+            if px[x, y] != oscuro:
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if not (0 <= nx < w and 0 <= ny < h) or px[nx, ny][3] == 0:
+                    toca.append((x, y))
+                    break
+    r = (int(color[1:3], 16), int(color[3:5], 16), int(color[5:7], 16), 255)
+    for q in toca:
+        px[q] = r
+    return im
+
+
+def heroe_cuadros(borde=None):
+    """Los 6 cuadros del héroe (18×28), sin borde claro por fuera."""
+    borde = borde or BORDE
+    cuadros = []
+    for c in CUADROS_HEROE:
+        im = cuadro_heroe(*c)
+        if borde == 'filo':
+            im = con_filo(im, c[3] + len(_filas(V.CABEZA)))
+        cuadros.append(im)
+    return cuadros
 
 
 # ---------- enemigos ----------
@@ -218,5 +251,5 @@ def lamina(tiras, z=10, fondo=(74, 76, 86)):
 
 if __name__ == '__main__':
     sal = sys.argv[1] if len(sys.argv) > 1 else os.path.join(C.DEMOS, 'e3-cuadros.png')
-    lamina([tira(heroe_cuadros())] + [tira(enemigo_cuadros(n)) for n in C.ENEMIGOS]).save(sal)
+    lamina([tira(heroe_cuadros('sin')), tira(heroe_cuadros('filo'))] + [tira(enemigo_cuadros(n)) for n in C.ENEMIGOS]).save(sal)
     print('listo:', sal)

@@ -31,7 +31,7 @@ def icono(heroe, lado):
 
 def todo():
     os.makedirs(ARTE, exist_ok=True)
-    cuadros = A.heroe_cuadros()                          # opción 2 aprobada, con su borde claro: quieto y caminar
+    cuadros = A.heroe_cuadros()                          # opción 2 aprobada, sin borde claro: quieto y caminar
     heroe = cuadros[0]
     A.tira(cuadros).save(os.path.join(ARTE, 'heroe.png'))
     for nombre in C.ENEMIGOS:                            # enemigos aprobados, con contorno lila: cuadros de andar

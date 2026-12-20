@@ -98,7 +98,7 @@ Los poderes son **efectos aparte**: no se redibuja al héroe para cada poder.
 | Animación | Dibujos | Tiempo por cuadro | Clave |
 | --- | --- | --- | --- |
 | Quieto | 1–2 | 400 ms | |
-| Caminar (héroe) | 4 | 120–150 ms | El cuerpo sube y baja 2 px; brazos al revés de las piernas; el pie que avanza se levanta 3 px. |
+| Caminar (héroe) | 4 | ~170 ms (un paso cada 9 px caminados) | Tranquilo, nada exagerado: el cuerpo baja 1 px al pisar; el pie que avanza se levanta 2 px; los brazos casi quietos. El héroe no lleva borde claro por fuera. |
 | Caminar (enemigo) | 2 | 150–200 ms | |
 | Golpe recibido | 1 | 60–100 ms | Destello blanco y retroceso de 1–2 px. |
 | Muerte | 2–3 | 80–120 ms | |

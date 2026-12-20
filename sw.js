@@ -1,6 +1,6 @@
 // Guarda el juego en el celular para que abra aunque no haya señal.
 // Siempre intenta primero la versión nueva; si no hay red, usa la guardada.
-const CAJA = 'anime-survivors-v2';
+const CAJA = 'anime-survivors-v3';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));

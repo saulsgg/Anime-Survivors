@@ -121,7 +121,7 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 - **Enemigos**: sus cuatro dibujos reducidos a 1 pixel por celda, tal cual (`enemigo-*.png`). Para el juego
   (`enemigo-*-juego.png`): relleno aclarado ×1.2 y borde fino de 1 px de su propio color (arriba y a los lados).
   Sin eso el flaco, la masa y la bestia se perdían en el asfalto. Las alas blancas de la mosca no se tocaron.
-- **Borde claro del héroe** (1 px, `#f4efe6`, por fuera de su contorno): con 64 enemigos en pantalla es lo que hace que
+- **Borde claro del héroe** (QUITADO en el paso 1, segunda ronda: al dueño le parecía calcomanía) (1 px, `#f4efe6`, por fuera de su contorno): con 64 enemigos en pantalla es lo que hace que
   se le encuentre al instante, también en grises. Es propuesta del director; el dueño puede quitarlo.
 - **Paleta v2 abierta** en `assets/referencia/paleta.json`: base + colores del héroe, de cada enemigo y del mapa.
 - **Ronda de revisor-pixel (la única):** héroe A 71, héroe B 77, pantalla A 72, pantalla B 74, todos «corregir».
@@ -294,8 +294,32 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   `e3-movimiento.gif` (16 s). Para grabar otro video: `VIDEO=1 SALIDA=carpeta node herramientas/captura_juego.js`
   y luego `python3 herramientas/video_juego.py carpeta salida.gif --zoom 2 --recorte 200x260`.
 
+### Paso 1, segunda ronda — Caminar tranquilo y sin borde blanco (mostrado, falta su «sí»)
+- **Lo que dijo el dueño de la primera muestra:** el héroe «camina enojado», no se siente natural; los monstruos
+  sí están bien así, con animación ligera; el contorno blanco lo hace ver como calcomanía; le gustó que al mover
+  poquito la palanca el héroe se mueva poquito.
+- **Caminar más tranquilo (dibujos hechos con Fable):** el cuerpo ya solo baja 1 px cuando pisa (antes subía y
+  bajaba 2), el pie que avanza se levanta 2 px (antes 3), los brazos casi no se mueven (solo sube 1 px la mano del
+  lado del pie que avanza) y da un paso cada 9 px caminados (antes cada ~7, se veía apurado). Ya no levanta polvo en
+  cada pisada: solo al arrancar y al girar brusco. Revisión independiente: 82, pasa («natural y relajado»).
+  **Lección:** al dueño le gusta la animación sutil; no exagerar aunque el revisor pida «que se note más».
+- **Borde blanco quitado:** el héroe ya no lleva el borde claro `#f4efe6` (cuadros de 18×28, tira de 6 en
+  `juego/arte/heroe.png`; íconos también sin borde). Dos opciones enseñadas en `assets/demos/e3b-contorno-opciones.png`:
+  **1) sin borde**, solo su línea oscura (es la que está puesta en el juego) y **2) filo azul apagado `#46507a`
+  en la ropa** (del cuello para abajo, para que el uniforme oscuro no se pierda en el suelo oscuro). Falta que elija.
+  Si elige la 2: poner `BORDE = 'filo'` en `herramientas/animaciones.py`, correr `herramientas/arte_juego.py` y
+  agregar `#46507a` a la paleta del héroe.
+- **Palanca a medias (revisado y arreglado por el ayudante):** caminando despacio el héroe ahora sí da pasos (antes,
+  por debajo de cierta velocidad, se deslizaba con el dibujo de quieto). Los pasos van según lo caminado, así que
+  despacio da pasos lentos. Teclado y control sin cambios.
+- **Probado:** celular normal, Fold abierto y Fold cerrado, sin fallas; tramo lento a 35 % de la velocidad con pasos.
+- **Muestras:** `assets/demos/e3b-contorno-opciones.png` y `e3b-movimiento.gif` (16 s, con la opción 1).
+  La herramienta de capturas acepta `HEROE=archivo.png` para grabar el juego con otro dibujo del héroe sin tocarlo.
+- **Falta (solo con su «sí»):** que elija contorno y diga si el caminar ya se siente natural. Los otros 3 monstruos
+  se quedan con 1 dibujo y su movimiento ligero mientras él no pida más (dijo que así están bien).
+
 ### Siguiente (orden aprobado)
-1. Movimiento natural y animación de caminar (héroe y monstruos). ← muestra hecha, falta su «sí» y completar los otros 3 monstruos.
+1. Movimiento natural y animación de caminar (héroe y monstruos). ← segunda ronda mostrada (caminar tranquilo, sin borde blanco); falta su «sí» y que elija contorno.
 2. Básico de 3 golpes y esquivar.
 3. Las 5 habilidades libres de Itadori, una por una.
 4. Forma Sukuna.

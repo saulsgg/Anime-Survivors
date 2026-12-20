@@ -270,7 +270,7 @@
     const dir = direccion();
     const quiere = dir.x !== 0 || dir.y !== 0, tope = h.vel;
     const rapAntes = Math.hypot(h.vx, h.vy), dm = Math.hypot(dir.x, dir.y);
-    const cambioSentido = quiere && rapAntes > tope * 0.15 && (h.vx * dir.x + h.vy * dir.y) / (rapAntes * dm) < -0.5;
+    const cambioSentido = quiere && rapAntes > tope * 0.5 && (h.vx * dir.x + h.vy * dir.y) / (rapAntes * dm) < -0.5;
     const acc = (quiere ? tope / 0.10 : tope / 0.14) * dt;
     const ddx = dir.x * tope - h.vx, ddy = dir.y * tope - h.vy, dd = Math.hypot(ddx, ddy);
     if (dd <= acc) { h.vx = dir.x * tope; h.vy = dir.y * tope; }
@@ -278,17 +278,16 @@
     h.x += h.vx * dt;
     h.y += h.vy * dt;
     const rap = Math.hypot(h.vx, h.vy), movAntes = h.moviendo;
-    h.moviendo = rap > tope * 0.15;
-    if (dir.x > 0.15) h.mira = 1; else if (dir.x < -0.15) h.mira = -1;
+    h.moviendo = rap > 3;
+    if (dir.x > dm * 0.25) h.mira = 1; else if (dir.x < -dm * 0.25) h.mira = -1;
     if (cambioSentido) { if (!h.giro) { h.giro = true; polvo(h, 3); } } else h.giro = false;
     if (h.moviendo) {
-      if (!movAntes) { h.paso = 1; h.dist = 0; polvo(h, 3); }   // arranca levantando el pie (cuadro 3)
+      if (!movAntes) { h.paso = 1; h.dist = 0; polvo(h, 2); }   // arranca levantando el pie (cuadro 3)
       h.dist += rap * dt;
-      const largo = h.velBase * 0.13;
+      const largo = 9;                                          // un cuadro cada 9 px caminados
       while (h.dist >= largo) {
         h.dist -= largo;
         h.paso = (h.paso + 1) & 3;
-        if ((h.paso & 1) === 0) polvo(h, 1);                    // pisada: cuadros 2 y 4
       }
       h.cuadro = 2 + h.paso;
       h.reposo = 0;
@@ -543,7 +542,7 @@
 
     ctx.fillStyle = COLOR.sombra;
     for (const e of vista) {
-      if (e === h) { sombra(hx, hy, ARTE.heroe.w); continue; }
+      if (e === h) { sombra(hx, hy, ARTE.heroe.w + 2); continue; }
       // Posición dibujada: solo cambia si se movió más de un pixel; los empujones de medio pixel no la hacen temblar.
       if (e.px === undefined || Math.abs(e.x - e.px) >= 1.5) e.px = Math.round(e.x);
       if (e.py === undefined || Math.abs(e.y - e.py) >= 1.5) e.py = Math.round(e.y);
@@ -577,7 +576,7 @@
         const cu = sp.cuad[h.cuadro];
         const blanco = h.inv > 0 && Math.floor(h.inv / 0.07) % 2 === 1;
         const im = h.mira > 0 ? (blanco ? cu.derB : cu.der) : (blanco ? cu.izqB : cu.izq);
-        ctx.drawImage(im, hx - (sp.w >> 1), hy - sp.h + 2);
+        ctx.drawImage(im, hx - (sp.w >> 1), hy - sp.h + 1);
       } else {
         const sp = e.sp;
         const brinco = sp.n > 1 ? 0 : Math.floor((J.t + e.fase) / 0.26) % 2;
