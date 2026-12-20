@@ -432,11 +432,13 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 - Constantes en `SELLOS` (`juego/juego.js`). Dibujos nuevos: `divergente-onda.png`, `divergente-eco-grande.png`, `sello.png`.
 - Capturas: `assets/demos/e5-sello-*` (`HABILIDAD=1 SELLOS=onda,doble node herramientas/captura_juego.js nombre`).
 - Duda propia: los rombitos de sello son muy chiquitos; agrandarlos si el dueño no los ve.
+- **El dueño los probó (Onda y Doble eco) y dijo «excelente, está bien»: SELLOS APROBADOS.** Los rombitos de
+  sello le parecen bien. Regla confirmada: 3 sellos posibles por habilidad, máximo 2 puestos.
 
 ### Siguiente (orden aprobado)
 1. Movimiento natural y animación de caminar (héroe y monstruos). ← HECHO (filo azul, caminar tranquilo, caminar de lado).
 2. Básico de 3 golpes y esquivar. ← HECHO y aprobado (esquivar se queda, botón a la derecha).
-3. Las 5 habilidades libres de Itadori, una por una. ← EN CURSO: Puño divergente aprobado; sus 3 sellos hechos (falta «sí»); SIGUEN y luego las otras 4 (con Opus, esfuerzo alto para los dibujos nuevos) (con Fable, esfuerzo alto: dibujo y diseño desde cero; botones en arco a la derecha).
+3. Las 5 habilidades libres de Itadori, una por una. ← EN CURSO: Puño divergente aprobado; sus 3 sellos APROBADOS; SIGUEN y luego las otras 4 (con Opus, esfuerzo alto para los dibujos nuevos) (con Fable, esfuerzo alto: dibujo y diseño desde cero; botones en arco a la derecha).
 4. Forma Sukuna.
 5. Equipamiento y objetos.
 - Para el menú (cuando se haga): apagar vibración.
