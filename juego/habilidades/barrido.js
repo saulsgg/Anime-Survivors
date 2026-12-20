@@ -1,7 +1,7 @@
 'use strict';
 /* Barrido: patada giratoria que avienta (o jala) a todos los de alrededor. Sus medidas (BAR), sus sellos y el choque de los aventados. */
 const BAR = { espera: 5.0, prepara: 0.04, giro: 0.25, radio: 30, auto: 26, dano: 18, fuerza: 140, tEmp: 0.12,
-  tArco: 0.05, sacude: 0.08, pausa: 0.03, margenChoque: 0.2 };
+  tArco: 0.0625, sacude: 0.08, pausa: 0.03, margenChoque: 0.2 };
 
 // Sellos del Barrido (máximo 2 de los 3).
 const SELLOS_BAR = {
@@ -35,7 +35,7 @@ function golpeBarrido(modo, radio, dano, mira) {
     if (++n <= 3) efecto('golpe-impacto', 0, 3, 0.04, e.x, centroY(e));
   }
   if (estado.vol.length) J.barridos.push(estado);
-  J.arcos.push({ hoja: modo === 'jala' ? 'barrido-jala' : 'barrido-arco', t: 0, mira });
+  J.arcos.push({ hoja: modo === 'jala' ? 'barrido-jala' : 'barrido-arco', t: -BAR.tArco, mira });   // arranca un cuarto tarde: el arco sigue el camino que ya barrió la pierna
   if (n > 0) { J.sacude = Math.max(J.sacude, BAR.sacude); J.pausa = Math.max(J.pausa, BAR.pausa); }
   try { if (n > 0 && navigator.vibrate) navigator.vibrate(15); } catch (_) { /* sin vibración */ }
 }
@@ -92,10 +92,10 @@ HABILIDADES.barrido = {
   ejecuta: ejecutaBarrido,
   avanza: avanzaBarrido,
   actualiza: actualizaBarrido,
-  // Qué dibujo del héroe toca ahora: preparación = cuadro 3; durante el giro 4 cuadros por vuelta.
+  // Qué dibujo del héroe toca ahora: preparación = cuadro 0; durante el giro 4 cuadros por vuelta.
   cuadroHeroe(hab) {
     const mira = hab.b ? hab.b.mira : (Math.abs(hab.dx) >= 0.15 ? (hab.dx > 0 ? 1 : -1) : J.heroe.mira);
-    if (hab.fase === 0) return { hoja: 'heroe-barrido', cuadro: 3, mira };
+    if (hab.fase === 0) return { hoja: 'heroe-barrido', cuadro: 0, mira };
     return { hoja: 'heroe-barrido', cuadro: Math.min(3, Math.floor((hab.t % BAR.giro) / BAR.giro * 4)), mira };
   },
 };

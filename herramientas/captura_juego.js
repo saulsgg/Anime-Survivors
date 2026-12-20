@@ -297,7 +297,7 @@ function servidor() {
       const centroB = '[J.heroe.x, J.heroe.y - 10]';
       if (!(await avanza('J.hab && J.hab.id === "barrido" && J.hab.fase === 1 && J.hab.t > 0.06', 10))) console.log('no se logró 1-giro');
       else await saca('1-giro', centroB, 100, 5);
-      if (!(await avanza('J.arcos.some((a) => a.t >= 0.1 && a.t < 0.15)', 5))) console.log('no se logró 2-arco');
+      if (!(await avanza('(J.heroe.inv = 0, J.arcos.some((a) => a.t >= 0.07 && a.t < 0.12))', 5))) console.log('no se logró 2-arco');
       else await saca('2-arco', centroB, 100, 5);
       if (!(await avanza('J.enemigos.some((e) => e.empuje > 0 && e.empuje < 0.1)', 5))) console.log('no se logró 3-empuje');
       else await saca('3-empuje', centroB, 130, 4);

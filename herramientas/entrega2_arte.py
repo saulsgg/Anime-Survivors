@@ -35,19 +35,50 @@ ALTO = A.ALTO          # 28
 CAB = A._filas(V.CABEZA)
 TOR = A._filas(A.TORSO)
 
+# De espaldas (para el giro del Barrido): la nuca toda de pelo, la capucha roja colgando sobre la espalda.
+CABEZA_ESPALDA = """
+..........AA......
+....AA.AAABAAA....
+....ABABBBBBBAAA..
+..AAABBBBBBBBBBA..
+..ABBBBBBBBBBCDAAA
+AAADBCBBBBBCBBBBBA
+ADDBBBBBBBBBDBBDA.
+.ADDDBBBBBBBBBDBDA
+ADDDBBDBBBDBBBBDA.
+.ADDBBBDBBBBDBDAA.
+..ADDBBBBDBBBDDA..
+..ADDDBDBBDBDDDA..
+..AEADDDDDDDDAEA..
+...AADDDAADDDAA...
+...AAAAAAAAAAAA...
+..AHHIIHAAHIIHHA..
+"""
+TORSO_ESPALDA = """
+..AHIIIIHAHIIIIHA.
+..APHHIIHAHIIHHQA.
+....AAHHHAHHHAA...
+.....APQAAAQQA....
+.....APQQQQQQA....
+.....APPQQQQQA....
+....APPAAAAAPA....
+"""
+CAB_E = A._filas(CABEZA_ESPALDA)
+TOR_E = A._filas(TORSO_ESPALDA)
+
 
 def _rgba(h):
     return (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16), 255)
 
 
 # ---------- poses del héroe ----------
-def pose(ancho, cuerpo_x, baja, capas, filo=True, adelanta=0):
+def pose(ancho, cuerpo_x, baja, capas, filo=True, adelanta=0, espalda=False):
     """Héroe sin brazos ni piernas (cabeza y torso) en una celda de `ancho`×28, con capas encima.
 
     `capas`: lista de (renglón, columna, pixeles) en coordenadas de la celda; '.' deja lo que había
     y ',' borra (transparente)."""
     filas = [['.'] * ancho for _ in range(ALTO)]
-    for y, f in enumerate(CAB + TOR):
+    for y, f in enumerate(CAB_E + TOR_E if espalda else CAB + TOR):
         dx = adelanta if y < len(CAB) else 0
         for x, c in enumerate(f):
             if c != '.':
@@ -89,17 +120,17 @@ PATADA_DER = [
 ]
 # 1: la pierna pasa por delante, barriendo bajo hacia la derecha (cuerpo en la col. 9, 1 px abajo).
 PATADA_FRENTE = [
-    (24, 13, 'APPQPAPQQQA'),
-    (25, 13, 'ANNA.APQQQNAA'),
-    (26, 12, 'AHHNA..AANHHHHA'),
-    (27, 12, 'AAAAA..AAAAAAAA'),
+    (24, 13, 'APPQPAPQQQQAA'),
+    (25, 13, 'ANNA.APQQQQNNNAA'),
+    (26, 12, 'AHHNA..AAAANNNHHHHA'),
+    (27, 12, 'AAAAA.....AAAAAAAAA'),
 ]
 # 3: la pierna pasa por atrás: el cuerpo la tapa, solo asoma el zapato a la izquierda (cuerpo en la col. 10).
 PATADA_ATRAS = [
-    (20, 9, 'AAAA'),
-    (21, 9, 'AHHHA'),
-    (22, 9, 'AHHNNA'),
-    (23, 10, 'AANNNA'),
+    (20, 5, 'AAAA'),
+    (21, 5, 'AHHHA'),
+    (22, 5, 'AHHNNAAAA'),
+    (23, 6, 'AANNNNNNA'),
     (23, 14, 'APPQPAPQQA'),
     (24, 14, 'AAAAA.APQA'),
     (25, 20, 'ANNA'),
@@ -108,15 +139,21 @@ PATADA_ATRAS = [
 ]
 
 
+def _corre(capas, dc):
+    return [(r, c + dc, p) for r, c, p in capas]
+
+
 def barrido_cuadros():
-    a = 36
-    cx = 8
-    f0 = pose(a, cx, 0, PATADA_DER + _brazo(IZQ_ESTIRADO, 16, cx) + _brazo(G.DER_GUARDIA, 16, cx))
-    cx = 9
+    """El cuerpo gira con la pierna: de frente (pierna a la derecha y luego por delante) y de espaldas
+    (pierna a la izquierda y luego por detrás). El cuerpo queda siempre en la misma columna (no tiembla)."""
+    a, cx = 36, 9
+    espejo = Image.FLIP_LEFT_RIGHT
+    patada = _corre(PATADA_DER, 1) + _brazo(IZQ_ESTIRADO, 16, cx) + _brazo(G.DER_GUARDIA, 16, cx)
+    f0 = pose(a, cx, 0, patada)
     f1 = pose(a, cx, 1, PATADA_FRENTE + _brazo(IZQ_ESTIRADO, 17, cx) + _brazo(G.DER_NORMAL, 17, cx))
-    f2 = f0.transpose(Image.FLIP_LEFT_RIGHT)
-    cx = 10
-    f3 = pose(a, cx, 0, PATADA_ATRAS + _brazo(DER_ESTIRADO, 16, cx) + _brazo(IZQ_GUARDIA, 16, cx))
+    f2 = pose(a, cx, 0, patada, espalda=True).transpose(espejo)
+    atras = _corre(PATADA_ATRAS, -1) + _brazo(DER_ESTIRADO, 16, cx) + _brazo(IZQ_GUARDIA, 16, cx)
+    f3 = pose(a, cx, 0, atras, espalda=True).transpose(espejo)
     return [f0, f1, f2, f3]
 
 

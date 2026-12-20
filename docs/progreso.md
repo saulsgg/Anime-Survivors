@@ -536,3 +536,13 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   la prueba, no del juego). Sin probar: en celular real.
 - Capturas: `assets/demos/e8-*` (resumen: `e8-resumen.png`, dibujos: `e8-dibujos.png`).
 - Costo real: ~1 h y ~600 mil tokens.
+
+### Arreglo del giro del Barrido (después de la revisión del dueño)
+El dueño aprobó toda la entrega 2 menos el giro de la patada, que se veía extraño. Cambios:
+- El cuerpo gira con la pierna: 2 cuadros de frente y 2 de espaldas (cabeza y torso de espaldas nuevos, con la capucha dibujada como pieza propia).
+- El cuerpo ya no tiembla de lado a lado: queda siempre en la misma columna.
+- La preparación usa el primer cuadro (antes usaba el último).
+- El arco azul va al paso de la pierna: cada cuadro dura 0,0625 s, igual que los del héroe, y empieza un cuarto de vuelta tarde, así que dibuja el camino que la pierna ya barrió (antes se adelantaba un cuarto de vuelta).
+- Una ronda del revisor (HOLD por lectura): capucha de espaldas más clara, la pierna sale más en los cuadros 2 y 4.
+- Capturas: `assets/demos/e9-giro-antes-despues.png` y `e9-giro-*`. El modo de captura del Barrido ahora toma el arco a la mitad de la vuelta, con el héroe de espaldas. Versión de la caja: v14.
+- Costo: ~30 min, ~200 mil tokens.

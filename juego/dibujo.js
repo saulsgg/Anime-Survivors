@@ -69,6 +69,7 @@ function pintaBoton(sp, bx, by, frac) {
 
 // Arco del Barrido en dos pasadas: la mitad de arriba va debajo de los personajes y la de abajo encima.
 function pintaArco(a, hx, hy, arriba) {
+  if (a.t < 0) return;
   const sp = ARTE[a.hoja], k = Math.min(sp.n - 1, Math.floor(a.t / BAR.tArco));
   const cu = sp.cuad[k], im = a.mira > 0 ? cu.der : cu.izq, mitad = sp.h >> 1;
   ctx.drawImage(im, 0, arriba ? 0 : mitad, sp.w, mitad, hx - (sp.w >> 1), hy - 6 - mitad + (arriba ? 0 : mitad), sp.w, mitad);
