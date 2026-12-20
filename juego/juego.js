@@ -15,6 +15,10 @@
   const DIV = { espera: 4.0, prepara: 0.16, pose: 0.18, alcance: 34, busca: 60, largo: 34, medio: 10,
     avance: 10, tAvance: 0.08, dano: 20, fuerza: 90, tEmp: 0.10,
     ecoT: 0.45, ecoDano: 30, ecoRadio: 16, ecoFuerza: 60, ecoEmp: 0.08, marca: 5.0 };
+  // Golpe sísmico: todas las medidas juntas.
+  const SIS = { espera: 6.0, prepara: 0.20, pose: 0.20, alcance: 30, radio: 36, dano: 25, fuerza: 60, tEmp: 0.08,
+    aturde: 1.2, sacude: 0.18, vibra: 30, tiempos: [0.05, 0.07, 0.08, 0.09, 0.12, 0.25, 0.30],   // segundos por cuadro del dibujo
+    escombros: 3, dMin: 14, dMax: 30, duran: 12, parpadea: 1.5, maxEscombros: 12 };
   // Sellos del Puño divergente: cada habilidad tiene 2 espacios (máximo 2 de los 3).
   const SELLOS = {
     onda: { nombre: 'Onda', texto: 'El segundo impacto suelta una onda por el suelo que empuja.',
@@ -25,7 +29,8 @@
   };
   const ESPACIOS_SELLO = 2;
   const HABILIDADES = {
-    divergente: { nombre: 'Puño divergente', texto: 'Golpe fuerte y un segundo impacto que llega tarde. Deja marca.', espera: DIV.espera },
+    divergente: { nombre: 'Puño divergente', texto: 'Golpe fuerte y un segundo impacto que llega tarde. Deja marca.', espera: DIV.espera, alcance: DIV.alcance },
+    sismico: { nombre: 'Golpe sísmico', texto: 'Golpea el suelo: daña alrededor, aturde y deja escombros.', espera: SIS.espera, alcance: SIS.alcance },
   };
   let MODO = 'auto';                                      // 'auto' o 'manual'; se recuerda entre partidas
   try { if (localStorage.getItem('as-modo') === 'manual') MODO = 'manual'; } catch (_) { /* sin guardado */ }
@@ -98,12 +103,12 @@
   const CUADROS = { heroe: 10, 'enemigo-masa': 2, 'enemigo-mosca': 1, 'enemigo-flaco': 1, 'enemigo-bestia': 1,
     'heroe-golpes': 10, 'heroe-esquivar': 3, 'golpe-arco': 3, 'golpe-impacto': 3, 'remate-arco': 4, 'remate-impacto': 4,
     'puno-aura': 3, 'boton-esquivar': 2, 'divergente-puno': 3, 'divergente-espera': 3, 'divergente-eco': 5, 'divergente-onda': 5, 'divergente-eco-grande': 6, sello: 2, marca: 2,
-    'boton-divergente': 2, 'boton-vacio': 1, 'boton-ulti': 1, 'boton-modo': 2 };
+    'boton-divergente': 2, 'sismico-golpe': 7, 'sismico-polvo': 7, escombros: 3, aturdido: 3, 'boton-sismico': 2, 'boton-vacio': 1, 'boton-ulti': 1, 'boton-modo': 2 };
   // Hojas con varios renglones (cuadros por renglón = CUADROS; aquí cuántos renglones).
   const RENGLONES = { 'heroe-golpes': 4, 'golpe-arco': 8, 'remate-arco': 8, 'divergente-puno': 8 };
   // Los efectos y el botón se dibujan tal cual: sin espejo ni versión blanca.
   const SIN_ESPEJO = new Set(['golpe-arco', 'golpe-impacto', 'remate-arco', 'remate-impacto', 'puno-aura', 'boton-esquivar',
-    'divergente-puno', 'divergente-espera', 'divergente-eco', 'divergente-onda', 'divergente-eco-grande', 'sello', 'marca', 'boton-divergente', 'boton-vacio', 'boton-ulti', 'boton-modo']);
+    'divergente-puno', 'divergente-espera', 'divergente-eco', 'divergente-onda', 'divergente-eco-grande', 'sello', 'marca', 'boton-divergente', 'sismico-golpe', 'sismico-polvo', 'escombros', 'aturdido', 'boton-sismico', 'boton-vacio', 'boton-ulti', 'boton-modo']);
 
   // Cada cuadro en 4 versiones: derecha, izquierda (espejo) y las dos en blanco (destello al recibir golpe).
   // `filas` > 1: hoja con renglones; el cuadro (renglón r, columna k) queda en cuad[r * n + k].
@@ -165,7 +170,7 @@
       arma: { dano: 10, ritmo: 1, alcance: 1, remate: 2, empuje: 1, fase: 0, reloj: 0.4, pose: -1, tPose: 0, durPose: 0.12,
         prepara: 0, dx: 1, dy: 0, sinBlanco: 0 },
       efectos: [], pausa: 0,
-      habs: [], hab: null, ecos: [], ecosNuevos: [], ondas: [], modo: MODO,
+      habs: [], hab: null, escombros: [], ecos: [], ecosNuevos: [], ondas: [], modo: MODO,
       iman: 30, enemigos: [], gemas: [], chispas: [], polvo: [], aparece: 0.5, sacude: 0, cdx: 0, cdy: 0,
     };
   }
@@ -288,7 +293,7 @@
       tipo: nombre, sp: ARTE['enemigo-' + nombre],
       x, y,
       vida: tp.vida * (1 + J.t / 150), vel: tp.vel * (0.88 + Math.random() * 0.24), dano: tp.dano, radio: tp.radio, xp: tp.xp,
-      mira: 1, golpe: 0, empuje: 0, ex: 0, ey: 0, fase: Math.random(), muerto: false, marca: 0,
+      mira: 1, golpe: 0, empuje: 0, ex: 0, ey: 0, fase: Math.random(), muerto: false, marca: 0, atur: 0,
       ang: Math.atan2(J.heroe.y - y, J.heroe.x - x), cuadro: 0,
     });
   }
@@ -356,8 +361,18 @@
     return mejor;
   }
 
-  function efecto(hoja, renglon, cuadros, dur, x, y) {
-    J.efectos.push({ hoja, renglon, cuadros, t: 0, dur, x, y });   // dur = segundos por cuadro
+  // dur = segundos por cuadro (un número, o una lista con el tiempo de cada cuadro).
+  // extra.suelo: se pinta en la capa del suelo; extra.ax/ay: punto del dibujo que va en (x, y).
+  function efecto(hoja, renglon, cuadros, dur, x, y, extra) {
+    const total = Array.isArray(dur) ? dur.reduce((a, b) => a + b, 0) : dur * cuadros;
+    J.efectos.push({ hoja, renglon, cuadros, t: 0, dur, total, x, y, ...extra });
+  }
+  // Qué cuadro toca al tiempo t.
+  function cuadroEfecto(f) {
+    if (!Array.isArray(f.dur)) return Math.min(f.cuadros - 1, Math.floor(f.t / f.dur));
+    let acum = 0;
+    for (let k = 0; k < f.cuadros; k++) { acum += f.dur[k]; if (f.t < acum) return k; }
+    return f.cuadros - 1;
   }
 
   function renglonDireccion(dx, dy) {
@@ -501,6 +516,28 @@
     }
   }
 
+  // Golpe sísmico: óvalo alrededor de los pies; daña, empuja, aturde y deja escombros.
+  function golpeSismico() {
+    const h = J.heroe;
+    for (const e of J.enemigos) {
+      if (e.muerto) continue;
+      const dx = e.x - h.x, dy = e.y - h.y;
+      if (Math.hypot(dx, dy * 2) > SIS.radio + e.radio) continue;
+      const m = Math.hypot(dx, dy), a = Math.random() * Math.PI * 2;
+      golpea(e, m > 0.001 ? dx / m : Math.cos(a), m > 0.001 ? dy / m : Math.sin(a), SIS.dano, SIS.fuerza, SIS.tEmp);
+      if (!e.muerto) e.atur = SIS.aturde;
+    }
+    efecto('sismico-golpe', 0, 7, SIS.tiempos, h.x, h.y, { suelo: true, ax: 48, ay: 36 });
+    efecto('sismico-polvo', 0, 7, SIS.tiempos, h.x, h.y - 6);   // polvo y piedras encima de todos (centro del dibujo 6 px arriba del punto del golpe)
+    for (let i = 0; i < SIS.escombros; i++) {              // escombros al azar dentro del óvalo
+      const a = Math.random() * Math.PI * 2, d = SIS.dMin + Math.random() * (SIS.dMax - SIS.dMin);
+      J.escombros.push({ x: h.x + Math.cos(a) * d, y: h.y + Math.sin(a) * d / 2, forma: Math.floor(Math.random() * 3), t: SIS.duran });
+    }
+    if (J.escombros.length > SIS.maxEscombros) J.escombros.splice(0, J.escombros.length - SIS.maxEscombros);
+    J.sacude = SIS.sacude;
+    try { if (navigator.vibrate) navigator.vibrate(SIS.vibra); } catch (_) { /* sin vibración */ }
+  }
+
   function habilidades(dt) {
     const h = J.heroe, a = J.arma;
     for (const hb of J.habs) if (hb.espera > 0) hb.espera -= dt;
@@ -508,24 +545,31 @@
     if (hab) {
       hab.t += dt;
       a.dx = hab.dx; a.dy = hab.dy;                       // hacia dónde mira el héroe
+      const sis = hab.id === 'sismico', tPrep = sis ? SIS.prepara : DIV.prepara, tPose = sis ? SIS.pose : DIV.pose;
       if (hab.fase === 0) {
         a.pose = 2; a.tPose = 1; a.durPose = 1;
-        if (hab.t >= DIV.prepara) { hab.fase = 1; hab.t = 0; golpeDivergente(); }
+        if (hab.t >= tPrep) { hab.fase = 1; hab.t = 0; if (sis) golpeSismico(); else golpeDivergente(); }
       }
       if (hab.fase === 1) {
-        a.pose = 3; a.durPose = DIV.pose; a.tPose = Math.max(0.001, DIV.pose - hab.t);
-        const mover = Math.min(dt, Math.max(0, DIV.tAvance - hab.av));   // avance repartido en tAvance s
-        hab.av += dt;
-        h.x += hab.dx * DIV.avance / DIV.tAvance * mover;
-        h.y += hab.dy * DIV.avance / DIV.tAvance * mover;
-        if (hab.t >= DIV.pose) {
+        a.pose = 3; a.durPose = tPose; a.tPose = Math.max(0.001, tPose - hab.t);
+        if (!sis) {
+          const mover = Math.min(dt, Math.max(0, DIV.tAvance - hab.av));   // avance repartido en tAvance s
+          hab.av += dt;
+          h.x += hab.dx * DIV.avance / DIV.tAvance * mover;
+          h.y += hab.dy * DIV.avance / DIV.tAvance * mover;
+        }
+        if (hab.t >= tPose) {
           J.hab = null;
           a.pose = -1; a.tPose = 0; a.fase = 0; a.prepara = 0; a.reloj = Math.max(a.reloj, 0.25);
         }
       }
-    } else if (J.modo === 'auto' && h.esqT <= 0 && J.habs.length && masCercano(DIV.alcance)) {
-      for (let i = 0; i < J.habs.length; i++) if (J.habs[i].espera <= 0) { activaHab(i); break; }
+    } else if (J.modo === 'auto' && h.esqT <= 0) {          // cada habilidad lista sale sola si hay monstruo en SU alcance
+      for (let i = 0; i < J.habs.length; i++) {
+        if (J.habs[i].espera <= 0 && masCercano(HABILIDADES[J.habs[i].id].alcance)) { activaHab(i); break; }
+      }
     }
+    for (const c of J.escombros) c.t -= dt;
+    J.escombros = J.escombros.filter((c) => c.t > 0);
     // ecos: segundo impacto retardado
     let estalla = false, sacudeMax = 0.10, vibra = 15;
     for (const c of J.ecos) {
@@ -651,6 +695,7 @@
         continue;
       }
       if (e.empuje > 0) { e.empuje -= dt; e.x += e.ex * dt; e.y += e.ey * dt; }
+      else if (e.atur > 0) { /* aturdido: no camina */ }
       else {
         // giro suave: hacia el héroe con un vaivén, como mucho 4 rad/s
         const sp = e.sp;
@@ -669,7 +714,8 @@
       if (dx > 4) e.mira = 1; else if (dx < -4) e.mira = -1;   // no voltea si lo tiene justo arriba o abajo
       if (e.golpe > 0) e.golpe -= dt;
       if (e.marca > 0) e.marca -= dt;
-      if (d < e.radio + 5 && h.inv <= 0 && h.intocable <= 0) {
+      if (e.atur > 0) e.atur -= dt;
+      if (e.atur <= 0 && d < e.radio + 5 && h.inv <= 0 && h.intocable <= 0) {
         h.vida -= e.dano;
         h.inv = 0.6;
         J.sacude = 0.15;
@@ -695,7 +741,7 @@
     combo(dt);
     habilidades(dt);
     for (const f of J.efectos) f.t += dt;
-    J.efectos = J.efectos.filter((f) => f.t < f.dur * f.cuadros);
+    J.efectos = J.efectos.filter((f) => f.t < f.total);
     J.enemigos = en.filter((e) => !e.muerto);
 
     // energía (experiencia)
@@ -766,19 +812,22 @@
     J.nivel += 1;
     J.xpMeta = Math.round(J.xpMeta * 1.2 + 3);
     J.estado = 'nivel';
-    let baraja = MEJORAS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    const baraja = MEJORAS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    const especiales = [];                                   // cartas especiales: van primero
+    const faltan = Object.keys(HABILIDADES).filter((k) => !J.habs.some((x) => x.id === k));
+    if (faltan.length && J.habs.length < 4) {                // una habilidad nueva al azar entre las que faltan
+      const id = faltan[Math.floor(Math.random() * faltan.length)], hd = HABILIDADES[id];
+      especiales.push({ nombre: hd.nombre, texto: hd.texto, etiqueta: 'HABILIDAD NUEVA', aplica: (j) => { daHabilidad(id); } });
+    }
     const hdiv = J.habs.find((x) => x.id === 'divergente');
     const libres = hdiv && hdiv.sellos.length < ESPACIOS_SELLO ? Object.keys(SELLOS).filter((k) => !hdiv.sellos.includes(k)) : [];
-    if (libres.length) {                                     // un sello al azar reemplaza una mejora
+    if (libres.length) {
       const id = libres[Math.floor(Math.random() * libres.length)], sd = SELLOS[id];
-      baraja[2] = { nombre: sd.nombre, texto: sd.texto, etiqueta: 'SELLO · PUÑO DIVERGENTE', aplica: (j) => { daSello(id); } };
+      especiales.push({ nombre: sd.nombre, texto: sd.texto, etiqueta: 'SELLO · PUÑO DIVERGENTE', aplica: (j) => { daSello(id); } });
     }
-    if (!J.habs.some((x) => x.id === 'divergente') && J.habs.length < 4) {   // la primera carta es la habilidad nueva
-      const hd = HABILIDADES.divergente;
-      baraja = [{ nombre: hd.nombre, texto: hd.texto, etiqueta: 'HABILIDAD NUEVA', aplica: (j) => { daHabilidad('divergente'); } }, baraja[0], baraja[1]];
-    }
+    const cartas = especiales.concat(baraja).slice(0, 3);
     muestra('¡NIVEL ' + J.nivel + '!', ['Elige una mejora'],
-      baraja.map((m) => {
+      cartas.map((m) => {
         const b = boton(m.nombre, m.texto, '', () => elige(m));
         if (m.etiqueta) {
           const et = document.createElement('small');
@@ -927,6 +976,18 @@
       ctx.fillRect(x, y, 1, 1);
     }
 
+    // escombros y efectos de suelo: encima del suelo, debajo de héroe y monstruos
+    for (const c of J.escombros) {
+      if (c.t < SIS.parpadea && Math.floor(c.t / 0.1) % 2 === 1) continue;
+      const sp = ARTE.escombros;
+      ctx.drawImage(sp.cuad[c.forma].der, Math.round(c.x) - (sp.w >> 1), Math.round(c.y) - sp.h + 1);
+    }
+    for (const f of J.efectos) {
+      if (!f.suelo) continue;
+      const sp = ARTE[f.hoja];
+      ctx.drawImage(sp.cuad[f.renglon * sp.n + cuadroEfecto(f)].der, Math.round(f.x) - f.ax, Math.round(f.y) - f.ay);
+    }
+
     for (const e of vista) {
       if (e === h) {
         const blanco = h.inv > 0 && Math.floor(h.inv / 0.07) % 2 === 1;
@@ -975,6 +1036,15 @@
       ctx.drawImage(mc.cuad[Math.floor(J.t / 0.2) % 2].der, e.px - (mc.w >> 1), e.py - e.sp.h + 1 - brinco - 2 - mc.h);
     }
 
+    // estrellitas de los aturdidos: sobre la cabeza (y sobre la marca si la tiene)
+    for (const e of vista) {
+      if (e === h || !(e.atur > 0)) continue;
+      const brinco = e.sp.n > 1 ? 0 : Math.floor((J.t + e.fase) / 0.26) % 2, st = ARTE.aturdido;
+      let arriba = e.py - e.sp.h + 1 - brinco - 2;
+      if (e.marca > 0) arriba -= ARTE.marca.h + 2;
+      ctx.drawImage(st.cuad[Math.floor(J.t / 0.12) % 3].der, e.px - (st.w >> 1), arriba - st.h);
+    }
+
     // vida del héroe, bajo sus pies
     ctx.fillStyle = COLOR.oscuro;
     ctx.fillRect(hx - 10, hy + 5, 20, 4);
@@ -983,7 +1053,8 @@
 
     // efectos de los golpes (encima de los personajes)
     for (const f of J.efectos) {
-      const sp = ARTE[f.hoja], k = Math.min(f.cuadros - 1, Math.floor(f.t / f.dur));
+      if (f.suelo) continue;
+      const sp = ARTE[f.hoja], k = cuadroEfecto(f);
       ctx.drawImage(sp.cuad[f.renglon * sp.n + k].der, Math.round(f.x) - (sp.w >> 1), Math.round(f.y) - (sp.h >> 1));
     }
     for (const c of J.ecos) {                                   // chispas juntándose donde va a caer el eco
@@ -1043,7 +1114,7 @@
 
   const IMAGENES = ['heroe', 'enemigo-masa', 'enemigo-mosca', 'enemigo-flaco', 'enemigo-bestia', 'suelo',
     'heroe-golpes', 'heroe-esquivar', 'golpe-arco', 'golpe-impacto', 'remate-arco', 'remate-impacto', 'puno-aura', 'boton-esquivar',
-    'divergente-puno', 'divergente-espera', 'divergente-eco', 'divergente-onda', 'divergente-eco-grande', 'sello', 'marca', 'boton-divergente', 'boton-vacio', 'boton-ulti', 'boton-modo'];
+    'divergente-puno', 'divergente-espera', 'divergente-eco', 'divergente-onda', 'divergente-eco-grande', 'sello', 'marca', 'boton-divergente', 'sismico-golpe', 'sismico-polvo', 'escombros', 'aturdido', 'boton-sismico', 'boton-vacio', 'boton-ulti', 'boton-modo'];
   Promise.all(IMAGENES.map(carga))
     .then((lista) => {
       for (const [nombre, im] of lista) {
@@ -1064,6 +1135,6 @@
   } catch (_) { /* sin instalación también se juega */ }
 
   // Para las pruebas automáticas.
-  window.__juego = { get J() { return J; }, paso, esquiva, empieza, elige, MEJORAS, DIV,
+  window.__juego = { get J() { return J; }, paso, esquiva, empieza, elige, MEJORAS, DIV, SIS, HABILIDADES,
     daHabilidad, daSello, usaHabilidad: (i) => activaHab(i), ponModo };
 })();

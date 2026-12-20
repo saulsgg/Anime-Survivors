@@ -435,10 +435,23 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 - **El dueño los probó (Onda y Doble eco) y dijo «excelente, está bien»: SELLOS APROBADOS.** Los rombitos de
   sello le parecen bien. Regla confirmada: 3 sellos posibles por habilidad, máximo 2 puestos.
 
+
+## Paso 4a — Golpe sísmico (muestra, espera el «sí» del dueño)
+- 2ª habilidad. Itadori golpea el suelo a sus pies: daño 25 en un óvalo de radio 36, empuje corto, **aturde 1.2 s**
+  (no caminan ni hacen daño; estrellitas que dan vueltas sobre la cabeza), sacudida y vibración, recarga 6 s.
+  Deja 3 escombros en el suelo (12 s, máximo 12) para los sellos futuros.
+- Dibujos: `sismico-golpe.png` (grietas, capa del suelo), `sismico-polvo.png` (destello, bultos de polvo y piedras,
+  encima de todos para que se vea entre la horda), `escombros.png`, `aturdido.png` (15×9), `boton-sismico.png`
+  (el puño aprobado volteado contra el suelo, con grietas). Revisor: escombros PASS; el resto corregido tras su revisión.
+- Constantes en `SIS` (`juego/juego.js`). Cartas al subir de nivel: [habilidad nueva al azar, sello, mejora].
+  Cada habilidad lista sale sola en automático con su propio alcance (sísmico 30). El óvalo suma el tamaño del monstruo.
+- Capturas: `assets/demos/e6-sismico-*` (`HABILIDAD=sismico` o `HABILIDAD=1,sismico node herramientas/captura_juego.js e6-sismico`).
+- Sellos del sísmico (Réplica, Área grande, Grietas que dañan): solo después del «sí».
+
 ### Siguiente (orden aprobado)
 1. Movimiento natural y animación de caminar (héroe y monstruos). ← HECHO (filo azul, caminar tranquilo, caminar de lado).
 2. Básico de 3 golpes y esquivar. ← HECHO y aprobado (esquivar se queda, botón a la derecha).
-3. Las 5 habilidades libres de Itadori, una por una. ← EN CURSO: Puño divergente aprobado; sus 3 sellos APROBADOS; SIGUEN y luego las otras 4 (con Opus, esfuerzo alto para los dibujos nuevos) (con Fable, esfuerzo alto: dibujo y diseño desde cero; botones en arco a la derecha).
+3. Las 5 habilidades libres de Itadori, una por una. ← EN CURSO: Puño divergente aprobado; sus 3 sellos APROBADOS; Golpe sísmico en muestra; luego las otras 3 (con Opus, esfuerzo alto para los dibujos nuevos) (con Fable, esfuerzo alto: dibujo y diseño desde cero; botones en arco a la derecha).
 4. Forma Sukuna.
 5. Equipamiento y objetos.
 - Para el menú (cuando se haga): apagar vibración.

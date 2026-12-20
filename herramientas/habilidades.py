@@ -12,6 +12,11 @@ Hojas que deja en juego/arte/ (las usa herramientas/arte_juego.py):
   divergente-onda.png    5 cuadros de 80×44: sello Onda, onda de choque aplastada que corre por el suelo.
   divergente-eco-grande.png 6 cuadros de 64×64: sello Impacto retardado, llamarada más grande.
   sello.png              2 celdas de 5×5: rombito de espacio de sello (vacío / lleno), va bajo el botón.
+  sismico-golpe.png      7 cuadros de 96×60 (grietas, en el suelo)
+  sismico-polvo.png      7 cuadros de 96×60 (destello, polvo y piedras, encima); centro en 48,36 = pies.
+  escombros.png          3 celdas de 10×6: escombros que quedan en el suelo.
+  aturdido.png           3 cuadros de 15×9: estrellitas sobre el monstruo aturdido.
+  boton-sismico.png      2 celdas de 24×24 (listo / en espera).
   marca.png              2 cuadros de 7×8: flamita azul que queda sobre el monstruo marcado.
   boton-divergente.png   2 celdas de 24×24 (listo / en espera).
   boton-vacio.png        1 celda de 24×24 (espacio de habilidad sin llenar).
@@ -251,6 +256,218 @@ k434k
 """]
 
 
+# ---------- Golpe sísmico (física: polvo crema y gris, piedras del asfalto, grietas oscuras) ----------
+# Se ve en el suelo en perspectiva (óvalo aplastado a la mitad). Nada de azul: no es energía maldita.
+SIS = {
+    'w': (0xf4, 0xef, 0xe6), 'c': (0xcf, 0xc8, 0xba), 'g': (0x8e, 0x8a, 0x82),   # destello, polvo claro, polvo
+    'd': (0x5e, 0x5b, 0x57), 'f': (0x2e, 0x2d, 0x2c), 'O': (0xf0, 0x90, 0x30),   # polvo bajo, grieta apagada, sombra estrella
+    'p': (0x5a, 0x6e, 0x80), 'q': (0x3a, 0x4a, 0x5c),                            # piedra: cara de arriba / lado
+    'K': (0x14, 0x0f, 0x1d), 'n': (0x0b, 0x0e, 0x16), 'l': (0x6c, 0x71, 0x79),   # contorno, grieta, filo de grieta
+    'o': (0xfc, 0xc0, 0x3a), 'y': (0xfc, 0xfb, 0xf9),                            # estrellitas de aturdido
+}
+_SW, _SH = 96, 60                      # celda del golpe
+_SCX, _SCY = 48, 36                    # centro (los pies del héroe)
+
+
+def _pon(im, x, y, c):
+    if 0 <= x < im.width and 0 <= y < im.height:
+        im.putpixel((x, y), SIS[c] + (255,))
+
+
+# Grietas: (ángulo, largo en px a lo ancho, quiebres). Ángulos desiguales a propósito.
+_GRIETAS = [(-160, 30, 3), (-95, 15, 2), (-30, 27, 3), (25, 33, 4), (95, 18, 2), (150, 31, 3)]
+
+
+def _grieta_puntos(ang, largo, quiebres, semilla):
+    """Camino quebrado de la grieta, del centro hacia afuera (en el suelo, alto a la mitad)."""
+    import random
+    r = random.Random(semilla)
+    pts, a = [(0.0, 0.0)], math.radians(ang)
+    paso = largo / (quiebres + 1)
+    x = y = 0.0
+    for i in range(quiebres + 1):
+        a2 = a + r.uniform(-0.45, 0.45)
+        x += math.cos(a2) * paso
+        y += math.sin(a2) * paso * 0.5
+        pts.append((x, y))
+    return pts
+
+
+def _grietas(im, hasta, trama=False, apagada=False):
+    """Dibuja las grietas hasta la parte `hasta` (0–1) de su largo: línea oscura con filo claro abajo."""
+    for i, (ang, largo, qb) in enumerate(_GRIETAS):
+        pts = _grieta_puntos(ang, largo, qb, i * 7 + 3)
+        total = len(pts) - 1
+        for s in range(total):
+            (x0, y0), (x1, y1) = pts[s], pts[s + 1]
+            n = int(max(abs(x1 - x0), abs(y1 - y0)) * 2) + 1
+            for k in range(n + 1):
+                t = (s + k / n) / total
+                if t > hasta:
+                    break
+                x, y = round(_SCX + x0 + (x1 - x0) * k / n), round(_SCY + y0 + (y1 - y0) * k / n)
+                if trama and t > 0.6:                      # se borra de la punta hacia adentro
+                    continue
+                _pon(im, x, y, 'f' if apagada else 'n')
+                if t < 0.55 and not apagada:               # cerca del centro la grieta es más ancha
+                    _pon(im, x, y - 1, 'n')
+                if im.getpixel((x, y + 1))[3] == 0:
+                    _pon(im, x, y + 1, 'd' if apagada else 'l')
+
+
+def _polvo(im, rx, bulto, n, giro, capas='cgd', faltan=()):
+    """Nube de polvo maciza: bultos redondos repartidos en un óvalo de radio `rx` por el suelo, que suben (el de
+    atrás queda más alto). Arriba claro, abajo más oscuro, en tonos planos. `faltan` = bultos que ya se deshicieron."""
+    bultos = []
+    for i in range(n):
+        if i in faltan:
+            continue
+        a = giro + i * 2 * math.pi / n + 0.35 * math.sin(i * 2.3)
+        r = bulto * (0.75 + 0.4 * abs(math.sin(i * 1.7 + giro)))
+        bultos.append((_SCX + math.cos(a) * rx, _SCY + math.sin(a) * rx * 0.5 - r * 0.6, r))
+    for y in range(im.height):
+        for x in range(im.width):
+            mejor = None
+            for bx, by, r in bultos:
+                dy = (y + 0.5 - by) * 1.15
+                d = math.hypot(x + 0.5 - bx, dy)
+                if d <= r:
+                    k = (y + 0.5 - (by - r)) / (2 * r)          # 0 arriba del bulto, 1 abajo
+                    mejor = k if mejor is None else min(mejor, k)
+            if mejor is None:
+                continue
+            c = capas[min(len(capas) - 1, 0 if mejor < 0.42 else 1 if mejor < 0.78 else 2)]
+            _pon(im, x, y, c)
+
+
+def _destello(im, rx):
+    """Golpe contra el suelo: mancha aplastada blanca y desigual, solo en el primer cuadro."""
+    for y in range(im.height):
+        for x in range(im.width):
+            px, py = x + 0.5 - _SCX, (y + 0.5 - _SCY) * 2
+            d, a = math.hypot(px, py), math.atan2(py, px)
+            lim = rx * (0.75 + 0.35 * abs(math.sin(3 * a + 0.7)) ** 2)
+            if d < lim:
+                _pon(im, x, y, 'w' if d < lim * 0.6 else 'c')
+
+
+# Piedras de asfalto que salen volando: (dx al caer, forma). p = cara de arriba, q = lado, K = orilla.
+_PIEDRA_G = [".KKK.", "KcggK", "KgppK", "KpqqK", ".KKK."]
+_PIEDRA_M = [".KK.", "KcgK", "KpqK", ".KK."]
+_PIEDRA_C = ["KKK", "KgK", "KKK"]
+_PIEDRAS = [(-26, _PIEDRA_G), (-12, _PIEDRA_C), (6, _PIEDRA_M), (19, _PIEDRA_C), (29, _PIEDRA_G), (-33, _PIEDRA_M)]
+
+
+def _piedras(im, t):
+    """Piedras en su vuelo: t = 0 salen del centro, 0.5 arriba, 1 en el suelo."""
+    for i, (dx, forma) in enumerate(_PIEDRAS):
+        alto = 18 + (i % 3) * 5
+        x = _SCX + dx * t
+        y = _SCY + (2 if i % 2 else -2) * t - alto * 4 * t * (1 - t)
+        for fy, fila in enumerate(forma):
+            for fx, c in enumerate(fila):
+                if c != '.':
+                    _pon(im, round(x) + fx - 1, round(y) + fy - len(forma), c)
+
+
+def sismico_golpe(capa='suelo'):
+    """capa 'suelo': solo las grietas (van bajo los personajes); capa 'aire': destello, polvo y piedras (encima)."""
+    cuadros = []
+    plan = [  # (destello, polvo (rx, bulto, n, capas, faltan) o None, grietas, piedras t, grieta apagada/borrándose)
+        (12, (9, 4.0, 7, 'wcg', ()), 0.35, 0.0, 0),
+        (0, (18, 6.0, 9, 'cgd', ()), 0.8, 0.22, 0),
+        (0, (27, 6.5, 10, 'cgd', ()), 1.0, 0.5, 0),
+        (0, (33, 4.5, 10, 'gd', (1, 4, 8)), 1.0, 0.75, 0),
+        (0, (36, 2.6, 10, 'd', (0, 1, 3, 4, 6, 8)), 1.0, 1.0, 0),
+        (0, None, 1.0, None, 1),
+        (0, None, 1.0, None, 2),
+    ]
+    for i, (dest, polvo, gr, pt, ap) in enumerate(plan):
+        im = Image.new('RGBA', (_SW, _SH), (0, 0, 0, 0))
+        if capa == 'suelo':
+            _grietas(im, gr, trama=(ap == 2), apagada=(ap >= 1))
+            cuadros.append(im)
+            continue
+        if dest:
+            _destello(im, dest)
+        if polvo:
+            rx, bulto, n, capas, faltan = polvo
+            _polvo(im, rx, bulto, n, 0.3 * i, capas, faltan)
+        if pt is not None:
+            _piedras(im, pt)
+        cuadros.append(im)
+    return A.tira(cuadros)
+
+
+# Escombros que quedan en el suelo (3 formas). Los recoge después «Lanzar escombros».
+ESCOMBROS = ["""
+..KKK.....
+.KcggKK...
+KgppgpKKK.
+KpqqppgppK
+.KKqqqqqK.
+...KKKKK..
+""", """
+.KK..KKK..
+KgpKKggpK.
+KqpKKpqqK.
+.KK.KKKK..
+""", """
+...KKK.KK.
+..KggpKgK.
+.KKppqKqK.
+KgpKqqqK..
+KqqKKKK...
+.KK.......
+"""]
+
+# Aturdido: 3 estrellitas que dan vueltas en un óvalo sobre la cabeza (3 cuadros de 15×9). La que pasa por
+# atrás es chica y en sombra (una ×); las de adelante, estrellas de 5×5 con su sombra naranja.
+_ESTRELLA = ["..o..", ".ooo.", "ooyoo", ".ooo.", ".O.O."]
+_ESTRELLA_B = ["..y..", ".yyy.", "yyyyy", ".yyy.", ".c.c."]
+_ATRAS = ["O.O", ".O.", "O.O"]
+
+
+def aturdido():
+    cuadros = []
+    for f in range(3):
+        im = Image.new('RGBA', (15, 9), (0, 0, 0, 0))
+        ests = []
+        for i in range(3):                                  # 3 estrellas a 120°, avanzan 40° por cuadro (ciclo sin salto)
+            a = i * 2 * math.pi / 3 + f * 2 * math.pi / 9 + 0.3
+            ests.append((math.sin(a), 7 + math.cos(a) * 5, 4 + math.sin(a) * 1.6))
+        for prof, x, y in sorted(ests):
+            forma = _ATRAS if prof < -0.3 else _ESTRELLA
+            h, w = len(forma), len(forma[0])
+            for fy, fila in enumerate(forma):
+                for fx, c in enumerate(fila):
+                    if c != '.':
+                        _pon(im, round(x) - w // 2 + fx, round(y) - h // 2 + fy, c)
+        cuadros.append(im)
+    return A.tira(cuadros)
+
+
+def _dibujo(texto):
+    filas = [f for f in texto.strip('\n').split('\n')]
+    im = Image.new('RGBA', (max(len(f) for f in filas), len(filas)), (0, 0, 0, 0))
+    for y, f in enumerate(filas):
+        for x, c in enumerate(f):
+            if c != '.':
+                _pon(im, x, y, c)
+    return im
+
+
+def escombros():
+    ims = [_dibujo(t) for t in ESCOMBROS]
+    w, h = max(i.width for i in ims), max(i.height for i in ims)
+    celdas = []
+    for i in ims:
+        c = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        c.alpha_composite(i, ((w - i.width) // 2, h - i.height))
+        celdas.append(c)
+    return A.tira(celdas)
+
+
 # ---------- marca ----------
 MARCA = ["""
 ...3...
@@ -367,6 +584,27 @@ def boton_divergente():
     return A.tira([listo, espera])
 
 
+# Golpe sísmico: el mismo puño aprobado de Puño divergente, volteado (nudillos abajo, muñeca arriba),
+# pegando contra el suelo; debajo salen grietas en abanico desde el punto del golpe.
+_GRIETA_BOTON = [(11, 18), (12, 18), (10, 19), (13, 19), (9, 20), (14, 20), (8, 20), (15, 20), (11, 19), (11, 20),
+                 (6, 19), (17, 19), (5, 19), (18, 19)]
+
+
+def boton_sismico():
+    def uno(aro, fondo, colores):
+        im = _aro(24, 1.3, aro, dentro=fondo)
+        filas = PUNO.strip().split('\n')[::-1]
+        for y, fila in enumerate(filas):
+            for x, ch in enumerate(fila):
+                if ch != '.':
+                    im.putpixel((5 + x, 2 + y), _rgba(colores[ch]))
+        for x, y in _GRIETA_BOTON:
+            im.putpixel((x, y), _rgba(colores['a']))
+        return im
+    return A.tira([uno('2', '1', dict(w='w', s='4', r='2', a='3')),
+                   uno('h', 'g', dict(w='h', s='h', r='g', a='k'))])
+
+
 def hojas():
     """Todas las hojas del paso 3, con el nombre de archivo que llevan en juego/arte/."""
     return {
@@ -376,6 +614,11 @@ def hojas():
         'divergente-onda.png': divergente_onda(),
         'divergente-eco-grande.png': divergente_eco_grande(),
         'sello.png': A.tira([_rejilla(t) for t in SELLO]),
+        'sismico-golpe.png': sismico_golpe('suelo'),
+        'sismico-polvo.png': sismico_golpe('aire'),
+        'escombros.png': escombros(),
+        'aturdido.png': aturdido(),
+        'boton-sismico.png': boton_sismico(),
         'marca.png': A.tira([_rejilla(t) for t in MARCA]),
         'boton-divergente.png': boton_divergente(),
         'boton-vacio.png': _aro(24, 1.4, 'h', guiones=8),
