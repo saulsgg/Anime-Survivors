@@ -759,3 +759,9 @@ Pedido: la cinta se queda; cúpula totalmente negra; más cortes; suelo de sangr
   cortes, y decidir cómo recupera vida el héroe (hoy casi nunca se cura).
 - Siguiente, en orden propuesto: equipamiento (elegir habilidades antes de la partida), menú de inicio, siguiente
   personaje (Gojo reusa el Santuario y abre la puerta al choque de dominios).
+
+## Siguiente etapa: el juego en sí (propuesta escrita, espera el «sí»)
+- El dueño decidió enfocarse en el juego antes del siguiente personaje: título, botón de jugar, opciones, elegir
+  habilidades y objetos para curarse.
+- Propuesta completa en `docs/diseno-etapa-juego.md`: pantallas, objetos rompibles con temas de anime y 3 entregas.
+- El dueño está buscando los sonidos; la lista de lo que conviene buscar está en ese mismo archivo.
