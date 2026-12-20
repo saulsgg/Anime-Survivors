@@ -496,7 +496,7 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   3 sellos (Se divide en 3, Atraviesa, Usa escombros del suelo). Con Opus, esfuerzo alto (dibujos nuevos). Aprovechar
   para mover a sus archivos la parte del Puño que quedó en `reglas.js` (`SELLOS`, ecos y ondas de `habilidades(dt)`).
 
-## Entrega 1 — Sellos del Golpe sísmico + Lanzar escombros (hecha y publicada, espera revisión del dueño)
+## Entrega 1 — Sellos del Golpe sísmico + Lanzar escombros (APROBADA por el dueño: «todo está muy bien»)
 - **Golpe sísmico, 3 sellos:** Réplica (segundo temblor más chico al rato, en el mismo sitio), Área grande (dibujo
   136×84 con hueco para no tapar al héroe), Grietas que dañan (grietas con brillo azul que corre a las puntas, dañan a
   quien las pisa). El dibujo aprobado del sísmico normal quedó idéntico.
@@ -511,4 +511,6 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   los pedacitos chicos.
 - Capturas: `assets/demos/e7-*` (resumen: `e7-entrega1-resumen.png`, cuadros: `e7-entrega1-cuadros.png`).
 - Sin probar: en celular real.
-- **Sigue:** correcciones del dueño a la Entrega 1; luego Entrega 2 según `docs/diseno-itadori-habilidades.md`.
+- **Sigue: Entrega 2** (Barrido y Embestida con sus sellos, diseño ya aprobado en `docs/diseno-itadori-habilidades.md`).
+  Costo real de la entrega 1: ~50 min y ~400 mil tokens. Estimado entrega 2: ~1.5–2 h y ~1 millón (más poses nuevas).
+  Con Opus, esfuerzo alto (dibujos desde cero). Espera el «sí» del dueño por pasar de 1 hora.
