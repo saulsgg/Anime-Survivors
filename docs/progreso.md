@@ -587,3 +587,26 @@ El dueño aprobó toda la entrega 2 menos el giro de la patada, que se veía ext
   (bajar daño o subir vida de los monstruos: propuesta del director pendiente).
 - Santuario en discusión: el dueño no quiere abierto (eso es del Sukuna completo), quiere que sea fijo y que el
   tope de 20 % a jefes es poco.
+
+## PLAN DE LA NOCHE (aprobado por el dueño; empieza cuando él diga)
+Reglas: trabajar sin esperar «sí» entre piezas; si algo se atora, **reintentar máximo 2 veces** y si no, dejarlo
+pendiente y anotado; no publicar nada que falle; no hace falta llenar las 8 horas. Al final: resumen en este archivo
+(qué quedó, qué falló, decisiones del director para que el dueño opine), capturas y videos en `assets/demos/` y el
+enlace del juego (solo si ya se publicó). Opus, esfuerzo alto, sin /clear.
+1. **Muestra del aspecto** de la forma (tatuajes, ojos rojos, segundo par de ojos, aura oscura con chispas rojas),
+   directo al juego, con uniforme. Plan técnico arriba (ojos = color `#582c38`).
+2. **Forma parte 1:** botón que se llena matando (siempre manual, también en automático), entrada (congela, aura,
+   viento que empuja), 15 s con mitad de daño y +15 % de velocidad, zarpazos, **Santuario** (versión final en
+   `docs/diseno-forma.md` §5: domo fijo, entran y no salen, 8 s, jefes máx. 35 %), Desmantelar, Partir, Red de cortes.
+3. **Forma parte 2:** Flecha de fuego, Dedos malditos (+0.05 s por baja, máx. +5 s), 3 de 5 al azar por partida.
+4. **Las 5 habilidades por conseguir** (`docs/diseno-itadori-por-conseguir.md`), con la marca bien visible.
+5. **Las 10 habilidades** pueden salir al azar en las cartas (hasta que exista el equipamiento).
+6. **Modo de prueba** para el dueño: menú al empezar para elegir habilidades y sellos con que arrancas y botón de
+   llenar la ulti. **Jefe de prueba:** la bestia más grande, con mucha vida y barra de vida (solo en modo de prueba,
+   sin dibujo nuevo; base para los jefes).
+7. **Arreglos chicos:** marca visible sobre el monstruo; zapatos del héroe que se pierden en el suelo oscuro.
+8. **Balance:** comparar daño por segundo, alcance y control de todas las habilidades; partidas de prueba automáticas
+   (minuto de la primera ulti ~2, golpes para matar, cuánto alarga Dedos malditos, duración del Santuario, daño
+   recibido, horda pesada hacia el minuto 10); subir vida de los monstruos y ajustar lo que se salga. Tabla antes/después.
+9. **Prueba de rendimiento** con mucha horda en celular y Fold.
+10. **Resumen final.**

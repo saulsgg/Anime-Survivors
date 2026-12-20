@@ -77,19 +77,19 @@ En la forma, el arco de botones muestra **las 3 elegidas**; el 4.º hueco queda 
 **Dibujos nuevos:** el corte fino del Tajo (3 cuadros), el corte grande que parte (4 cuadros), la mano con fuego y la
 flecha (2 + 2 cuadros), el fuego en el suelo, la cuadrícula cerrándose (3 cuadros) y 5 botones nuevos.
 
-## 5. Remate fijo: Santuario Malévolo incompleto
+## 5. Remate fijo: Santuario Malévolo incompleto (versión final del dueño)
 
-- **Solo con el botón** (decisión del dueño): durante la forma, el botón de ulti se cambia por el Santuario. Una vez por
-  forma. Si se acaba la forma sin usarlo, se pierde.
-- **Tiempos separados:** usarlo no acaba la forma. Si a la forma le quedan 10 s y el Santuario dura 4 s, al acabar el
-  Santuario sigues en la forma los 6 s que quedan.
-- Zona de radio 60 donde está el héroe: un templo incompleto, unas columnas y un techo roto que se levantan del
-  suelo. Dura 4 s y se queda en su lugar.
-- **Daño (decidido): nadie muere de un golpe.** A todos los que estén dentro: 8 cada 0.2 s (40 por segundo, sube con
-  el minuto). Un monstruo común aguanta 1–2 s dentro; los fuertes, más.
-- **Tope contra élites y jefes:** cada Santuario les quita como máximo el 20 % de su vida total. Así sirve guardarlo
-  para el jefe (le baja una buena parte) sin borrarlo.
-- **Dibujos:** el templo levantándose (3 cuadros) y quieto, cortes al azar dentro de la zona, el borde de la zona.
+- **Solo con el botón:** durante la forma, el botón de ulti se cambia por el Santuario. Una vez por forma; si se acaba
+  la forma sin usarlo, se pierde. **Tiempos separados:** usarlo no acaba la forma.
+- **Domo fijo, cerrado y débil** (el abierto es del Sukuna completo): se queda donde se activa. Radio 60.
+  **Los monstruos de fuera sí entran; los de dentro no salen** hasta que termina. **El héroe entra y sale libre**
+  (jugada: activarlo en la horda, salirse y dejar a los atrapados cortándose).
+- **Dura 8 s** (el dueño lo prueba; las partidas de prueba revisan si hace falta más).
+- **Daño:** cortes a todo lo de dentro; un monstruo común muere en 1–2 s. **Jefes y élites: como máximo 35 % de su
+  vida total** en todo el Santuario, aunque pasen los 8 s dentro. Nadie muere de un golpe.
+- **Tiene que verse muy bien (es la ulti):** el templo roto se levanta del suelo detrás del héroe con animación fluida;
+  pared del domo como óvalo de cortes que brillan y se mueven; suelo de dentro oscurecido con tramado; cortes que no
+  paran por todo el domo; estallido al romperse. El sonido lo pone el dueño después. Es la pieza con más tiempo de dibujo.
 
 ## 6. Cómo se arma con Itadori
 - **Juntar y cortar:** Barrido con «Jala hacia ti» o Golpe sísmico (aturde) justo antes de transformarte; la Red de
