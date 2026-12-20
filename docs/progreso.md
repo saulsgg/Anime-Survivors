@@ -195,8 +195,27 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   Revisión automática: todo dentro de la paleta, pixel 1×1.
 - Costo real del paso: unos 25 minutos y 200 mil tokens.
 
+### Respuesta del dueño a los cuerpos nuevos (manda sobre lo de arriba)
+- No eligió ninguno de los dos cuerpos. Mandó **un dibujo nuevo suyo del héroe** con el texto «algo así»:
+  `assets/aportes/heroe-v2-original.png`. **Ese dibujo es ahora la base del héroe.**
+- Qué trae: mismo pelo rosa en picos, patilla oscura, cejas finas, marca blanca en la mejilla izquierda, capucha roja
+  más grande con botón dorado, uniforme gris casi negro con botón dorado, puños vendados, zapatos oscuros con rojo y
+  chispas rojo oscuro a los lados (las chispas se dejan para los efectos, no van en el cuerpo).
+
+### Héroe desde su dibujo nuevo (muestra barata, mostrada, falta elegir 1 o 2)
+- Lámina: `assets/demos/e0-heroe-v2.png`. Herramienta: `herramientas/heroe_v2.py`. Piezas: `assets/kit/v2/`.
+- Su dibujo usa celdas de 32 (18×26 celdas) con detalles de media celda; se pasó a 1 pixel por celda resolviendo a mano
+  esos detalles (cejas, ojos de 2 de alto, boca, marca de 1 pixel, vendas, botón).
+- **Opción 1:** tal cual, 18×26. **Opción 2:** lo mismo con una fila más de torso y otra de pierna, 18×28
+  (la recomendada: cumple mejor la altura de la guía).
+- Colores nuevos medidos de su dibujo: patilla `#3a2f35`, uniforme `#3e3a47` y su sombra `#2c2933`, venda `#fcfbf9` y
+  su sombra `#b8b4bc`, dorado `#fcc03a`. Paleta actualizada.
+- Revisión: dentro de la paleta. Revisor (antes de arreglos): opción 1 72, opción 2 77; se aplicó ojos más altos,
+  marca de la mejilla separada del ojo y capucha que baja al centro. Pendiente menor: zapatos poco visibles en suelo oscuro.
+- Costo de este paso: unos 20 minutos y 200 mil tokens.
+
 ### Siguiente
-1. **Falta que el dueño elija cuerpo (1 o 2) o diga qué cambiar.**
+1. **Falta que el dueño elija opción (1 o 2) del héroe nuevo o diga qué cambiar.**
 2. Con su «sí» a esa muestra: hoja de referencia `assets/referencia/hoja-referencia.png`, fijar medidas en
    `docs/estilo.md`, cerrar etapa 0. Costo estimado: unos 20 minutos y 100 mil tokens.
 3. Piezas del mapa sin fin y prueba de que no se nota la repetición.
