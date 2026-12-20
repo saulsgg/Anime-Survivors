@@ -495,3 +495,20 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 - **Sigue: Entrega 1** = 3 sellos del Golpe sísmico (Réplica, Área grande, Grietas que dañan) + Lanzar escombros con sus
   3 sellos (Se divide en 3, Atraviesa, Usa escombros del suelo). Con Opus, esfuerzo alto (dibujos nuevos). Aprovechar
   para mover a sus archivos la parte del Puño que quedó en `reglas.js` (`SELLOS`, ecos y ondas de `habilidades(dt)`).
+
+## Entrega 1 — Sellos del Golpe sísmico + Lanzar escombros (hecha y publicada, espera revisión del dueño)
+- **Golpe sísmico, 3 sellos:** Réplica (segundo temblor más chico al rato, en el mismo sitio), Área grande (dibujo
+  136×84 con hueco para no tapar al héroe), Grietas que dañan (grietas con brillo azul que corre a las puntas, dañan a
+  quien las pisa). El dibujo aprobado del sísmico normal quedó idéntico.
+- **Lanzar escombros:** el héroe arranca una losa del suelo (pose nueva, fila 4 de heroe-golpes) y la lanza (fila 5);
+  la roca gira en el aire (4 cuadros dibujados a mano) y al pegar se parte en polvo y astillas. Botón nuevo: losa
+  volando con rayas. Sellos: Se divide en 3, Atraviesa, Usa escombros del suelo.
+- **Orden del código:** cada habilidad en su propio archivo (`juego/habilidades/divergente.js`, `sismico.js`,
+  `escombros.js`); los sellos salen de cualquier habilidad con espacio. El Puño quedó con los mismos números.
+- Arte: `herramientas/escombros_arte.py` (entra por `arte_juego.py`), poses en `herramientas/golpes.py`.
+- Revisor de dibujos: 1 ronda; arreglados el golpe grande (tapaba al héroe), grietas (más gruesas y con movimiento)
+  y el botón (la mano no se leía). Pendientes menores sin tocar: contorno de la roca en la mano al arrancar, luz en
+  los pedacitos chicos.
+- Capturas: `assets/demos/e7-*` (resumen: `e7-entrega1-resumen.png`, cuadros: `e7-entrega1-cuadros.png`).
+- Sin probar: en celular real.
+- **Sigue:** correcciones del dueño a la Entrega 1; luego Entrega 2 según `docs/diseno-itadori-habilidades.md`.
