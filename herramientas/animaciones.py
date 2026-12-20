@@ -3,7 +3,7 @@
 Todo sale del dibujo aprobado moviendo sus partes, pixel por pixel (biblia de estilo, sección 7):
 no se redibuja al personaje, se mueven piernas, brazos y cuerpo.
 
-Héroe (opción 2, 18×28) — 6 cuadros de 18×28 en una tira, SIN borde claro por fuera (al dueño le parecía
+Héroe (opción 2, 18×28) — 10 cuadros de 18×28 en una tira (6–9: caminar de lado, con zancadas), SIN borde claro por fuera (al dueño le parecía
 calcomanía). Caminar tranquilo, sin pisotones: el cuerpo baja solo 1 px en la pisada.
   0 quieto            1 quieto, respira (cuerpo 1 px abajo)
   2 paso: pie izquierdo al frente, cuerpo 1 px abajo   3 pasa: pie derecho apenas levantado (2 px)
@@ -93,6 +93,36 @@ PIERNAS = {
 ..........ANHHA...
 ..........AAAAA...
 """,
+    # --- caminar de lado (mirando a la derecha): zancadas hacia donde va, los dos pies apuntan al frente ---
+    # zancada larga: un pie adelante y el otro atrás, los dos en el suelo
+    'zancada_a': """
+....APPQPAPQQA....
+...ANNA....ANNA...
+..ANHHA....ANHHA..
+..AAAAA....AAAAA..
+""",
+    # las piernas se juntan; el pie de atrás pasa apenas levantado
+    'junta_a': """
+....APPQPAPQQA....
+.....APQAAPQA.....
+.....ANHHANNA.....
+.....AAAAANHHA....
+.........AAAAA....
+""",
+    # zancada un poco más corta (la pierna de lejos es la que va adelante)
+    'zancada_b': """
+....APPQPAPQQA....
+....ANNA...ANNA...
+...ANHHA...ANHHA..
+...AAAAA...AAAAA..
+""",
+    'junta_b': """
+....APPQPAPQQA....
+.....APQAAPQA.....
+.....ANNAANHHA....
+.....ANHHAAAAA....
+.....AAAAA........
+""",
 }
 
 # cuadro: (piernas, brazo izquierdo, brazo derecho, cuánto baja el cuerpo)
@@ -103,6 +133,11 @@ CUADROS_HEROE = [
     ('pasa_der', 'normal', 'normal', 0),
     ('paso_der', 'normal', 'corto', 1),
     ('pasa_izq', 'normal', 'normal', 0),
+    # 6–9: caminar de lado
+    ('zancada_a', 'corto', 'normal', 1),
+    ('junta_a', 'normal', 'normal', 0),
+    ('zancada_b', 'normal', 'corto', 1),
+    ('junta_b', 'normal', 'normal', 0),
 ]
 ALTO = 28
 BORDE = 'filo'           # 'sin' o 'filo' (ver arriba); el dueño eligió 'filo'
@@ -156,7 +191,7 @@ def con_filo(im, desde, color=FILO):
 
 
 def heroe_cuadros(borde=None):
-    """Los 6 cuadros del héroe (18×28), sin borde claro por fuera."""
+    """Los 10 cuadros del héroe (18×28): 0–1 quieto, 2–5 caminar de frente, 6–9 caminar de lado."""
     borde = borde or BORDE
     cuadros = []
     for c in CUADROS_HEROE:

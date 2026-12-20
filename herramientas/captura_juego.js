@@ -120,6 +120,8 @@ function servidor() {
     const R = 22 * esc / dpr;
     // [dx, dy, ms, fracción del recorrido de la palanca]; (0,0) = soltar
     const RUTA = [[1, 0, 1600, 1], [0, 0, 700, 1], [-1, 1, 1600, 1], [0, -1, 2000, 0.35], [0, 0, 700, 1], [-1, 0, 1600, 1], [1, -1, 1600, 0.35]];
+    const NOMBRES = ['derecha', 'quieto', 'diagonal abajo-izquierda', 'arriba despacio', 'quieto', 'izquierda', 'diagonal arriba-derecha despacio'];
+    const porTramo = {};
     let abajo = false, aro = null, dedoP = null;   // el aro del juego sigue al dedo si se pasa del radio
     const apunta = async (dx, dy, frac) => {
       const m = Math.hypot(dx, dy);
@@ -144,6 +146,7 @@ function servidor() {
     fin = Date.now() + graba * 1000;
     for (let i = 0; Date.now() < fin; i++) {
       const [dx, dy, ms, frac] = RUTA[i % RUTA.length];
+      const nombre = NOMBRES[i % RUTA.length];
       const hasta = Math.min(fin, Date.now() + ms);
       const lento = frac < 1;
       if (dx === 0 && dy === 0) await suelta(); else await apunta(dx, dy, frac);
@@ -153,11 +156,15 @@ function servidor() {
           await suelta();
           await pagina.tap('#panel button');
           if (dx !== 0 || dy !== 0) await apunta(dx, dy, frac);
-        } else if (lento && hasta - Date.now() < ms - 700) {
-          muestras.push(await pagina.evaluate(() => { const h = window.__juego.J.heroe; return [Math.hypot(h.vx, h.vy) / h.vel, h.cuadro]; }));
+        } else if (dx !== 0 || dy !== 0) {
+          if (hasta - Date.now() < ms - 400) (porTramo[nombre] = porTramo[nombre] || new Set()).add(await pagina.evaluate(() => window.__juego.J.heroe.cuadro));
+          if (lento && hasta - Date.now() < ms - 700) {
+            muestras.push(await pagina.evaluate(() => { const h = window.__juego.J.heroe; return [Math.hypot(h.vx, h.vy) / h.vel, h.cuadro]; }));
+          }
         }
       }
     }
+    for (const [n, c] of Object.entries(porTramo)) console.log('tramo', n + ': cuadros vistos', [...c].sort().join(','));
     if (muestras.length) {
       const prom = muestras.reduce((a, m) => a + m[0], 0) / muestras.length;
       console.log('despacio: velocidad media', (prom * 100).toFixed(0) + '% del tope, cuadros vistos:', [...new Set(muestras.map((m) => m[1]))].sort().join(','));

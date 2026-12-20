@@ -320,12 +320,24 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   en la paleta (reemplaza a `halo_heroe`), dibujo e íconos regenerados, probado en los 3 tamaños de pantalla.
   Muestra: `assets/demos/e3c-filo-azul-juego.png`. **Idea a conservar:** el azul es el color del héroe (puños,
   filo); usarlo en sus golpes y efectos.
-- **Falta (solo con su «sí»):** que diga si el caminar ya se siente natural (del contorno ya dijo que sí). Los otros 3 monstruos
+- **Caminar:** el dueño dijo «ya está bien así», que nos estábamos enfocando mucho en eso, que le seguía sin
+  convencer del todo y que un último intento quedaba a criterio del director.
+- **Último intento (hecho con Fable) — caminar de lado:** el problema de fondo era que el héroe «marchaba en su
+  lugar» (alternaba pies mirando al frente) aunque se moviera de lado. Ahora tiene 4 cuadros más (tira de 10 cuadros
+  de 18×28: 0–1 quieto, 2–5 caminar de frente, 6–9 caminar de lado): de lado da zancadas hacia donde va (piernas
+  abiertas → juntas → abiertas → juntas, los dos pies apuntando al frente); hacia arriba o abajo sigue alternando
+  pies. El juego escoge solo según hacia dónde se mueve (con margen para que no parpadee en diagonal). Revisión
+  independiente: 81, pasa («tranquilo, sin cojera»). Probado en los 3 tamaños de pantalla, sin fallas.
+  Muestras: `assets/demos/e3d-caminar-de-lado-cuadros.png` (arriba de frente, abajo de lado) y
+  `e3d-caminar-de-lado.gif` (16 s). Para volver al caminar anterior: en `juego/juego.js` dejar `h.lado = false` siempre.
+- **PASO 1 CERRADO.** No volver a pulir el caminar salvo que el dueño lo pida. Pendientes menores anotados, sin
+  hacer: segundo dibujo de mosca, flaco y bestia (dijo que así están bien); el héroe no tiene dibujo de espaldas
+  (caminando hacia arriba se le ve la cara). Los otros 3 monstruos
   se quedan con 1 dibujo y su movimiento ligero mientras él no pida más (dijo que así están bien).
 
 ### Siguiente (orden aprobado)
-1. Movimiento natural y animación de caminar (héroe y monstruos). ← contorno elegido (filo azul); falta su «sí» al caminar tranquilo.
-2. Básico de 3 golpes y esquivar.
+1. Movimiento natural y animación de caminar (héroe y monstruos). ← HECHO (filo azul, caminar tranquilo, caminar de lado).
+2. Básico de 3 golpes y esquivar. ← SIGUE ESTE. Recordar: el azul es el color del héroe (puños, filo).
 3. Las 5 habilidades libres de Itadori, una por una.
 4. Forma Sukuna.
 5. Equipamiento y objetos.

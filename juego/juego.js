@@ -77,7 +77,7 @@
   }
 
   // Cuántos cuadros tiene cada dibujo (tira horizontal). Los que no están aquí tienen 1.
-  const CUADROS = { heroe: 6, 'enemigo-masa': 2, 'enemigo-mosca': 1, 'enemigo-flaco': 1, 'enemigo-bestia': 1 };
+  const CUADROS = { heroe: 10, 'enemigo-masa': 2, 'enemigo-mosca': 1, 'enemigo-flaco': 1, 'enemigo-bestia': 1 };
 
   // Cada cuadro en 4 versiones: derecha, izquierda (espejo) y las dos en blanco (destello al recibir golpe).
   function prepara(im, n) {
@@ -128,7 +128,7 @@
     J = {
       estado: 'inicio', t: 0, bajas: 0, nivel: 1, xp: 0, xpMeta: 3,
       heroe: { x: INICIO.x, y: INICIO.y, vida: 100, vidaMax: 100, vel: 52, velBase: 52, mira: 1, inv: 0, moviendo: false,
-        vx: 0, vy: 0, dist: 0, paso: 1, reposo: 0, cuadro: 0, giro: false },
+        vx: 0, vy: 0, dist: 0, paso: 1, reposo: 0, cuadro: 0, giro: false, lado: true },
       arma: { cadencia: 0.7, dano: 10, balas: 1, vel: 170, atraviesa: 0, reloj: 0.5, alcance: 150 },
       iman: 30, enemigos: [], balas: [], gemas: [], chispas: [], polvo: [], aparece: 0.5, sacude: 0, cdx: 0, cdy: 0,
     };
@@ -289,7 +289,9 @@
         h.dist -= largo;
         h.paso = (h.paso + 1) & 3;
       }
-      h.cuadro = 2 + h.paso;
+      const ax = Math.abs(h.vx), ay = Math.abs(h.vy);          // de lado si va más en horizontal; margen para que no parpadee en diagonales
+      if (ax > ay * 0.7) h.lado = true; else if (ax < ay * 0.45) h.lado = false;
+      h.cuadro = (h.lado ? 6 : 2) + h.paso;
       h.reposo = 0;
     } else {
       h.reposo += dt;
