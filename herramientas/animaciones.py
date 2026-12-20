@@ -105,7 +105,7 @@ CUADROS_HEROE = [
     ('pasa_izq', 'normal', 'normal', 0),
 ]
 ALTO = 28
-BORDE = 'sin'            # 'sin' o 'filo' (ver arriba); lo elige el dueño
+BORDE = 'filo'           # 'sin' o 'filo' (ver arriba); el dueño eligió 'filo'
 FILO = '#46507a'         # azul apagado del filo de la ropa
 
 

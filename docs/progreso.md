@@ -315,11 +315,16 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 - **Probado:** celular normal, Fold abierto y Fold cerrado, sin fallas; tramo lento a 35 % de la velocidad con pasos.
 - **Muestras:** `assets/demos/e3b-contorno-opciones.png` y `e3b-movimiento.gif` (16 s, con la opción 1).
   La herramienta de capturas acepta `HEROE=archivo.png` para grabar el juego con otro dibujo del héroe sin tocarlo.
-- **Falta (solo con su «sí»):** que elija contorno y diga si el caminar ya se siente natural. Los otros 3 monstruos
+- **Contorno elegido por el dueño: opción 2, filo azul apagado** («queda con la temática del personaje, los puños
+  azules»). Ya está puesto en el juego: `BORDE = 'filo'` en `herramientas/animaciones.py`, `filo_heroe` `#46507a`
+  en la paleta (reemplaza a `halo_heroe`), dibujo e íconos regenerados, probado en los 3 tamaños de pantalla.
+  Muestra: `assets/demos/e3c-filo-azul-juego.png`. **Idea a conservar:** el azul es el color del héroe (puños,
+  filo); usarlo en sus golpes y efectos.
+- **Falta (solo con su «sí»):** que diga si el caminar ya se siente natural (del contorno ya dijo que sí). Los otros 3 monstruos
   se quedan con 1 dibujo y su movimiento ligero mientras él no pida más (dijo que así están bien).
 
 ### Siguiente (orden aprobado)
-1. Movimiento natural y animación de caminar (héroe y monstruos). ← segunda ronda mostrada (caminar tranquilo, sin borde blanco); falta su «sí» y que elija contorno.
+1. Movimiento natural y animación de caminar (héroe y monstruos). ← contorno elegido (filo azul); falta su «sí» al caminar tranquilo.
 2. Básico de 3 golpes y esquivar.
 3. Las 5 habilidades libres de Itadori, una por una.
 4. Forma Sukuna.
