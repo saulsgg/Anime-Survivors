@@ -38,6 +38,18 @@ Reglas completas en `docs/estilo.md` (la biblia de estilo, manda sobre todo lo d
 - Si algo no le gusta al dueño **dos veces**, parar y proponer 2 o 3 direcciones distintas en vez de seguir parchando.
 
 ## Cómo avanzamos
+**Regla del dueño (dic 2026, manda sobre la lista de abajo para habilidades y contenido del juego):**
+- Primero el **diseño completo por escrito** (qué hace cada habilidad, sus 3 sellos, sinergias, cómo se ve). El dueño lo
+  aprueba o corrige de una vez; así casi no cambia después.
+- Luego **entregas medianas**: un lote (p. ej. 2 habilidades con sus sellos) que el dueño prueba y revisa junto.
+  Prefiere esperas largas con un solo aviso claro (capturas + enlace + qué probar) a muchas entregas chicas.
+- Trabajo en cadena: el director dibuja una pieza mientras uno o dos ejecutores programan las anteriores en paralelo
+  (cada habilidad en su propio archivo para no pisarse). Revisor-pixel y verificador revisan cada pieza antes.
+- El dueño junta sus correcciones en un mensaje y se corrigen en una sola ronda.
+- Avisar costo antes (cada entrega mediana ≈ 2–3 h y ≈ 1.5 M de tokens).
+- La lista de abajo (muestra barata → pequeña → completar) queda para arte de **dirección nueva** (un estilo o
+  personaje nunca visto), no para cada habilidad.
+
 1. **Muestra barata**: imagen fija rápida para elegir dirección (máximo 2 opciones).
 2. **Muestra pequeña bien hecha**: una parte reducida pero con calidad final.
 3. **Completar**: solo después del «sí» del usuario.

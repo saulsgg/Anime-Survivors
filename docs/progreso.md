@@ -448,6 +448,26 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 - Capturas: `assets/demos/e6-sismico-*` (`HABILIDAD=sismico` o `HABILIDAD=1,sismico node herramientas/captura_juego.js e6-sismico`).
 - Sellos del sísmico (Réplica, Área grande, Grietas que dañan): solo después del «sí».
 
+
+## Decisiones nuevas (dic 2026) — forma de entregar y plan inmediato
+- El dueño aprobó: **diseño escrito primero** + **2 entregas medianas** para lo que le falta a Itadori:
+  - Entrega 1: 3 sellos del Golpe sísmico (Réplica, Área grande, Grietas que dañan) + habilidad 3 con sus 3 sellos.
+  - Entrega 2: habilidades 4 y 5 con sus sellos.
+- El **Golpe sísmico (Paso 4a) sigue SIN PROBAR** por el dueño; lo prueba junto con el juego separado (paso A).
+- **Paso A — Separar el juego en partes (aprobado, el dueño dijo: «tómate tu tiempo, que no haya ningún problema»):**
+  1. Punto de regreso: etiqueta git `antes-de-separar` en el commit actual, subida al repo.
+  2. Solo **mover** código de `juego/juego.js` a varios archivos (p. ej. `juego/base.js` medidas/arte/entrada,
+     `juego/habilidades/divergente.js`, `juego/habilidades/sismico.js`, `juego/dibujo.js`…), **sin reescribir ni cambiar
+     comportamiento**. Sin herramientas de compilación: scripts normales en orden desde `index.html`, compartiendo un
+     objeto común. Cada habilidad en su archivo para que dos ejecutores trabajen en paralelo.
+  3. Actualizar `index.html`, la lista de archivos de `sw.js` (y subir su versión) y `window.__juego` igual que antes.
+  4. Comparar antes/después: correr TODAS las capturas (`TIRA`, `GOLPES`, `HABILIDAD=1 SELLOS=onda,doble`,
+     `HABILIDAD=sismico`, `HABILIDAD=1,sismico`, básico) en la versión vieja y la nueva; sin errores en consola; revisar
+     lado a lado; probar teclado y celular; modo instalable sin conexión (caché).
+  5. Solo publicar si todo sale igual. Luego el dueño juega 2–3 min (y prueba el sísmico).
+- **Paso B (mientras A corre):** escribir el diseño completo: sellos del sísmico + habilidades 3, 4 y 5 de Itadori con
+  sus sellos (partir de la lista de habilidades ya aprobada en `docs/diseno-juego.md`), y mandarlo para aprobación.
+
 ### Siguiente (orden aprobado)
 1. Movimiento natural y animación de caminar (héroe y monstruos). ← HECHO (filo azul, caminar tranquilo, caminar de lado).
 2. Básico de 3 golpes y esquivar. ← HECHO y aprobado (esquivar se queda, botón a la derecha).
