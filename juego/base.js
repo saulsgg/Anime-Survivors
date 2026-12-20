@@ -88,6 +88,8 @@ function registraArte(nombre, cuadros = 1, renglones = 1, sinEspejo = true) {
 //   MULT_DANO_RECIBIDO()  factores del daño que recibe el héroe (se multiplican)
 const CAPAS = { suelo: [], heroeAtras: [], heroeFrente: [], encima: [], interfaz: [] };
 const AL_MORIR = [], MULT_VEL = [], MULT_DANO_RECIBIDO = [];
+// Funciones extra para las pruebas automáticas: cada módulo agrega las suyas con Object.assign(GANCHOS_PRUEBA, {...}).
+const GANCHOS_PRUEBA = {};
 const producto = (lista) => { let k = 1; for (const f of lista) k *= f(); return k; };
 let hojaSuelo = null;
 

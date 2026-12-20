@@ -39,5 +39,5 @@ try {
 } catch (_) { /* sin instalación también se juega */ }
 
 // Para las pruebas automáticas.
-window.__juego = { get J() { return J; }, paso, esquiva, empieza, elige, MEJORAS, DIV, SIS, ROC, BAR, EMB, HABILIDADES,
-  daHabilidad, daSello, usaHabilidad: (i) => activaHab(i), ponModo };
+window.__juego = Object.assign({ get J() { return J; }, paso, esquiva, empieza, elige, MEJORAS, DIV, SIS, ROC, BAR, EMB, HABILIDADES,
+  daHabilidad, daSello, usaHabilidad: (i) => activaHab(i), ponModo }, GANCHOS_PRUEBA);
