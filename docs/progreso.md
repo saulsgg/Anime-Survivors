@@ -330,7 +330,7 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   independiente: 81, pasa («tranquilo, sin cojera»). Probado en los 3 tamaños de pantalla, sin fallas.
   Muestras: `assets/demos/e3d-caminar-de-lado-cuadros.png` (arriba de frente, abajo de lado) y
   `e3d-caminar-de-lado.gif` (16 s). Para volver al caminar anterior: en `juego/juego.js` dejar `h.lado = false` siempre.
-- **PASO 1 CERRADO.** No volver a pulir el caminar salvo que el dueño lo pida. Pendientes menores anotados, sin
+- **PASO 1 CERRADO, con el «sí» del dueño** («sí mejoró un poquito, ya lo dejamos así»). No volver a pulir el caminar salvo que el dueño lo pida. Pendientes menores anotados, sin
   hacer: segundo dibujo de mosca, flaco y bestia (dijo que así están bien); el héroe no tiene dibujo de espaldas
   (caminando hacia arriba se le ve la cara). Los otros 3 monstruos
   se quedan con 1 dibujo y su movimiento ligero mientras él no pida más (dijo que así están bien).
