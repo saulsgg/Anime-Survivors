@@ -15,7 +15,9 @@ const FORMA = {
   dedos: { porBaja: 0.05, tope: 5 },
   flecha: { carga: 2.2, vel: 340, rango: 210, minimo: 90, ancho: 6, radio: 72, danoCentro: 70, danoBorde: 40, fuerza: 200, tEmp: 0.25, usos: 2,
     fuegos: 14, fuegoVida: 2.5, fuegoCada: 0.4, fuegoDano: 6 },
-  santuario: { rx: 128, ry: 112, dura: 8, tick: 0.15, danoTick: 1.2, maxFuerte: 0.35, cortesPorSeg: 24, tajosPorSeg: 10, tajoGrandeCada: 0.6, sube: 0.08, subeN: 6 },
+  santuario: { rx: 190, ry: 170, dura: 12, tick: 0.15, danoTick: 1.8, maxFuerte: 0.35, cortesPorSeg: 48, tajosPorSeg: 20, tajoGrandeCada: 0.6 },
+  // Cinemática de apertura (segundos del reloj ta): todo el mundo congelado.
+  cine: { blanco: 0.08, tramado: [0.08, 0.5], cinta: [0.5, 2.0], cierre: [2.0, 2.6], blanco2: [2.6, 2.66], suelo: [2.66, 3.2], templo: [2.8, 3.4], fin: 3.4, cintaAlto: 124 },
 };
 const ULTI_MULT = 1.6;                          // el medidor se llena 1.6 veces más rápido (con ~63 bajas; un jugador real llega hacia el minuto 2)
 const ULTI_GANA = { comun: 1 * ULTI_MULT, fuerte: 3 * ULTI_MULT, elite: 15 * ULTI_MULT, jefe: 40 * ULTI_MULT };
@@ -49,8 +51,11 @@ registraArte('flecha-columna', 8);
 registraArte('fuego-suelo', 3);
 registraArte('santuario-templo', 8);
 registraArte('santuario-suelo', 2);
-registraArte('santuario-pared', 4);
-registraArte('santuario-domo', 4);
+registraArte('santuario-borde', 2);
+registraArte('santuario-cierre', 6);
+registraArte('santuario-retrato', 1);
+registraArte('santuario-letrero', 1);
+registraArte('forma-nombre', 1);
 registraArte('santuario-tajo', 4, 8);
 registraArte('santuario-tajo-grande', 4, 4);
 registraArte('santuario-rompe', 6);
@@ -149,6 +154,7 @@ function transformaForma(forzar) {
 // Entrada: el juego se congela (no avanza nada salvo este contador). Devuelve true mientras dura.
 function pasoEntradaForma(dt) {
   const F = J.forma;
+  if (F && F.sant && F.sant.fase === 'abre') { pasoCineSantuario(dt); return true; }
   if (!F || F.fase !== 'entrada') return false;
   F.entT += dt;
   if (J.sacude > 0) J.sacude -= dt;
@@ -322,7 +328,7 @@ const HABS_FORMA = {
 // Activa la habilidad de la forma del hueco i (botón o tecla). Devuelve true si salió.
 function activaHabForma(i) {
   const F = J && J.forma;
-  if (!F || F.fase !== 'forma') return false;
+  if (!F || F.fase !== 'forma' || (F.sant && F.sant.fase === 'abre')) return false;
   const hb = F.habs[i];
   if (!hb || hb.espera > 0) return false;
   const def = HABS_FORMA[hb.id];
@@ -402,19 +408,73 @@ function actualizaFuego(dt) {
 const dentroDomo = (S, x, y) => ((x - S.x) / FORMA.santuario.rx) ** 2 + ((y - S.y) / FORMA.santuario.ry) ** 2;
 
 function abreSantuario() {
-  const F = J.forma, h = J.heroe;
+  const F = J.forma, h = J.heroe, C0 = FORMA.santuario;
   if (!F || F.fase !== 'forma' || F.santUsado || F.sant) return false;
   F.santUsado = true;
-  F.sant = { x: Math.round(h.x), y: Math.round(h.y - 6), t: 0, tick: 0, cortes: 0, tajos: 0, grande: 0.25 };
-  for (const e of J.enemigos) { e.atrapado = false; e.sdano = 0; }
-  J.sacude = 0.3;
-  try { if (navigator.vibrate) navigator.vibrate([30, 20, 60]); } catch (_) { /* sin vibración */ }
+  F.sant = { x: Math.round(h.x), y: Math.round(h.y - 6), fase: 'abre', ta: 0, fx: [], fxT: 0, polvoT: 0, sono: false,
+    t: 0, tick: 0, cortes: 0, tajos: 0, grande: C0.tajoGrandeCada };
+  F.carga = null;
   return true;
+}
+
+// Sonido de la expansión: el archivo lo pone el dueño (si no existe, no pasa nada).
+function suenaSantuario() {
+  try {
+    const a = new Audio('sonidos/expansion.mp3');
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {});
+  } catch (_) { /* sin sonido */ }
+}
+
+const easeOut = (k) => 1 - (1 - Math.max(0, Math.min(1, k))) ** 3;
+const easeIn = (k) => Math.max(0, Math.min(1, k)) ** 3;
+const efectoCine = (S, hoja, renglon, cuadros, dur, x, y) => {
+  S.fx.push({ hoja, renglon, cuadros, t: 0, dur, total: Array.isArray(dur) ? dur.reduce((a, b) => a + b, 0) : dur * cuadros, x, y });
+};
+
+// Cinemática de apertura: solo avanza su propio reloj (el juego está congelado). Devuelve nada; paso() ya se corta.
+function pasoCineSantuario(dt) {
+  const F = J.forma, S = F.sant, C = FORMA.santuario, K = FORMA.cine;
+  S.ta += dt;
+  const ta = S.ta;
+  for (const f of S.fx) f.t += dt;
+  S.fx = S.fx.filter((f) => f.t < f.total);
+  if (!S.sono && ta >= K.cinta[0]) { S.sono = true; suenaSantuario(); }
+  let sacude = ta >= 2.5 && ta < K.cierre[1];
+  if (ta >= K.suelo[0] && ta < K.fin) {                    // adentro: tajos en el frente de la elipse que crece
+    const e = easeOut((ta - K.suelo[0]) / (K.suelo[1] - K.suelo[0]));
+    S.fxT -= dt;
+    while (S.fxT <= 0) {
+      S.fxT += 0.03;
+      if (e >= 1) continue;
+      for (let i = 0; i < 2; i++) {
+        const a = Math.random() * Math.PI * 2;
+        efectoCine(S, 'santuario-tajo', azar(8), 4, [0.03, 0.05, 0.05, 0.07], S.x + Math.cos(a) * C.rx * e, S.y + Math.sin(a) * C.ry * e - 6);
+      }
+    }
+    if (ta >= K.templo[0]) {                               // el templo sube: sacudida suave y polvo a los lados de la base
+      sacude = true;
+      S.polvoT -= dt;
+      while (S.polvoT <= 0) {
+        S.polvoT += 0.08;
+        const lado = Math.random() < 0.5 ? -1 : 1;
+        efectoCine(S, 'sismico-polvo', 0, 7, 0.06, S.x + lado * (22 + Math.random() * 26), S.y - 6);
+      }
+    }
+  }
+  J.sacude = sacude ? 0.04 : 0;
+  if (ta >= K.fin) {                                       // termina: el mundo se descongela y empieza a contar el Santuario
+    S.fase = 'normal'; S.fx = []; S.t = 0;
+    for (const e of J.enemigos) { e.atrapado = false; e.sdano = 0; }
+    efecto('santuario-tajo-grande', azar(4), 4, [0.03, 0.06, 0.06, 0.09], S.x, S.y - 10);
+    J.sacude = 0.35;
+    try { if (navigator.vibrate) navigator.vibrate([30, 20, 60]); } catch (_) { /* sin vibración */ }
+  }
 }
 
 function actualizaSantuario(dt) {
   const F = J.forma, S = F.sant, C = FORMA.santuario;
-  if (!S) return;
+  if (!S || S.fase === 'abre') return;
   S.t += dt;
   if (S.t >= C.dura) {                                   // se rompe
     efecto('santuario-rompe', 0, 6, 0.07, S.x, S.y);
@@ -472,12 +532,30 @@ function actualizaSantuario(dt) {
 function pintaSantuarioSuelo() {
   const S = J.forma && J.forma.sant;
   if (!S) return;
-  const su = ARTE['santuario-suelo'], te = ARTE['santuario-templo'], pa = ARTE['santuario-pared'], C = FORMA.santuario;
-  ctx.drawImage(su.cuad[Math.floor(S.t / 0.25) % 2].der, S.x - (su.w >> 1), S.y - (su.h >> 1));
-  const k = S.t < C.sube * C.subeN ? Math.floor(S.t / C.sube) : 6 + Math.floor((S.t - C.sube * C.subeN) / 0.2) % 2;
-  ctx.drawImage(te.cuad[k].der, S.x - 48, S.y - 10 - 78);
-  const mitad = pa.h >> 1;
-  ctx.drawImage(pa.cuad[Math.floor(S.t / 0.08) % 4].der, 0, 0, pa.w, mitad, S.x - (pa.w >> 1), S.y - (pa.h >> 1), pa.w, mitad);
+  const su = ARTE['santuario-suelo'], te = ARTE['santuario-templo'], C = FORMA.santuario, K = FORMA.cine;
+  const abre = S.fase === 'abre', ck = abre ? S.ta : S.t;
+  if (abre && S.ta < K.blanco2[1]) return;                // visto desde afuera: todavía no hay suelo
+  const tx = S.x - (te.w >> 1), ty = S.y - 8 - te.h, k = 6 + Math.floor(ck / 0.2) % 2;
+  ctx.save();
+  if (abre) {                                             // el suelo se revela con una elipse que crece desde el héroe
+    const e = easeOut((S.ta - K.suelo[0]) / (K.suelo[1] - K.suelo[0]));
+    ctx.beginPath();
+    ctx.ellipse(S.x, S.y, Math.max(0.01, C.rx * e), Math.max(0.01, C.ry * e), 0, 0, Math.PI * 2);
+    ctx.clip();
+  }
+  ctx.drawImage(su.cuad[Math.floor(ck / 0.25) % 2].der, S.x - (su.w >> 1), S.y - (su.h >> 1));
+  ctx.restore();
+  if (abre && S.ta < K.templo[0]) return;
+  ctx.save();                                             // el templo sube desde el suelo (recortado en su línea de suelo)
+  let dy = 0;
+  if (abre) {
+    dy = Math.round(te.h * (1 - easeOut((S.ta - K.templo[0]) / (K.templo[1] - K.templo[0]))));
+    ctx.beginPath();
+    ctx.rect(tx - 4, ty - 4, te.w + 8, te.h + 4);
+    ctx.clip();
+  }
+  ctx.drawImage(te.cuad[k].der, tx, ty + dy);
+  ctx.restore();
 }
 function pintaFuego() {
   const F = J.forma, sp = ARTE['fuego-suelo'];
@@ -504,21 +582,114 @@ CAPAS.heroeFrente.push((hx, hy) => {
     ctx.drawImage(ARTE['flecha-carga'].cuad[k].der, Math.round(hx + c.dx * 10 - 20), Math.round(hy - PECHO + c.dy * 10 - 20));
   }
 });
-CAPAS.encima.push(() => {
+// Tramado de oscurecimiento (sin transparencia): patrones de puntos 4×4 hechos una vez (25, 50 y 75 %).
+const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+let TRAMADOS = null;
+function tramado(dens) {
+  if (!TRAMADOS) {
+    TRAMADOS = {};
+    for (const [nom, n] of [[25, 4], [50, 8], [75, 12]]) {
+      const c = document.createElement('canvas');
+      c.width = 4; c.height = 4;
+      const g = c.getContext('2d');
+      g.fillStyle = '#13111b';
+      for (let i = 0; i < 16; i++) if (BAYER4[i] < n) g.fillRect(i % 4, i >> 2, 1, 1);
+      TRAMADOS[nom] = ctx.createPattern(c, 'repeat');
+    }
+  }
+  return TRAMADOS[dens];
+}
+const densidadCine = (ta) => {
+  const K = FORMA.cine;
+  if (ta < K.tramado[0] || ta >= K.blanco2[0]) return 0;
+  if (ta >= K.cierre[0]) return 50;
+  return ta < 0.22 ? 25 : ta < 0.36 ? 50 : 75;
+};
+function pintaHeroeCine() {                                  // el héroe encima del tramado: él solo queda visible
+  const h = J.heroe, hx = Math.round(h.x), hy = Math.round(h.y), sp = hojaH('heroe'), cu = sp.cuad[h.cuadro];
+  if (ARTE['forma-aura-atras']) ctx.drawImage(ARTE['forma-aura-atras'].cuad[Math.floor(J.t / 0.1) % 4].der, hx - 16, hy - 38);
+  ctx.drawImage(h.mira > 0 ? cu.der : cu.izq, hx - (sp.w >> 1), hy - sp.h + 1);
+  if (ARTE['forma-aura-frente']) ctx.drawImage(ARTE['forma-aura-frente'].cuad[Math.floor(J.t / 0.1) % 4].der, hx - 16, hy - 38);
+}
+CAPAS.encima.push((cx, cy) => {
   const F = J.forma;
   if (!F) return;
+  const S = F.sant, K = FORMA.cine, C = FORMA.santuario;
+  if (S && (S.fase !== 'abre' || S.ta >= K.blanco2[1])) {    // adentro: todo lo de afuera, negro sólido (debajo de los botones)
+    ctx.fillStyle = '#13111b';
+    ctx.beginPath();
+    ctx.rect(cx, cy, VW, VH);
+    ctx.ellipse(S.x, S.y, C.rx, C.ry, 0, 0, Math.PI * 2);
+    ctx.fill('evenodd');
+  }
   for (const f of F.flechas) {
     ctx.drawImage(ARTE.flecha.cuad[renglonDireccion(f.dx, f.dy) * 2 + (Math.floor(f.t / 0.05) & 1)].der, Math.round(f.x) - 16, Math.round(f.y) - 16);
   }
-  const S = F.sant;
-  if (S) {
-    const pa = ARTE['santuario-pared'], mitad = pa.h >> 1;
-    ctx.drawImage(pa.cuad[Math.floor(S.t / 0.08) % 4].der, 0, mitad, pa.w, mitad, S.x - (pa.w >> 1), S.y - (pa.h >> 1) + mitad, pa.w, mitad);
-    if (S.t > 0.3) {
-      const dm = ARTE['santuario-domo'];
-      ctx.drawImage(dm.cuad[Math.floor(S.t / 0.12) % 4].der, S.x - (dm.w >> 1), S.y - 147);
+  if (!S) return;
+  if (S.fase === 'abre') {
+    const dens = densidadCine(S.ta);
+    if (dens) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = tramado(dens);
+      ctx.fillRect(0, 0, VW, VH);
+      ctx.restore();
+      pintaHeroeCine();
+    }
+    if (S.ta >= K.cierre[0] && S.ta < K.cierre[1]) {         // el domo se cierra visto desde afuera
+      const ci = ARTE['santuario-cierre'];
+      ctx.drawImage(ci.cuad[Math.min(5, Math.floor((S.ta - K.cierre[0]) / 0.1))].der, S.x - (ci.w >> 1), S.y - 229);
+    }
+    for (const f of S.fx) {
+      const sp = ARTE[f.hoja];
+      ctx.drawImage(sp.cuad[f.renglon * sp.n + cuadroEfecto(f)].der, Math.round(f.x) - (sp.w >> 1), Math.round(f.y) - (sp.h >> 1));
     }
   }
+  if (S.fase !== 'abre' || S.ta >= K.blanco2[1]) {           // borde del domo, centrado en el centro del dominio
+    const bo = ARTE['santuario-borde'];
+    ctx.drawImage(bo.cuad[Math.floor((S.fase === 'abre' ? S.ta : S.t) / 0.15) % 2].der, S.x - (bo.w >> 1), S.y - (bo.h >> 1));
+  }
+});
+
+// La cinta de la expansión (y los destellos blancos): encima de todo, en pantalla.
+const LINEAS_CINTA = (() => {
+  const l = [];
+  for (let i = 0; i < 22; i++) l.push({ y: 6 + ((i * 37) % 107), len: 20 + ((i * 13) % 41), vel: 500 + ((i * 53) % 400), fase: (i * 97) % 400, c: i % 2 ? '#2c2933' : '#5c1030' });
+  return l;
+})();
+function pintaCintaCine(S) {
+  const K = FORMA.cine, ta = S.ta, H = K.cintaAlto, y0 = Math.round(VH * 0.45 - H / 2);
+  let cintaX = 0;
+  if (ta < 0.7) cintaX = Math.round(VW * (1 - easeOut((ta - 0.5) / 0.2)));
+  else if (ta >= 1.8) cintaX = -Math.round(VW * easeIn((ta - 1.8) / 0.2));
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(Math.max(0, cintaX), y0, VW - Math.abs(cintaX), H);
+  ctx.clip();
+  ctx.fillStyle = '#13111b';
+  ctx.fillRect(cintaX, y0, VW, H);
+  for (const l of LINEAS_CINTA) {                             // líneas de velocidad corriendo a la izquierda
+    const x = ((l.fase - ta * l.vel) % (VW + l.len) + (VW + l.len)) % (VW + l.len) - l.len;
+    ctx.fillStyle = l.c;
+    ctx.fillRect(Math.round(cintaX + x), y0 + l.y, l.len, 1);
+  }
+  ctx.fillStyle = '#a01d2b';
+  ctx.fillRect(cintaX, y0, VW, 1); ctx.fillRect(cintaX, y0 + H - 1, VW, 1);
+  ctx.fillRect(cintaX, y0 + 4, VW, 1); ctx.fillRect(cintaX, y0 + H - 5, VW, 1);
+  ctx.fillStyle = '#d62b33';
+  ctx.fillRect(cintaX, y0 + 1, VW, 3); ctx.fillRect(cintaX, y0 + H - 4, VW, 3);
+  const re = ARTE['santuario-retrato'], le = ARTE['santuario-letrero'];
+  const reX = Math.round(cintaX * (1 - 10 / VW) + VW * 0.27);   // el retrato se desliza 10 px más lento (profundidad)
+  ctx.drawImage(re.cuad[0].der, reX - (re.w >> 1), y0 + ((H - re.h) >> 1));
+  ctx.drawImage(le.cuad[0].der, Math.round(cintaX + VW * 0.72) - (le.w >> 1), y0 + ((H - le.h) >> 1));
+  ctx.restore();
+}
+CAPAS.interfaz.push(() => {
+  const S = J.forma && J.forma.sant;
+  if (!S || S.fase !== 'abre') return;
+  const K = FORMA.cine, ta = S.ta;
+  if (ta < K.blanco || (ta >= K.blanco2[0] && ta < K.blanco2[1])) { ctx.fillStyle = '#fcfbf9'; ctx.fillRect(0, 0, VW, VH); return; }
+  if (ta >= K.cinta[0] && ta < K.cinta[1]) pintaCintaCine(S);
 });
 
 // Cifras de 3×5 pixeles (para los segundos de Dedos malditos).
@@ -604,7 +775,9 @@ CAPAS.interfaz.push(() => {
     const tot = FORMA.dura + F.ganado, frac = Math.max(0, Math.min(1, F.rest / tot));
     if (F.ganadoVisto === undefined || F.ganadoVisto > F.ganado) F.ganadoVisto = F.ganado;
     if (F.ganado > F.ganadoVisto) { F.destello = 0.4; F.ganadoVisto = F.ganado; }
-    const w = 150, x = (VW - w) >> 1, y = 30, h = 5;
+    let w = 150;
+    if (((VW - w) >> 1) < 46) w = 120;                          // en pantallas angostas no cabe el letrero a la izquierda
+    const x = (VW - w) >> 1, y = 30, h = 10;
     ctx.fillStyle = COLOR.oscuro;
     ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
     ctx.fillStyle = COLOR.sombra;
@@ -615,10 +788,12 @@ CAPAS.interfaz.push(() => {
     else if (F.rest <= 3 && Math.floor(F.rest / 0.15) % 2 === 1) { c1 = c2 = '#fcfbf9'; }
     if (rw > 0) {
       ctx.fillStyle = c1; ctx.fillRect(x, y, rw, h);
-      ctx.fillStyle = c2; ctx.fillRect(x, y, rw, 1);
+      ctx.fillStyle = c2; ctx.fillRect(x, y, rw, 2);
     }
+    const nom = ARTE['forma-nombre'];
+    ctx.drawImage(nom.cuad[0].der, x - 1 - 4 - nom.w, y + ((h - nom.h) >> 1));
     const txt = String(Math.ceil(Math.max(0, F.rest)));
-    pintaCifras(txt, x + w + 4, y);
+    pintaCifras(txt, x + w + 4, y + 2);
   }
 });
 

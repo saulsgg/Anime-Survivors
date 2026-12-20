@@ -1444,4 +1444,6 @@ def hojas():
         'santuario-tajo-grande.png': hoja(santuario_tajo_grande()),
     }
     h.update(botones())
+    import forma_cinta
+    h.update(forma_cinta.hojas())
     return h

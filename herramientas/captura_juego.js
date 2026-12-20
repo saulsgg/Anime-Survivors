@@ -50,6 +50,10 @@ function servidor() {
   if (process.env.HEROE) {   // comparar otro dibujo del héroe sin tocar el juego
     await pagina.route('**/juego/arte/heroe.png', (r) => r.fulfill({ path: process.env.HEROE, contentType: 'image/png' }));
   }
+  // El sonido de la expansión lo pone el dueño; mientras no exista, se responde vacío para que no cuente como falla.
+  if (!fs.existsSync(path.join(__dirname, '..', 'sonidos', 'expansion.mp3'))) {
+    await pagina.route('**/sonidos/expansion.mp3', (r) => r.fulfill({ status: 200, contentType: 'audio/mpeg', body: '' }));
+  }
   const fallas = [];
   pagina.on('pageerror', (e) => fallas.push('error: ' + e.message));
   pagina.on('console', (m) => { if (m.type() === 'error') fallas.push('consola: ' + m.text()); });
@@ -494,10 +498,13 @@ function servidor() {
     // Santuario en medio de la horda
     await anillo(40, 14, 80, 60);
     await pagina.evaluate(() => window.__juego.santuario());
-    if (!(await avanza('J.forma.sant && J.forma.sant.t > 1.2', 3))) console.log('no se logró 6-santuario');
+    for (const [nom, ta] of [['6a-santuario-oscuro', 0.3], ['6b-santuario-cinta', 1.2], ['6c-santuario-domo-cierra', 2.35], ['6d-santuario-suelo-templo', 3.0]]) {
+      if (await avanza('J.forma.sant && J.forma.sant.fase === "abre" && J.forma.sant.ta >= ' + ta, 4)) await saca(nom); else console.log('no se logró ' + nom);
+    }
+    if (!(await avanza('J.forma.sant && J.forma.sant.fase === "normal" && J.forma.sant.t > 1', 4))) console.log('no se logró 6-santuario');
     else await saca('6-santuario');
-    if (await avanza('J.forma.sant && J.forma.sant.t > 5', 6)) await saca('7-santuario-cortes');
-    if (!(await avanza('J.efectos.some((f) => f.hoja === "santuario-rompe" && f.t > 0.1)', 6))) console.log('no se logró 8-rompe');
+    if (await avanza('J.forma.sant && J.forma.sant.t > 8', 10)) await saca('7-santuario-cortes');
+    if (!(await avanza('J.efectos.some((f) => f.hoja === "santuario-rompe" && f.t > 0.1)', 10))) console.log('no se logró 8-rompe');
     else await saca('8-rompe');
     await avanza('J.forma.fase === "tropiezo"', 20);
     await avanza('J.forma.fase === "no"', 2);
