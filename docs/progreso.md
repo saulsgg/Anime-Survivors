@@ -471,7 +471,7 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 ### Siguiente (orden aprobado)
 1. Movimiento natural y animación de caminar (héroe y monstruos). ← HECHO (filo azul, caminar tranquilo, caminar de lado).
 2. Básico de 3 golpes y esquivar. ← HECHO y aprobado (esquivar se queda, botón a la derecha).
-3. Las 5 habilidades libres de Itadori, una por una. ← EN CURSO: Puño divergente aprobado; sus 3 sellos APROBADOS; Golpe sísmico en muestra; luego las otras 3 (con Opus, esfuerzo alto para los dibujos nuevos) (con Fable, esfuerzo alto: dibujo y diseño desde cero; botones en arco a la derecha).
+3. Las 5 habilidades libres de Itadori, una por una. ← HECHO (entregas 1 y 2 aprobadas). Antes: Puño divergente aprobado; sus 3 sellos APROBADOS; Golpe sísmico en muestra; luego las otras 3 (con Opus, esfuerzo alto para los dibujos nuevos) (con Fable, esfuerzo alto: dibujo y diseño desde cero; botones en arco a la derecha).
 4. Forma Sukuna.
 5. Equipamiento y objetos.
 - Para el menú (cuando se haga): apagar vibración.
@@ -515,7 +515,7 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   Costo real de la entrega 1: ~50 min y ~400 mil tokens. Estimado entrega 2: ~1.5–2 h y ~1 millón (más poses nuevas).
   Con Opus, esfuerzo alto (dibujos desde cero). Espera el «sí» del dueño por pasar de 1 hora.
 
-## Entrega 2 — Barrido y Embestida con sus sellos (hecha, espera revisión del dueño)
+## Entrega 2 — Barrido y Embestida con sus sellos (APROBADA por el dueño)
 - **Barrido:** patada giratoria (4 cuadros nuevos del héroe: pierna a la derecha, por delante, a la izquierda, por
   atrás) con arco blanco y azul de una vuelta que pasa por detrás y por delante de los personajes. Empuja y daña en
   círculo. Botón: bota con estela circular. Sellos: Doble giro (`giro2`), Jala hacia ti (`jala`, arco grande con rayas
@@ -546,3 +546,13 @@ El dueño aprobó toda la entrega 2 menos el giro de la patada, que se veía ext
 - Una ronda del revisor (HOLD por lectura): capucha de espaldas más clara, la pierna sale más en los cuadros 2 y 4.
 - Capturas: `assets/demos/e9-giro-antes-despues.png` y `e9-giro-*`. El modo de captura del Barrido ahora toma el arco a la mitad de la vuelta, con el héroe de espaldas. Versión de la caja: v14.
 - Costo: ~30 min, ~200 mil tokens.
+
+### Respuesta del dueño al giro nuevo: «me convence el giro nuevo» → **Entrega 2 APROBADA completa.**
+
+## Siguiente etapa
+- Itadori ya tiene sus 5 habilidades libres, cada una con sus 3 sellos, todas aprobadas.
+- **Sigue el punto 4 del orden aprobado: Forma Sukuna.** Primero el diseño completo por escrito (cómo se activa, cuánto
+  dura, qué cambia, sus golpes y dibujos) y el «sí» del dueño. Después vienen las entregas medianas.
+  Es diseño nuevo, así que va con Opus y esfuerzo alto.
+- Pendientes menores: que la marca se vea de verdad (hoy es solo adorno, hasta Black Flash); zapatos del héroe poco
+  visibles en suelo oscuro; apagar vibración cuando exista el menú; lista de escenarios (la da el dueño).
