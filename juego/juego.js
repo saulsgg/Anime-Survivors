@@ -25,9 +25,9 @@
 
   const MEJORAS = [
     { nombre: 'Golpe más fuerte', texto: '+30 % de daño',                    aplica: (j) => { j.arma.dano *= 1.3; } },
-    { nombre: 'Más rápido',       texto: 'Ataca 15 % más seguido',           aplica: (j) => { j.arma.cadencia *= 0.85; } },
-    { nombre: 'Otro disparo',     texto: '+1 disparo en cada ataque',        aplica: (j) => { j.arma.balas += 1; } },
-    { nombre: 'Atraviesa',        texto: 'Cada disparo cruza 1 enemigo más', aplica: (j) => { j.arma.atraviesa += 1; } },
+    { nombre: 'Más rápido',       texto: 'Golpeas 15 % más seguido',         aplica: (j) => { j.arma.ritmo *= 0.85; } },
+    { nombre: 'Brazos largos',    texto: '+15 % de alcance en tus golpes',   aplica: (j) => { j.arma.alcance *= 1.15; } },
+    { nombre: 'Remate brutal',    texto: 'El tercer golpe pega y empuja 30 % más', aplica: (j) => { j.arma.remate *= 1.3; j.arma.empuje *= 1.3; } },
     { nombre: 'Piernas ligeras',  texto: '+12 % de velocidad',               aplica: (j) => { j.heroe.vel *= 1.12; } },
     { nombre: 'Aguante',          texto: '+25 de vida y te cura 25',         aplica: (j) => { j.heroe.vidaMax += 25; j.heroe.vida = Math.min(j.heroe.vidaMax, j.heroe.vida + 25); } },
     { nombre: 'Imán',             texto: 'Recoges energía desde más lejos',  aplica: (j) => { j.iman *= 1.4; } },
@@ -77,19 +77,26 @@
   }
 
   // Cuántos cuadros tiene cada dibujo (tira horizontal). Los que no están aquí tienen 1.
-  const CUADROS = { heroe: 10, 'enemigo-masa': 2, 'enemigo-mosca': 1, 'enemigo-flaco': 1, 'enemigo-bestia': 1 };
+  const CUADROS = { heroe: 10, 'enemigo-masa': 2, 'enemigo-mosca': 1, 'enemigo-flaco': 1, 'enemigo-bestia': 1,
+    'heroe-golpes': 10, 'heroe-esquivar': 3, 'golpe-arco': 3, 'golpe-impacto': 3, 'remate-arco': 4, 'remate-impacto': 4,
+    'puno-aura': 3, 'boton-esquivar': 2 };
+  // Hojas con varios renglones (cuadros por renglón = CUADROS; aquí cuántos renglones).
+  const RENGLONES = { 'heroe-golpes': 4, 'golpe-arco': 8, 'remate-arco': 8 };
+  // Los efectos y el botón se dibujan tal cual: sin espejo ni versión blanca.
+  const SIN_ESPEJO = new Set(['golpe-arco', 'golpe-impacto', 'remate-arco', 'remate-impacto', 'puno-aura', 'boton-esquivar']);
 
   // Cada cuadro en 4 versiones: derecha, izquierda (espejo) y las dos en blanco (destello al recibir golpe).
-  function prepara(im, n) {
-    const fw = Math.floor(im.width / n);
+  // `filas` > 1: hoja con renglones; el cuadro (renglón r, columna k) queda en cuad[r * n + k].
+  function prepara(im, n, filas = 1, simple = false) {
+    const fw = Math.floor(im.width / n), fh = Math.floor(im.height / filas);
     const copia = (k, espejo, blanco) => {
       const c = document.createElement('canvas');
       c.width = fw;
-      c.height = im.height;
+      c.height = fh;
       const x = c.getContext('2d');
       x.imageSmoothingEnabled = false;
       if (espejo) { x.translate(fw, 0); x.scale(-1, 1); }   // el espejo es por cuadro
-      x.drawImage(im, k * fw, 0, fw, im.height, 0, 0, fw, im.height);
+      x.drawImage(im, (k % n) * fw, Math.floor(k / n) * fh, fw, fh, 0, 0, fw, fh);
       if (blanco) {
         x.setTransform(1, 0, 0, 1, 0, 0);
         x.globalCompositeOperation = 'source-in';
@@ -99,8 +106,11 @@
       return c;
     };
     const cuad = [];
-    for (let k = 0; k < n; k++) cuad.push({ der: copia(k, false, false), izq: copia(k, true, false), derB: copia(k, false, true), izqB: copia(k, true, true) });
-    return { w: fw, h: im.height, n, cuad };
+    for (let k = 0; k < n * filas; k++) {
+      cuad.push(simple ? { der: copia(k, false, false) }
+        : { der: copia(k, false, false), izq: copia(k, true, false), derB: copia(k, false, true), izqB: copia(k, true, true) });
+    }
+    return { w: fw, h: fh, n, filas, cuad };
   }
 
   // Círculos de la palanca, hechos de pixeles enteros.
@@ -128,9 +138,14 @@
     J = {
       estado: 'inicio', t: 0, bajas: 0, nivel: 1, xp: 0, xpMeta: 3,
       heroe: { x: INICIO.x, y: INICIO.y, vida: 100, vidaMax: 100, vel: 52, velBase: 52, mira: 1, inv: 0, moviendo: false,
-        vx: 0, vy: 0, dist: 0, paso: 1, reposo: 0, cuadro: 0, giro: false, lado: true },
-      arma: { cadencia: 0.7, dano: 10, balas: 1, vel: 170, atraviesa: 0, reloj: 0.5, alcance: 150 },
-      iman: 30, enemigos: [], balas: [], gemas: [], chispas: [], polvo: [], aparece: 0.5, sacude: 0, cdx: 0, cdy: 0,
+        vx: 0, vy: 0, dist: 0, paso: 1, reposo: 0, cuadro: 0, giro: false, lado: true,
+        ux: 1, uy: 0,                                     // última dirección en que se movió
+        esqT: 0, esqEspera: 0, intocable: 0, esqDx: 1, esqDy: 0, esqMira: 1, estelas: [], estelaReloj: 0 },
+      // Combo cuerpo a cuerpo. ritmo/alcance/remate/empuje: 1 = base; las mejoras los cambian.
+      arma: { dano: 10, ritmo: 1, alcance: 1, remate: 2, empuje: 1, fase: 0, reloj: 0.4, pose: -1, tPose: 0, durPose: 0.12,
+        prepara: 0, dx: 1, dy: 0, sinBlanco: 0 },
+      efectos: [], pausa: 0,
+      iman: 30, enemigos: [], gemas: [], chispas: [], polvo: [], aparece: 0.5, sacude: 0, cdx: 0, cdy: 0,
     };
   }
 
@@ -138,8 +153,17 @@
   const teclas = new Set();
   let palanca = null;
 
+  // Botón de esquivar: centro a 26 px del borde derecho y 40 del inferior (en px de juego).
+  const BOTON = { r: 22, dx: 26, dy: 40, w: 28 };
+  function sobreBoton(e) {
+    const r = lienzo.getBoundingClientRect();
+    const gx = (e.clientX - r.left) / r.width * VW, gy = (e.clientY - r.top) / r.height * VH;
+    return Math.hypot(gx - (VW - BOTON.dx), gy - (VH - BOTON.dy)) <= BOTON.r;
+  }
   lienzo.addEventListener('pointerdown', (e) => {
-    if (!J || J.estado !== 'jugando' || palanca) return;
+    if (!J || J.estado !== 'jugando') return;
+    if (sobreBoton(e)) { esquiva(); return; }           // ese dedo es del botón, no de la palanca
+    if (palanca) return;
     palanca = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY };
     try { lienzo.setPointerCapture(e.pointerId); } catch (_) { /* sin captura también funciona */ }
   });
@@ -158,7 +182,14 @@
   window.addEventListener('contextmenu', (e) => e.preventDefault());
 
   const TECLA = { ArrowLeft: 'izq', a: 'izq', A: 'izq', ArrowRight: 'der', d: 'der', D: 'der', ArrowUp: 'arr', w: 'arr', W: 'arr', ArrowDown: 'aba', s: 'aba', S: 'aba' };
-  window.addEventListener('keydown', (e) => { if (TECLA[e.key]) { teclas.add(TECLA[e.key]); e.preventDefault(); } });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'Shift') {
+      e.preventDefault();
+      if (!e.repeat && J && J.estado === 'jugando') esquiva();
+      return;
+    }
+    if (TECLA[e.key]) { teclas.add(TECLA[e.key]); e.preventDefault(); }
+  });
   window.addEventListener('keyup', (e) => { if (TECLA[e.key]) teclas.delete(TECLA[e.key]); });
   window.addEventListener('blur', () => { teclas.clear(); palanca = null; });
 
@@ -229,30 +260,13 @@
     }
   }
 
-  function dispara() {
-    const h = J.heroe, ox = h.x, oy = h.y - 12;
-    let mejor = null, mejorD = J.arma.alcance * J.arma.alcance;
-    for (const e of J.enemigos) {
-      const dx = e.x - ox, dy = e.y - e.sp.h * 0.45 - oy, d = dx * dx + dy * dy;
-      if (d < mejorD) { mejorD = d; mejor = e; }
-    }
-    if (!mejor) return false;
-    const ang = Math.atan2(mejor.y - mejor.sp.h * 0.45 - oy, mejor.x - ox), n = J.arma.balas;
-    for (let k = 0; k < n; k++) {
-      const a = ang + (k - (n - 1) / 2) * 0.2;
-      J.balas.push({ x: ox, y: oy, vx: Math.cos(a) * J.arma.vel, vy: Math.sin(a) * J.arma.vel, vida: 1.1, dano: J.arma.dano, quedan: J.arma.atraviesa + 1, ya: [] });
-    }
-    return true;
-  }
-
-  function golpea(e, b) {
-    e.vida -= b.dano;
+  // Daño y empuje a un enemigo. (dx, dy): dirección del golpe; fuerza en px/s durante `tEmp` s.
+  function golpea(e, dx, dy, dano, fuerza, tEmp) {
+    e.vida -= dano;
     e.golpe = 0.09;
-    const v = Math.hypot(b.vx, b.vy) || 1;
-    e.ex = b.vx / v * 45;
-    e.ey = b.vy / v * 45;
-    e.empuje = 0.06;
-    chispa(b.x, b.y, COLOR.blanco, 2);
+    e.ex = dx * fuerza;
+    e.ey = dy * fuerza;
+    e.empuje = tEmp;
     if (e.vida <= 0 && !e.muerto) {
       e.muerto = true;
       J.bajas += 1;
@@ -261,13 +275,128 @@
     }
   }
 
+  // ---------- combo cuerpo a cuerpo ----------
+  const PECHO = 12;                                       // el pecho del héroe: y - 12
+  const centroY = (e) => e.y - e.sp.h * 0.45;
+
+  // Enemigo vivo más cercano (distancia del pecho al centro menos su radio); null si ninguno está a tiro.
+  function blancoCerca(apunta) {
+    const h = J.heroe, ox = h.x, oy = h.y - PECHO, tiro = 24 * J.arma.alcance;
+    let mejor = null, mejorD = tiro;
+    for (const e of J.enemigos) {
+      if (e.muerto) continue;
+      const d = Math.hypot(e.x - ox, centroY(e) - oy) - e.radio;
+      if (d <= mejorD) { mejorD = d; mejor = e; }
+    }
+    if (!mejor) return null;
+    const dx = mejor.x - ox, dy = centroY(mejor) - oy, m = Math.hypot(dx, dy);
+    if (apunta && m > 0.001) { J.arma.dx = dx / m; J.arma.dy = dy / m; }
+    return mejor;
+  }
+
+  function efecto(hoja, renglon, cuadros, dur, x, y) {
+    J.efectos.push({ hoja, renglon, cuadros, t: 0, dur, x, y });   // dur = segundos por cuadro
+  }
+
+  function renglonDireccion(dx, dy) {
+    return ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8;
+  }
+
+  // Un golpe. fase 0/1 = golpes sencillos; 2 = remate.
+  function pega(fase) {
+    const h = J.heroe, a = J.arma, ox = h.x, oy = h.y - PECHO, dx = a.dx, dy = a.dy, al = a.alcance;
+    const remate = fase === 2;
+    const cx = ox + dx * (remate ? 18 : 14) * al, cy = oy + dy * (remate ? 18 : 14) * al;
+    const rad = (remate ? 19 : 13) * al, dano = remate ? a.dano * a.remate : a.dano;
+    const fuerza = remate ? 170 * a.empuje : 45, tEmp = remate ? 0.16 : 0.06, maxFx = remate ? 4 : 3;
+    let dados = 0;
+    for (const e of J.enemigos) {
+      if (e.muerto) continue;
+      if (Math.hypot(e.x - cx, centroY(e) - cy) > rad + e.radio) continue;
+      golpea(e, dx, dy, dano, fuerza, tEmp);
+      if (++dados <= maxFx) efecto('golpe-impacto', 0, 3, 0.04, e.x, centroY(e));
+    }
+    const fila = renglonDireccion(dx, dy);
+    if (remate) {
+      efecto('remate-arco', fila, 4, 0.045, ox + dx * 17 * al, oy + dy * 17 * al);
+      efecto('remate-impacto', 0, 4, 0.05, ox + dx * 22 * al, oy + dy * 22 * al);
+      if (dados > 0) {
+        J.sacude = 0.10;
+        J.pausa = 0.05;
+        try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) { /* sin vibración */ }
+      }
+    } else {
+      efecto('golpe-arco', fila, 3, 0.04, ox + dx * 13 * al, oy + dy * 13 * al);
+    }
+    a.pose = remate ? 3 : fase;
+    a.durPose = a.tPose = remate ? 0.18 : 0.12;
+  }
+
+  function combo(dt) {
+    const h = J.heroe, a = J.arma;
+    if (a.tPose > 0) { a.tPose -= dt; if (a.tPose <= 0 && !a.prepara) a.pose = -1; }
+    if (h.esqT > 0) {                                     // esquivando: el combo se detiene
+      if (a.prepara > 0) { a.prepara = 0; a.pose = -1; a.tPose = 0; }
+      return;
+    }
+    const b = blancoCerca(false);                         // solo busca: no voltea al héroe a media pose
+    if (a.prepara > 0) {                                  // preparación del remate
+      a.prepara -= dt;
+      a.tPose = 1;
+      if (a.prepara <= 0) { a.prepara = 0; blancoCerca(true); pega(2); a.fase = 0; a.reloj = 0.45 * a.ritmo; }
+      return;
+    }
+    a.reloj -= dt;
+    if (!b) {
+      a.sinBlanco += dt;
+      if (a.sinBlanco >= 0.8 * a.ritmo) a.fase = 0;
+      return;
+    }
+    a.sinBlanco = 0;
+    if (a.reloj > 0) return;
+    blancoCerca(true);                                    // apunta justo al soltar el golpe
+    if (a.fase < 2) { pega(a.fase); a.fase += 1; a.reloj = 0.20 * a.ritmo; }
+    else { a.prepara = 0.14 * a.ritmo; a.pose = 2; a.tPose = 1; a.durPose = 1; }
+  }
+
+  // ---------- esquivar ----------
+  const ESQ = { dist: 56, dur: 0.16, despues: 0.08, espera: 2.5 };
+  function esquiva() {
+    if (!J || J.estado !== 'jugando') return false;
+    const h = J.heroe;
+    if (h.esqT > 0 || h.esqEspera > 0) return false;
+    const dir = direccion(), m = Math.hypot(dir.x, dir.y);
+    if (m > 0.001) { h.esqDx = dir.x / m; h.esqDy = dir.y / m; } else { h.esqDx = h.ux; h.esqDy = h.uy; }
+    h.esqMira = Math.abs(h.esqDx) >= 0.15 ? (h.esqDx > 0 ? 1 : -1) : h.mira;
+    h.esqT = ESQ.dur;
+    h.intocable = ESQ.dur + ESQ.despues;
+    h.esqEspera = ESQ.espera;
+    h.estelaReloj = 0;
+    h.vx = h.esqDx * h.vel; h.vy = h.esqDy * h.vel;
+    polvo(h, 3);
+    return true;
+  }
+
   function paso(dt) {
+    if (J.pausa > 0) { J.pausa -= dt; return; }         // pausa de impacto: el mundo se detiene un instante
     const h = J.heroe;
     J.t += dt;
     if (J.sacude > 0) J.sacude -= dt;
 
     // héroe: velocidad con arranque y frenado
     const dir = direccion();
+    if (dir.x !== 0 || dir.y !== 0) { const m = Math.hypot(dir.x, dir.y); h.ux = dir.x / m; h.uy = dir.y / m; }
+    if (h.esqT > 0) {                                     // salto: la palanca no cambia el rumbo
+      const t = Math.min(dt, h.esqT);
+      h.x += h.esqDx * ESQ.dist / ESQ.dur * t;
+      h.y += h.esqDy * ESQ.dist / ESQ.dur * t;
+      h.esqT -= dt;
+      h.estelaReloj -= dt;
+      if (h.estelaReloj <= 0) { h.estelaReloj += 0.04; h.estelas.push({ x: h.x, y: h.y, t: 0, mira: h.esqMira }); }
+      h.moviendo = true;
+      if (h.esqT <= 0) { h.esqT = 0; h.vx = h.esqDx * h.vel; h.vy = h.esqDy * h.vel; }
+    }
+    else {
     const quiere = dir.x !== 0 || dir.y !== 0, tope = h.vel;
     const rapAntes = Math.hypot(h.vx, h.vy), dm = Math.hypot(dir.x, dir.y);
     const cambioSentido = quiere && rapAntes > tope * 0.5 && (h.vx * dir.x + h.vy * dir.y) / (rapAntes * dm) < -0.5;
@@ -297,7 +426,12 @@
       h.reposo += dt;
       h.cuadro = h.reposo % 1 < 0.6 ? 0 : 1;
     }
+    }
     if (h.inv > 0) h.inv -= dt;
+    if (h.intocable > 0) h.intocable -= dt;
+    if (h.esqEspera > 0) h.esqEspera -= dt;
+    for (const s of h.estelas) s.t += dt;
+    h.estelas = h.estelas.filter((s) => s.t < 0.14);
 
     // cámara con peso: el desfase persigue suavemente a -velocidad × 0,10
     const k = 1 - Math.exp(-8 * dt);
@@ -334,7 +468,7 @@
       }
       if (dx > 4) e.mira = 1; else if (dx < -4) e.mira = -1;   // no voltea si lo tiene justo arriba o abajo
       if (e.golpe > 0) e.golpe -= dt;
-      if (d < e.radio + 5 && h.inv <= 0) {
+      if (d < e.radio + 5 && h.inv <= 0 && h.intocable <= 0) {
         h.vida -= e.dano;
         h.inv = 0.6;
         J.sacude = 0.15;
@@ -356,24 +490,10 @@
       }
     }
 
-    // ataque automático
-    J.arma.reloj -= dt;
-    if (J.arma.reloj <= 0) J.arma.reloj = dispara() ? J.arma.cadencia : 0.1;
-    for (const b of J.balas) {
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      b.vida -= dt;
-      for (const e of en) {
-        if (e.muerto || b.ya.includes(e)) continue;
-        const dx = e.x - b.x, dy = e.y - e.sp.h * 0.45 - b.y, r = e.radio + 3;
-        if (dx * dx + dy * dy < r * r) {
-          b.ya.push(e);
-          golpea(e, b);
-          if (--b.quedan <= 0) { b.vida = 0; break; }
-        }
-      }
-    }
-    J.balas = J.balas.filter((b) => b.vida > 0);
+    // ataque automático: combo de 3 golpes
+    combo(dt);
+    for (const f of J.efectos) f.t += dt;
+    J.efectos = J.efectos.filter((f) => f.t < f.dur * f.cuadros);
     J.enemigos = en.filter((e) => !e.muerto);
 
     // energía (experiencia)
@@ -557,6 +677,12 @@
       ctx.fillRect(Math.round(p.x), Math.round(p.y - p.t / 0.25 * 2.5), 1, 1);
     }
 
+    // estelas del esquivar (debajo del héroe)
+    for (const st of h.estelas) {
+      const cu = ARTE['heroe-esquivar'].cuad[st.t < 0.06 ? 1 : 2];
+      ctx.drawImage(st.mira > 0 ? cu.der : cu.izq, Math.round(st.x) - 13, Math.round(st.y) - 27);
+    }
+
     // energía en el suelo: rombo dorado
     for (const g of J.gemas) {
       const x = Math.round(g.x), y = Math.round(g.y), r = g.v >= 5 ? 3 : 2;
@@ -574,11 +700,34 @@
 
     for (const e of vista) {
       if (e === h) {
-        const sp = ARTE.heroe;
-        const cu = sp.cuad[h.cuadro];
         const blanco = h.inv > 0 && Math.floor(h.inv / 0.07) % 2 === 1;
-        const im = h.mira > 0 ? (blanco ? cu.derB : cu.der) : (blanco ? cu.izqB : cu.izq);
-        ctx.drawImage(im, hx - (sp.w >> 1), hy - sp.h + 1);
+        const ar = J.arma;
+        let sp, cu, mira = h.mira, ox = 0, oy = 0, col = h.cuadro;
+        if (h.esqT > 0) {
+          sp = ARTE['heroe-esquivar'];
+          cu = sp.cuad[0];
+          mira = h.esqMira;
+        } else if (ar.pose >= 0) {
+          sp = ARTE['heroe-golpes'];
+          if (!h.moviendo) { if (ar.pose === 2) col = 1; else if (ar.pose === 3) col = 6; }
+          cu = sp.cuad[ar.pose * sp.n + col];
+          if (Math.abs(ar.dx) >= 0.15) mira = ar.dx > 0 ? 1 : -1;
+          const t = ar.durPose - ar.tPose;                // tiempo desde que empezó la pose
+          const k = ar.pose === 2 ? -1 : ar.pose === 3 ? (t < 0.09 ? 3 : 1) : (t < 0.06 ? 2 : 0);
+          ox = Math.round(ar.dx * k); oy = Math.round(ar.dy * k);
+        } else {
+          sp = ARTE.heroe;
+          cu = sp.cuad[h.cuadro];
+        }
+        const im = mira > 0 ? (blanco ? cu.derB : cu.der) : (blanco ? cu.izqB : cu.izq);
+        const sx = hx - (sp.w >> 1) + ox, sy = hy - sp.h + 1 + oy;
+        ctx.drawImage(im, sx, sy);
+        if (h.esqT <= 0 && (ar.pose === 2 || ar.pose === 3)) {   // llama azul en el puño
+          let px = ar.pose === 2 ? 16 : 19, py = ar.pose === 2 ? 10 : 12;
+          if (mira < 0) px = sp.w - px - 10;
+          if (col === 1 || col === 2 || col === 4 || col === 6 || col === 8) py += 1;
+          ctx.drawImage(ARTE['puno-aura'].cuad[Math.floor(J.t / 0.05) % 3].der, sx + px, sy + py);
+        }
       } else {
         const sp = e.sp;
         const brinco = sp.n > 1 ? 0 : Math.floor((J.t + e.fase) / 0.26) % 2;
@@ -595,16 +744,10 @@
     ctx.fillStyle = COLOR.rojo;
     ctx.fillRect(hx - 9, hy + 6, Math.round(18 * h.vida / h.vidaMax), 2);
 
-    // disparos: chispa blanca con borde azul claro
-    for (const b of J.balas) {
-      const x = Math.round(b.x), y = Math.round(b.y);
-      ctx.fillStyle = COLOR.azulFuerte;
-      ctx.fillRect(Math.round(b.x - b.vx * 0.035) - 1, Math.round(b.y - b.vy * 0.035) - 1, 2, 2);
-      ctx.fillStyle = COLOR.azul;
-      ctx.fillRect(x - 2, y - 1, 5, 3);
-      ctx.fillRect(x - 1, y - 2, 3, 5);
-      ctx.fillStyle = COLOR.blanco;
-      ctx.fillRect(x - 1, y - 1, 3, 3);
+    // efectos de los golpes (encima de los personajes)
+    for (const f of J.efectos) {
+      const sp = ARTE[f.hoja], k = Math.min(f.cuadros - 1, Math.floor(f.t / f.dur));
+      ctx.drawImage(sp.cuad[f.renglon * sp.n + k].der, Math.round(f.x) - (sp.w >> 1), Math.round(f.y) - (sp.h >> 1));
     }
     for (const c of J.chispas) {
       ctx.fillStyle = c.color;
@@ -624,6 +767,16 @@
       ctx.drawImage(perilla, px - 8, py - 8);
       ctx.globalAlpha = 1;
     }
+    if (J.estado === 'jugando') {
+      const sp = ARTE['boton-esquivar'], bx = VW - BOTON.dx - 14, by = VH - BOTON.dy - 14;
+      const frac = J.heroe.esqEspera > 0 ? Math.max(0, 1 - J.heroe.esqEspera / ESQ.espera) : 1;
+      if (frac >= 1) ctx.drawImage(sp.cuad[0].der, bx, by);
+      else {
+        ctx.drawImage(sp.cuad[1].der, bx, by);
+        const filas = Math.floor(sp.h * frac);          // se llena de abajo hacia arriba
+        if (filas > 0) ctx.drawImage(sp.cuad[0].der, 0, sp.h - filas, sp.w, filas, bx, by + sp.h - filas, sp.w, filas);
+      }
+    }
     pintaMarcador();
   }
 
@@ -637,11 +790,13 @@
     requestAnimationFrame(cuadro);
   }
 
-  Promise.all(['heroe', 'enemigo-masa', 'enemigo-mosca', 'enemigo-flaco', 'enemigo-bestia', 'suelo'].map(carga))
+  const IMAGENES = ['heroe', 'enemigo-masa', 'enemigo-mosca', 'enemigo-flaco', 'enemigo-bestia', 'suelo',
+    'heroe-golpes', 'heroe-esquivar', 'golpe-arco', 'golpe-impacto', 'remate-arco', 'remate-impacto', 'puno-aura', 'boton-esquivar'];
+  Promise.all(IMAGENES.map(carga))
     .then((lista) => {
       for (const [nombre, im] of lista) {
         if (nombre === 'suelo') hojaSuelo = im;
-        else ARTE[nombre] = prepara(im, CUADROS[nombre] || 1);
+        else ARTE[nombre] = prepara(im, CUADROS[nombre] || 1, RENGLONES[nombre] || 1, SIN_ESPEJO.has(nombre));
       }
       nueva();
       panelInicio();
@@ -657,5 +812,5 @@
   } catch (_) { /* sin instalación también se juega */ }
 
   // Para las pruebas automáticas.
-  window.__juego = { get J() { return J; }, paso, empieza, elige, MEJORAS };
+  window.__juego = { get J() { return J; }, paso, esquiva, empieza, elige, MEJORAS };
 })();

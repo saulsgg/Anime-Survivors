@@ -335,10 +335,45 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   (caminando hacia arriba se le ve la cara). Los otros 3 monstruos
   se quedan con 1 dibujo y su movimiento ligero mientras él no pida más (dijo que así están bien).
 
+### Paso 2 — Básico de 3 golpes y esquivar (hecho, falta el «sí» del dueño)
+- **Hecho con Fable:** todo el dibujo (poses, efectos, botón) y las reglas y tiempos del combo y del esquivar.
+  La programación la hizo el ayudante; las pruebas, el verificador.
+- **Ya no dispara.** El héroe da solo un combo de 3 golpes al monstruo más cercano que tenga a tiro (24 px):
+  directo → cruzado (0.20 s entre uno y otro, daño 10) → preparación de 0.14 s con el puño encendido en azul →
+  **remate** (daño ×2, área más grande, empuja 170 px/s, sacude la pantalla, pausa de 0.05 s y vibra) → descanso
+  de 0.45 s. Si se queda 0.8 s sin monstruo a tiro, el combo vuelve a empezar. Puede pegar caminando.
+- **Dibujo:** no se redibujó al héroe, solo se le mueven los brazos (`herramientas/golpes.py`, entra al juego por
+  `arte_juego.py`). Hojas nuevas en `juego/arte/`: `heroe-golpes.png` (10 columnas = las mismas piernas de
+  `heroe.png` × 4 renglones: directo, cruzado con guardia, preparación, remate; celda de 26×28), `heroe-esquivar.png`
+  (pose + 2 estelas tramadas), `golpe-arco.png` y `remate-arco.png` (media luna en 8 direcciones, dibujada
+  directo en cada dirección, sin girar), `golpe-impacto.png`, `remate-impacto.png` (estallido de púas desiguales),
+  `puno-aura.png` (llama azul del puño) y `boton-esquivar.png`. Efectos solo en blanco y azules del héroe.
+- **Revisión independiente (1 ronda):** poses 74 y efectos 76, sin fallas graves. Se corrigió lo que pidió: el
+  cruzado parecía cinturón (ahora el brazo cruza doblado, con canto azul, y el otro puño sube en guardia), el
+  impacto del remate parecía mira/ojo (ahora es estallido), puño de la preparación 1 px más grande, blanco puro
+  solo en un cuadro, gris del botón dentro de la paleta. Además la estela del esquivar se hizo tramada (la
+  sólida tapaba demasiado). No se mandó a segunda ronda.
+- **Esquivar (de prueba, el dueño decide si se queda):** botón abajo a la derecha (también Espacio o Shift en
+  teclado). Salto de 56 px en 0.16 s hacia donde camina (o hacia donde miraba), sin recibir daño durante el salto
+  y 0.08 s más, espera de 2.5 s (el botón se pone gris y se va llenando). Funciona con dos dedos a la vez
+  (palanca + botón). Constantes `ESQ` y `BOTON` en `juego/juego.js`.
+- **Mejoras de nivel cambiadas:** se fueron «Otro disparo» y «Atraviesa»; ahora hay «Más rápido» (ritmo ×0.85),
+  «Brazos largos» (+15 % de alcance) y «Remate brutal» (remate y empuje ×1.3). Siguen golpe fuerte, piernas,
+  aguante e imán.
+- **Probado:** celular normal, Fold abierto y Fold cerrado: arranca sin fallas, mata sin moverse (65–74 bajas en
+  60 s), esquivar y botón táctil bien, mejoras sin errores, reinicio limpio. Observación menor sin arreglar: el
+  lienzo queda medio pixel más ancho que la pantalla por redondeo (no se nota).
+- **Muestras:** `assets/demos/e4-golpes-1-directo`, `-2-cruzado`, `-3-remate`, `-4-esquivar` (pantalla completa
+  y `-cerca` ampliado), `e4-golpes-video.gif` (16 s) y `e4-golpes-cuadros.png` (todos los dibujos).
+  Capturas nuevas: `GOLPES=1 node herramientas/captura_juego.js e4-golpes`.
+- **Pendientes anotados, sin hacer:** el control (gamepad) todavía no existe en el juego; las poses de golpe son
+  solo de lado (hacia arriba o abajo pega con la pose de lado y el efecto sí va en su dirección); falta que el
+  dueño diga de qué lado quiere el botón y si el esquivar se queda.
+
 ### Siguiente (orden aprobado)
 1. Movimiento natural y animación de caminar (héroe y monstruos). ← HECHO (filo azul, caminar tranquilo, caminar de lado).
-2. Básico de 3 golpes y esquivar. ← SIGUE ESTE. Recordar: el azul es el color del héroe (puños, filo).
-3. Las 5 habilidades libres de Itadori, una por una.
+2. Básico de 3 golpes y esquivar. ← HECHO, esperando el «sí» del dueño (y su decisión sobre el esquivar).
+3. Las 5 habilidades libres de Itadori, una por una. ← SIGUE ESTE cuando dé el «sí».
 4. Forma Sukuna.
 5. Equipamiento y objetos.
 - Pendiente del dueño: lista de los demás escenarios. Pendiente menor: zapatos del héroe poco visibles en suelo oscuro.

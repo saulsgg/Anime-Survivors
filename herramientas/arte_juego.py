@@ -14,6 +14,7 @@ import muestra_detallada as M   # noqa: E402
 import heroe_v2 as V            # noqa: E402
 import mapa_piezas               # noqa: E402
 import animaciones as A          # noqa: E402
+import golpes                    # noqa: E402
 
 ARTE = os.path.join(C.RAIZ, 'juego', 'arte')
 FONDO = (25, 22, 34)
@@ -36,6 +37,8 @@ def todo():
     A.tira(cuadros).save(os.path.join(ARTE, 'heroe.png'))
     for nombre in C.ENEMIGOS:                            # enemigos aprobados, con contorno lila: cuadros de andar
         A.tira(A.enemigo_cuadros(nombre)).save(os.path.join(ARTE, f'enemigo-{nombre}.png'))
+    for archivo, hoja in golpes.hojas().items():         # básico de 3 golpes y esquivar: poses, efectos y botón
+        hoja.save(os.path.join(ARTE, archivo))
     mapa_piezas.guarda()                                 # suelo redibujado en piezas (ciudad sin fin)
     for lado in (192, 512):
         icono(heroe, lado).save(os.path.join(ARTE, f'icono-{lado}.png'), optimize=True)

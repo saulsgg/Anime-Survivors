@@ -103,6 +103,7 @@ Los poderes son **efectos aparte**: no se redibuja al héroe para cada poder.
 | Golpe recibido | 1 | 60–100 ms | Destello blanco y retroceso de 1–2 px. |
 | Muerte | 2–3 | 80–120 ms | |
 | Ataque / poder | 2–4 (efecto aparte) | preparación 100 ms, golpe 50 ms | El golpe es el cuadro más rápido. |
+| Golpes del héroe | 4 poses (solo brazos) × sus 10 piernas | pose 120–180 ms; efecto 40–50 ms por cuadro | Solo se mueven los brazos; el empujón del cuerpo (1–3 px) lo da el juego. Efectos en blanco y los azules del héroe (`#b8f4ff`, `#5ac8f0`, `#2e6ad8`, `#1c3a78`), blanco puro solo en el primer cuadro. La media luna se dibuja en sus 8 direcciones (no se gira). Los impactos son estallidos desiguales: nada de anillos con punto al centro (parecen mira u ojo). Estelas y desvanecidos: tramado, nunca a medias transparencias. |
 
 ## 8. Proceso por dibujo
 

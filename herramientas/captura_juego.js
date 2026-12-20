@@ -1,5 +1,7 @@
 // Abre el juego en un celular simulado, lo juega con el dedo y guarda capturas en assets/demos/.
 // Uso: node herramientas/captura_juego.js [prefijo]     (por defecto: e1-juego)
+// Modos: TIRA=1 (tira del caminar), VIDEO=1 (cuadros para video; pulsa esquivar cada ~4 s),
+//        GOLPES=1 (4 capturas del combo y del esquivar, más un recorte ampliado ×6 de cada una).
 const { chromium, devices } = require('playwright');
 const http = require('http');
 const fs = require('fs');
@@ -43,7 +45,7 @@ function servidor() {
 
   await pagina.goto(url);
   await pagina.waitForSelector('#panel button');
-  if (process.env.TIRA !== '1' && process.env.VIDEO !== '1') await foto('1-inicio');
+  if (process.env.TIRA !== '1' && process.env.VIDEO !== '1' && process.env.GOLPES !== '1') await foto('1-inicio');
   await pagina.tap('#panel button');
 
   // Dedo de verdad: tocar y arrastrar, sosteniendo.
@@ -74,6 +76,65 @@ function servidor() {
     await mover(-6, 4);  await tomar(1200); await toca('touchEnd');
     await tomar(300);
     console.log('capturas guardadas:', n, 'en', salida);
+    console.log(fallas.length ? 'FALLAS:\n' + fallas.join('\n') : 'sin fallas en la página');
+    await navegador.close();
+    s.close();
+    return;
+  }
+
+  // Modo GOLPES=1: avanza el juego a mano (1/60 s) hasta atrapar cada momento y lo captura con el mundo congelado (J.pausa).
+  if (process.env.GOLPES === '1') {
+    fs.mkdirSync(DEMOS, { recursive: true });
+    const orden = ['1-directo', '2-cruzado', '3-remate', '4-esquivar'];
+    const congela = () => pagina.evaluate(() => { window.__juego.J.pausa = 1e6; });
+    const descongela = () => pagina.evaluate(() => { window.__juego.J.pausa = 0; });
+    // Avanza hasta que `cond` (texto de función dentro de la página) sea cierta; devuelve true si lo logró.
+    const avanza = (cond, maxSeg) => pagina.evaluate(([c, max]) => {
+      const g = window.__juego, J = g.J, h = J.heroe, f = new Function('J', 'return (' + c + ')');
+      for (let i = 0; i < max * 60; i++) {
+        if (J.estado === 'nivel') g.elige(g.MEJORAS[0]);
+        h.vida = h.vidaMax;                       // el héroe aguanta: solo queremos ver los golpes
+        g.paso(1 / 60);
+        if (f(J)) return true;
+      }
+      return false;
+    }, [cond, maxSeg]);
+    const zoom = (nombre) => pagina.evaluate(async () => {
+      const J = window.__juego.J, lienzo = document.getElementById('lienzo');
+      const VW = lienzo.width, VH = lienzo.height;
+      const sx = (VW >> 1) - Math.round(J.cdx), sy = Math.round(VH * 0.55) - Math.round(J.cdy) - 14;
+      const c = document.createElement('canvas');
+      c.width = c.height = 540;
+      const x = c.getContext('2d');
+      x.imageSmoothingEnabled = false;
+      x.drawImage(lienzo, sx - 45, sy - 45, 90, 90, 0, 0, 540, 540);
+      return c.toDataURL('image/png');
+    }).then((d) => fs.writeFileSync(path.join(DEMOS, `${prefijo}-${nombre}-cerca.png`), Buffer.from(d.split(',')[1], 'base64')));
+    const saca = async (nombre) => {
+      await congela();
+      await pagina.waitForTimeout(150);          // deja que el juego repinte el cuadro congelado
+      await foto(nombre);
+      await zoom(nombre);
+      await descongela();
+      console.log('captura', nombre);
+    };
+    // Primero: que lleguen enemigos (el héroe se queda quieto y deja que vengan).
+    await avanza('J.enemigos.length > 6', 40);
+    const casos = [
+      ['1-directo', 'J.arma.pose === 0 && J.arma.tPose > 0.1'],
+      ['2-cruzado', 'J.arma.pose === 1 && J.arma.tPose > 0.1'],
+      ['3-remate', 'J.arma.pose === 3 && J.arma.tPose < 0.16 && J.efectos.some((f) => f.hoja === "remate-arco")'],
+    ];
+    for (const [nombre, cond] of casos) {
+      if (!(await avanza(cond, 60))) console.log('no se logró', nombre);
+      else await saca(nombre);
+      await avanza('true', 0.02);
+    }
+    // Esquivar: espera a que esté lista y salta a mitad de recorrido.
+    await avanza('J.heroe.esqEspera <= 0', 5);
+    await pagina.evaluate(() => window.__juego.esquiva());
+    if (!(await avanza('J.heroe.esqT > 0 && J.heroe.esqT < 0.09 && J.heroe.estelas.length >= 2', 1))) console.log('no se logró 4-esquivar');
+    else await saca('4-esquivar');
     console.log(fallas.length ? 'FALLAS:\n' + fallas.join('\n') : 'sin fallas en la página');
     await navegador.close();
     s.close();
@@ -143,6 +204,7 @@ function servidor() {
     };
     const suelta = async () => { if (abajo) { await toca('touchEnd'); abajo = false; } };
     const muestras = [];
+    let proxEsquiva = Date.now() + 2000;            // esquivar más o menos cada 4 s
     fin = Date.now() + graba * 1000;
     for (let i = 0; Date.now() < fin; i++) {
       const [dx, dy, ms, frac] = RUTA[i % RUTA.length];
@@ -152,6 +214,7 @@ function servidor() {
       if (dx === 0 && dy === 0) await suelta(); else await apunta(dx, dy, frac);
       while (Date.now() < hasta) {
         await pagina.waitForTimeout(Math.min(100, Math.max(1, hasta - Date.now())));
+        if (Date.now() >= proxEsquiva) { await pagina.evaluate(() => window.__juego.esquiva()); proxEsquiva = Date.now() + 4000; }
         if ((await estado()).estado === 'nivel') {
           await suelta();
           await pagina.tap('#panel button');
