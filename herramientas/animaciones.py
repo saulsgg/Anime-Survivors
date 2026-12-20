@@ -198,8 +198,20 @@ def heroe_cuadros(borde=None):
         im = cuadro_heroe(*c)
         if borde == 'filo':
             im = con_filo(im, c[3] + len(_filas(V.CABEZA)))
-        cuadros.append(im)
+        cuadros.append(zapatos(im))
     return cuadros
+
+
+def zapatos(im, desde=23):
+    """Zapatos que se lean sobre el suelo oscuro: tenis rojos con punta gris clara (antes casi negros)."""
+    im = im.copy(); px = im.load()
+    for x in range(im.width):
+        for y in range(desde, im.height):
+            r, g, b, a = px[x, y]
+            if not a: continue
+            if (r, g, b) == (0xa0, 0x1d, 0x2b): px[x, y] = (0xb8, 0xb4, 0xbc, a)
+            elif (r, g, b) == (0x31, 0x27, 0x35) and y >= desde + 2: px[x, y] = (0xa0, 0x1d, 0x2b, a)
+    return im
 
 
 # ---------- enemigos ----------

@@ -158,7 +158,7 @@ def cuadro(piernas, baja, brazos, borde=None):
     im = C.dibuja('\n'.join(''.join(f) for f in filas))
     if (borde or A.BORDE) == 'filo':
         im = A.con_filo(im, y0)
-    return im
+    return A.zapatos(im)
 
 
 def heroe_golpes():
