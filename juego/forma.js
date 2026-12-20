@@ -13,9 +13,9 @@ const FORMA = {
   viento: { radio: 60, dano: 20, fuerza: 240, tEmp: 0.25 },
   zarpazo: { cada: 0.25, alcance: 30, danos: [12, 12, 20], poses: [0, 1, 3] },
   dedos: { porBaja: 0.05, tope: 5 },
-  flecha: { carga: 1.5, vel: 340, rango: 250, minimo: 110, ancho: 6, radio: 72, danoCentro: 70, danoBorde: 40, fuerza: 200, tEmp: 0.25, usos: 2,
+  flecha: { carga: 2.2, vel: 340, rango: 210, minimo: 90, ancho: 6, radio: 72, danoCentro: 70, danoBorde: 40, fuerza: 200, tEmp: 0.25, usos: 2,
     fuegos: 14, fuegoVida: 2.5, fuegoCada: 0.4, fuegoDano: 6 },
-  santuario: { rx: 112, ry: 90, dura: 8, tick: 0.15, danoTick: 1.2, maxFuerte: 0.35, cortesPorSeg: 24, sube: 0.08, subeN: 6 },
+  santuario: { rx: 128, ry: 112, dura: 8, tick: 0.15, danoTick: 1.2, maxFuerte: 0.35, cortesPorSeg: 24, tajosPorSeg: 10, tajoGrandeCada: 0.6, sube: 0.08, subeN: 6 },
 };
 const ULTI_MULT = 1.6;                          // el medidor se llena 1.6 veces más rápido (con ~63 bajas; un jugador real llega hacia el minuto 2)
 const ULTI_GANA = { comun: 1 * ULTI_MULT, fuerte: 3 * ULTI_MULT, elite: 15 * ULTI_MULT, jefe: 40 * ULTI_MULT };
@@ -45,11 +45,14 @@ registraArte('partir', 5);
 registraArte('red-cortes', 5);
 registraArte('flecha-carga', 6);
 registraArte('flecha', 2, 8);
-registraArte('flecha-explosion', 7);
+registraArte('flecha-columna', 8);
 registraArte('fuego-suelo', 3);
 registraArte('santuario-templo', 8);
 registraArte('santuario-suelo', 2);
 registraArte('santuario-pared', 4);
+registraArte('santuario-domo', 4);
+registraArte('santuario-tajo', 4, 8);
+registraArte('santuario-tajo-grande', 4, 4);
 registraArte('santuario-rompe', 6);
 for (const id of ['desmantelar', 'partir', 'flecha', 'red', 'dedos']) registraArte('boton-' + id, 2);
 registraArte('boton-forma', 2);
@@ -288,7 +291,7 @@ const HABS_FORMA = {
     },
   },
   flecha: {
-    nombre: 'Flecha de fuego', espera: 7.5, hay: () => hayEn(220),
+    nombre: 'Flecha de fuego', espera: 11, hay: () => hayEn(220),
     lanza() {
       const F = J.forma;
       if (F.carga || (F.flechasUsadas || 0) >= FORMA.flecha.usos) return false;
@@ -344,7 +347,7 @@ function actualizaCarga(dt) {
 
 function explotaFlecha(x, y) {
   const F = J.forma, P = FORMA.flecha;
-  efecto('flecha-explosion', 0, 7, 0.06, x, y);
+  efecto('flecha-columna', 0, 8, [0.05, 0.06, 0.1, 0.1, 0.1, 0.12, 0.14, 0.14], x, y - 102);
   for (const e of J.enemigos) {
     if (e.muerto) continue;
     const ey = centroY(e), dx = e.x - x, dy = ey - y, d = Math.hypot(dx, dy);
@@ -374,7 +377,7 @@ function actualizaFlechas(dt) {
     f.t += dt;
     if (choque) { explotaFlecha(choque.x, centroY(choque)); continue; }
     f.rec += paso; f.x = nx; f.y = ny;
-    if (f.rec >= P.rango) { explotaFlecha(f.x, f.y); continue; }
+    if (f.rec >= P.rango || Math.abs(f.x - J.heroe.x) > 92) { explotaFlecha(f.x, f.y); continue; }   // no se sale de la pantalla
     quedan.push(f);
   }
   F.flechas = quedan;
@@ -402,7 +405,7 @@ function abreSantuario() {
   const F = J.forma, h = J.heroe;
   if (!F || F.fase !== 'forma' || F.santUsado || F.sant) return false;
   F.santUsado = true;
-  F.sant = { x: Math.round(h.x), y: Math.round(h.y - 6), t: 0, tick: 0, cortes: 0 };
+  F.sant = { x: Math.round(h.x), y: Math.round(h.y - 6), t: 0, tick: 0, cortes: 0, tajos: 0, grande: 0.25 };
   for (const e of J.enemigos) { e.atrapado = false; e.sdano = 0; }
   J.sacude = 0.3;
   try { if (navigator.vibrate) navigator.vibrate([30, 20, 60]); } catch (_) { /* sin vibración */ }
@@ -448,6 +451,20 @@ function actualizaSantuario(dt) {
     S.cortes -= 1;
     const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.9;
     efecto('desmantelar', azar(4), 4, 0.04, S.x + Math.cos(a) * r * C.rx, S.y + Math.sin(a) * r * C.ry - 6);
+  }
+  // tajos grandes visibles
+  S.tajos += C.tajosPorSeg * dt;
+  while (S.tajos >= 1) {
+    S.tajos -= 1;
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.85;
+    efecto('santuario-tajo', azar(8), 4, [0.03, 0.05, 0.05, 0.07], S.x + Math.cos(a) * r * C.rx, S.y + Math.sin(a) * r * C.ry - 6);
+  }
+  // tajo gigante
+  S.grande -= dt;
+  if (S.grande <= 0) {
+    S.grande += C.tajoGrandeCada;
+    efecto('santuario-tajo-grande', azar(4), 4, [0.03, 0.06, 0.06, 0.09], S.x + (Math.random() - 0.5) * C.rx * 0.6, S.y - 10 + (Math.random() - 0.5) * C.ry * 0.6);
+    J.sacude = Math.max(J.sacude || 0, 0.08);
   }
 }
 
@@ -497,6 +514,10 @@ CAPAS.encima.push(() => {
   if (S) {
     const pa = ARTE['santuario-pared'], mitad = pa.h >> 1;
     ctx.drawImage(pa.cuad[Math.floor(S.t / 0.08) % 4].der, 0, mitad, pa.w, mitad, S.x - (pa.w >> 1), S.y - (pa.h >> 1) + mitad, pa.w, mitad);
+    if (S.t > 0.3) {
+      const dm = ARTE['santuario-domo'];
+      ctx.drawImage(dm.cuad[Math.floor(S.t / 0.12) % 4].der, S.x - (dm.w >> 1), S.y - 147);
+    }
   }
 });
 

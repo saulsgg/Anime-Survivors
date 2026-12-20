@@ -486,9 +486,9 @@ function servidor() {
     if ((process.env.HABS_FORMA || '').includes('flecha')) {
       await anillo(30, 60, 150, 300);
       await pagina.evaluate(() => { const F = window.__juego.J.forma; F.habs.forEach((hb) => { hb.espera = hb.id === 'flecha' ? 0 : 99; }); });
-      if (await avanza('J.forma.carga && J.forma.carga.t > 1.1', 9)) await saca('5b-carga'); else console.log('no se logró 5b-carga');
-      if (await avanza('J.efectos.some((f) => f.hoja === "flecha-explosion" && f.t > 0.07)', 4)) await saca('5c-explosion'); else console.log('no se logró 5c-explosion');
-      if (await avanza('J.efectos.some((f) => f.hoja === "flecha-explosion" && f.t > 0.26)', 2)) await saca('5d-humo');
+      if (await avanza('J.forma.carga && J.forma.carga.t > 1.7', 9)) await saca('5b-carga'); else console.log('no se logró 5b-carga');
+      if (await avanza('J.efectos.some((f) => f.hoja === "flecha-columna" && f.t > 0.25)', 4)) await saca('5c-explosion'); else console.log('no se logró 5c-explosion');
+      if (await avanza('J.efectos.some((f) => f.hoja === "flecha-columna" && f.t > 0.75)', 2)) await saca('5d-humo');
     }
     console.log('estado forma:', JSON.stringify(await pagina.evaluate(() => window.__juego.estadoForma())));
     // Santuario en medio de la horda

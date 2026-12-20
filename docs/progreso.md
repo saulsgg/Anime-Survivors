@@ -697,3 +697,15 @@ Pedido: dominio enorme, barra que diga cuándo se acaba la forma, Flecha de fueg
   y deja fuego en el suelo. Máximo 2 por forma (el botón cuenta 2→1→0), espera de 7.5 s. Explosión nueva de 7 cuadros
   (destello, bola de fuego, humo). Valores en `FORMA.flecha` (`juego/forma.js`).
 - Capturas: `assets/demos/forma2/` (`hoja-forma2.png`, `video-forma2.gif`).
+
+## Correcciones 2 de la Forma Sukuna (espera revisión del dueño)
+
+Pedido: dominio más grande, suelo sin «rayos rojos», cortes muy vistosos, domo (se entra pero no se sale), flecha con más carga y espera, flecha = columna de fuego.
+
+- **Santuario** de 256×224 de base (rx 128, ry 112). Suelo nuevo: cortes tallados rojos que brillan por turnos (sin rayos).
+- **Domo**: cúpula roja de energía encima de todo (borde fuerte, malla de meridianos con brillo que sube, reflejo de vidrio). Monstruos entran pero no salen (ya funcionaba con `atrapado`).
+- **Cortes**: 10 tajos grandes por segundo (96 px, 4 cuadros: raya blanca → tajo → se abre → se afina) + 1 tajo gigante (220 px) cada 0.6 s con sacudida.
+- **Flecha**: carga 2.2 s, espera 11 s → una al inicio y otra cerca del final (2 por forma). Ahora es **columna de fuego** de 212 px (`flecha-columna`, 8 cuadros). Rango 210, mínimo 90, y explota antes de salirse por los lados de la pantalla.
+- Arte en `herramientas/forma_efectos.py` (santuario_suelo, santuario_domo, santuario_pared, santuario_tajo(_grande), flecha_columna). Revisor: domo y tajo pasaron tras arreglos; columna PASS 84.
+- Muestras: `assets/demos/forma3/` (hoja-forma3.png, video-forma3.gif). Caja v17.
+- Pendiente: prueba de rendimiento en celular con el domo + 10 tajos/s.
