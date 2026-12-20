@@ -2,6 +2,7 @@
 
 Todos son de Freesound con licencia CC0 (dominio público: se pueden usar libremente).
 Los recortamos, mezclamos y les igualamos el volumen.
+expansion.mp3 es el audio que dio el dueño (uso personal), cortado justo después del campanazo.
 
 | Archivo | Sonido original | Enlace |
 |---|---|---|
@@ -56,7 +57,6 @@ Los recortamos, mezclamos y les igualamos el volumen.
 | comer.mp3 | Crunch | https://freesound.org/s/348112/ |
 | reloj.mp3 | time stop.mp3 | https://freesound.org/s/381822/ |
 | alt/reloj.mp3 | Clock Tick (Tik Tak) Loop | https://freesound.org/s/403001/ |
-| expansion.mp3 (mezcla) | Whosh - Reversed/Reverbed breath | https://freesound.org/s/181889/ |
-| expansion.mp3 (mezcla) | sub bass 4 secondsssss.wav | https://freesound.org/s/59540/ |
-| alt/expansion.mp3 | oddworld_ReverseBang.wav | https://freesound.org/s/75329/ |
-| expansion.mp3 (mezcla) | también lleva explosion.mp3 de fondo | |
+| alt/expansion.mp3 (mezcla provisional) | Whosh - Reversed/Reverbed breath | https://freesound.org/s/181889/ |
+| alt/expansion.mp3 (mezcla provisional) | sub bass 4 secondsssss.wav | https://freesound.org/s/59540/ |
+| alt/expansion.mp3 (mezcla provisional) | también lleva explosion.mp3 de fondo | |

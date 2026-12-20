@@ -772,7 +772,8 @@ Pedido: la cinta se queda; cúpula totalmente negra; más cortes; suelo de sangr
 - `sonidos/<nombre>.mp3` es el que suena en el juego; `sonidos/alt/<nombre>.mp3` es la opción B.
 - Página para escucharlos: `assets/demos/sonidos/` (en línea: …/Anime-Survivors/assets/demos/sonidos/).
 - El juego los toca con `juego/sonido.js` (Web Audio, volumen guardado en `as-vol-efectos`, pausa mínima por sonido).
-- `expansion.mp3` es PROVISIONAL (mezcla de soplido al revés + bajo + explosión). No se puede sacar del anime desde
-  aquí; si el dueño consigue el audio, se recorta y se pone en su lugar.
+- `expansion.mp3` es el audio que dio el dueño, cortado en 5.2 s: voz (0.2–1.6 s), silencio y campanazo (2.5 s) que se
+  apaga solo. Suena al salir la cinta (0.5 s de la cinemática), así el campanazo cae justo cuando la cúpula se cierra
+  en negro (3.0 s). La mezcla provisional quedó como opción B en `sonidos/alt/`.
 - Pendiente: música (menú, partida, jefe); el dueño la busca o se ve después. romper/comer/reloj/explosion ya están
   bajados para los objetos de la entrega 3.
