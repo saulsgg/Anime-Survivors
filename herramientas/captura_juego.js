@@ -1,7 +1,8 @@
 // Abre el juego en un celular simulado, lo juega con el dedo y guarda capturas en assets/demos/.
 // Uso: node herramientas/captura_juego.js [prefijo]     (por defecto: e1-juego)
 // Modos: TIRA=1 (tira del caminar), VIDEO=1 (cuadros para video; pulsa esquivar cada ~4 s),
-//        GOLPES=1 (4 capturas del combo y del esquivar, más un recorte ampliado ×6 de cada una).
+//        GOLPES=1 (4 capturas del combo y del esquivar, más un recorte ampliado ×6 de cada una),
+//        HABILIDAD=1 (6 capturas del Puño divergente + modo manual, con recortes ampliados; con VIDEO=1 da la habilidad al empezar).
 const { chromium, devices } = require('playwright');
 const http = require('http');
 const fs = require('fs');
@@ -45,7 +46,7 @@ function servidor() {
 
   await pagina.goto(url);
   await pagina.waitForSelector('#panel button');
-  if (process.env.TIRA !== '1' && process.env.VIDEO !== '1' && process.env.GOLPES !== '1') await foto('1-inicio');
+  if (process.env.TIRA !== '1' && process.env.VIDEO !== '1' && process.env.GOLPES !== '1' && process.env.HABILIDAD !== '1') await foto('1-inicio');
   await pagina.tap('#panel button');
 
   // Dedo de verdad: tocar y arrastrar, sosteniendo.
@@ -141,11 +142,79 @@ function servidor() {
     return;
   }
 
+  // Modo HABILIDAD=1 (sin VIDEO): captura cada momento del Puño divergente con el mundo congelado.
+  if (process.env.HABILIDAD === '1' && process.env.VIDEO !== '1') {
+    fs.mkdirSync(DEMOS, { recursive: true });
+    await pagina.evaluate(() => window.__juego.daHabilidad('divergente'));
+    const congela = () => pagina.evaluate(() => { const J = window.__juego.J; J.pausa = 1e6; J.sacude = 0; });
+    const descongela = () => pagina.evaluate(() => { window.__juego.J.pausa = 0; });
+    const avanza = (cond, maxSeg) => pagina.evaluate(([c, max]) => {
+      const g = window.__juego, J = g.J, h = J.heroe, f = new Function('J', 'return (' + c + ')');
+      for (let i = 0; i < max * 60; i++) {
+        if (J.estado === 'nivel') g.elige(g.MEJORAS[0]);
+        h.vida = h.vidaMax;
+        g.paso(1 / 60);
+        if (f(J)) return true;
+      }
+      return false;
+    }, [cond, maxSeg]);
+    // Recorte ampliado. `centro`: texto de función (J, VW, VH, cx, cy) que da el punto del mundo o 'esquina'; lado y escala en px de juego.
+    const zoom = (nombre, centro, lado, esc) => pagina.evaluate(async ([cen, lado, esc]) => {
+      const J = window.__juego.J, lienzo = document.getElementById('lienzo'), h = J.heroe;
+      const VW = lienzo.width, VH = lienzo.height;
+      const cx = Math.round(h.x) + Math.round(J.cdx) - (VW >> 1), cy = Math.round(h.y) + Math.round(J.cdy) - Math.round(VH * 0.55);
+      let sx, sy;
+      if (cen === 'esquina') { sx = VW - lado / 2; sy = VH - lado / 2; }
+      else { const p = new Function('J', 'return (' + cen + ')')(J); sx = p[0] - cx; sy = p[1] - cy; }
+      sx = Math.max(lado / 2, Math.min(VW - lado / 2, Math.round(sx)));
+      sy = Math.max(lado / 2, Math.min(VH - lado / 2, Math.round(sy)));
+      const c = document.createElement('canvas');
+      c.width = c.height = lado * esc;
+      const x = c.getContext('2d');
+      x.imageSmoothingEnabled = false;
+      x.drawImage(lienzo, sx - lado / 2, sy - lado / 2, lado, lado, 0, 0, lado * esc, lado * esc);
+      return c.toDataURL('image/png');
+    }, [centro, lado, esc]).then((d) => fs.writeFileSync(path.join(DEMOS, `${prefijo}-${nombre}-cerca.png`), Buffer.from(d.split(',')[1], 'base64')));
+    const saca = async (nombre, centro, lado = 90, esc = 6) => {
+      await congela();
+      await pagina.waitForTimeout(150);
+      await foto(nombre);
+      await zoom(nombre, centro, lado, esc);
+      await descongela();
+      console.log('captura', nombre);
+    };
+    const PECHO_H = '[J.heroe.x, J.heroe.y - 14]';
+    await avanza('J.enemigos.length > 6', 40);
+    // 1. preparación; aquí subimos la vida de los monstruos cercanos para que el golpeado siga vivo en las capturas siguientes
+    if (!(await avanza('J.hab && J.hab.fase === 0 && J.hab.t > 0.08', 60))) console.log('no se logró 1-preparacion');
+    else {
+      await pagina.evaluate(() => { const J = window.__juego.J; for (const e of J.enemigos) if (Math.hypot(e.x - J.heroe.x, e.y - J.heroe.y) < 90) e.vida = Math.max(e.vida, 500); });
+      await saca('1-preparacion', PECHO_H);
+    }
+    if (!(await avanza('J.efectos.some((f) => f.hoja === "divergente-puno" && f.t >= 0.05 && f.t < 0.10)', 5))) console.log('no se logró 2-golpe');
+    else await saca('2-golpe', PECHO_H);
+    if (!(await avanza('J.ecos.some((c) => !c.e.muerto && c.t < 0.28 && c.t > 0.2)', 5))) console.log('no se logró 3-espera');
+    else await saca('3-espera', '[(J.heroe.x + J.ecos[0].x) / 2, (J.heroe.y - 14 + J.ecos[0].y) / 2]');
+    if (!(await avanza('J.efectos.some((f) => f.hoja === "divergente-eco" && f.t >= 0.06 && f.t < 0.18)', 5))) console.log('no se logró 4-eco');
+    else await saca('4-eco', '(() => { const f = J.efectos.find((f) => f.hoja === "divergente-eco"); return [(J.heroe.x + f.x) / 2, (J.heroe.y - 14 + f.y) / 2]; })()');
+    if (!(await avanza('J.enemigos.some((e) => e.marca > 3 && e.marca < 4.8 && e.golpe <= 0 && !e.muerto)', 5))) console.log('no se logró 5-marca');
+    else await saca('5-marca', '(() => { const e = J.enemigos.find((e) => e.marca > 3 && e.marca < 4.8 && e.golpe <= 0 && !e.muerto); return [(J.heroe.x + e.x) / 2, (J.heroe.y - 14 + e.y - e.sp.h * 0.45) / 2]; })()');
+    // 6. modo manual: botones en arco
+    await pagina.evaluate(() => window.__juego.ponModo('manual'));
+    await saca('6-manual', 'esquina', 120, 4);
+    await pagina.evaluate(() => window.__juego.ponModo('auto'));
+    console.log(fallas.length ? 'FALLAS:\n' + fallas.join('\n') : 'sin fallas en la página');
+    await navegador.close();
+    s.close();
+    return;
+  }
+
   // Modo VIDEO=1: cuadros directo del lienzo del juego (sin screenshot) + tiempos.json con la hora de juego de cada uno.
   if (process.env.VIDEO === '1') {
     const salida = process.env.SALIDA || require('path').join(require('os').tmpdir(), 'horda-video');
     fs.mkdirSync(salida, { recursive: true });
     for (const f of fs.readdirSync(salida)) if (/^\d+\.png$|^tiempos\.json$/.test(f)) fs.unlinkSync(path.join(salida, f));
+    if (process.env.HABILIDAD === '1') await pagina.evaluate(() => window.__juego.daHabilidad('divergente'));   // modo auto: la usa sola
     const espera = Number(process.env.ESPERA || 14), graba = Number(process.env.SEGUNDOS || 16);
     const revisaNivel = async () => {
       if ((await estado()).estado === 'nivel') { await toca('touchEnd'); await pagina.tap('#panel button'); return true; }

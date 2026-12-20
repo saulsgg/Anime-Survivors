@@ -11,6 +11,15 @@
     oro: '#fcc03a', oroClaro: '#fff1b8',          // recompensas: oro
     rojo: '#d62b33',
   };
+  // Puño divergente: todas las medidas juntas para ajustarlas fácil.
+  const DIV = { espera: 4.0, prepara: 0.16, pose: 0.18, alcance: 34, busca: 60, largo: 34, medio: 10,
+    avance: 10, tAvance: 0.08, dano: 20, fuerza: 90, tEmp: 0.10,
+    ecoT: 0.45, ecoDano: 30, ecoRadio: 16, ecoFuerza: 60, ecoEmp: 0.08, marca: 5.0 };
+  const HABILIDADES = {
+    divergente: { nombre: 'Puño divergente', texto: 'Golpe fuerte y un segundo impacto que llega tarde. Deja marca.', espera: DIV.espera },
+  };
+  let MODO = 'auto';                                      // 'auto' o 'manual'; se recuerda entre partidas
+  try { if (localStorage.getItem('as-modo') === 'manual') MODO = 'manual'; } catch (_) { /* sin guardado */ }
   const INICIO = { x: 186, y: 186 };              // el centro de un cruce
   // Suelo: ciudad sin fin armada con piezas (ver herramientas/mapa_piezas.py; mismas medidas y cuentas).
   const MZ = 116, CL = 140, PASO = MZ + CL;       // manzana, calle y cada cuánto se repite la cuadrícula
@@ -79,11 +88,13 @@
   // Cuántos cuadros tiene cada dibujo (tira horizontal). Los que no están aquí tienen 1.
   const CUADROS = { heroe: 10, 'enemigo-masa': 2, 'enemigo-mosca': 1, 'enemigo-flaco': 1, 'enemigo-bestia': 1,
     'heroe-golpes': 10, 'heroe-esquivar': 3, 'golpe-arco': 3, 'golpe-impacto': 3, 'remate-arco': 4, 'remate-impacto': 4,
-    'puno-aura': 3, 'boton-esquivar': 2 };
+    'puno-aura': 3, 'boton-esquivar': 2, 'divergente-puno': 3, 'divergente-espera': 3, 'divergente-eco': 5, marca: 2,
+    'boton-divergente': 2, 'boton-vacio': 1, 'boton-ulti': 1, 'boton-modo': 2 };
   // Hojas con varios renglones (cuadros por renglón = CUADROS; aquí cuántos renglones).
-  const RENGLONES = { 'heroe-golpes': 4, 'golpe-arco': 8, 'remate-arco': 8 };
+  const RENGLONES = { 'heroe-golpes': 4, 'golpe-arco': 8, 'remate-arco': 8, 'divergente-puno': 8 };
   // Los efectos y el botón se dibujan tal cual: sin espejo ni versión blanca.
-  const SIN_ESPEJO = new Set(['golpe-arco', 'golpe-impacto', 'remate-arco', 'remate-impacto', 'puno-aura', 'boton-esquivar']);
+  const SIN_ESPEJO = new Set(['golpe-arco', 'golpe-impacto', 'remate-arco', 'remate-impacto', 'puno-aura', 'boton-esquivar',
+    'divergente-puno', 'divergente-espera', 'divergente-eco', 'marca', 'boton-divergente', 'boton-vacio', 'boton-ulti', 'boton-modo']);
 
   // Cada cuadro en 4 versiones: derecha, izquierda (espejo) y las dos en blanco (destello al recibir golpe).
   // `filas` > 1: hoja con renglones; el cuadro (renglón r, columna k) queda en cuad[r * n + k].
@@ -145,6 +156,7 @@
       arma: { dano: 10, ritmo: 1, alcance: 1, remate: 2, empuje: 1, fase: 0, reloj: 0.4, pose: -1, tPose: 0, durPose: 0.12,
         prepara: 0, dx: 1, dy: 0, sinBlanco: 0 },
       efectos: [], pausa: 0,
+      habs: [], hab: null, ecos: [], modo: MODO,
       iman: 30, enemigos: [], gemas: [], chispas: [], polvo: [], aparece: 0.5, sacude: 0, cdx: 0, cdy: 0,
     };
   }
@@ -153,16 +165,40 @@
   const teclas = new Set();
   let palanca = null;
 
-  // Botón de esquivar: centro a 26 px del borde derecho y 40 del inferior (en px de juego).
-  const BOTON = { r: 22, dx: 26, dy: 40, w: 28 };
+  // Botones en pantalla (posiciones en px de juego, ver docs). Cada uno: k = qué es, centro (x, y) y radio r,
+  // o un rectángulo (x, y, w, h) con `marg` px de margen de toque.
+  const MODO_Y = 28;                                      // el marcador de arriba ocupa hasta y = 26
+  const ESPACIOS = [[86, 61], [72, 86], [49, 102], [22, 106]];
+  function botones() {
+    const l = [{ k: 'ulti', x: VW - 26, y: VH - 44, r: 20 }, { k: 'esq', x: VW - 64, y: VH - 36, r: 18 },
+      { k: 'modo', rx: VW - 35, ry: MODO_Y, w: 31, h: 11, marg: 6 }];
+    if (J && J.modo === 'manual') ESPACIOS.forEach((p, i) => l.push({ k: 'hab', i, x: VW - p[0], y: VH - p[1], r: 14 }));
+    return l;
+  }
+  // Qué botón tocó este dedo (o null si ninguno).
   function sobreBoton(e) {
     const r = lienzo.getBoundingClientRect();
     const gx = (e.clientX - r.left) / r.width * VW, gy = (e.clientY - r.top) / r.height * VH;
-    return Math.hypot(gx - (VW - BOTON.dx), gy - (VH - BOTON.dy)) <= BOTON.r;
+    for (const b of botones()) {
+      if (b.w ? (gx >= b.rx - b.marg && gx <= b.rx + b.w + b.marg && gy >= b.ry - b.marg && gy <= b.ry + b.h + b.marg)
+        : Math.hypot(gx - b.x, gy - b.y) <= b.r) return b;
+    }
+    return null;
+  }
+  function ponModo(m) {
+    MODO = m === 'manual' ? 'manual' : 'auto';
+    if (J) J.modo = MODO;
+    try { localStorage.setItem('as-modo', MODO); } catch (_) { /* sin guardado */ }
   }
   lienzo.addEventListener('pointerdown', (e) => {
     if (!J || J.estado !== 'jugando') return;
-    if (sobreBoton(e)) { esquiva(); return; }           // ese dedo es del botón, no de la palanca
+    const b = sobreBoton(e);
+    if (b) {                                              // ese dedo es del botón, no de la palanca
+      if (b.k === 'esq') esquiva();
+      else if (b.k === 'modo') ponModo(J.modo === 'auto' ? 'manual' : 'auto');
+      else if (b.k === 'hab') activaHab(b.i);
+      return;                                             // la ulti todavía no hace nada
+    }
     if (palanca) return;
     palanca = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY };
     try { lienzo.setPointerCapture(e.pointerId); } catch (_) { /* sin captura también funciona */ }
@@ -186,6 +222,14 @@
     if (e.key === ' ' || e.key === 'Shift') {
       e.preventDefault();
       if (!e.repeat && J && J.estado === 'jugando') esquiva();
+      return;
+    }
+    if (e.key === 'm' || e.key === 'M') {
+      if (!e.repeat && J && J.estado === 'jugando') ponModo(J.modo === 'auto' ? 'manual' : 'auto');
+      return;
+    }
+    if (e.key >= '1' && e.key <= '4') {
+      if (!e.repeat && J && J.estado === 'jugando' && J.modo === 'manual') activaHab(Number(e.key) - 1);
       return;
     }
     if (TECLA[e.key]) { teclas.add(TECLA[e.key]); e.preventDefault(); }
@@ -231,7 +275,7 @@
       tipo: nombre, sp: ARTE['enemigo-' + nombre],
       x, y,
       vida: tp.vida * (1 + J.t / 150), vel: tp.vel * (0.88 + Math.random() * 0.24), dano: tp.dano, radio: tp.radio, xp: tp.xp,
-      mira: 1, golpe: 0, empuje: 0, ex: 0, ey: 0, fase: Math.random(), muerto: false,
+      mira: 1, golpe: 0, empuje: 0, ex: 0, ey: 0, fase: Math.random(), muerto: false, marca: 0,
       ang: Math.atan2(J.heroe.y - y, J.heroe.x - x), cuadro: 0,
     });
   }
@@ -280,14 +324,19 @@
   const centroY = (e) => e.y - e.sp.h * 0.45;
 
   // Enemigo vivo más cercano (distancia del pecho al centro menos su radio); null si ninguno está a tiro.
-  function blancoCerca(apunta) {
-    const h = J.heroe, ox = h.x, oy = h.y - PECHO, tiro = 24 * J.arma.alcance;
+  function masCercano(tiro) {
+    const h = J.heroe, ox = h.x, oy = h.y - PECHO;
     let mejor = null, mejorD = tiro;
     for (const e of J.enemigos) {
       if (e.muerto) continue;
       const d = Math.hypot(e.x - ox, centroY(e) - oy) - e.radio;
       if (d <= mejorD) { mejorD = d; mejor = e; }
     }
+    return mejor;
+  }
+  function blancoCerca(apunta) {
+    const h = J.heroe, ox = h.x, oy = h.y - PECHO;
+    const mejor = masCercano(24 * J.arma.alcance);
     if (!mejor) return null;
     const dx = mejor.x - ox, dy = centroY(mejor) - oy, m = Math.hypot(dx, dy);
     if (apunta && m > 0.001) { J.arma.dx = dx / m; J.arma.dy = dy / m; }
@@ -334,6 +383,10 @@
 
   function combo(dt) {
     const h = J.heroe, a = J.arma;
+    if (J.hab) {                                          // habilidad en curso: el combo se detiene
+      if (a.prepara > 0) a.prepara = 0;
+      return;
+    }
     if (a.tPose > 0) { a.tPose -= dt; if (a.tPose <= 0 && !a.prepara) a.pose = -1; }
     if (h.esqT > 0) {                                     // esquivando: el combo se detiene
       if (a.prepara > 0) { a.prepara = 0; a.pose = -1; a.tPose = 0; }
@@ -364,7 +417,7 @@
   function esquiva() {
     if (!J || J.estado !== 'jugando') return false;
     const h = J.heroe;
-    if (h.esqT > 0 || h.esqEspera > 0) return false;
+    if (h.esqT > 0 || h.esqEspera > 0 || J.hab) return false;
     const dir = direccion(), m = Math.hypot(dir.x, dir.y);
     if (m > 0.001) { h.esqDx = dir.x / m; h.esqDy = dir.y / m; } else { h.esqDx = h.ux; h.esqDy = h.uy; }
     h.esqMira = Math.abs(h.esqDx) >= 0.15 ? (h.esqDx > 0 ? 1 : -1) : h.mira;
@@ -375,6 +428,100 @@
     h.vx = h.esqDx * h.vel; h.vy = h.esqDy * h.vel;
     polvo(h, 3);
     return true;
+  }
+
+  // ---------- habilidades ----------
+  function daHabilidad(id) {
+    if (!J || !HABILIDADES[id] || J.habs.some((x) => x.id === id) || J.habs.length >= 4) return false;
+    J.habs.push({ id, espera: 0 });
+    return true;
+  }
+
+  // Activa la habilidad del espacio i (si se puede ahora).
+  function activaHab(i) {
+    if (!J || J.estado !== 'jugando') return false;
+    const hb = J.habs[i], h = J.heroe;
+    if (!hb || hb.espera > 0 || h.esqT > 0 || J.hab) return false;
+    const b = masCercano(DIV.busca);
+    let dx = h.ux, dy = h.uy;
+    if (b) {
+      const vx = b.x - h.x, vy = centroY(b) - (h.y - PECHO), m = Math.hypot(vx, vy);
+      if (m > 0.001) { dx = vx / m; dy = vy / m; }
+    }
+    hb.espera = HABILIDADES[hb.id].espera;
+    J.hab = { id: hb.id, t: 0, fase: 0, dx, dy, av: 0 };
+    return true;
+  }
+
+  function golpeDivergente() {
+    const h = J.heroe, hb = J.hab, dx = hb.dx, dy = hb.dy, ox = h.x, oy = h.y - PECHO;
+    let dados = 0;
+    for (const e of J.enemigos) {
+      if (e.muerto) continue;
+      const rx = e.x - ox, ry = centroY(e) - oy;
+      const p = rx * dx + ry * dy, lado = Math.abs(rx * -dy + ry * dx);
+      if (p < -4 || p > DIV.largo + e.radio || lado > DIV.medio + e.radio) continue;
+      golpea(e, dx, dy, DIV.dano, DIV.fuerza, DIV.tEmp);
+      efecto('golpe-impacto', 0, 3, 0.04, e.x, centroY(e));
+      J.ecos.push({ e, x: e.x, y: centroY(e), t: DIV.ecoT, dx, dy });
+      dados++;
+    }
+    // La estela solo existe en 8 direcciones: se coloca siguiendo la dirección dibujada para que salga del puño.
+    const rd = renglonDireccion(dx, dy), ra = rd * Math.PI / 4, lejos = 18 + DIV.avance;
+    efecto('divergente-puno', rd, 3, 0.05, ox + Math.cos(ra) * lejos, oy + Math.sin(ra) * lejos);
+    if (dados > 0) {
+      J.pausa = 0.04;
+      J.sacude = 0.08;
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch (_) { /* sin vibración */ }
+    }
+  }
+
+  function habilidades(dt) {
+    const h = J.heroe, a = J.arma;
+    for (const hb of J.habs) if (hb.espera > 0) hb.espera -= dt;
+    const hab = J.hab;
+    if (hab) {
+      hab.t += dt;
+      a.dx = hab.dx; a.dy = hab.dy;                       // hacia dónde mira el héroe
+      if (hab.fase === 0) {
+        a.pose = 2; a.tPose = 1; a.durPose = 1;
+        if (hab.t >= DIV.prepara) { hab.fase = 1; hab.t = 0; golpeDivergente(); }
+      }
+      if (hab.fase === 1) {
+        a.pose = 3; a.durPose = DIV.pose; a.tPose = Math.max(0.001, DIV.pose - hab.t);
+        const mover = Math.min(dt, Math.max(0, DIV.tAvance - hab.av));   // avance repartido en tAvance s
+        hab.av += dt;
+        h.x += hab.dx * DIV.avance / DIV.tAvance * mover;
+        h.y += hab.dy * DIV.avance / DIV.tAvance * mover;
+        if (hab.t >= DIV.pose) {
+          J.hab = null;
+          a.pose = -1; a.tPose = 0; a.fase = 0; a.prepara = 0; a.reloj = Math.max(a.reloj, 0.25);
+        }
+      }
+    } else if (J.modo === 'auto' && h.esqT <= 0 && J.habs.length && masCercano(DIV.alcance)) {
+      for (let i = 0; i < J.habs.length; i++) if (J.habs[i].espera <= 0) { activaHab(i); break; }
+    }
+    // ecos: segundo impacto retardado
+    let estalla = false;
+    for (const c of J.ecos) {
+      if (!c.e.muerto) { c.x = c.e.x; c.y = centroY(c.e); }
+      c.t -= dt;
+      if (c.t > 0) continue;
+      estalla = true;
+      efecto('divergente-eco', 0, 5, 0.06, c.x, c.y);
+      for (const e2 of J.enemigos) {
+        if (e2.muerto) continue;
+        const vx = e2.x - c.x, vy = centroY(e2) - c.y, d = Math.hypot(vx, vy);
+        if (d > DIV.ecoRadio + e2.radio) continue;
+        golpea(e2, d > 0.001 ? vx / d : c.dx, d > 0.001 ? vy / d : c.dy, DIV.ecoDano, DIV.ecoFuerza, DIV.ecoEmp);
+        if (!e2.muerto) e2.marca = DIV.marca;
+      }
+    }
+    if (estalla) {
+      J.ecos = J.ecos.filter((c) => c.t > 0);
+      J.sacude = 0.10;
+      try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) { /* sin vibración */ }
+    }
   }
 
   function paso(dt) {
@@ -468,6 +615,7 @@
       }
       if (dx > 4) e.mira = 1; else if (dx < -4) e.mira = -1;   // no voltea si lo tiene justo arriba o abajo
       if (e.golpe > 0) e.golpe -= dt;
+      if (e.marca > 0) e.marca -= dt;
       if (d < e.radio + 5 && h.inv <= 0 && h.intocable <= 0) {
         h.vida -= e.dano;
         h.inv = 0.6;
@@ -492,6 +640,7 @@
 
     // ataque automático: combo de 3 golpes
     combo(dt);
+    habilidades(dt);
     for (const f of J.efectos) f.t += dt;
     J.efectos = J.efectos.filter((f) => f.t < f.dur * f.cuadros);
     J.enemigos = en.filter((e) => !e.muerto);
@@ -564,9 +713,22 @@
     J.nivel += 1;
     J.xpMeta = Math.round(J.xpMeta * 1.2 + 3);
     J.estado = 'nivel';
-    const baraja = MEJORAS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    let baraja = MEJORAS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    if (!J.habs.some((x) => x.id === 'divergente') && J.habs.length < 4) {   // la primera carta es la habilidad nueva
+      const hd = HABILIDADES.divergente;
+      baraja = [{ nombre: hd.nombre, texto: hd.texto, etiqueta: 'HABILIDAD NUEVA', aplica: (j) => { daHabilidad('divergente'); } }, baraja[0], baraja[1]];
+    }
     muestra('¡NIVEL ' + J.nivel + '!', ['Elige una mejora'],
-      baraja.map((m) => boton(m.nombre, m.texto, '', () => elige(m))));
+      baraja.map((m) => {
+        const b = boton(m.nombre, m.texto, '', () => elige(m));
+        if (m.etiqueta) {
+          const et = document.createElement('small');
+          et.className = 'etiqueta';
+          et.textContent = m.etiqueta;
+          b.insertBefore(et, b.firstChild);
+        }
+        return b;
+      }));
   }
 
   function elige(mejora) {
@@ -643,6 +805,14 @@
         pieza((h % N_CRUCES) * CL, MZ * 2, CL, CL, x + MZ, y + MZ, (h >>> 8) & 7, cx, cy);
       }
     }
+  }
+
+  // Botón con espera: cuadro gris y encima el de color llenándose de abajo hacia arriba.
+  function pintaBoton(sp, bx, by, frac) {
+    if (frac >= 1) { ctx.drawImage(sp.cuad[0].der, bx, by); return; }
+    ctx.drawImage(sp.cuad[1].der, bx, by);
+    const filas = Math.floor(sp.h * frac);
+    if (filas > 0) ctx.drawImage(sp.cuad[0].der, 0, sp.h - filas, sp.w, filas, bx, by + sp.h - filas, sp.w, filas);
   }
 
   function pinta() {
@@ -738,6 +908,14 @@
       }
     }
 
+    // marcas sobre la cabeza de los monstruos (por encima de todos)
+    for (const e of vista) {
+      if (e === h || !(e.marca > 0)) continue;
+      const brinco = e.sp.n > 1 ? 0 : Math.floor((J.t + e.fase) / 0.26) % 2;
+      const mc = ARTE.marca;
+      ctx.drawImage(mc.cuad[Math.floor(J.t / 0.2) % 2].der, e.px - (mc.w >> 1), e.py - e.sp.h + 1 - brinco - 2 - mc.h);
+    }
+
     // vida del héroe, bajo sus pies
     ctx.fillStyle = COLOR.oscuro;
     ctx.fillRect(hx - 10, hy + 5, 20, 4);
@@ -748,6 +926,10 @@
     for (const f of J.efectos) {
       const sp = ARTE[f.hoja], k = Math.min(f.cuadros - 1, Math.floor(f.t / f.dur));
       ctx.drawImage(sp.cuad[f.renglon * sp.n + k].der, Math.round(f.x) - (sp.w >> 1), Math.round(f.y) - (sp.h >> 1));
+    }
+    for (const c of J.ecos) {                                   // chispas juntándose donde va a caer el eco
+      const sp = ARTE['divergente-espera'], k = Math.max(0, Math.min(2, Math.floor((1 - c.t / DIV.ecoT) * 3)));
+      ctx.drawImage(sp.cuad[k].der, Math.round(c.x) - (sp.w >> 1), Math.round(c.y) - (sp.h >> 1));
     }
     for (const c of J.chispas) {
       ctx.fillStyle = c.color;
@@ -768,13 +950,18 @@
       ctx.globalAlpha = 1;
     }
     if (J.estado === 'jugando') {
-      const sp = ARTE['boton-esquivar'], bx = VW - BOTON.dx - 14, by = VH - BOTON.dy - 14;
+      const manual = J.modo === 'manual';
+      const ult = ARTE['boton-ulti'];
+      ctx.drawImage(ult.cuad[0].der, VW - 26 - (ult.w >> 1), VH - 44 - (ult.h >> 1));
       const frac = J.heroe.esqEspera > 0 ? Math.max(0, 1 - J.heroe.esqEspera / ESQ.espera) : 1;
-      if (frac >= 1) ctx.drawImage(sp.cuad[0].der, bx, by);
-      else {
-        ctx.drawImage(sp.cuad[1].der, bx, by);
-        const filas = Math.floor(sp.h * frac);          // se llena de abajo hacia arriba
-        if (filas > 0) ctx.drawImage(sp.cuad[0].der, 0, sp.h - filas, sp.w, filas, bx, by + sp.h - filas, sp.w, filas);
+      pintaBoton(ARTE['boton-esquivar'], VW - 64 - 14, VH - 36 - 14, frac);
+      ctx.drawImage(ARTE['boton-modo'].cuad[manual ? 1 : 0].der, VW - 35, MODO_Y);
+      if (manual) {
+        ESPACIOS.forEach((p, i) => {
+          const hb = J.habs[i], bx = VW - p[0] - 12, by = VH - p[1] - 12;
+          if (!hb) ctx.drawImage(ARTE['boton-vacio'].cuad[0].der, bx, by);
+          else pintaBoton(ARTE['boton-' + hb.id], bx, by, hb.espera > 0 ? Math.max(0, 1 - hb.espera / HABILIDADES[hb.id].espera) : 1);
+        });
       }
     }
     pintaMarcador();
@@ -791,7 +978,8 @@
   }
 
   const IMAGENES = ['heroe', 'enemigo-masa', 'enemigo-mosca', 'enemigo-flaco', 'enemigo-bestia', 'suelo',
-    'heroe-golpes', 'heroe-esquivar', 'golpe-arco', 'golpe-impacto', 'remate-arco', 'remate-impacto', 'puno-aura', 'boton-esquivar'];
+    'heroe-golpes', 'heroe-esquivar', 'golpe-arco', 'golpe-impacto', 'remate-arco', 'remate-impacto', 'puno-aura', 'boton-esquivar',
+    'divergente-puno', 'divergente-espera', 'divergente-eco', 'marca', 'boton-divergente', 'boton-vacio', 'boton-ulti', 'boton-modo'];
   Promise.all(IMAGENES.map(carga))
     .then((lista) => {
       for (const [nombre, im] of lista) {
@@ -812,5 +1000,6 @@
   } catch (_) { /* sin instalación también se juega */ }
 
   // Para las pruebas automáticas.
-  window.__juego = { get J() { return J; }, paso, esquiva, empieza, elige, MEJORAS };
+  window.__juego = { get J() { return J; }, paso, esquiva, empieza, elige, MEJORAS, DIV,
+    daHabilidad, usaHabilidad: (i) => activaHab(i), ponModo };
 })();

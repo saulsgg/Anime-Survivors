@@ -376,10 +376,42 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   abajo a la derecha, esquivar a su lado, las 4 habilidades más chicas en arco encima** (al alcance del pulgar).
   En automático solo se ven ulti y esquivar. Horizontal queda para después, solo si el arco se siente apretado.
 
+### Paso 3a — Primera habilidad: Puño divergente (hecha y mostrada, falta su «sí»)
+- **Hecho con Fable:** todos los dibujos de efectos y botones, y el diseño de reglas y tiempos. La programación la
+  hizo el ejecutor; las pruebas, el verificador.
+- **Cómo funciona:** el héroe carga el puño (0.16 s), da un golpe fuerte con un pequeño paso al frente (daño 20,
+  en línea) y a los 0.45 s llega el **segundo impacto** sobre cada monstruo tocado (daño 30, en un círculo chico,
+  con empuje). Los que sobreviven quedan con **marca** 5 s (una llamita azul encima). Espera de 4 s.
+  La marca por ahora solo se ve: su efecto llega con Black Flash. Constantes `DIV` en `juego/juego.js`.
+- **Cómo se consigue:** al subir de nivel la primera carta es «Puño divergente» con la etiqueta HABILIDAD NUEVA,
+  hasta que se tenga. Máximo 4 habilidades (`J.habs`).
+- **Automático / manual:** letrero AUTO / MANUAL arriba a la derecha (se toca para cambiar; tecla M). Se recuerda
+  entre partidas. En automático la habilidad sale sola cuando está lista y hay un monstruo al alcance. En manual
+  se usa con su botón (tecla 1).
+- **Botones:** ulti grande en la esquina de abajo a la derecha (por ahora solo el hueco), esquivar a su lado y,
+  solo en manual, 4 huecos en arco encima; el de la habilidad se pone gris y se va llenando mientras espera.
+- **Dibujos nuevos** (`herramientas/habilidades.py`, entran por `arte_juego.py`): `divergente-puno.png` (estela de
+  líneas de velocidad en 8 direcciones), `divergente-espera.png` (cuñas que se cierran mientras llega el segundo
+  impacto), `divergente-eco.png` (llamarada azul desigual), `marca.png`, `boton-divergente.png`,
+  `boton-vacio.png`, `boton-ulti.png`, `boton-modo.png`. Solo blanco y azules del héroe.
+- **Revisión independiente (1 ronda):** pasaron espera, marca, huecos y letrero. Se corrigió lo que pidió: la
+  estela parecía bala (ahora son líneas de velocidad), el segundo impacto parecía estrella y luego aro con hueco
+  (ahora llamarada de lenguas desiguales) y el botón parecía guante (ahora puño con nudillos y su eco detrás).
+  No se mandó a segunda ronda. Duda propia sin resolver: el dibujo del botón todavía puede leerse poco claro.
+- **Arreglo en el juego:** la estela salía a la altura de la cabeza; ahora sale del puño.
+- **Probado:** celular normal, Fold abierto y Fold cerrado sin fallas; automático, manual, que el modo se recuerde
+  al recargar y que la carta salga primero y no se repita. También siguen bien las capturas de pasos anteriores.
+- **Muestras:** `assets/demos/e5-divergente-1-preparacion`, `-2-golpe`, `-3-espera`, `-4-eco`, `-5-marca`,
+  `-6-manual` (pantalla completa y `-cerca`), `e5-divergente-video.gif` (16 s) y `e5-divergente-cuadros.png`.
+  Capturas nuevas: `HABILIDAD=1 node herramientas/captura_juego.js e5-divergente`. Video:
+  `VIDEO=1 HABILIDAD=1 SALIDA=carpeta node herramientas/captura_juego.js` y luego `video_juego.py`.
+- **Pendiente:** los 3 sellos (Onda, Impacto retardado, Doble eco) se hacen solo con su «sí». Nota menor: las
+  capturas de imagen siempre se guardan en `assets/demos/` (no hacen caso a `SALIDA`).
+
 ### Siguiente (orden aprobado)
 1. Movimiento natural y animación de caminar (héroe y monstruos). ← HECHO (filo azul, caminar tranquilo, caminar de lado).
 2. Básico de 3 golpes y esquivar. ← HECHO y aprobado (esquivar se queda, botón a la derecha).
-3. Las 5 habilidades libres de Itadori, una por una. ← SIGUE ESTE (con Fable, esfuerzo alto: dibujo y diseño desde cero; botones en arco a la derecha).
+3. Las 5 habilidades libres de Itadori, una por una. ← EN CURSO: Puño divergente hecha, falta su «sí»; luego sus sellos y las otras 4 (con Fable, esfuerzo alto: dibujo y diseño desde cero; botones en arco a la derecha).
 4. Forma Sukuna.
 5. Equipamiento y objetos.
 - Para el menú (cuando se haga): apagar vibración.
