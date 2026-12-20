@@ -164,7 +164,7 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   regla**: el director tiene libertad de probar otras caras. Se mantiene el acuerdo de siempre: se parte de su dibujo
   (pelo rosa en picos con lados oscuros, capucha roja, uniforme casi negro, puños cerrados) y no se copia arte oficial.
 
-### Caras nuevas del héroe (muestra barata, mostrada, falta elegir 1 o 2)
+### Caras nuevas del héroe (muestra barata, RECHAZADAS las dos)
 - Imagen: `assets/demos/e0-heroe-caras.png`. Se arma con `python3 herramientas/heroe_caras.py`
   (piezas en `assets/kit/caras/`). Colores nuevos: blanco del ojo `#f4efe6` y luz del uniforme `#46507a` (hombro).
 - **Opción 1 (18×33):** el pelo de su dibujo tal cual; cara de frente con ceja marcada, ojos grandes con brillo,
@@ -176,9 +176,27 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   Revisión automática: todo dentro de la paleta, pixel 1×1.
 - Costo real del paso: unos 20 minutos y 150 mil tokens.
 
+### Respuesta del dueño a las caras nuevas (manda sobre lo de arriba)
+- **Rechazó las dos caras nuevas**: «están peores, sigo prefiriendo el que ya estaba». La cabeza del héroe es la de
+  su dibujo, pixel por pixel, y **no se toca**. Pide algo mejor en el conjunto.
+- Pidió basarse en el modelo original del personaje, **sin calcarlo**: se toman rasgos generales (delgado y
+  atlético, postura relajada, capucha roja, forma del uniforme, tenis rojos); nunca se copia arte oficial.
+
+### Cuerpos nuevos del héroe (muestra barata, mostrada, falta elegir 1 o 2)
+- Imagen: `assets/demos/e0-heroe-cuerpo.png`. Se arma con `python3 herramientas/heroe_cuerpo.py`
+  (piezas en `assets/kit/cuerpo/`). Diagnóstico: el cuerpo anterior era tieso y de frente bajo una cabeza girada.
+- Los dos llevan su cabeza intacta, cuerpo girado igual que la cabeza, hombro cercano con un pixel de luz
+  (`#46507a`), puños a los lados, cinturón que separa torso y piernas, y tenis rojos (rojos de la capucha).
+- **Opción 1 (18×31):** alto y delgado, postura relajada. Más hacia el personaje.
+- **Opción 2 (18×28):** compacto. Más cerca de su dibujo.
+- **Ronda de revisor-pixel (la única, antes de los arreglos):** opción 1: 72, opción 2: 78, las dos «corregir».
+  Pidió acortar piernas en la 1, aclarar el brazo lejano, separar las piernas, luz en la pierna derecha y zapatos
+  que no se pierdan en el piso. Ya aplicado; no se volvió a calificar. Recomienda la 2.
+  Revisión automática: todo dentro de la paleta, pixel 1×1.
+- Costo real del paso: unos 25 minutos y 200 mil tokens.
+
 ### Siguiente
-1. **Falta que el dueño elija cara (1 o 2) o diga qué cambiar.** Si ninguna lo convence, pedirle que diga qué rasgo
-   echa de menos, o que lo ponga en su dibujo.
+1. **Falta que el dueño elija cuerpo (1 o 2) o diga qué cambiar.**
 2. Con su «sí» a esa muestra: hoja de referencia `assets/referencia/hoja-referencia.png`, fijar medidas en
    `docs/estilo.md`, cerrar etapa 0. Costo estimado: unos 20 minutos y 100 mil tokens.
 3. Piezas del mapa sin fin y prueba de que no se nota la repetición.
