@@ -772,13 +772,15 @@ Pedido: la cinta se queda; cúpula totalmente negra; más cortes; suelo de sangr
 - `sonidos/<nombre>.mp3` es el que suena en el juego; `sonidos/alt/<nombre>.mp3` es la opción B.
 - Página para escucharlos: `assets/demos/sonidos/` (en línea: …/Anime-Survivors/assets/demos/sonidos/).
 - El juego los toca con `juego/sonido.js` (Web Audio, volumen guardado en `as-vol-efectos`, pausa mínima por sonido).
-- `expansion.mp3` (v24) es el audio del dueño rearmado en 4.7 s: voz «Ryoiki Tenkai» (0.2–1.6 s), campanazo (1.83 s)
-  y la frase final (2.6–4.65 s); se quitó el ruido de fondo que había entre el campanazo y la frase. Suena desde 0.3 s
-  de la cinemática. Nuevo orden de la cinemática: banner con la voz → campanazo → frase → se cierra la tinta (5.0 s)
-  → negro → suelo → templo; termina en 7.0 s (antes 4.0). La mezcla provisional quedó como opción B.
+- `expansion.mp3` (v25) es el audio del dueño rearmado en 5.46 s: voz «Ryoiki Tenkai» (0.2–1.6 s), campanazo (1.87 s,
+  se apaga hacia 3.0), silencio corto (3.0–3.4) y la frase final (3.4–5.46); sin el ruido de fondo del original.
+  Suena desde 0.3 s de la cinemática. Orden: banner con la voz → campanazo (golpe y destello en el banner) → silencio
+  → frase → se cierra la tinta (5.8 s) → negro y entra el tema del dominio (6.6 s) → suelo → templo; fin 7.5 s.
+- La cinemática se guía por el reloj del audio (antes por el reloj del juego, que se frena si el celular va lento y
+  la desfasaba). Sin audio usa el tiempo real. La mezcla provisional quedó como opción B.
 - v24: se quitó el sonido cuando un monstruo le pega al héroe (al dueño no le gustó); los monstruos no suenan al morir
   (como en Vampire Survivors, que solo tiene un golpecito al pegar). Gema nueva: cristal (B: campanita).
 - Música (v24): `musica-partida.mp3` (8 bits, bucle; B: batalla de aldea) suena en la partida; durante la expansión se
-  apaga y al terminar la cinemática entra `musica-dominio.mp3` (tema del dueño: intro hasta 2.04 s y luego bucle hasta
+  apaga y al cerrarse en negro (tras la frase) entra `musica-dominio.mp3` (tema del dueño: intro hasta 2.04 s y luego bucle hasta
   43.42 s). Al acabar el dominio vuelve la de partida con cambio suave. Volumen aparte en `as-vol-musica`.
 - Pendiente: música del menú y del jefe. romper/comer/reloj/explosion ya están bajados para los objetos de la entrega 3.

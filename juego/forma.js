@@ -18,7 +18,7 @@ const FORMA = {
   santuario: { rx: 220, ry: 440, dura: 12, tick: 0.15, danoTick: 1.8, maxFuerte: 0.35, cortesPorSeg: 96, tajosPorSeg: 40, tajoGrandeCada: 0.3,
     cruzadoCada: 0.35, chd: 187, rompe: 0.45 },
   // Cinemática de apertura (segundos del reloj ta): todo el mundo congelado.
-  cine: { blanco: 0.08, tramado: [0.08, 0.5], sonido: 0.3, cinta: [0.5, 5.0], cierre: [5.0, 6.0], negro: [6.0, 6.14], onda: 0.3, suelo: [6.14, 6.8], templo: [6.35, 7.0], fin: 7.0, cintaAlto: 150, cintaInc: 0.22 },
+  cine: { blanco: 0.08, tramado: [0.08, 0.5], sonido: 0.3, campana: 2.17, cinta: [0.5, 5.8], cierre: [5.8, 6.6], negro: [6.6, 6.74], onda: 0.3, suelo: [6.74, 7.3], templo: [6.9, 7.5], musica: 6.6, fin: 7.5, cintaAlto: 150, cintaInc: 0.22 },
 };
 const ULTI_MULT = 1.6;                          // el medidor se llena 1.6 veces más rápido (con ~63 bajas; un jugador real llega hacia el minuto 2)
 const ULTI_GANA = { comun: 1 * ULTI_MULT, fuerte: 3 * ULTI_MULT, elite: 15 * ULTI_MULT, jefe: 40 * ULTI_MULT };
@@ -438,7 +438,7 @@ function abreSantuario() {
   const F = J.forma, h = J.heroe, C0 = FORMA.santuario;
   if (!F || F.fase !== 'forma' || F.santUsado || F.sant) return false;
   F.santUsado = true;
-  F.sant = { x: Math.round(h.x), y: Math.round(h.y - 6), fase: 'abre', ta: 0, fx: [], fxT: 0, polvoT: 0, sono: false,
+  F.sant = { x: Math.round(h.x), y: Math.round(h.y - 6), fase: 'abre', ta: 0, fx: [], fxT: 0, polvoT: 0, sono: false, t0audio: null, ta0: 0, tReal: null, campanaHecha: false, campanaT: -1, musicaHecha: false,
     t: 0, tick: 0, cortes: 0, tajos: 0, grande: C0.tajoGrandeCada, cruz: C0.cruzadoCada,
     cortesFx: [], cruzados: [], cicatrices: [], huesos: [], tr: 0, dentroRompe: true };
   F.sant.huesos = generaHuesos(F.sant);
@@ -449,7 +449,7 @@ function abreSantuario() {
 // Sonido de la expansión: el archivo lo pone el dueño (si no existe, no pasa nada).
 function suenaSantuario() {
   SONIDO.musica(null);
-  SONIDO.toca('expansion', { varia: 0 });
+  return SONIDO.toca('expansion', { varia: 0 });
 }
 
 const easeOut = (k) => 1 - (1 - Math.max(0, Math.min(1, k))) ** 3;
@@ -461,15 +461,29 @@ const efectoCine = (S, hoja, renglon, cuadros, dur, x, y) => {
 // Cinemática de apertura: solo avanza su propio reloj (el juego está congelado). Devuelve nada; paso() ya se corta.
 function pasoCineSantuario(dt) {
   const F = J.forma, S = F.sant, C = FORMA.santuario, K = FORMA.cine;
-  S.ta += dt;
+  // Reloj: el del audio si suena; si no, tiempo real (sin el tope del dt). En la captura de pruebas se usa dt.
+  const ahoraR = performance.now() / 1000;
+  let d = window.__pruebaCine ? dt : Math.min(0.25, S.tReal === null ? dt : Math.max(0, ahoraR - S.tReal));
+  S.tReal = ahoraR;
+  const taAnt = S.ta;
+  const aa = S.t0audio !== null ? SONIDO.ahora() : null;
+  if (aa !== null) S.ta = Math.max(taAnt, S.ta0 + (aa - S.t0audio));
+  else S.ta += d;
+  d = S.ta - taAnt;
   const ta = S.ta;
-  for (const f of S.fx) f.t += dt;
+  for (const f of S.fx) f.t += d;
   S.fx = S.fx.filter((f) => f.t < f.total);
-  if (!S.sono && ta >= K.sonido) { S.sono = true; suenaSantuario(); }
+  if (!S.sono && ta >= K.sonido) {
+    S.sono = true;
+    const ok = suenaSantuario(), a0 = SONIDO.ahora();
+    if (ok && a0 !== null) { S.t0audio = a0 + SONIDO.retraso(); S.ta0 = Math.max(ta, K.sonido); }
+  }
+  if (!S.campanaHecha && ta >= K.campana) { S.campanaHecha = true; S.campanaT = ta; }
+  if (!S.musicaHecha && ta >= K.musica) { S.musicaHecha = true; SONIDO.musica('dominio', { entra: 0.3 }); }
   let sacude = ta >= K.cierre[0] + 0.5 && ta < K.negro[1];
   if (ta >= K.suelo[0] && ta < K.fin) {                    // adentro: tajos en el frente de la elipse que crece
     const e = easeOut((ta - K.suelo[0]) / (K.suelo[1] - K.suelo[0]));
-    S.fxT -= dt;
+    S.fxT -= d;
     while (S.fxT <= 0) {
       S.fxT += 0.03;
       if (e >= 1) continue;
@@ -480,7 +494,7 @@ function pasoCineSantuario(dt) {
     }
     if (ta >= K.templo[0]) {                               // el templo sube: sacudida suave y polvo a los lados de la base
       sacude = true;
-      S.polvoT -= dt;
+      S.polvoT -= d;
       while (S.polvoT <= 0) {
         S.polvoT += 0.08;
         const lado = Math.random() < 0.5 ? -1 : 1;
@@ -489,9 +503,9 @@ function pasoCineSantuario(dt) {
     }
   }
   J.sacude = sacude ? 0.04 : 0;
+  if (S.campanaT >= 0 && ta < S.campanaT + 0.15) J.sacude = Math.max(J.sacude, 0.12);
   if (ta >= K.fin) {                                       // termina: el mundo se descongela y empieza a contar el Santuario
     S.fase = 'normal'; S.fx = []; S.t = 0;
-    SONIDO.musica('dominio', { entra: 0.3 });
     for (const e of J.enemigos) { e.atrapado = false; e.sdano = 0; }
     cortePropio(S, 'santuario-tajo-grande', azar(4), 4, [0.03, 0.06, 0.06, 0.09], S.x, S.y - 10);
     J.sacude = 0.35;
@@ -955,7 +969,7 @@ CAPAS.interfaz.push(() => {
   const S = J.forma && J.forma.sant;
   if (!S || S.fase !== 'abre') return;
   const K = FORMA.cine, ta = S.ta;
-  if (ta < K.blanco) { ctx.fillStyle = '#fcfbf9'; ctx.fillRect(0, 0, VW, VH); return; }
+  if (ta < K.blanco || (S.campanaT >= 0 && ta >= S.campanaT && ta < S.campanaT + 0.06)) { ctx.fillStyle = '#fcfbf9'; ctx.fillRect(0, 0, VW, VH); if (ta < K.blanco) return; }
   if (ta >= K.cinta[0] && ta < K.cinta[1]) pintaCintaCine(S);
 });
 

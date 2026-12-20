@@ -103,13 +103,16 @@ const SONIDO = (() => {
     try { if (document.hidden) ctx.suspend(); else ctx.resume(); } catch (_) { /* nada */ }
   });
 
+  // Retraso entre lo que se programa y lo que se oye (bocina, bluetooth).
+  S.retraso = () => { try { return Math.min(0.4, (ctx && (ctx.outputLatency || ctx.baseLatency)) || 0); } catch (_) { return 0; } };
+  S.ahora = () => (ctx && ctx.state === 'running') ? ctx.currentTime : null;
   S.toca = (nombre, op) => {
     try {
-      if (!ctx || ctx.state !== 'running') return;
+      if (!ctx || ctx.state !== 'running') return false;
       const b = buffers[nombre];
-      if (!b || voces >= MAX_VOCES) return;
+      if (!b || voces >= MAX_VOCES) return false;
       const ahora = ctx.currentTime;
-      if (ahora - (ultimo[nombre] || -1) < (ESPACIO[nombre] || 0.03)) return;
+      if (ahora - (ultimo[nombre] || -1) < (ESPACIO[nombre] || 0.03)) return false;
       ultimo[nombre] = ahora;
       const o = op || {}, vol = o.vol === undefined ? 1 : o.vol, tono = o.tono === undefined ? 1 : o.tono, varia = o.varia === undefined ? 0.06 : o.varia;
       const src = ctx.createBufferSource();
@@ -121,7 +124,8 @@ const SONIDO = (() => {
       voces++;
       src.onended = () => { voces--; try { g.disconnect(); } catch (_) { /* nada */ } };
       src.start(0);
-    } catch (_) { /* sin sonido */ }
+      return true;
+    } catch (_) { /* sin sonido */ return false; }
   };
 
   Object.defineProperty(S, 'volEfectos', {
