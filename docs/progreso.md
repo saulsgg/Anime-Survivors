@@ -574,3 +574,10 @@ El dueño aprobó toda la entrega 2 menos el giro de la patada, que se veía ext
   con chispas rojas; ulti y Santuario siempre con botón; 15 s y 30 % más fuerte; Dedos malditos +0.05 s por baja
   (máx. +5 s); el Santuario no acaba la forma (tiempos separados); nadie muere de un golpe en el Santuario y a
   élites/jefes les quita como máximo el 20 % de su vida. **Sigue: muestra del aspecto** (Opus, esfuerzo alto).
+- **Plan para la muestra del aspecto (aún no empezada):** el héroe mide 18×28; los ojos son el único color `#582c38`
+  (2 pixeles de alto por ojo), así que en cada cuadro de todas las hojas (`heroe`, `heroe-golpes`, `heroe-esquivar`,
+  `heroe-barrido`, `heroe-embestida`) se ubican los ojos por ese color y se pintan encima: ojos rojos y fieros,
+  segundo par de ojos y rayas de tatuaje debajo (los cuadros de espaldas no tienen ojos y quedan igual). Hojas nuevas
+  `heroe-forma*.png` desde un script nuevo que entra por `arte_juego.py`; dibujo aparte del aura (oscura, tramada, con
+  chispas rojas, detrás y delante del héroe). El ejecutor agrega un modo de captura `FORMA=1` que cambia las hojas
+  y dibuja el aura; capturas en celular con `node herramientas/captura_juego.js`.
