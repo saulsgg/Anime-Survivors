@@ -98,4 +98,8 @@ Acuerdo vigente: el director redibuja a partir de los dibujos que aporte el due�
    Una ronda de `revisor-pixel` antes de mostrar.
 2. Con el «sí»: hoja de referencia `assets/referencia/hoja-referencia.png`, fijar paleta v1, cerrar etapa 0.
 3. Ulti y poderes: 3–4 imágenes fijas y luego video corto.
-- Pendiente del dueño: si los enemigos (polilla, paraguas) se quedan o aporta dibujos; lista de escenarios.
+- El dueño aportó 4 enemigos en `assets/aportes/enemigo-*-original.png` (mosca con alas, flaco de ojos
+  amarillos, masa de muchos ojos, bestia agachada). Falta su «sí» para redibujarlos en plano y chico
+  (reemplazarían a polilla y paraguas). Ojo: los cuatro son muy oscuros; aclarar el cuerpo para que no se
+  pierdan en el suelo.
+- Pendiente del dueño: lista de escenarios.
