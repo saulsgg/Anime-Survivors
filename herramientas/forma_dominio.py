@@ -448,9 +448,8 @@ def santuario_cicatriz():
 
 
 def hojas():
-    cierre = santuario_cierre()
+    # El cierre de la cúpula ya no es dibujo: lo pinta el juego en vivo (pintaTinta en juego/forma.js).
     return {
-        'santuario-cierre.png': fe.hoja([cierre[:8], cierre[8:]]),
         'santuario-domo.png': santuario_domo(),
         'santuario-charco.png': fe.tira(santuario_charco()),
         'santuario-huesos.png': fe.tira(santuario_huesos()),

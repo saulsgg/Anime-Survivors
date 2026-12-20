@@ -18,7 +18,7 @@ const FORMA = {
   santuario: { rx: 220, ry: 440, dura: 12, tick: 0.15, danoTick: 1.8, maxFuerte: 0.35, cortesPorSeg: 96, tajosPorSeg: 40, tajoGrandeCada: 0.3,
     cruzadoCada: 0.35, chd: 187, rompe: 0.45 },
   // Cinemática de apertura (segundos del reloj ta): todo el mundo congelado.
-  cine: { blanco: 0.08, tramado: [0.08, 0.5], cinta: [0.5, 2.0], cierre: [2.0, 2.8], negro: [2.8, 2.92], suelo: [2.92, 3.6], templo: [3.15, 3.8], fin: 3.8, cintaAlto: 150, cintaInc: 0.22 },
+  cine: { blanco: 0.08, tramado: [0.08, 0.5], cinta: [0.5, 2.0], cierre: [2.0, 3.0], negro: [3.0, 3.14], onda: 0.3, suelo: [3.14, 3.8], templo: [3.35, 4.0], fin: 4.0, cintaAlto: 150, cintaInc: 0.22 },
 };
 const ULTI_MULT = 1.6;                          // el medidor se llena 1.6 veces más rápido (con ~63 bajas; un jugador real llega hacia el minuto 2)
 const ULTI_GANA = { comun: 1 * ULTI_MULT, fuerte: 3 * ULTI_MULT, elite: 15 * ULTI_MULT, jefe: 40 * ULTI_MULT };
@@ -54,9 +54,7 @@ registraArte('santuario-templo', 8);
 registraArte('santuario-charco', 4);                      // mosaico 128x128 que se repite
 registraArte('santuario-huesos', 8);                      // 8 montones de 56x40 (pie en x, y)
 registraArte('santuario-cicatriz', 4, 8);                 // 8 renglones como el tajo, 4 cuadros de 96x96
-registraArte('santuario-cierre', 8, 2);                   // 16 cuadros de 304x660 (renglon*8+columna)
 registraArte('santuario-domo', 1);                        // domo cerrado 448x1081
-const CIERRE_CX = 152, CIERRE_CY = 350;                   // centro del dominio dentro del cuadro del cierre
 const DOMO_CX = 224, DOMO_CY = 633;                       // centro del dominio dentro del domo cerrado
 registraArte('santuario-letrero', 1);
 registraArte('forma-nombre', 1);
@@ -467,7 +465,7 @@ function pasoCineSantuario(dt) {
   for (const f of S.fx) f.t += dt;
   S.fx = S.fx.filter((f) => f.t < f.total);
   if (!S.sono && ta >= K.cinta[0]) { S.sono = true; suenaSantuario(); }
-  let sacude = ta >= K.cierre[0] + 0.45 && ta < K.negro[1];
+  let sacude = ta >= K.cierre[0] + 0.5 && ta < K.negro[1];
   if (ta >= K.suelo[0] && ta < K.fin) {                    // adentro: tajos en el frente de la elipse que crece
     const e = easeOut((ta - K.suelo[0]) / (K.suelo[1] - K.suelo[0]));
     S.fxT -= dt;
@@ -723,7 +721,7 @@ function tramado(dens) {
 const densidadCine = (ta) => {
   const K = FORMA.cine;
   if (ta < K.tramado[0] || ta >= K.cierre[1]) return 0;
-  if (ta >= K.cierre[0]) return 50;
+  if (ta >= K.cierre[0]) return 25;
   return ta < 0.22 ? 25 : ta < 0.36 ? 50 : 75;
 };
 function pintaHeroeCine() {                                  // el héroe encima del tramado: él solo queda visible
@@ -762,6 +760,86 @@ function pintaDomoRompe(S) {
   g.fillRect(0, 0, ci.w, ci.h);
   g.globalCompositeOperation = 'source-over';
   ctx.drawImage(LIENZO_DOMO, S.x - DOMO_CX, S.y - DOMO_CY);
+}
+// Cierre de tinta del Santuario: se pinta en vivo, pixel por pixel, en cada cuadro (sin dibujo pegado). La tinta entra por
+// abajo y los lados con dedos que se adelantan, borde con brillo, espesor tramado y sombra sobre el suelo; se cierra justo
+// sobre el héroe. Después, una onda sale del héroe sobre el negro.
+const TINTA = { lz: null, g: null, img: null, u32: null, ang: null, rho: null, w: 0, h: 0, cx: -999, cy: -999, ini: null, R: new Float32Array(721), luz: new Uint8Array(721) };
+const TINTA_ASP = 1.5, TINTA_M = 4, TINTA_B = 720;
+const TC = { N: 0xff1b1113, K: 0xff221619, G1: 0xff33292c, G2: 0xff473a3e, G3: 0xff857c77 };
+const DEDOS = [[1.57, 1.0], [0.95, 0.85], [2.25, 0.9], [0.35, 0.6], [2.8, 0.65], [1.25, 0.5], [1.95, 0.55], [-0.2, 0.45], [3.35, 0.45], [-0.9, 0.3], [4.1, 0.3]];
+function preparaTinta(cx, cy) {                              // tabla de ángulo y distancia por pixel (una vez por apertura)
+  const w = VW + TINTA_M * 2, h = VH + TINTA_M * 2;
+  if (TINTA.w === w && TINTA.h === h && Math.abs(TINTA.cx - cx) <= 2 && Math.abs(TINTA.cy - cy) <= 2) return;
+  const lz = document.createElement('canvas'); lz.width = w; lz.height = h;
+  const g = lz.getContext('2d'), img = g.createImageData(w, h);
+  const ang = new Float32Array(w * h), rho = new Float32Array(w * h), borde = new Float32Array(TINTA_B + 1);
+  let rs = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const u = x - cx, v = (y - cy) / TINTA_ASP, i = y * w + x;
+    let a = Math.atan2(v, u); if (a < 0) a += Math.PI * 2;
+    ang[i] = a / (Math.PI * 2) * TINTA_B; rho[i] = Math.sqrt(u * u + v * v);
+    const b = Math.floor(ang[i]) % TINTA_B;
+    if (rho[i] > borde[b]) borde[b] = rho[i];
+    if (rho[i] > rs) rs = rho[i];
+  }
+  const ini = new Float32Array(TINTA_B + 1);                 // de dónde sale el frente en cada ángulo: un poco fuera de la orilla
+  for (let b = 0; b <= TINTA_B; b++) ini[b] = (borde[b % TINTA_B] + 16) * 0.4 + (rs + 16) * 0.6;
+  Object.assign(TINTA, { lz, g, img, u32: new Uint32Array(img.data.buffer), ang, rho, w, h, cx, cy, ini });
+}
+function frenteTinta(p, tau) {                               // radio de la abertura por ángulo (0 = cerrado)
+  const R = TINTA.R, L = TINTA.luz, ini = TINTA.ini;
+  for (let b = 0; b <= TINTA_B; b++) {
+    const th = b / TINTA_B * Math.PI * 2, s = Math.sin(th);
+    const del = 0.22 * (1 - s) / 2;                          // abajo arranca primero, arriba al final
+    const q = Math.max(0, Math.min(1, (p - del) / (1 - del)));
+    const E = q < 0.82 ? 0.88 * (1 - (1 - q / 0.82) ** 1.6) : 0.88 + 0.12 * ((q - 0.82) / 0.18) ** 2;  // barre, frena sobre el héroe y se cierra de golpe
+    let r = ini[b] * (1 - E);
+    const k = Math.pow(Math.max(0, r) / ini[b], 0.6);
+    r *= 1 + 0.045 * Math.sin(6 * th + tau * 4) + 0.03 * Math.sin(13 * th - tau * 6) + 0.015 * Math.sin(23 * th + tau * 9);
+    for (let d = 0; d < DEDOS.length; d++) {                 // dedos de tinta que se adelantan y se los traga el frente
+      const qd = Math.max(0, Math.min(1, (p - del - d * 0.018) / 0.75));
+      let dt = th - (DEDOS[d][0] + 0.05 * Math.sin(tau * 3 + d));
+      dt = Math.atan2(Math.sin(dt), Math.cos(dt));
+      r -= DEDOS[d][1] * 38 * Math.sin(Math.PI * qd) * k * Math.exp(-((dt / 0.045) ** 2));
+    }
+    R[b] = r;
+    L[b] = Math.cos(th - 1.05) > 0.3 ? 1 : 0;                // borde con luz (abajo y a la derecha del héroe)
+  }
+}
+function pintaTinta(S, cx, cy, p, onda) {
+  const sx = Math.round(S.x) - cx + TINTA_M, sy = Math.round(S.y) - cy + TINTA_M;
+  preparaTinta(sx, sy);
+  const T = TINTA, u = T.u32, w = T.w, h = T.h, R = T.R, L = T.luz, tau = S.ta;
+  if (onda < 0) frenteTinta(p, tau);
+  const paso = Math.floor(tau * 30);
+  for (let y = 0; y < h; y++) {
+    const fila = (y & 3) << 2;
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x, rho = T.rho[i], bayer = BAYER4[fila | (x & 3)];
+      let col = 0;
+      if (onda >= 0) {                                       // la onda que sale del héroe al cerrarse
+        const d = rho - onda;
+        if (d > -1 && d < 0.9) col = TC.G2;
+        else if (d <= -1 && d > -4 && bayer < 8) col = TC.G1;
+      } else {
+        const a = T.ang[i], b0 = a | 0, f = a - b0, r = R[b0] + (R[b0 + 1] - R[b0]) * f, d = rho - r;
+        if (d >= 0) {
+          const lit = L[b0];
+          if (d < 1) col = lit ? (((b0 + paso) % 70) < 7 ? TC.G3 : TC.G2) : TC.G1;   // filo con luz
+          else if (d < 2) col = lit ? TC.G1 : TC.K;
+          else if (d < 4) col = lit && bayer < 8 ? TC.G1 : TC.K;  // espesor angosto
+          else if (d >= 7 && d < 8 && lit && ((b0 + paso) % 48) < 12) col = TC.G2;  // reflejo que corre
+          else col = TC.N;
+        } else if (d > -4) {                                 // sombra corta de la tinta sobre el suelo
+          if (bayer < 8) col = TC.N;
+        }
+      }
+      u[i] = col;
+    }
+  }
+  T.g.putImageData(T.img, 0, 0);
+  ctx.drawImage(T.lz, Math.round(S.x) - T.cx, Math.round(S.y) - T.cy);
 }
 CAPAS.encima.push((cx, cy) => {
   const F = J.forma;
@@ -817,10 +895,8 @@ CAPAS.encima.push((cx, cy) => {
       ctx.restore();
       pintaHeroeCine();
     }
-    if (S.ta >= K.cierre[0] && S.ta < K.cierre[1]) {         // el domo se cierra visto desde afuera
-      const ci = ARTE['santuario-cierre'];
-      ctx.drawImage(ci.cuad[Math.min(15, Math.floor((S.ta - K.cierre[0]) / 0.05))].der, S.x - CIERRE_CX, S.y - CIERRE_CY);
-    }
+    if (S.ta >= K.cierre[0] && S.ta < K.cierre[1]) pintaTinta(S, cx, cy, (S.ta - K.cierre[0]) / (K.cierre[1] - K.cierre[0]), -1);
+    else if (S.ta >= K.negro[0] && S.ta < K.negro[0] + K.onda) pintaTinta(S, cx, cy, 1, 12 + 110 * easeOut((S.ta - K.negro[0]) / K.onda));
     for (const f of S.fx) {
       const sp = ARTE[f.hoja];
       ctx.drawImage(sp.cuad[f.renglon * sp.n + cuadroEfecto(f)].der, Math.round(f.x) - (sp.w >> 1), Math.round(f.y) - (sp.h >> 1));

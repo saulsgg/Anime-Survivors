@@ -741,3 +741,11 @@ Pedido: la cinta se queda; cúpula totalmente negra; más cortes; suelo de sangr
 - El suelo del dominio sale del héroe como sangre que se derrama, con una orilla ondulada y roja. Ya no se ve la calle dentro del domo.
 - El domo que se ve desde la calle tiene ahora su propio dibujo completo (`santuario-domo.png`).
 - Capturas y GIF en `assets/demos/forma8/`.
+
+## Correcciones 6 de la Forma Sukuna (v21, espera revisión del dueño)
+- El cierre de la cúpula ya no usa dibujo pegado. El juego lo pinta en vivo, pixel por pixel (`pintaTinta` en `juego/forma.js`), así que va igual de suave que el juego.
+- La tinta negra sale primero por abajo y luego por los lados, con dedos que se adelantan. Tiene un filo con brillo que corre, un espesor angosto y una sombra corta sobre el suelo.
+- Se cierra justo sobre el héroe, en medio de la pantalla. Barre la pantalla, frena un instante sobre el héroe y se cierra de golpe. Después viene el negro con una onda que sale del héroe, y luego la sangre.
+- Tiempos: cierre de 2.0 a 3.0 s, negro de 3.0 a 3.14 s, onda de 0.3 s, suelo de 3.14 a 3.8 s, templo de 3.35 a 4.0 s y fin a los 4.0 s. Se quitó `santuario-cierre.png`.
+- Revisor: dio REJECT a la primera versión porque la orilla se veía borrosa. Se arregló con el filo nítido y la sombra corta. Las «grietas» que mencionó son de la calle vista por el hueco.
+- Capturas y GIF en `assets/demos/forma9/`.
