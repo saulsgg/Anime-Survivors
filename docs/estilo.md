@@ -4,9 +4,11 @@ Todo dibujo del juego se hace y se califica contra este documento. Si algo no es
 Herramientas: `herramientas/revisar_pixel.py` (revisión automática), ayudante `revisor-pixel`, skills `pixel-art` y `pixel-art-sprites`.
 Si una skill dice otra cosa, **manda esta biblia** (y lo que diga el dueño).
 
-**Estilo elegido por el dueño: plano y chico.** Dibujos lo más pequeños posible, colores planos, sin brillos ni volumen.
-Basta con que cada personaje sea reconocible por su silueta y sus colores; la cara casi no lleva detalle.
-Así cada cuadro nuevo es barato y caben muchos poderes y animaciones.
+**Estilo elegido por el dueño: detallado, como sus propios dibujos.** El estilo «plano y chico» se probó y quedó
+**descartado** (todo se veía soso y los enemigos todos iguales). La vara de calidad son los dibujos que él aporta en
+`assets/aportes/` (héroe, enemigos, mapa): luces y sombras, cada personaje con sus propios colores, mapa con mucho detalle.
+Los personajes mantienen la **complexión del personaje en que se basan** (delgados si son delgados): nunca anchos ni gordos.
+Si una regla de este documento hace que algo se vea más plano o más pobre que sus dibujos, manda el dibujo del dueño.
 
 ## 1. Pantalla y escala
 
@@ -16,52 +18,49 @@ Así cada cuadro nuevo es barato y caben muchos poderes y animaciones.
 - **No se gira** pixel art por código (solo de 90 en 90). Si algo gira (un proyectil), se dibujan sus direcciones aparte (8 o 16).
 - Posiciones en pantalla redondeadas a pixel entero, siempre igual, para que nada tiemble.
 
-## 2. Tamaños fijos (en pixeles del juego, cuadro completo)
+## 2. Tamaños (en pixeles del juego, cuadro completo)
+
+Todo va a la escala de los dibujos del dueño (una celda de su dibujo = un pixel del juego). Son guías, no cajas rígidas:
+la complexión del personaje manda.
 
 | Tipo | Cuadro | Notas |
 | --- | --- | --- |
-| Héroe | **10×14** | Cabeza grande (más de la mitad del alto). Un personaje puede cambiar un poco por su complexión (hasta 12×16). |
-| Enemigo común | hasta **10×10** | Enjambre chico: 6×6 a 8×8. |
-| Enemigo fuerte (élite) | **16×16** | |
-| Mini jefe | **24×24** | |
-| Jefe | **32×32** (hasta 48×48 el final) | |
-| Proyectil / ataque | **4×4** chico, **8×8** grande | Ataques de área: múltiplos de 8, dibujados en cuadros. |
-| Objetos (experiencia, monedas) | **3×4** a **5×5** | Cofre y objetos grandes 8×8. |
-| Suelo | Baldosa **16×16** | Un tono con motas sueltas; 3–4 variantes por tipo. Adornos encima, en cuadrícula de 8. |
+| Héroe / personaje | cerca de **16 de ancho × 28–30 de alto** | Delgado, como el personaje en que se basa. Gana altura, no anchura. Medida exacta: se fija con la muestra. |
+| Enemigo común | cerca de **20×20** (flaco: 18×26) | El tamaño del dibujo del dueño. |
+| Enemigo fuerte | cerca de **26×18** o más | |
+| Mini jefe / jefe | **32×32** a **64×64** | |
+| Proyectil / ataque | **8×8** chico, **16×16** grande | Ataques de área: en cuadros de 16. |
+| Objetos (experiencia, monedas) | **5×5** a **8×8** | Cofre y objetos grandes 16×16. |
+| Suelo | El mapa del dueño, recortado en piezas | Ver sección 4b. |
 | Letras de interfaz | Letra de pixel **3×5** (chica) y **5×7** (grande), con contorno de 1 px | |
 
-Mínimos de lectura: el rasgo que identifica al personaje (pelo, prenda, arma) ocupa al menos 3×2 y cambia la silueta; brazos y piernas llevan al menos 1 px de color entre sus contornos; ojos de 1 px.
+## 3. Colores
 
-## 3. Paleta cerrada
+- La paleta **ya no es cerrada**. `assets/referencia/paleta.json` es la base y se le **agregan los colores de los dibujos
+  y del mapa del dueño**. Cada personaje y enemigo lleva **sus propios colores**; no se fuerza a nadie a un morado común.
+- **Luces y sombras**: 2–3 tonos por parte (base, sombra y, donde ayude, luz), como en los dibujos del dueño.
+- **Personajes y objetos: sin transparencias a medias ni desenfoques.** Cada pixel es opaco o transparente.
+  El mapa sí puede traer los degradados suaves de la imagen del dueño, ya limpios y nítidos al tamaño del juego.
+- Significado de color en los **efectos** (no en los personajes): rojo vivo = peligro, oro = recompensa,
+  azul claro y blanco = ataques del héroe.
 
-- Una sola paleta para todo el juego: `assets/referencia/paleta.json` (31 colores, versión 1, se fija con el kit).
-- **Nada fuera de la paleta.** Si de verdad falta un color, se pide al dueño y se agrega al archivo; nunca uno suelto.
-- **Colores planos**: cada parte (pelo, piel, prenda) lleva **un solo color**. Se permite un segundo tono solo donde ayuda a reconocer al personaje (por ejemplo, los lados oscuros del pelo). En piezas grandes (jefes, edificios) hasta 2 tonos por material.
-- **Sin degradados automáticos, sin desenfoques, sin transparencias a medias.** Cada pixel es totalmente opaco o totalmente transparente. Lo que en otro juego sería transparente aquí es **tramado** (cuadriculado) o cambio de paleta.
-- Efectos de pantalla (como la Expansión de dominio) se hacen **cambiando la paleta** (cada color pasa a su versión teñida), no con capas semitransparentes.
-- Tramado: solo en áreas grandes (suelo, cielo, sombras grandes, efectos de pantalla), un solo patrón por pieza. Nunca en personajes chicos ni en caras.
+## 4. Contorno, luz y que se vean
 
-| Rampa | Uso principal |
-| --- | --- |
-| K (contorno) | Contorno de personajes, enemigos y objetos. Es el color más oscuro: nada del suelo es tan oscuro. |
-| Asfalto a1–a5 | Suelo y edificios. El suelo jugable usa solo a1–a3. |
-| Blanco w | Centro de los ataques, ojos de enemigos, destello al recibir golpe. No se usa como brillo. |
-| Piel s1–s4 | Piel de personajes. |
-| Rosa p1–p3 | Héroe de Shibuya (pelo). |
-| Rojo r1–r3 | **Peligro**: ataques enemigos, avisos, vida. No se usa de adorno. |
-| Oro o1–o3 | Experiencia, monedas, recompensas. |
-| Verde v1–v3 | Curación, el tren Yamanote. |
-| Azul b1–b4 | Ataques del héroe (energía) y brillos fríos. |
-| Morado m1–m4 | Maldiciones (enemigos de Shibuya). |
+- Contorno oscuro de 1 px en héroe, enemigos y objetos, como en los dibujos del dueño.
+- Luz de arriba, sombra abajo; sin exagerar el volumen (que no parezca 3D) y sin sombreado de almohada.
+- **Enemigos oscuros sobre mapa oscuro**: se aclaran un poco o llevan un borde claro fino. Es el único cambio permitido
+  a los dibujos del dueño, y solo lo necesario para que no se pierdan.
+- Sombra en el suelo: mancha oscura pequeña bajo los pies.
+- Voltear a izquierda o derecha es espejo.
 
-## 4. Contorno y plano
+## 4b. Mapa
 
-- **Sin volumen**: nada de luz de un lado, brillos, degradados ni sombreado. Si un dibujo «tira a 3D», se aplana.
-- **Contorno K completo de 1 px** en héroe, enemigos y objetos con los que se choca. Grosor siempre 1 px.
-- El suelo **no lleva contorno**. Recompensas y ataques del héroe tampoco: son manchas de color brillante (ataques: centro blanco, orilla azul).
-- **Sin antialias.** Líneas limpias, sin pixeles sueltos (salvo chispas a propósito).
-- Sombra en el suelo: una **raya K plana** de 1 px bajo los pies, del ancho del personaje. Se va con el personaje.
-- Voltear a izquierda o derecha es solo espejo; no hay nada que resombrear.
+- Base: la imagen del dueño (`assets/aportes/mapa-shibuya-referencia.webp`, cruce de Shibuya destruido). Debe verse
+  **como su imagen**, no una versión simplificada.
+- Se reduce para que una raya del paso de cebra quede más o menos del ancho del héroe y se limpia para que quede nítida.
+- **Sin fin**: se recorta en piezas (cruce, calle recta, acera, grietas, charcos, coladeras, parches) y el juego arma con
+  ellas una ciudad que no termina. Grietas, charcos y parches caen en lugares distintos para que no se note la repetición.
+- Sin animación. Opcional más adelante: parpadeo de 2 dibujos en charcos.
 
 ## 5. Silueta y lectura
 
@@ -73,12 +72,12 @@ Mínimos de lectura: el rasgo que identifica al personaje (pelo, prenda, arma) o
 
 Orden de contraste, del que más resalta al que menos:
 
-1. **Héroe**: el contraste más alto (contorno K completo + colores cálidos saturados).
+1. **Héroe**: el contraste más alto (contorno oscuro + colores cálidos saturados).
 2. **Peligros** (ataques enemigos, avisos): rojo, siempre.
 3. **Ataques del héroe**: blanco y azul claro, brillantes.
 4. **Recompensas** (experiencia): oro, chicas, con brillo.
-5. **Enemigos**: tonos medios y fríos con contorno K; nunca más brillantes que el héroe ni con su color.
-6. **Suelo**: el contraste más bajo (a1–a3, sin blanco, sin colores saturados, sin contorno).
+5. **Enemigos**: sus propios colores, con contorno; nunca más brillantes que el héroe.
+6. **Mapa**: detallado pero más apagado que todo lo que se mueve encima.
 
 Pruebas obligatorias sobre una captura con muchos enemigos:
 - **Prueba en grises**: en escala de grises se siguen distinguiendo el héroe, los ataques y los peligros.
@@ -86,23 +85,23 @@ Pruebas obligatorias sobre una captura con muchos enemigos:
 
 ## 7. Animación
 
-Muy pocos cuadros, baratos y claros. Se reutiliza todo lo que se pueda (espejo, mover solo brazos y piernas).
+Con más detalle cada dibujo cuesta más, así que se anima con pocos cuadros y se reutiliza (espejo, mover brazos y piernas).
+Los poderes son **efectos aparte**: no se redibuja al héroe para cada poder.
 
 | Animación | Dibujos | Tiempo por cuadro | Clave |
 | --- | --- | --- | --- |
-| Quieto | 1 | — | Sin respiración. |
-| Caminar | 2–3 (4 pasos) | 120–150 ms | Paso, quieto, paso al otro lado (espejo), quieto. Solo cambian brazos y piernas. |
-| Golpe recibido | 1 | 60–100 ms | Destello blanco (cambio de paleta) y retroceso de 1–2 px. |
-| Muerte | 2–3 | 80–120 ms | Se deshace en pixeles (sin transparencia). |
-| Ataque / poder | 2–3 | preparación 100 ms, golpe 50 ms | Formas simples y colores brillantes; el golpe es el cuadro más rápido. |
-
-Enemigos comunes: caminar 2 dibujos, golpe 1, muerte 2.
+| Quieto | 1–2 | 400 ms | |
+| Caminar (héroe) | 4 | 120–150 ms | |
+| Caminar (enemigo) | 2 | 150–200 ms | |
+| Golpe recibido | 1 | 60–100 ms | Destello blanco y retroceso de 1–2 px. |
+| Muerte | 2–3 | 80–120 ms | |
+| Ataque / poder | 2–4 (efecto aparte) | preparación 100 ms, golpe 50 ms | El golpe es el cuadro más rápido. |
 
 ## 8. Proceso por dibujo
 
-1. **Silueta y paleta** primero (un solo color, a tamaño real).
-2. **Colores planos** por parte y contorno K.
-3. **Rasgo que lo identifica** (lo mínimo para reconocerlo).
+1. **Partir del dibujo del dueño** si existe; si no, silueta primero a tamaño real.
+2. **Colores propios, luces y sombras** y contorno, al nivel de detalle de sus dibujos.
+3. **Complexión y rasgos** del personaje en que se basa.
 4. Correr `python3 herramientas/revisar_pixel.py dibujo.png --vistas vistas.png` y mirar **tamaño real de celular y ×4**, silueta y grises.
 5. **Una ronda** con el ayudante `revisor-pixel`. Corregir lo que marque **antes de mostrar**. Si la misma pieza falla tres veces, se corrige a mano y se avisa.
 6. Mostrar al dueño (máximo 2 opciones, imágenes fijas, en `assets/demos/`).
@@ -114,13 +113,14 @@ Antes de dibujar algo grande o nuevo, **confirmar la idea con el dueño** (lecci
 
 | Punto | Puntos |
 | --- | --- |
-| Paleta (nada fuera, colores planos) | 15 |
-| Tamaño de pixel y escala entera | 10 |
-| Tamaños fijos y mínimos | 15 |
+| Se parece al dibujo del dueño / al personaje (colores, rasgos, complexión delgada) | 20 |
+| Nivel de detalle: luces y sombras como en sus dibujos, nada soso ni plano | 15 |
+| Tamaño de pixel único y escala entera | 10 |
 | Silueta y lectura (nada parece otra cosa) | 15 |
-| Plano: un color por parte, contorno K firme, sin brillos ni volumen | 15 |
-| Lectura en la horda (orden de contraste, prueba en grises) | 15 |
-| Animación barata y clara (en imagen fija: pose clara) | 10 |
-| Se ve del mismo juego que la hoja de referencia | 5 |
+| Lectura en la horda (el héroe resalta, los enemigos no se pierden en el mapa) | 20 |
+| Animación clara (en imagen fija: pose clara) | 10 |
+| Todo se ve del mismo juego (personajes, enemigos y mapa) | 10 |
 
-Aprueba con **80 o más y sin fallas graves**. Fallas graves (no pasa aunque tenga buen puntaje): color fuera de paleta, transparencia a medias, mezcla de tamaños de pixel, pieza fuera de su tamaño fijo, sombreado con volumen o brillos, héroe que no resalta en la horda.
+Aprueba con **80 o más y sin fallas graves**. Fallas graves (no pasa aunque tenga buen puntaje): personaje ancho o gordo
+que no respeta la complexión, dibujo plano o soso, enemigos todos del mismo color, mezcla de tamaños de pixel,
+transparencia a medias en personajes, enemigo que se pierde en el mapa, héroe que no resalta en la horda.

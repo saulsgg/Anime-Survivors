@@ -91,18 +91,33 @@ en plano: `assets/kit/plano/heroe-caminata.png`, lámina `assets/demos/e0-plano-
 (`kit_estilo.py`, `kit_v1_bocetos.py`, `heroe_redibujo.py`) queda solo como referencia.
 Acuerdo vigente: el director redibuja a partir de los dibujos que aporte el dueño.
 
+**CAMBIO DE RUMBO — DECISIÓN VIGENTE (manda sobre todo lo anterior de esta etapa):**
+el dueño vio los enemigos en plano y el cruce simplificado (`assets/demos/e0-enemigos-cruce.png`) y **no le gustaron**:
+todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Queda así:
+- **Estilo plano descartado.** Vuelven luces y sombras, al nivel de detalle de los dibujos del dueño. Cada personaje y
+  enemigo con sus propios colores; la paleta deja de ser cerrada (se le agregan sus colores). `docs/estilo.md` ya está
+  reescrita con esto. `herramientas/estilo_plano.py`, `horda_plana.py` y `assets/kit/plano/` quedan solo como referencia.
+- **Héroes y personajes**: suben de tamaño y de detalle (cerca de 16 de ancho × 28–30 de alto, en vez de 10×14).
+  **Complexión delgada**, como el personaje en que se basan: el dueño dijo que antes quedaron muy anchos. Base: su dibujo
+  `assets/aportes/heroe-original.png` (una celda = 32 px de la imagen).
+- **Enemigos**: sus cuatro dibujos (`assets/aportes/enemigo-*-original.png`) casi tal cual, a su tamaño y con sus colores.
+  Único cambio permitido: aclararlos un poco o borde claro fino para que no se pierdan en el mapa oscuro.
+- **Mapa**: su imagen `assets/aportes/mapa-shibuya-referencia.webp` es la base y debe verse como ella. Se reduce (una raya
+  de cebra ≈ ancho del héroe), se limpia y se recorta en piezas para armar una ciudad sin fin, con grietas, charcos y
+  parches en lugares variados. Sin animación (parpadeo de charcos, opcional después). Falta comprobar que al reducirla
+  queda nítida: es lo primero a probar.
+- Animación: caminata del héroe 4 dibujos, enemigos 2; los poderes son efectos aparte, sin redibujar al héroe.
+- El dueño cree que se mezclaron reglas de otro proyecto suyo: ante la duda, mandan sus dibujos y lo que él diga.
+- Trato: avisar y dar costo antes de cada paso; no empezar sin su «sí».
+
 ### Siguiente
-1. Muestra bien hecha en estilo plano: captura completa de celular (270×480) con horda, héroe, un ataque,
-   brasas e interfaz mínima. Decidir ahí el acercamiento: con piezas tan chicas quizá convenga una pantalla
-   base más pequeña (por ejemplo 180×320) para que todo se vea más grande; mostrar las 2 opciones.
-   Una ronda de `revisor-pixel` antes de mostrar.
-2. Con el «sí»: hoja de referencia `assets/referencia/hoja-referencia.png`, fijar paleta v1, cerrar etapa 0.
-3. Ulti y poderes: 3–4 imágenes fijas y luego video corto.
-- Enemigos del dueño redibujados en plano (boceto, falta su «sí»): `herramientas/horda_plana.py` →
-  `assets/kit/plano/{mosca,flaco,masa,bestia}.png` (mosca 11×8, flaco 9×12, masa 14×10, bestia 16×11),
-  cuerpo morado claro y ojos brillantes. Reemplazan a polilla y paraguas. Miran hacia el héroe (espejo).
-  Lámina: `assets/demos/e0-enemigos-cruce.png`.
-- Primer escenario: cruce tipo Shibuya destruido. Referencia del dueño en
-  `assets/aportes/mapa-shibuya-referencia.webp`. Boceto del suelo en plano: `assets/kit/plano/suelo-cruce.png`
-  (asfalto, aceras de losetas, pasos de cebra, grietas con resplandor rosa oscuro, charcos morados).
+1. **Muestra (ya tiene el «sí» del dueño; empezar al volver del /clear):** una imagen al tamaño del celular (270×480, ×4)
+   con su mapa real ya reducido, el héroe redibujado con más detalle en **2 opciones de complexión** (ambas delgadas), y
+   sus cuatro enemigos alrededor, a su tamaño y con sus colores. Agregar a `assets/referencia/paleta.json` los colores
+   que hagan falta (o `revisar_pixel.py` los marcará fuera de paleta). Una ronda de `revisor-pixel` antes de mostrar.
+   Guardar en `assets/demos/`. Costo avisado: unos 40 minutos y cerca de 250 mil tokens.
+2. Con su «sí» a la muestra: hoja de referencia `assets/referencia/hoja-referencia.png`, fijar medidas en
+   `docs/estilo.md`, cerrar etapa 0.
+3. Piezas del mapa sin fin y prueba de que no se nota la repetición.
+4. Ulti y poderes: 3–4 imágenes fijas y luego video corto.
 - Pendiente del dueño: lista de los demás escenarios.

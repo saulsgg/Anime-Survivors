@@ -47,6 +47,11 @@ Paleta 15 · tamaño de pixel y escala 10 · tamaños fijos y mínimos 15 · sil
 
 **Fallas graves** (nunca PASS): color fuera de paleta · transparencia a medias o desenfoque · mezcla de tamaños de pixel · pieza fuera de su tamaño fijo · sombreado de almohada · héroe que no resalta en la horda · antialias en diagonales de 45° · más del 5 % de pixeles sueltos por error.
 
+**Ojo (cambio de estilo):** si esta lista y `docs/estilo.md` no coinciden, **manda `docs/estilo.md`** (secciones 2, 3, 4 y 9).
+La paleta ya no es cerrada y los tamaños son guías: un color fuera de paleta o una medida distinta **no** son falla si vienen
+de los dibujos del dueño (`assets/aportes/`). Sí son falla grave: dibujo plano o soso, personaje ancho que no respeta la
+complexión, enemigos todos del mismo color, enemigo que se pierde en el mapa.
+
 **Problemas menores** (HOLD si hay varios, PASS si hay uno): rampas sin desplazamiento de tono (solo más oscuro, sin ir a azul o morado) · bandas de colores paralelas · demasiado antialias · en animaciones, colores que cambian entre cuadros o masa que varía mucho.
 
 ## Formato de respuesta
