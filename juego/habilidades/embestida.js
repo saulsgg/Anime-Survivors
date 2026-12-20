@@ -71,7 +71,7 @@ function barreEmbestida(e, ax, ay, bx, by, ux, uy, marca) {
     e.tocados.add(m);
     const s = -uy * (m.x - bx) + ux * (centroY(m) - (by - PECHO));    // de qué lado de la carrera está
     const lado = Math.abs(s) < 0.5 ? (Math.random() < 0.5 ? -1 : 1) : (s > 0 ? 1 : -1);
-    golpea(m, -uy * lado, ux * lado, EMB.dano, EMB.fuerza, EMB.tEmp);
+    golpea(m, -uy * lado, ux * lado, EMB.dano, EMB.fuerza, EMB.tEmp, 'embestida');
     if (marca && !m.muerto) m.marca = DIV.marca;
     if (++n <= 3) efecto('golpe-impacto', 0, 3, 0.04, m.x, centroY(m));
   }
@@ -85,13 +85,13 @@ function golpeFinalEmbestida(e) {
   let n = 0;
   for (const m of J.enemigos) {
     if (m.muerto || Math.hypot(m.x - cx, centroY(m) - cy) > F.radio + m.radio) continue;
-    golpea(m, e.dx, e.dy, F.dano, F.fuerza, F.tEmp);
+    golpea(m, e.dx, e.dy, F.dano, F.fuerza, F.tEmp, 'embestida');
     if (!m.muerto) m.marca = DIV.marca;
     n++;
   }
   efecto('embestida-golpe', 0, 4, 0.05, cx, cy);
   if (n > 0) { J.sacude = Math.max(J.sacude, EMB.sacude); J.pausa = Math.max(J.pausa, EMB.pausa); }
-  try { if (navigator.vibrate) navigator.vibrate(n > 0 ? 20 : 8); } catch (_) { /* sin vibración */ }
+  vibra(n > 0 ? 20 : 8);
 }
 
 function avanzaEmbestida(dt, hab) {
@@ -131,7 +131,7 @@ function actualizaEmbestida(dt) {
       if (m.muerto || r.t >= S.dur) continue;
       if (distSegmento(m.x, m.y, r.x0, r.y0, bx, by) > S.ancho + m.radio * 0.5) continue;
       m.lento = 0.1;
-      if (dana) lastima(m, S.dano);
+      if (dana) lastima(m, S.dano, 'embestida');
     }
   }
   J.rastros = J.rastros.filter((r) => r.t < SELLOS_EMB.estela.dur);

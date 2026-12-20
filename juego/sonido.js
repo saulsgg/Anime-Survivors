@@ -2,9 +2,16 @@
 /* Sonido: efectos cortos con Web Audio. Si algo falla, queda en silencio. */
 const SONIDO = (() => {
   const NOMBRES = ['agarre', 'barrido', 'blackflash', 'boton', 'cae', 'comer', 'derrota', 'desmantelar', 'divergente', 'embestida',
-    'escombros', 'expansion', 'explosion', 'fuego', 'gema', 'golpe', 'nivel', 'partir', 'patada', 'rafaga', 'red', 'reloj',
+    'escombros', 'expansion', 'explosion', 'fuego', 'gema', 'golpe', 'nivel', 'partir', 'patada', 'puno', 'rafaga', 'red', 'reloj',
     'romper', 'sangre', 'sismico'];
-  const ESPACIO = { golpe: 0.07, rafaga: 0.06, gema: 0.035, red: 0.05, escombros: 0.08 };
+  const ESPACIO = { golpe: 0.07, rafaga: 0.06, gema: 0.11, puno: 0.05, red: 0.05, escombros: 0.08 };
+  // Voces simultáneas máximas por nombre (los demás solo usan MAX_VOCES).
+  const MAX_NOMBRE = { gema: 2, puno: 3 };
+  // Volumen base: todo bajado a 0.45 menos el dominio. Gema y puño van aún más bajitos.
+  const GENERAL = 0.45;
+  const BASE = { gema: 0.12 / 0.4, puno: 0.3 };   // gema: con vol 0.4 queda en 0.12 total (ya con GENERAL)
+  const baseDe = (n) => n === 'expansion' ? 1 : (BASE[n] !== undefined ? BASE[n] : GENERAL);
+  const activas = {};
   const MAX_VOCES = 14;
   const S = { volEfectos: 0.8, listo: false };
   try { const v = parseFloat(localStorage.getItem('as-vol-efectos')); if (v >= 0 && v <= 1) S.volEfectos = v; } catch (_) { /* sin guardado */ }
@@ -12,7 +19,7 @@ const SONIDO = (() => {
   const buffers = {}, ultimo = {};
   const PISTAS = { partida: { archivo: 'musica-partida', loopStart: 0 }, dominio: { archivo: 'musica-dominio', loopStart: 2.04 } };
   const pistas = {};
-  let musicaGain = null, sonando = null;    // sonando: { nombre, src, g }
+  let musicaGain = null, atenGain = null, sonando = null;    // sonando: { nombre, src, g }
 
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -23,7 +30,8 @@ const SONIDO = (() => {
       maestro.connect(ctx.destination);
       musicaGain = ctx.createGain();
       musicaGain.gain.value = 0.5;
-      musicaGain.connect(ctx.destination);
+      atenGain = ctx.createGain();
+      musicaGain.connect(atenGain); atenGain.connect(ctx.destination);
     }
   } catch (_) { ctx = null; }
 
@@ -93,6 +101,9 @@ const SONIDO = (() => {
     } catch (_) { /* sin música */ }
   };
 
+  // Música a la mitad (p. ej. en la pausa): solo una ganancia temporal, no toca el volumen guardado.
+  S.atenua = (si) => { try { if (atenGain) atenGain.gain.value = si ? 0.5 : 1; } catch (_) { /* nada */ } };
+
   function despierta() {
     if (!ctx) return;
     try { if (ctx.state === 'suspended') { const p = ctx.resume(); if (p && p.then) p.then(arrancaPedida, () => {}); } } catch (_) { /* nada */ }
@@ -111,6 +122,7 @@ const SONIDO = (() => {
       if (!ctx || ctx.state !== 'running') return false;
       const b = buffers[nombre];
       if (!b || voces >= MAX_VOCES) return false;
+      if (MAX_NOMBRE[nombre] && (activas[nombre] || 0) >= MAX_NOMBRE[nombre]) return false;
       const ahora = ctx.currentTime;
       if (ahora - (ultimo[nombre] || -1) < (ESPACIO[nombre] || 0.03)) return false;
       ultimo[nombre] = ahora;
@@ -119,10 +131,10 @@ const SONIDO = (() => {
       src.buffer = b;
       src.playbackRate.value = tono * (1 + (Math.random() * 2 - 1) * varia);
       const g = ctx.createGain();
-      g.gain.value = vol;
+      g.gain.value = vol * baseDe(nombre);
       src.connect(g); g.connect(maestro);
-      voces++;
-      src.onended = () => { voces--; try { g.disconnect(); } catch (_) { /* nada */ } };
+      voces++; activas[nombre] = (activas[nombre] || 0) + 1;
+      src.onended = () => { voces--; activas[nombre]--; try { g.disconnect(); } catch (_) { /* nada */ } };
       src.start(0);
       return true;
     } catch (_) { /* sin sonido */ return false; }

@@ -33,13 +33,13 @@ function golpeRaf(hab, ultimo) {
     const rx = e.x - ox, ry = centroY(e) - oy;
     const p = rx * dx + ry * dy, lado = Math.abs(rx * -dy + ry * dx);
     if (p < -RAF.atras || p > RAF.largo + e.radio || lado > r.ancho / 2 + e.radio * 0.6) continue;
-    if (remate) golpea(e, dx, dy, RAF.remate, RAF.remateFuerza, RAF.remateEmp);
-    else golpea(e, dx, dy, e.atur > 0 ? RAF.dano * 2 : RAF.dano, RAF.fuerza, RAF.tEmp);
+    if (remate) golpea(e, dx, dy, RAF.remate, RAF.remateFuerza, RAF.remateEmp, 'rafaga');
+    else golpea(e, dx, dy, e.atur > 0 ? RAF.dano * 2 : RAF.dano, RAF.fuerza, RAF.tEmp, 'rafaga');
     if (efectos < 2 && (remate || r.n % 2 === 0)) { efectos++; efecto('golpe-impacto', 0, 3, 0.04, e.x, centroY(e)); }
   }
   if (remate) {
     J.sacude = Math.max(J.sacude, 0.12);
-    try { if (navigator.vibrate) navigator.vibrate(20); } catch (_) { /* sin vibración */ }
+    vibra(20);
   }
 }
 

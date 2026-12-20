@@ -792,3 +792,25 @@ Pedido: la cinta se queda; cúpula totalmente negra; más cortes; suelo de sangr
 - Elegir cartas (sonido e interfaz): no le gusta; se rediseña después (sección 6 del mismo archivo).
 - Siguiente: entrega 1 = ajustes de sonido + título, opciones, pausa y fin. El dueño pidió preparar todo y no empezar
   todavía. Aviso: pasa de 1 hora (~2 h, ~700 mil tokens).
+
+## Entrega 1: sonido, título, opciones, pausa y fin (v26, espera revisión del dueño)
+- Capturas en celular (Fold cerrado): `assets/demos/entrega1/` (1-titulo … 7-fin-sobreviviste). En las de fin, parte
+  del daño y el tiempo son inventados solo para la foto.
+- Sonido: todos los efectos al 45 % (la expansión igual); gema mucho más bajita (máx. 2 a la vez) y nueva (A gotita,
+  B cristal); golpe suave en cada puñetazo del combo `puno.mp3` (A golpe seco, B golpe sordo); música de partida
+  más tranquila (A fondo calmado de 78 s, B lofi de 36 s). Elegidos sin escucharlos: el dueño decide en
+  `assets/demos/sonidos/` (marcados «Nuevo»). En pausa la música baja a la mitad.
+- Letra de pixel Press Start 2P (`juego/letra/`, licencia OFL), tamaños 8 y 16. Mayúsculas con acento llevan un
+  acento dibujado (clase `.acento`, la letra los hace chiquitos).
+- Título: logo `titulo-logo.png` (225×61, `herramientas/titulo_arte.py`, revisor 88) sobre la calle con monstruos
+  cruzando; Jugar, Opciones y «Modo prueba».
+- Opciones (`as-opciones`): música y efectos en 10 bloques, vibración, automático/manual, números de daño, efectos
+  ligeros (mitad de partículas y cortes).
+- Pausa: botón `boton-pausa.png` (16×16, revisor 85) arriba a la derecha, Esc/P, se pausa sola al salir de la app;
+  Seguir, Opciones, Salir al menú (con confirmación).
+- Fin: a los 20:00 se gana («¡SOBREVIVISTE!»), si no «CAÍSTE»; tiempo, nivel, monstruos, daño por habilidad
+  (`J.danoPor`, máx. 8 renglones + «Otros») y récord en `as-record`. Otra vez / Menú.
+- Números de daño en pixel (dorados desde 40), apagables.
+- Teclado (flechas, Enter, Esc) y control: A esquiva, X ulti, LB/RB/LT/RT habilidades, Y modo, Start pausa,
+  B volver. El control no se probó con uno real.
+- Pendiente: música del menú y del jefe; rediseño de elegir cartas (sección 6 de `docs/diseno-etapa-juego.md`).

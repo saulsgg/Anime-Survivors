@@ -51,7 +51,7 @@ function ejecutaAga(hab) {
   let primero = null, hubo = 0;
   for (const e of presas) {
     if (e.jefe || e.elite) {                            // no se dejan agarrar: golpe de 40
-      golpea(e, hab.dx, hab.dy, AGA.danoElite, 90, 0.10);
+      golpea(e, hab.dx, hab.dy, AGA.danoElite, 90, 0.10, 'agarre');
       efecto('golpe-impacto', 0, 3, 0.04, e.x, centroY(e));
       hubo++;
       continue;
@@ -63,7 +63,7 @@ function ejecutaAga(hab) {
     J.lanzados.push({ e, t: tv, dx, dy, lejos, cruzados: new Set([e]), x: e.x, y: e.y });
     hubo++;
   }
-  if (hubo) { SONIDO.toca('agarre'); J.sacude = Math.max(J.sacude, 0.08); try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) { /* sin vibración */ } }
+  if (hubo) { SONIDO.toca('agarre'); J.sacude = Math.max(J.sacude, 0.08); vibra(15); }
 }
 
 // Caída: golpe en área, aturde y dibujo.
@@ -71,13 +71,13 @@ function caeLanzado(l) {
   SONIDO.toca('cae');
   const e = l.e, x = l.x, y = l.y, ex = selloAga('explota'), S = SELLOS_AGA.explota;
   const radio = ex ? S.radio : AGA.radioCaida, dano = ex ? S.dano : AGA.danoCaida;
-  if (!e.muerto) { lastima(e, AGA.danoLanzado); if (!e.muerto) e.atur = Math.max(e.atur, AGA.aturde); }
+  if (!e.muerto) { lastima(e, AGA.danoLanzado, 'agarre'); if (!e.muerto) e.atur = Math.max(e.atur, AGA.aturde); }
   for (const o of J.enemigos) {
     if (o === e || o.muerto) continue;
     const dx = o.x - x, dy = o.y - y;
     if (Math.hypot(dx, dy * 1.5) > radio + o.radio) continue;
     const m = Math.hypot(dx, dy) || 1;
-    golpea(o, dx / m, dy / m, dano, 60, 0.08);
+    golpea(o, dx / m, dy / m, dano, 60, 0.08, 'agarre');
     if (!o.muerto) o.atur = Math.max(o.atur, AGA.aturde);
   }
   const f = { suelo: true, ax: 32, ay: 30 };
@@ -85,7 +85,7 @@ function caeLanzado(l) {
   if (ex) for (const [ox, oy] of [[-22, -6], [22, -6], [-14, 8], [14, 8]]) efecto('agarre-caida', 0, 5, AGA.tCuadro, x + ox, y + oy, f);
   polvo({ vx: 0, vy: 1, x, y }, 3);
   J.sacude = Math.max(J.sacude, AGA.sacude);
-  try { if (navigator.vibrate) navigator.vibrate(ex ? 30 : 18); } catch (_) { /* sin vibración */ }
+  vibra(ex ? 30 : 18);
 }
 
 function actualizaAga(dt) {
@@ -98,7 +98,7 @@ function actualizaAga(dt) {
         if (o.muerto || l.cruzados.has(o)) continue;
         if (Math.hypot(o.x - l.x, o.y - l.y) > (l.e.radio + o.radio) * 0.9) continue;
         l.cruzados.add(o);
-        golpea(o, l.dx, l.dy, SELLOS_AGA.lejos.danoCruce, 50, 0.06);
+        golpea(o, l.dx, l.dy, SELLOS_AGA.lejos.danoCruce, 50, 0.06, 'agarre');
         efecto('golpe-impacto', 0, 3, 0.04, o.x, centroY(o));
       }
     }

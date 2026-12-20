@@ -236,11 +236,13 @@ function pinta() {
     ctx.drawImage(st.cuad[Math.floor(J.t / 0.12) % 3].der, e.px - (st.w >> 1), arriba - st.h);
   }
 
-  // vida del héroe, bajo sus pies
-  ctx.fillStyle = COLOR.oscuro;
-  ctx.fillRect(hx - 10, hy + 5, 20, 4);
-  ctx.fillStyle = COLOR.rojo;
-  ctx.fillRect(hx - 9, hy + 6, Math.round(18 * h.vida / h.vidaMax), 2);
+  // vida del héroe, bajo sus pies (en el título no)
+  if (J.estado !== 'titulo') {
+    ctx.fillStyle = COLOR.oscuro;
+    ctx.fillRect(hx - 10, hy + 5, 20, 4);
+    ctx.fillStyle = COLOR.rojo;
+    ctx.fillRect(hx - 9, hy + 6, Math.round(18 * h.vida / h.vidaMax), 2);
+  }
 
   // mitad de abajo del arco del Barrido (encima de los personajes)
   for (const a of J.arcos) pintaArco(a, hx, hy, false);
@@ -309,6 +311,10 @@ function pinta() {
       }
     });
   }
+  if (J.estado === 'titulo' && ARTE['titulo-logo']) {   // logo del título: 1 pixel del dibujo = 1 pixel del juego
+    const lg = ARTE['titulo-logo'];
+    ctx.drawImage(lg.cuad[0].der, (VW - lg.w) >> 1, Math.round(VH * 0.18 - lg.h / 2));
+  }
   for (const f of CAPAS.interfaz) f();
-  pintaMarcador();
+  if (!marcador.hidden) pintaMarcador();
 }

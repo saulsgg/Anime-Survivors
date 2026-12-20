@@ -5,7 +5,9 @@ let antes = 0;
 function cuadro(ms) {
   const dt = Math.min(0.05, (ms - antes) / 1000 || 0);
   antes = ms;
+  sondeaMando();
   if (J.estado === 'jugando' && !document.hidden) paso(dt);
+  else if (J.estado === 'titulo') pasoTitulo(dt);
   pinta();
   requestAnimationFrame(cuadro);
 }
@@ -26,10 +28,13 @@ Promise.all(IMAGENES.concat(IMAGENES_EXTRA).map(carga))
       }
     }
     nueva();
-    panelInicio();
+    titulo();
     requestAnimationFrame(cuadro);
   })
   .catch((err) => { muestra('No abrió', [String(err.message || err)], []); });
+
+// Si la app pasa a segundo plano durante la partida, se pausa sola.
+document.addEventListener('visibilitychange', () => { if (document.hidden) pausa(); });
 
 // Instalable: guarda el juego en el celular (donde el navegador lo permite).
 try {
@@ -40,4 +45,4 @@ try {
 
 // Para las pruebas automáticas.
 window.__juego = Object.assign({ get J() { return J; }, paso, esquiva, empieza, elige, MEJORAS, DIV, SIS, ROC, BAR, EMB, HABILIDADES,
-  daHabilidad, daSello, usaHabilidad: (i) => activaHab(i), ponModo }, GANCHOS_PRUEBA);
+  daHabilidad, daSello, usaHabilidad: (i) => activaHab(i), ponModo, termina, pausa, seguir, titulo, panelOpciones, panelPausa }, GANCHOS_PRUEBA);

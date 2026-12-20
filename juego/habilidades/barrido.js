@@ -27,9 +27,9 @@ function golpeBarrido(modo, radio, dano, mira) {
     const d = Math.hypot(vx, vy);
     if (d > 0.001) { vx /= d; vy /= d; } else { const a = Math.random() * Math.PI * 2; vx = Math.cos(a); vy = Math.sin(a); }
     if (modo === 'jala') {
-      golpea(e, -vx, -vy, dano, Math.max(0, d - S.jala.pegado) / S.jala.tJala, S.jala.tJala);   // llega a 18 del héroe en 0.15 s
+      golpea(e, -vx, -vy, dano, Math.max(0, d - S.jala.pegado) / S.jala.tJala, S.jala.tJala, 'barrido');   // llega a 18 del héroe en 0.15 s
     } else {
-      golpea(e, vx, vy, dano, fuerte ? S.empuje.fuerza : BAR.fuerza, BAR.tEmp);
+      golpea(e, vx, vy, dano, fuerte ? S.empuje.fuerza : BAR.fuerza, BAR.tEmp, 'barrido');
       if (fuerte) estado.vol.push(e);
     }
     if (fuerte && !e.muerto) e.atur = Math.max(e.atur, S.empuje.aturde);
@@ -38,7 +38,7 @@ function golpeBarrido(modo, radio, dano, mira) {
   if (estado.vol.length) J.barridos.push(estado);
   J.arcos.push({ hoja: modo === 'jala' ? 'barrido-jala' : 'barrido-arco', t: -BAR.tArco, mira });   // arranca un cuarto tarde: el arco sigue el camino que ya barrió la pierna
   if (n > 0) { J.sacude = Math.max(J.sacude, BAR.sacude); J.pausa = Math.max(J.pausa, BAR.pausa); }
-  try { if (n > 0 && navigator.vibrate) navigator.vibrate(15); } catch (_) { /* sin vibración */ }
+  n > 0 && vibra(15);
 }
 
 function ejecutaBarrido(hab) {
@@ -74,7 +74,7 @@ function actualizaBarrido(dt) {
         const ovx = o.empuje > 0 ? o.ex : 0, ovy = o.empuje > 0 ? o.ey : 0;
         if ((e.ex - ovx) * dx + (e.ey - ovy) * dy <= 0) continue;     // solo si se acerca de verdad (no los vecinos que viajan juntos)
         bs.choc.add(e); bs.choc.add(o);
-        lastima(e, C.choque); lastima(o, C.choque);
+        lastima(e, C.choque, 'barrido'); lastima(o, C.choque, 'barrido');
         if (!e.muerto) e.atur = Math.max(e.atur, C.aturde);
         if (!o.muerto) o.atur = Math.max(o.atur, C.aturde);
         efecto('golpe-impacto', 0, 3, 0.04, (e.x + o.x) / 2, (centroY(e) + centroY(o)) / 2);

@@ -13,7 +13,7 @@ function golpeDivergente() {
     const rx = e.x - ox, ry = centroY(e) - oy;
     const p = rx * dx + ry * dy, lado = Math.abs(rx * -dy + ry * dx);
     if (p < -4 || p > DIV.largo + e.radio || lado > DIV.medio + e.radio) continue;
-    golpea(e, dx, dy, DIV.dano, DIV.fuerza, DIV.tEmp);
+    golpea(e, dx, dy, DIV.dano, DIV.fuerza, DIV.tEmp, 'divergente');
     if (dados === 0) SONIDO.toca('golpe', { vol: 0.8 });
     efecto('golpe-impacto', 0, 3, 0.04, e.x, centroY(e));
     const sl = J.habs.find((x) => x.id === 'divergente').sellos, ret = sl.includes('retardado');
@@ -29,7 +29,7 @@ function golpeDivergente() {
   if (dados > 0) {
     J.pausa = 0.04;
     J.sacude = 0.08;
-    try { if (navigator.vibrate) navigator.vibrate(12); } catch (_) { /* sin vibración */ }
+    vibra(12);
   }
 }
 
@@ -44,7 +44,7 @@ const SELLOS_DIV = {
 
 // Ecos (segundo impacto) y ondas del sello Onda: se actualizan cada cuadro.
 function actualizaDivergente(dt) {
-  let estalla = false, sacudeMax = 0.10, vibra = 15;
+  let estalla = false, sacudeMax = 0.10, vibraMax = 15;
   for (const c of J.ecos) {
     if (!c.e.muerto) { c.x = c.e.x; c.y = centroY(c.e); c.px = c.e.x; c.py = c.e.y; }
     c.t -= dt;
@@ -57,7 +57,7 @@ function actualizaDivergente(dt) {
       if (e2.muerto) continue;
       const vx = e2.x - c.x, vy = centroY(e2) - c.y, d = Math.hypot(vx, vy);
       if (d > c.radio + e2.radio) continue;
-      golpea(e2, d > 0.001 ? vx / d : c.dx, d > 0.001 ? vy / d : c.dy, c.dano, c.fuerza, DIV.ecoEmp);
+      golpea(e2, d > 0.001 ? vx / d : c.dx, d > 0.001 ? vy / d : c.dy, c.dano, c.fuerza, DIV.ecoEmp, 'divergente');
       if (!e2.muerto) e2.marca = DIV.marca;
     }
     if (c.onda) {                                          // sale desde los pies
@@ -68,13 +68,13 @@ function actualizaDivergente(dt) {
       J.ecosNuevos.push({ ...c, t: SELLOS_DIV.doble.retraso, dur: SELLOS_DIV.doble.retraso, espera: false, rep: true,
         dano: Math.round(c.dano * SELLOS_DIV.doble.parte) });
     }
-    if (c.grande) { sacudeMax = Math.max(sacudeMax, SELLOS_DIV.retardado.sacude); vibra = SELLOS_DIV.retardado.vibra; }
+    if (c.grande) { sacudeMax = Math.max(sacudeMax, SELLOS_DIV.retardado.sacude); vibraMax = SELLOS_DIV.retardado.vibra; }
   }
   if (estalla) {
     J.ecos = J.ecos.filter((c) => c.t > 0).concat(J.ecosNuevos);
     J.ecosNuevos = [];
     J.sacude = sacudeMax;
-    try { if (navigator.vibrate) navigator.vibrate(vibra); } catch (_) { /* sin vibración */ }
+    vibra(vibraMax);
   }
   // ondas: óvalo aplastado que crece por el suelo; cada monstruo la recibe una sola vez
   const S = SELLOS_DIV.onda;
@@ -88,7 +88,7 @@ function actualizaDivergente(dt) {
       if (d > r + e2.radio) continue;
       o.dados.add(e2);
       const m = Math.hypot(vx, vy);
-      golpea(e2, m > 0.001 ? vx / m : 1, m > 0.001 ? vy / m : 0, S.dano, S.fuerza, S.tEmp);
+      golpea(e2, m > 0.001 ? vx / m : 1, m > 0.001 ? vy / m : 0, S.dano, S.fuerza, S.tEmp, 'divergente');
       if (!e2.muerto) e2.marca = DIV.marca;
     }
   }

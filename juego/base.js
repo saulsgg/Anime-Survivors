@@ -12,6 +12,13 @@ const COLOR = {
 
 let MODO = 'auto';                                      // 'auto' o 'manual'; se recuerda entre partidas
 try { if (localStorage.getItem('as-modo') === 'manual') MODO = 'manual'; } catch (_) { /* sin guardado */ }
+// Opciones del jugador (pantalla Opciones). Se guardan en el celular. vibra: vibración; numeros: números de daño;
+// ligero: menos partículas para celulares lentos. El modo al empezar es MODO (arriba) y los volúmenes viven en SONIDO.
+const OPC = { vibra: true, numeros: true, ligero: false };
+try { Object.assign(OPC, JSON.parse(localStorage.getItem('as-opciones') || '{}')); } catch (_) { /* sin guardado */ }
+function guardaOpciones() { try { localStorage.setItem('as-opciones', JSON.stringify(OPC)); } catch (_) { /* nada */ } }
+// Vibración: todo el juego vibra por aquí, así la opción la apaga de una vez.
+function vibra(patron) { if (!OPC.vibra) return; try { if (navigator.vibrate) navigator.vibrate(patron); } catch (_) { /* sin vibración */ } }
 const INICIO = { x: 186, y: 186 };              // el centro de un cruce
 // Suelo: ciudad sin fin armada con piezas (ver herramientas/mapa_piezas.py; mismas medidas y cuentas).
 const MZ = 116, CL = 140, PASO = MZ + CL;       // manzana, calle y cada cuánto se repite la cuadrícula
@@ -178,7 +185,7 @@ function nueva() {
     // Combo cuerpo a cuerpo. ritmo/alcance/remate/empuje: 1 = base; las mejoras los cambian.
     arma: { dano: 10, ritmo: 1, alcance: 1, remate: 2, empuje: 1, fase: 0, reloj: 0.4, pose: -1, tPose: 0, durPose: 0.12,
       prepara: 0, dx: 1, dy: 0, sinBlanco: 0 },
-    efectos: [], pausa: 0,
+    efectos: [], pausa: 0, danoPor: {}, numeros: [],
     habs: [], hab: null, escombros: [], ecos: [], ecosNuevos: [], ondas: [], replicas: [], zonas: [], rocas: [], barridos: [], arcos: [], rastros: [], estelasE: [], modo: MODO,
     iman: 30, enemigos: [], gemas: [], chispas: [], polvo: [], aparece: 0.5, sacude: 0, cdx: 0, cdy: 0,
   };

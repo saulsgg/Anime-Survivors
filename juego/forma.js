@@ -147,7 +147,7 @@ function transformaForma(forzar) {
   J.hab = null; h.esqT = 0; h.vx = 0; h.vy = 0; h.intocable = Math.max(h.intocable, 0.2);
   a.pose = -1; a.tPose = 0; a.prepara = 0;
   J.sacude = FORMA.entrada;
-  try { if (navigator.vibrate) navigator.vibrate([40, 30, 80]); } catch (_) { /* sin vibración */ }
+  vibra([40, 30, 80]);
   avisaForma('Forma Sukuna: ' + ids.map((id) => HABS_FORMA[id].nombre).join(' · '));
   return true;
 }
@@ -168,7 +168,7 @@ function pasoEntradaForma(dt) {
       const dx = e.x - o.x, dy = centroY(e) - o.y, d = Math.hypot(dx, dy);
       if (d > V.radio + e.radio) continue;
       const m = d || 1;
-      golpea(e, dx / m, dy / m, danoForma(V.dano), V.fuerza, V.tEmp);
+      golpea(e, dx / m, dy / m, danoForma(V.dano), V.fuerza, V.tEmp, 'entrada');
     }
     efecto('forma-viento', 0, 5, 0.06, o.x, o.y);
     J.sacude = 0.25;
@@ -232,7 +232,7 @@ function zarpazos(dt) {
     const ex = e.x - o.x, ey = centroY(e) - o.y, d = Math.hypot(ex, ey);
     if (d - e.radio > Z.alcance) continue;
     if (d > e.radio + 6 && (ex * dx + ey * dy) / d < (cruz ? -0.35 : 0)) continue;     // media luna al frente (la cruz abarca más)
-    lastima(e, danoForma(Z.danos[k]));
+    lastima(e, danoForma(Z.danos[k]), 'zarpazo');
     chispa(e.x, centroY(e), COLOR.blanco, 3);
   }
   if (cruz) {
@@ -281,7 +281,7 @@ const HABS_FORMA = {
       for (let i = 0; i < 3 && lista.length; i++) {
         const e = lista.splice(azar(lista.length), 1)[0];
         efecto('desmantelar', azar(4), 4, 0.04, e.x, centroY(e));
-        pend(0.06, () => { if (!e.muerto) lastima(e, danoForma(18)); });
+        pend(0.06, () => { if (!e.muerto) lastima(e, danoForma(18), 'desmantelar'); });
       }
       return true;
     },
@@ -295,7 +295,7 @@ const HABS_FORMA = {
       const e = mejor;
       SONIDO.toca('partir');
       efecto('partir', 0, 5, 0.05, e.x, centroY(e));
-      pend(0.1, () => { if (!e.muerto) { lastima(e, danoForma(Math.min(300, 25 + 0.2 * e.vida))); J.sacude = Math.max(J.sacude, 0.08); } });
+      pend(0.1, () => { if (!e.muerto) { lastima(e, danoForma(Math.min(300, 25 + 0.2 * e.vida)), 'partir'); J.sacude = Math.max(J.sacude, 0.08); } });
       return true;
     },
   },
@@ -319,7 +319,7 @@ const HABS_FORMA = {
       pend(0.15, () => {
         for (const e of J.enemigos) {
           if (e.muerto) continue;
-          if (Math.abs(e.x - o.x) <= 40 + e.radio * 0.5 && Math.abs(centroY(e) - o.y) <= 40 + e.radio * 0.5) lastima(e, danoForma(22));
+          if (Math.abs(e.x - o.x) <= 40 + e.radio * 0.5 && Math.abs(centroY(e) - o.y) <= 40 + e.radio * 0.5) lastima(e, danoForma(22), 'red');
         }
         J.sacude = Math.max(J.sacude, 0.08);
       });
@@ -364,10 +364,10 @@ function explotaFlecha(x, y) {
     const ey = centroY(e), dx = e.x - x, dy = ey - y, d = Math.hypot(dx, dy);
     if (d > P.radio + e.radio) continue;
     const m = d || 1, dano = danoForma(P.danoCentro + (P.danoBorde - P.danoCentro) * Math.min(1, d / P.radio));
-    golpea(e, dx / m, dy / m, dano, P.fuerza, P.tEmp);
+    golpea(e, dx / m, dy / m, dano, P.fuerza, P.tEmp, 'flecha');
   }
   J.sacude = Math.max(J.sacude, 0.3);
-  try { if (navigator.vibrate) navigator.vibrate([20, 10, 50]); } catch (_) { /* sin vibración */ }
+  vibra([20, 10, 50]);
   for (let i = 0; i < P.fuegos; i++) {                   // fuegos en el suelo (a la altura de los pies)
     const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.8 * P.radio;
     F.fuegos.push({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r + PECHO, t: 0, ph: Math.random() * 3 });
@@ -405,7 +405,7 @@ function actualizaFuego(dt) {
   for (const e of J.enemigos) {
     if (e.muerto) continue;
     const r = 7 + e.radio * 0.6;
-    if (F.fuegos.some((p) => Math.abs(p.x - e.x) <= r && Math.abs(p.y - e.y) <= r)) lastima(e, danoForma(P.fuegoDano));
+    if (F.fuegos.some((p) => Math.abs(p.x - e.x) <= r && Math.abs(p.y - e.y) <= r)) lastima(e, danoForma(P.fuegoDano), 'flecha');
   }
 }
 
@@ -509,7 +509,7 @@ function pasoCineSantuario(dt) {
     for (const e of J.enemigos) { e.atrapado = false; e.sdano = 0; }
     cortePropio(S, 'santuario-tajo-grande', azar(4), 4, [0.03, 0.06, 0.06, 0.09], S.x, S.y - 10);
     J.sacude = 0.35;
-    try { if (navigator.vibrate) navigator.vibrate([30, 20, 60]); } catch (_) { /* sin vibración */ }
+    vibra([30, 20, 60]);
   }
 }
 
@@ -556,7 +556,7 @@ function actualizaSantuario(dt) {
     }
     J.sacude = 0.3;
     for (const e of J.enemigos) e.atrapado = false;
-    try { if (navigator.vibrate) navigator.vibrate(60); } catch (_) { /* sin vibración */ }
+    vibra(60);
     return;
   }
   // los de dentro no salen: se quedan atrapados; los de fuera entran libremente
@@ -577,18 +577,18 @@ function actualizaSantuario(dt) {
       if (esFuerteSantuario(e)) d = Math.min(d, C.maxFuerte * e.vidaMax - (e.sdano || 0));
       if (d <= 0) continue;
       e.sdano = (e.sdano || 0) + d;
-      lastima(e, d);
+      lastima(e, d, 'santuario');
     }
   }
   // cortes pequeños que aparecen sin parar en lo que se ve del domo (solo se ven)
-  S.cortes += C.cortesPorSeg * dt;
+  S.cortes += C.cortesPorSeg * dt * (OPC.ligero ? 0.5 : 1);
   while (S.cortes >= 1) {
     S.cortes -= 1;
     const p = puntoVisible(S, 0.92);
     if (p) cortePropio(S, 'desmantelar', azar(4), 4, 0.04, p[0], p[1] - 6);
   }
   // tajos (dejan cicatriz que se borra sola)
-  S.tajos += C.tajosPorSeg * dt;
+  S.tajos += C.tajosPorSeg * dt * (OPC.ligero ? 0.5 : 1);
   while (S.tajos >= 1) {
     S.tajos -= 1;
     const p = puntoVisible(S, 0.92);
@@ -596,7 +596,7 @@ function actualizaSantuario(dt) {
     const r = azar(8), y = p[1] - 6;
     cortePropio(S, 'santuario-tajo', r, 4, [0.03, 0.05, 0.05, 0.07], p[0], y);
     S.cicatrices.push({ x: p[0], y, renglon: r, t: -0.2 });
-    if (S.cicatrices.length > 60) S.cicatrices.shift();
+    if (S.cicatrices.length > (OPC.ligero ? 30 : 60)) S.cicatrices.shift();
   }
   // tajo gigante
   S.grande -= dt;
@@ -609,7 +609,7 @@ function actualizaSantuario(dt) {
   // corte cruzado: línea de borde a borde de la elipse, dibujada con código
   S.cruz -= dt;
   while (S.cruz <= 0) {
-    S.cruz += C.cruzadoCada;
+    S.cruz += C.cruzadoCada * (OPC.ligero ? 2 : 1);
     const a = Math.random() * Math.PI * 2, b = a + Math.PI + (Math.random() * 1.2 - 0.6);
     S.cruzados.push({ x0: S.x + Math.cos(a) * C.rx * 0.9, y0: S.y + Math.sin(a) * C.ry * 0.9,
       x1: S.x + Math.cos(b) * C.rx * 0.9, y1: S.y + Math.sin(b) * C.ry * 0.9, t: 0 });

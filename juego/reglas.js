@@ -39,6 +39,7 @@ function apareceEnemigos(dt) {
 }
 
 function chispa(x, y, color, cuantas) {
+  if (OPC.ligero) cuantas = Math.ceil(cuantas / 2);
   for (let i = 0; i < cuantas; i++) {
     const a = Math.random() * Math.PI * 2, v = 20 + Math.random() * 40;
     J.chispas.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 0.18 + Math.random() * 0.14, color });
@@ -48,14 +49,36 @@ function chispa(x, y, color, cuantas) {
 // Polvo de los pies: cuadritos de 1 px que suben un poco y se van.
 const COLOR_POLVO = ['#8a8794', '#6b6876'];
 function polvo(h, cuantas) {
+  if (OPC.ligero) cuantas = Math.ceil(cuantas / 2);
   const rap = Math.hypot(h.vx, h.vy) || 1, ux = h.vx / rap, uy = h.vy / rap;
   for (let i = 0; i < cuantas; i++) {
     J.polvo.push({ x: h.x - ux * 4 + (Math.random() - 0.5) * 4, y: h.y - uy * 2 + Math.random() * 2, t: 0, color: COLOR_POLVO[i & 1] });
   }
 }
 
+// Nombre para mostrar de cada fuente de daño (pantalla de fin).
+const NOMBRES_FUENTE = { basico: 'Combo básico', otro: 'Otros', zarpazo: 'Zarpazos', desmantelar: 'Desmantelar', partir: 'Partir', red: 'Red de cortes', flecha: 'Flecha de fuego', santuario: 'Santuario', entrada: 'Entrada de la forma' };
+function nombreFuente(id) {
+  if (HABILIDADES[id]) return HABILIDADES[id].nombre;
+  return NOMBRES_FUENTE[id] || id;
+}
+
+// Números de daño flotantes (se dibujan en CAPAS.encima, ver abajo).
+const NUM = { dur: 0.6, sube: 10, parpadeo: 0.15, repite: 0.12 };
+function numeroDano(e, dano) {
+  const lista = J.numeros, v = Math.round(dano);
+  const previo = lista.find((n) => n.e === e && n.t < NUM.repite);
+  if (previo) { previo.v += v; previo.oro = previo.v >= 40; return; }
+  const max = OPC.ligero ? 15 : 40;
+  while (lista.length >= max) lista.shift();             // el más viejo
+  lista.push({ e, x: e.x, y: e.y - e.sp.h - 2, v, t: 0, desvio: (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 4), oro: v >= 40 });
+}
+
 // Solo daño (sin empuje): quita vida, destello blanco y, si muere, suelta energía.
-function lastima(e, dano) {
+function lastima(e, dano, fuente) {
+  const util = Math.max(0, Math.min(dano, e.vida));      // no cuenta daño de más sobre monstruos muertos
+  if (util > 0) { const k = fuente || 'otro'; J.danoPor[k] = (J.danoPor[k] || 0) + util; }
+  if (OPC.numeros && dano >= 1) numeroDano(e, dano);
   e.vida -= dano;
   // destello blanco como parpadeo: con daño seguido (Santuario, zarpazos) no se queda blanco
   if (!(e.blancoT > J.t)) { e.golpe = 0.09; e.blancoT = J.t + 0.22; }
@@ -69,8 +92,8 @@ function lastima(e, dano) {
 }
 
 // Daño y empuje a un enemigo. (dx, dy): dirección del golpe; fuerza en px/s durante `tEmp` s.
-function golpea(e, dx, dy, dano, fuerza, tEmp) {
-  lastima(e, dano);
+function golpea(e, dx, dy, dano, fuerza, tEmp, fuente) {
+  lastima(e, dano, fuente);
   e.ex = dx * fuerza;
   e.ey = dy * fuerza;
   e.empuje = tEmp;
@@ -129,9 +152,10 @@ function pega(fase) {
   for (const e of J.enemigos) {
     if (e.muerto) continue;
     if (Math.hypot(e.x - cx, centroY(e) - cy) > rad + e.radio) continue;
-    golpea(e, dx, dy, dano, fuerza, tEmp);
+    golpea(e, dx, dy, dano, fuerza, tEmp, 'basico');
     if (++dados <= maxFx) efecto('golpe-impacto', 0, 3, 0.04, e.x, centroY(e));
   }
+  SONIDO.toca('puno', { vol: remate ? 1 : 0.7 });
   const fila = renglonDireccion(dx, dy);
   if (remate) {
     efecto('remate-arco', fila, 4, 0.045, ox + dx * 17 * al, oy + dy * 17 * al);
@@ -139,7 +163,7 @@ function pega(fase) {
     if (dados > 0) {
       J.sacude = 0.10;
       J.pausa = 0.05;
-      try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) { /* sin vibración */ }
+      vibra(15);
     }
   } else {
     efecto('golpe-arco', fila, 3, 0.04, ox + dx * 13 * al, oy + dy * 13 * al);
@@ -362,7 +386,7 @@ function paso(dt) {
       h.vida -= e.dano * producto(MULT_DANO_RECIBIDO);
       h.inv = 0.6;
       J.sacude = 0.15;
-      try { if (navigator.vibrate) navigator.vibrate(30); } catch (_) { /* sin vibración */ }
+      vibra(30);
     }
   }
   // que no se encimen
@@ -399,9 +423,49 @@ function paso(dt) {
 
   for (const c of J.chispas) { c.x += c.vx * dt; c.y += c.vy * dt; c.vida -= dt; }
   J.chispas = J.chispas.filter((c) => c.vida > 0);
+  for (const n of J.numeros) { n.t += dt; }
+  J.numeros = J.numeros.filter((n) => n.t < NUM.dur);
   for (const p of J.polvo) p.t += dt;
   J.polvo = J.polvo.filter((p) => p.t < 0.25);
 
   if (h.vida <= 0) { h.vida = 0; termina(); return; }
+  if (J.t >= 1200 && !J.ganado) { J.ganado = true; termina(true); return; }
   if (J.xp >= J.xpMeta) subeNivel();
 }
+
+// ---------- dibujo de los números de daño: letra 3x5 con contorno de 1 px, un pixel de letra = un pixel del juego ----------
+const DIGITOS = {
+  0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'],
+  3: ['111', '001', '111', '001', '111'], 4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '111', '001', '111'],
+  6: ['111', '100', '111', '101', '111'], 7: ['111', '001', '010', '010', '010'], 8: ['111', '101', '111', '101', '111'],
+  9: ['111', '101', '111', '001', '111'],
+};
+const HOJA_NUM = {};                                      // color -> 10 canvas (cada dígito con su contorno, 5x7)
+function digitosColor(color) {
+  if (HOJA_NUM[color]) return HOJA_NUM[color];
+  const lista = [];
+  for (let d = 0; d < 10; d++) {
+    const c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = 5; c.height = 7;
+    const m = DIGITOS[d];
+    x.fillStyle = COLOR.oscuro;
+    for (let py = 0; py < 5; py++) for (let px = 0; px < 3; px++) {
+      if (m[py][px] !== '1') continue;
+      for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) x.fillRect(px + 1 + ox, py + 1 + oy, 1, 1);
+    }
+    x.fillStyle = color;
+    for (let py = 0; py < 5; py++) for (let px = 0; px < 3; px++) if (m[py][px] === '1') x.fillRect(px + 1, py + 1, 1, 1);
+    lista.push(c);
+  }
+  return (HOJA_NUM[color] = lista);
+}
+CAPAS.encima.push(() => {
+  if (!J || !OPC.numeros || !J.numeros.length) return;
+  for (const n of J.numeros) {
+    if (n.t > NUM.dur - NUM.parpadeo && Math.floor(n.t / 0.04) % 2) continue;   // parpadeo final, sin transparencias
+    const k = n.t / NUM.dur, txt = String(n.v), hoja = digitosColor(n.oro ? COLOR.oro : COLOR.crema);
+    const ancho = txt.length * 4 + 1;                   // 3 de letra + 1 de espacio por dígito, más el contorno
+    const x = Math.round(n.x + n.desvio * k - ancho / 2), y = Math.round(n.y - NUM.sube * k);
+    for (let i = 0; i < txt.length; i++) ctx.drawImage(hoja[txt.charCodeAt(i) - 48], x + i * 4, y);
+  }
+});

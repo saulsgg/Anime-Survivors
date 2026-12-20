@@ -52,7 +52,7 @@ function disparaRayo(ox, oy, a, dano, fino) {
   for (const e of J.enemigos) {
     if (e.muerto) continue;
     if (distSegmento(e.x, centroY(e), ox, oy, x1, y1) > medio + e.radio * 0.8) continue;
-    golpea(e, dx, dy, dano, SAN.fuerza, SAN.tEmp);
+    golpea(e, dx, dy, dano, SAN.fuerza, SAN.tEmp, 'sangre');
     if (++n <= 3) efecto('golpe-impacto', 0, 3, 0.04, e.x, centroY(e));
   }
   sangreMata = false;
@@ -73,7 +73,7 @@ function ejecutaSan(hab) {
   if (abanico) for (const k of [-1, 0, 1]) n += disparaRayo(ox, oy, a + k * S.abanico.angulo, dano, fino);
   else n = disparaRayo(ox, oy, a, dano, fino);
   J.sacude = Math.max(J.sacude, n ? 0.10 : 0.05);
-  try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) { /* sin vibración */ }
+  vibra(15);
 }
 
 function actualizaSan(dt) {

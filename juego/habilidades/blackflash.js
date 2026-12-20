@@ -45,7 +45,7 @@ function ejecutaBF(hab) {
 function destelloEn(e, dano, vol) {
   SONIDO.toca('blackflash', { vol: vol === undefined ? 1 : vol });
   const x = e.x, y = centroY(e);
-  golpea(e, J.heroe.x < x ? 1 : -1, 0, dano, 40, 0.08);
+  golpea(e, J.heroe.x < x ? 1 : -1, 0, dano, 40, 0.08, 'blackflash');
   if (!e.muerto) e.marca = 0;
   efecto('blackflash', 0, 6, BF.tDestello, x, y);
   chispa(x, y, COLOR.rojo, 10);
@@ -61,10 +61,10 @@ function golpeaBF(hab) {
   hab.dx = vx / d; hab.dy = vy / d;
   const destello = e.marca > 0 || Math.random() < BF.probabilidad;
   if (!destello) {
-    golpea(e, hab.dx, hab.dy, BF.dano, 60, 0.08);
+    golpea(e, hab.dx, hab.dy, BF.dano, 60, 0.08, 'blackflash');
     SONIDO.toca('golpe', { vol: 0.8 });
     efecto('blackflash-normal', 0, 3, BF.tNormal, e.x, centroY(e));
-    try { if (navigator.vibrate) navigator.vibrate(10); } catch (_) { /* sin vibración */ }
+    vibra(10);
     return;
   }
   const mayor = selloBF('mayor');
@@ -72,7 +72,7 @@ function golpeaBF(hab) {
   if (mayor) {                                          // estalla alrededor
     for (const o of J.enemigos) {
       if (o === e || o.muerto || Math.hypot(o.x - e.x, centroY(o) - centroY(e)) > S.mayor.radio + o.radio) continue;
-      golpea(o, o.x < e.x ? -1 : 1, 0, S.mayor.danoEstalla, 80, 0.08);
+      golpea(o, o.x < e.x ? -1 : 1, 0, S.mayor.danoEstalla, 80, 0.08, 'blackflash');
     }
   }
   if (selloBF('cadena')) {                              // salta
@@ -99,7 +99,7 @@ function golpeaBF(hab) {
   J.pausa = Math.max(J.pausa, BF.pausa);
   J.sacude = Math.max(J.sacude, BF.sacude);
   J.bfFlash = { x: e.x, y: centroY(e) };
-  try { if (navigator.vibrate) navigator.vibrate([30, 20, 30]); } catch (_) { /* sin vibración */ }
+  vibra([30, 20, 30]);
 }
 
 function avanzaBF(dt, hab) {

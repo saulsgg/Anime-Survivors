@@ -53,7 +53,7 @@ function rompeRoca(r, tocado) {
     if (e.muerto || e === tocado) continue;
     const vx = e.x - r.x, vy = centroY(e) - r.y, d = Math.hypot(vx, vy);
     if (d > A.radio + e.radio) continue;
-    golpea(e, d > 0.001 ? vx / d : r.dx, d > 0.001 ? vy / d : r.dy, A.dano, A.fuerza, A.tEmp);
+    golpea(e, d > 0.001 ? vx / d : r.dx, d > 0.001 ? vy / d : r.dy, A.dano, A.fuerza, A.tEmp, 'escombros');
   }
   J.sacude = Math.max(J.sacude, ROC.sacude);
   if (r.divide) {
@@ -92,11 +92,11 @@ function actualizaEscombros(dt) {
         SONIDO.toca('escombros');
         if (r.chica) {
           const D = SELLOS_ROC.divide;
-          golpea(e, r.dx, r.dy, D.dano, D.fuerza, D.tEmp);
+          golpea(e, r.dx, r.dy, D.dano, D.fuerza, D.tEmp, 'escombros');
           r.fin = true;
         } else {
           const lista = SELLOS_ROC.atraviesa.danos;
-          golpea(e, r.dx, r.dy, r.atraviesa ? lista[r.golpes] : ROC.dano, ROC.fuerza, ROC.tEmp);
+          golpea(e, r.dx, r.dy, r.atraviesa ? lista[r.golpes] : ROC.dano, ROC.fuerza, ROC.tEmp, 'escombros');
           r.golpes += 1;
           if (!r.atraviesa || r.golpes >= lista.length) { rompeRoca(r, e); r.fin = true; }
         }

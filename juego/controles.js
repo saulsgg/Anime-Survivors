@@ -63,6 +63,21 @@ window.addEventListener('contextmenu', (e) => e.preventDefault());
 
 const TECLA = { ArrowLeft: 'izq', a: 'izq', A: 'izq', ArrowRight: 'der', d: 'der', D: 'der', ArrowUp: 'arr', w: 'arr', W: 'arr', ArrowDown: 'aba', s: 'aba', S: 'aba' };
 window.addEventListener('keydown', (e) => {
+  const AM = { ArrowUp: 'arr', w: 'arr', W: 'arr', ArrowDown: 'aba', s: 'aba', S: 'aba', ArrowLeft: 'izq', a: 'izq', A: 'izq', ArrowRight: 'der', d: 'der', D: 'der',
+    Enter: 'ok', ' ': 'ok', Escape: 'atras' };
+  if (J && (e.key === 'Escape' || e.key === 'p' || e.key === 'P')) {   // pausa / reanudar (en los otros paneles, Esc = volver)
+    e.preventDefault();
+    if (e.repeat) return;
+    if (J.estado === 'jugando') pausa();
+    else if (J.estado === 'pausa') { if (e.key === 'Escape' && ATRAS) ATRAS(); else seguir(); }
+    else if (e.key === 'Escape' && !panel.hidden) menuTecla('atras');
+    return;
+  }
+  if (!panel.hidden && J && J.estado !== 'jugando' && AM[e.key]) {   // menús: flechas, Enter y Espacio
+    e.preventDefault();
+    if (!e.repeat || AM[e.key] !== 'ok') menuTecla(AM[e.key]);
+    return;
+  }
   if (e.key === ' ' || e.key === 'Shift') {
     e.preventDefault();
     if (!e.repeat && J && J.estado === 'jugando') esquiva();
@@ -82,7 +97,10 @@ window.addEventListener('keydown', (e) => {
   }
   if (TECLA[e.key]) { teclas.add(TECLA[e.key]); e.preventDefault(); }
 });
-window.addEventListener('keyup', (e) => { if (TECLA[e.key]) teclas.delete(TECLA[e.key]); });
+window.addEventListener('keyup', (e) => {
+  if (TECLA[e.key]) teclas.delete(TECLA[e.key]);
+  if (e.key === ' ' && !panel.hidden) e.preventDefault();   // que el Espacio no vuelva a apretar el botón con foco
+});
 window.addEventListener('blur', () => { teclas.clear(); palanca = null; });
 
 function direccion() {
@@ -96,7 +114,64 @@ function direccion() {
     const dx = palanca.x - palanca.ox, dy = palanca.y - palanca.oy;
     if (Math.hypot(dx, dy) > r * 0.15) { x += dx / r; y += dy / r; }
   }
+  x += MANDO.x; y += MANDO.y;                             // palanca o cruceta del control
   const d = Math.hypot(x, y);
   if (d > 1) { x /= d; y /= d; }
   return { x, y };
+}
+
+// ---------- menús con teclado y control ----------
+// ENTRADA_TECLADO: true si el último gesto fue de teclado o control (entonces se ve el foco); el dedo lo apaga.
+let ENTRADA_TECLADO = false;
+window.addEventListener('pointerdown', () => { ENTRADA_TECLADO = false; panel.classList.remove('teclado'); }, true);
+
+// a: 'arr' | 'aba' | 'izq' | 'der' | 'ok' | 'atras'
+function menuTecla(a) {
+  ENTRADA_TECLADO = true;
+  panel.classList.add('teclado');
+  if (a === 'atras') { if (ATRAS) ATRAS(); return; }
+  const lista = Array.from(panel.querySelectorAll('button:not(.sub), .barra')).filter((el) => el.offsetParent !== null);
+  if (!lista.length) return;
+  const i = lista.indexOf(document.activeElement);
+  if (i < 0) {                                           // todavía sin foco: va al botón principal
+    const f = lista.find((el) => el.classList.contains('principal')) || lista[0];
+    f.focus();
+    if (a === 'ok' && f.classList.contains('principal')) f.click();
+    return;
+  }
+  const act = lista[i];
+  if (a === 'arr' || a === 'aba') lista[(i + (a === 'aba' ? 1 : lista.length - 1)) % lista.length].focus();
+  else if (a === 'ok') { if (!act.classList.contains('barra')) act.click(); }
+  else if (act.classList.contains('barra') && act.cambia) act.cambia(a === 'der' ? 1 : -1);
+}
+
+// ---------- control (Gamepad API), sondeado en cada cuadro ----------
+const MANDO = { x: 0, y: 0, prev: [], dirs: { arr: false, aba: false, izq: false, der: false } };
+function sondeaMando() {
+  let pad = null;
+  try { for (const p of (navigator.getGamepads ? navigator.getGamepads() : [])) { if (p && p.connected) { pad = p; break; } } } catch (_) { /* sin control */ }
+  if (!pad) { MANDO.x = MANDO.y = 0; MANDO.prev = []; return; }
+  const bt = (i) => !!(pad.buttons[i] && pad.buttons[i].pressed);
+  const nuevo = (i) => bt(i) && !MANDO.prev[i];           // «recién apretado»: no se repite mientras se mantiene
+  let ax = pad.axes[0] || 0, ay = pad.axes[1] || 0;
+  if (Math.hypot(ax, ay) < 0.2) { ax = 0; ay = 0; }       // zona muerta
+  const cx = (bt(15) ? 1 : 0) - (bt(14) ? 1 : 0), cy = (bt(13) ? 1 : 0) - (bt(12) ? 1 : 0);
+  MANDO.x = cx || ax;
+  MANDO.y = cy || ay;
+  const dirs = { arr: cy < 0 || ay < -0.5, aba: cy > 0 || ay > 0.5, izq: cx < 0 || ax < -0.5, der: cx > 0 || ax > 0.5 };
+  if (J && J.estado === 'jugando') {
+    if (nuevo(0)) esquiva();
+    if (nuevo(2)) usaUlti();
+    for (let k = 4; k <= 7; k++) if (nuevo(k)) activaHab(k - 4);
+    if (nuevo(3)) ponModo(J.modo === 'auto' ? 'manual' : 'auto');
+    if (nuevo(9)) pausa();
+  } else if (J && !panel.hidden) {
+    MANDO.x = MANDO.y = 0;
+    for (const k of ['arr', 'aba', 'izq', 'der']) if (dirs[k] && !MANDO.dirs[k]) menuTecla(k);
+    if (nuevo(0)) menuTecla('ok');
+    else if (nuevo(1)) menuTecla('atras');
+    else if (nuevo(9)) { if (J.estado === 'pausa') seguir(); else menuTecla('ok'); }
+  }
+  MANDO.dirs = dirs;
+  MANDO.prev = pad.buttons.map((b) => !!(b && b.pressed));
 }

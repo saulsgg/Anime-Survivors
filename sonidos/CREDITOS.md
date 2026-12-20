@@ -42,8 +42,6 @@ musica-dominio.mp3 es el tema que dio el dueño (uso personal).
 | alt/fuego.mp3 | Combust.wav | https://freesound.org/s/412558/ |
 | nivel.mp3 | Level Up | https://freesound.org/s/442943/ |
 | alt/nivel.mp3 | Retro &quot;Accomplished&quot; SFX | https://freesound.org/s/253177/ |
-| gema.mp3 | Crystal bowl nail E4 (caiogracco) | https://freesound.org/s/150456/ |
-| alt/gema.mp3 | Fantasy_ui_Button_5 (ZenithInfinitiveStudios) | https://freesound.org/s/376749/ |
 | boton.mp3 | SFX UI Button Click | https://freesound.org/s/253168/ |
 | alt/boton.mp3 | UI Button Click | https://freesound.org/s/467951/ |
 | derrota.mp3 | Life Lost Game Over | https://freesound.org/s/159408/ |
@@ -59,5 +57,9 @@ musica-dominio.mp3 es el tema que dio el dueño (uso personal).
 | alt/expansion.mp3 (mezcla provisional) | Whosh - Reversed/Reverbed breath | https://freesound.org/s/181889/ |
 | alt/expansion.mp3 (mezcla provisional) | sub bass 4 secondsssss.wav | https://freesound.org/s/59540/ |
 | alt/expansion.mp3 (mezcla provisional) | también lleva explosion.mp3 de fondo | |
-| musica-partida.mp3 | 8-bit Brisk Music Loop (EVRetro) | https://freesound.org/s/583613/ |
-| alt/musica-partida.mp3 | Battle Music (Village) (Migfus20) | https://freesound.org/s/683261/ |
+| gema.mp3 | Water drip 2 (gotita, 0.14 s) | https://freesound.org/s/371270/ |
+| alt/gema.mp3 | Glass Tinkle 4 (recortado a 0.19 s) | https://freesound.org/s/390735/ |
+| puno.mp3 | Punching Light Armour (recortado a 0.15 s, suavizado) | https://freesound.org/s/205744/ |
+| alt/puno.mp3 | found matress hit.wav (recortado a 0.15 s, suavizado) | https://freesound.org/s/405705/ |
+| musica-partida.mp3 | calm_happy_rpgTownBackground.mp3 (bucle de 78 s con fundido cruzado en la unión) | https://freesound.org/s/442911/ |
+| alt/musica-partida.mp3 | Calm Lofi Ambient (bucle de 36 s, 12 compases, con fundido cruzado) | https://freesound.org/s/746329/ |

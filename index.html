@@ -12,15 +12,24 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="juego/arte/icono-192.png">
 <link rel="apple-touch-icon" href="juego/arte/icono-192.png">
+<link rel="preload" href="juego/letra/PressStart2P-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* Letra de pixel (Press Start 2P, licencia OFL en juego/letra/OFL.txt). Cada letra mide 8x8: usar tamaños de 8 en 8 pixeles del juego. */
+  @font-face { font-family: 'Press Start 2P'; font-style: normal; font-weight: 400; font-display: block;
+    src: url(juego/letra/PressStart2P-latin-ext.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Press Start 2P'; font-style: normal; font-weight: 400; font-display: block;
+    src: url(juego/letra/PressStart2P-latin.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
   :root { --px: 4px; }
   html, body {
     margin: 0; height: 100%; overflow: hidden; background: #100f16;
     touch-action: none; overscroll-behavior: none;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
-    font-weight: 700; color: #f4efe6;
+    font-family: 'Press Start 2P', ui-monospace, Menlo, Consolas, monospace;
+    font-weight: 400; color: #f4efe6; -webkit-font-smoothing: none; font-smooth: never;
   }
   #lienzo { position: fixed; left: 0; top: 0; image-rendering: pixelated; image-rendering: crisp-edges; }
 
@@ -28,36 +37,94 @@
   #marcador {
     position: fixed; left: 0; right: 0; top: 0; pointer-events: none;
     padding: calc(env(safe-area-inset-top) + var(--px) * 2) calc(env(safe-area-inset-right) + var(--px) * 3) 0 calc(env(safe-area-inset-left) + var(--px) * 3);
-    font-size: calc(var(--px) * 8); line-height: 1.2;
+    font-size: calc(var(--px) * 8); line-height: calc(var(--px) * 10);
     text-shadow: var(--px) 0 #191622, calc(var(--px) * -1) 0 #191622, 0 var(--px) #191622, 0 calc(var(--px) * -1) #191622;
   }
+  #marcador[hidden] { display: none; }
   #barra-xp { height: calc(var(--px) * 4); background: #191622; border: var(--px) solid #191622; }
   #barra-xp i { display: block; height: 100%; width: 0; background: #fcc03a; }
   #datos { display: flex; justify-content: space-between; margin-top: calc(var(--px) * 2); }
   #datos span { min-width: 30%; }
   #tiempo { text-align: center; }
   #bajas { text-align: right; }
+  /* Botón de pausa: dibujo de 16x16 a 1 pixel del juego, con área de toque de 32x32 */
+  #btn-pausa {
+    position: fixed; pointer-events: auto; touch-action: manipulation; cursor: pointer;
+    right: env(safe-area-inset-right); top: calc(env(safe-area-inset-top) + var(--px) * 28);
+    width: calc(var(--px) * 32); height: calc(var(--px) * 32);
+    background: url(juego/arte/boton-pausa.png) no-repeat calc(100% - var(--px) * 3) 50% / calc(var(--px) * 16) calc(var(--px) * 16);
+    image-rendering: pixelated; image-rendering: crisp-edges;
+  }
+  #btn-pausa[hidden] { display: none; }
 
-  /* Paneles: inicio, subir de nivel, fin */
+  /* Paneles: título, opciones, pausa, subir de nivel, fin */
   #panel {
     position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-    gap: calc(var(--px) * 5); padding: 16vh calc(var(--px) * 10) max(10vh, env(safe-area-inset-bottom)); box-sizing: border-box; text-align: center;
+    gap: calc(var(--px) * 5); box-sizing: border-box; text-align: center;
+    padding: max(16vh, calc(env(safe-area-inset-top) + var(--px) * 12)) calc(env(safe-area-inset-right) + var(--px) * 6) max(10vh, env(safe-area-inset-bottom)) calc(env(safe-area-inset-left) + var(--px) * 6);
     background: rgba(16, 15, 22, .78);
+    overflow-x: hidden; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain;
   }
+  #panel > * { flex-shrink: 0; max-width: 100%; }
   #panel[hidden] { display: none; }
+  #panel.compacto { padding-top: max(calc(env(safe-area-inset-top) + var(--px) * 12), 4vh); padding-bottom: calc(env(safe-area-inset-bottom) + var(--px) * 12); gap: calc(var(--px) * 4); }
   #panel h1 + button, #panel p + button { margin-top: auto; }  /* botones abajo, al alcance del pulgar */
-  #panel h1 { margin: 0; font-size: calc(var(--px) * 16); line-height: 1.1; color: #f4efe6; }
-  #panel p { margin: 0; font-size: calc(var(--px) * 8); color: #b8b4bc; line-height: 1.4; }
+  #panel.compacto h1 + button, #panel.compacto p + button { margin-top: 0; }
+  /* Acento de pixel sobre mayúsculas (la letra no trae acento): 2 pixeles en diagonal, sin mover el renglón */
+  .acento { position: relative; }
+  .acento::before { content: ''; position: absolute; left: .5em; top: -.25em; width: .125em; height: .125em; background: currentColor;
+    box-shadow: -.125em .125em 0 currentColor; pointer-events: none; }
+  /* Contorno oscuro de 1 pixel para textos sueltos sobre el mapa */
+  #panel h1, #panel p, #panel .dato, #panel .dano .nom, #panel .opc .etq, #panel button.chico {
+    text-shadow: var(--px) 0 0 #0d0b14, calc(var(--px) * -1) 0 0 #0d0b14, 0 var(--px) 0 #0d0b14, 0 calc(var(--px) * -1) 0 #0d0b14; }
+  #panel h1 { margin: 0; font-size: calc(var(--px) * 16); line-height: calc(var(--px) * 20); font-weight: 400; color: #f4efe6; }
+  #panel h1.oro { color: #fcc03a; }
+  #panel p { margin: 0; font-size: calc(var(--px) * 8); color: #b8b4bc; line-height: calc(var(--px) * 12); }
+  #panel p.sec { color: #5ac8f0; margin-top: calc(var(--px) * 2); }
+  #panel p.oro { color: #fcc03a; }
+  #panel p.nota { margin-top: calc(var(--px) * -2); width: min(100%, calc(var(--px) * 220)); box-sizing: border-box; overflow-wrap: anywhere; }
   #panel button {
-    font: inherit; color: #f4efe6; background: #313757; border: var(--px) solid #f4efe6;
+    font: inherit; color: #f4efe6; background: #313757; border: var(--px) solid #f4efe6; border-radius: 0;
     box-shadow: 0 calc(var(--px) * 2) 0 #191622;
-    width: min(100%, calc(var(--px) * 200)); padding: calc(var(--px) * 6) calc(var(--px) * 6);
-    font-size: calc(var(--px) * 10); line-height: 1.25; cursor: pointer;
+    width: min(100%, calc(var(--px) * 220)); padding: calc(var(--px) * 6);
+    font-size: calc(var(--px) * 8); line-height: calc(var(--px) * 12); cursor: pointer; touch-action: manipulation;
   }
-  #panel button small { display: block; font-size: calc(var(--px) * 7); color: #b8b4bc; margin-top: calc(var(--px) * 2); }
-  #panel button small.etiqueta { font-size: calc(var(--px) * 6); color: #5ac8f0; margin: 0 0 calc(var(--px) * 2); }
+  #panel button small { display: block; font-size: calc(var(--px) * 8); line-height: calc(var(--px) * 12); color: #b8b4bc; margin-top: calc(var(--px) * 2); }
+  #panel button small.etiqueta { color: #5ac8f0; margin: 0 0 calc(var(--px) * 2); }
   #panel button:active { transform: translateY(calc(var(--px) * 2)); box-shadow: none; }
   #panel button.principal { background: #d62b33; }
+  #panel.teclado button:focus, #panel.teclado .barra:focus { outline: none; border-color: #fcc03a; }
+  #panel button:focus:not(:focus-visible) { outline: none; }
+
+  /* Título: panel transparente, solo los botones se ven */
+  #panel.titulo { background: transparent; pointer-events: none; justify-content: flex-end; padding-top: 0; gap: calc(var(--px) * 6);
+    padding-bottom: calc(max(env(safe-area-inset-bottom), var(--px) * 6) + var(--px) * 14); }
+  #panel.titulo button { pointer-events: auto; }
+  #panel button.gran { font-size: calc(var(--px) * 16); line-height: calc(var(--px) * 16); width: min(100%, calc(var(--px) * 180)); padding: calc(var(--px) * 8); }
+  #panel button.chico { background: transparent; border-color: transparent; box-shadow: none; color: #b8b4bc; width: auto;
+    padding: calc(var(--px) * 4) calc(var(--px) * 6); }
+  #panel.teclado button.chico:focus { border-color: #fcc03a; }
+
+  /* Opciones */
+  .opc { width: min(100%, calc(var(--px) * 220)); display: flex; flex-direction: column; gap: calc(var(--px) * 2); }
+  .opc .etq { display: flex; justify-content: space-between; font-size: calc(var(--px) * 8); line-height: calc(var(--px) * 10); }
+  .opc .etq b { font-weight: 400; color: #fcc03a; }
+  .barra { display: flex; align-items: stretch; gap: calc(var(--px) * 3); border: calc(var(--px) * 2) solid transparent; box-sizing: border-box; }
+  #panel .barra button.sub { width: calc(var(--px) * 28); padding: 0; font-size: calc(var(--px) * 16); line-height: calc(var(--px) * 24); height: calc(var(--px) * 28); }
+  .bloques { flex: 1; display: flex; gap: calc(var(--px) * 2); touch-action: manipulation; }
+  .bloques span { flex: 1; height: calc(var(--px) * 28); background: #191622; border: var(--px) solid #5c5870; box-sizing: border-box; }
+  .bloques span.on { background: #fcc03a; border-color: #fff1b8; }
+  #panel button.alterna { display: flex; justify-content: space-between; text-align: left; gap: calc(var(--px) * 4); }
+  #panel button.alterna b { font-weight: 400; color: #fcc03a; }
+
+  /* Fin de partida */
+  .dato { width: min(100%, calc(var(--px) * 220)); display: flex; justify-content: space-between; gap: calc(var(--px) * 4); font-size: calc(var(--px) * 8); line-height: calc(var(--px) * 12); text-align: left; }
+  .dato b { font-weight: 400; color: #fcc03a; }
+  .dano { width: min(100%, calc(var(--px) * 220)); display: flex; flex-direction: column; gap: calc(var(--px) * 3); }
+  .dano .nom { display: flex; justify-content: space-between; gap: calc(var(--px) * 4); font-size: calc(var(--px) * 8); line-height: calc(var(--px) * 10); text-align: left; }
+  .dano .nom span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .dano .bar { display: flex; gap: var(--px); padding: var(--px); background: #191622; border: var(--px) solid #5c5870; margin-top: calc(var(--px) * 1); }
+  .dano .bar i { flex: 1; height: calc(var(--px) * 6); background: #2a2638; }
 </style>
 </head>
 <body>
@@ -66,6 +133,7 @@
 <div id="marcador" hidden>
   <div id="barra-xp"><i></i></div>
   <div id="datos"><span id="nivel">Nv 1</span><span id="tiempo">0:00</span><span id="bajas">0</span></div>
+  <div id="btn-pausa" role="button" aria-label="Pausa"></div>
 </div>
 
 <div id="panel"></div>

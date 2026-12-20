@@ -66,13 +66,13 @@ function aterrizaPat(x, y, dano) {
     const dx = e.x - x, dy = e.y - y;
     if (Math.hypot(dx, dy * 2) > radio + e.radio) continue;
     const m = Math.hypot(dx, dy), a = Math.random() * Math.PI * 2;
-    golpea(e, m > 0.001 ? dx / m : Math.cos(a), m > 0.001 ? dy / m : Math.sin(a), dano, PAT.fuerza, PAT.tEmp);
+    golpea(e, m > 0.001 ? dx / m : Math.cos(a), m > 0.001 ? dy / m : Math.sin(a), dano, PAT.fuerza, PAT.tEmp, 'patada');
     if (!e.muerto && aturde > 0) e.atur = Math.max(e.atur, aturde);
   }
   efecto('patada-impacto', 0, 5, PAT.tCuadro, x, y, { suelo: true, ax: 48, ay: 36 });
   polvo({ vx: 0, vy: 1, x, y }, 3);
   J.sacude = Math.max(J.sacude, PAT.sacude);
-  try { if (navigator.vibrate) navigator.vibrate(25); } catch (_) { /* sin vibración */ }
+  vibra(25);
 }
 
 function avanzaPat(dt, hab) {

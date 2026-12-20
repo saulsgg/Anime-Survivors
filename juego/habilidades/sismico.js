@@ -30,7 +30,7 @@ function temblor(x, y, radio, dano, fuerza, aturde) {
     const dx = e.x - x, dy = e.y - y;
     if (Math.hypot(dx, dy * 2) > radio + e.radio) continue;
     const m = Math.hypot(dx, dy), a = Math.random() * Math.PI * 2;
-    golpea(e, m > 0.001 ? dx / m : Math.cos(a), m > 0.001 ? dy / m : Math.sin(a), dano, fuerza, SIS.tEmp);
+    golpea(e, m > 0.001 ? dx / m : Math.cos(a), m > 0.001 ? dy / m : Math.sin(a), dano, fuerza, SIS.tEmp, 'sismico');
     if (!e.muerto) e.atur = Math.max(e.atur, aturde);
   }
 }
@@ -57,7 +57,7 @@ function golpeSismico() {
   }
   if (sl.includes('replica')) J.replicas.push({ t: R.retraso, x: h.x, y: h.y, grande, zona });
   J.sacude = SIS.sacude;
-  try { if (navigator.vibrate) navigator.vibrate(SIS.vibra); } catch (_) { /* sin vibración */ }
+  vibra(SIS.vibra);
 }
 
 function actualizaSismico(dt) {
@@ -74,7 +74,7 @@ function actualizaSismico(dt) {
     sueltaEscombros(r.x, r.y, R.escombros, r.grande ? SELLOS_SIS.grande.dMin : SIS.dMin, r.grande ? SELLOS_SIS.grande.dMax : SIS.dMax);
     if (r.zona) r.zona.fin = r.zona.t + SELLOS_SIS.grietas.dur;   // renueva las grietas otros 3 s
     J.sacude = Math.max(J.sacude, R.sacude);
-    try { if (navigator.vibrate) navigator.vibrate(R.vibra); } catch (_) { /* sin vibración */ }
+    vibra(R.vibra);
   }
   J.replicas = J.replicas.filter((r) => r.t > 0);
   // grietas: cada 0.5 s lastiman a quien las pisa (sin empuje ni aturdir)
@@ -85,7 +85,7 @@ function actualizaSismico(dt) {
       z.tic += GR.cada;
       for (const e of J.enemigos) {
         if (e.muerto) continue;
-        if (Math.hypot(e.x - z.x, (e.y - z.y) * 2) <= z.radio + e.radio) lastima(e, GR.dano);
+        if (Math.hypot(e.x - z.x, (e.y - z.y) * 2) <= z.radio + e.radio) lastima(e, GR.dano, 'sismico');
       }
     }
   }
