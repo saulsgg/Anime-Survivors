@@ -244,6 +244,16 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   lo demás sí. Tras cada cambio al juego hay que actualizar esa página con los archivos nuevos.
 - Costo real del paso: unos 50 minutos y 600 mil tokens.
 
+### Respuesta del dueño tras probarlo (borró la página privada por accidente)
+- El arte en general le parece bien. Dos quejas:
+  1. **El mapa se ve de baja resolución, como imagen de fondo.** Tiene razón: es su imagen reducida, no pixel art
+     hecho al tamaño del pixel del juego. Hay que **recrearlo** en piezas a 1 pixel del juego (es el mapa sin fin).
+  2. **Enemigos con movimiento trabado.** Causa: volteaban de lado cada cuadro cuando el héroe estaba justo arriba o
+     abajo, temblaban un pixel por los empujones entre ellos y se seguían empujando contra el héroe. Arreglado:
+     solo voltean con 4 px de diferencia, la posición dibujada ignora empujones de medio pixel, se quedan quietos al
+     tocar al héroe y el brinco de caminar es más lento.
+- Pidió **un repositorio** para jugarlo en vez de páginas de Claude.
+
 ### Siguiente
 1. **Que el dueño lo pruebe en su celular y diga qué se siente mal** (velocidad, tamaño, dificultad, la palanca).
 2. Arte directo en el juego, una cosa a la vez y con captura: caminar del héroe, disparo y energía dibujados,

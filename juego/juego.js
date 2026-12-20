@@ -266,8 +266,8 @@
         continue;
       }
       if (e.empuje > 0) { e.empuje -= dt; e.x += e.ex * dt; e.y += e.ey * dt; }
-      else { e.x += dx / d * e.vel * dt; e.y += dy / d * e.vel * dt; }
-      e.mira = dx >= 0 ? 1 : -1;
+      else if (d > e.radio + 3) { e.x += dx / d * e.vel * dt; e.y += dy / d * e.vel * dt; }  // pegado al héroe: se queda quieto
+      if (dx > 4) e.mira = 1; else if (dx < -4) e.mira = -1;   // no voltea si lo tiene justo arriba o abajo
       if (e.golpe > 0) e.golpe -= dt;
       if (d < e.radio + 5 && h.inv <= 0) {
         h.vida -= e.dano;
@@ -437,7 +437,13 @@
     vista.sort((a, b) => a.y - b.y);
 
     ctx.fillStyle = COLOR.sombra;
-    for (const e of vista) sombra(Math.round(e.x), Math.round(e.y), e === h ? ARTE.heroe.w : e.sp.w);
+    for (const e of vista) {
+      if (e === h) { sombra(hx, hy, ARTE.heroe.w); continue; }
+      // Posición dibujada: solo cambia si se movió más de un pixel; los empujones de medio pixel no la hacen temblar.
+      if (e.px === undefined || Math.abs(e.x - e.px) >= 1.5) e.px = Math.round(e.x);
+      if (e.py === undefined || Math.abs(e.y - e.py) >= 1.5) e.py = Math.round(e.y);
+      sombra(e.px, e.py, e.sp.w);
+    }
 
     // energía en el suelo: rombo dorado
     for (const g of J.gemas) {
@@ -463,10 +469,10 @@
         ctx.drawImage(im, hx - (sp.w >> 1), hy - sp.h + 2 - brinco);
       } else {
         const sp = e.sp;
-        const brinco = Math.floor((J.t + e.fase) / 0.18) % 2;
+        const brinco = Math.floor((J.t + e.fase) / 0.26) % 2;
         const blanco = e.golpe > 0;
         const im = e.mira > 0 ? (blanco ? sp.derB : sp.der) : (blanco ? sp.izqB : sp.izq);
-        ctx.drawImage(im, Math.round(e.x) - (sp.w >> 1), Math.round(e.y) - sp.h + 1 - brinco);
+        ctx.drawImage(im, e.px - (sp.w >> 1), e.py - sp.h + 1 - brinco);
       }
     }
 
