@@ -98,8 +98,11 @@ Acuerdo vigente: el director redibuja a partir de los dibujos que aporte el due�
    Una ronda de `revisor-pixel` antes de mostrar.
 2. Con el «sí»: hoja de referencia `assets/referencia/hoja-referencia.png`, fijar paleta v1, cerrar etapa 0.
 3. Ulti y poderes: 3–4 imágenes fijas y luego video corto.
-- El dueño aportó 4 enemigos en `assets/aportes/enemigo-*-original.png` (mosca con alas, flaco de ojos
-  amarillos, masa de muchos ojos, bestia agachada). Falta su «sí» para redibujarlos en plano y chico
-  (reemplazarían a polilla y paraguas). Ojo: los cuatro son muy oscuros; aclarar el cuerpo para que no se
-  pierdan en el suelo.
-- Pendiente del dueño: lista de escenarios.
+- Enemigos del dueño redibujados en plano (boceto, falta su «sí»): `herramientas/horda_plana.py` →
+  `assets/kit/plano/{mosca,flaco,masa,bestia}.png` (mosca 11×8, flaco 9×12, masa 14×10, bestia 16×11),
+  cuerpo morado claro y ojos brillantes. Reemplazan a polilla y paraguas. Miran hacia el héroe (espejo).
+  Lámina: `assets/demos/e0-enemigos-cruce.png`.
+- Primer escenario: cruce tipo Shibuya destruido. Referencia del dueño en
+  `assets/aportes/mapa-shibuya-referencia.webp`. Boceto del suelo en plano: `assets/kit/plano/suelo-cruce.png`
+  (asfalto, aceras de losetas, pasos de cebra, grietas con resplandor rosa oscuro, charcos morados).
+- Pendiente del dueño: lista de los demás escenarios.
