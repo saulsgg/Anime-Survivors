@@ -158,8 +158,72 @@ def lamina(opciones, salida, titulo, nota):
     L.convert('RGB').save(salida)
 
 
+# Caminata del héroe 10×14: solo cambian las 5 filas de abajo (brazos y piernas).
+ARRIBA = '''
+..K..KK...
+.KqKKqqKK.
+KKqqqqqqqK
+KqqqqqqqK.
+KpqKqKqqpK
+.KggggggK.
+.KgKggKgK.
+..KggggK..
+.KrttttrK.
+'''.strip().split('\n')
+PASO = '''
+KgKBBBBKBK
+.KKBBBBKBK
+..KBBBBKgK
+...KKKBKK.
+......KK..
+'''.strip().split('\n')
+
+
+def caminata():
+    """4 pasos con 3 dibujos: paso, quieto, paso al otro lado, quieto."""
+    paso_a = pieza('\n'.join(ARRIBA + PASO))
+    paso_b = pieza('\n'.join(ARRIBA + [f[::-1] for f in PASO]))
+    return [paso_a, HEROE_10, paso_b, HEROE_10]
+
+
+def demo_caminata():
+    gris, blanco = (170, 170, 185, 255), (255, 255, 255, 255)
+    cuadros = caminata()
+    tira = Image.new('RGBA', (10 * 4, 14))
+    for i, c in enumerate(cuadros):
+        tira.alpha_composite(c, (i * 10, 0))
+    tira.save(os.path.join(SALIDA, 'heroe-caminata.png'))
+
+    L = Image.new('RGBA', (860, 430), (0x12, 0x12, 0x1c, 255))
+    d = ImageDraw.Draw(L)
+    d.text((40, 20), 'Caminata del héroe (estilo plano, 10×14)', font=fuente(30), fill=blanco)
+    d.text((42, 62), 'Tres dibujos, cuatro pasos: paso · quieto · paso · quieto. Solo cambian brazos y piernas.',
+           font=fuente(15), fill=gris)
+    for i, c in enumerate(cuadros):
+        f = piso(18, 20, 5)
+        poner(f, c, 9, 18)
+        L.alpha_composite(ampliar(f, 10), (40 + i * 195, 100))
+        f = piso(18, 20, 5)
+        poner(f, c, 9, 18)
+        L.alpha_composite(ampliar(f, 4), (40 + i * 195, 320))
+    d.text((40, 405), 'abajo: tamaño del celular', font=fuente(13), fill=gris)
+    L.convert('RGB').save(os.path.join(DEMOS, 'e0-plano-caminata.png'))
+
+    pasos = []
+    for n in range(24):
+        f = piso(64, 32, 5)
+        poner(f, POLILLA, 12, 12)
+        poner(f, PARAGUAS, 52, 14)
+        f.alpha_composite(BRASA, (40, 24))
+        poner(f, cuadros[n % 4], 6 + n * 2, 26)
+        pasos.append(ampliar(f, 8).convert('P', palette=Image.ADAPTIVE, colors=32))
+    pasos[0].save(os.path.join(DEMOS, 'e0-plano-caminata.gif'), save_all=True,
+                  append_images=pasos[1:], duration=140, loop=0)
+
+
 def main():
     os.makedirs(SALIDA, exist_ok=True)
+    demo_caminata()
     for nombre, im in (('heroe-12x16', HEROE_12), ('heroe-10x14', HEROE_10), ('heroe-8x12', HEROE_8),
                        ('polilla', POLILLA), ('paraguas', PARAGUAS), ('brasa', BRASA)):
         im.save(os.path.join(SALIDA, nombre + '.png'))

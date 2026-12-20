@@ -83,8 +83,19 @@ paraguas, brasa y suelo planos: `assets/kit/plano/`, lámina `assets/demos/e0-es
 Mostrado, falta su «sí». Al aprobar: reescribir `docs/estilo.md` (tamaños nuevos, colores planos, sin
 luz de arriba ni brillos) y rehacer el kit en este estilo; el redibujo 16×24 queda como referencia.
 
+**APROBADO por el dueño: estilo plano y héroe de 10×14** («así se va a quedar»; algún personaje puede
+cambiar un poco por su complexión). `docs/estilo.md` ya quedó reescrita con estas reglas (tamaños chicos,
+colores planos, contorno K completo, sin luz ni brillos, animaciones de 2–3 dibujos). Caminata del héroe
+en plano: `assets/kit/plano/heroe-caminata.png`, lámina `assets/demos/e0-plano-caminata.png` y animación
+`assets/demos/e0-plano-caminata.gif` (mostradas). Lo dibujado antes en 16×24 con volumen
+(`kit_estilo.py`, `kit_v1_bocetos.py`, `heroe_redibujo.py`) queda solo como referencia.
+Acuerdo vigente: el director redibuja a partir de los dibujos que aporte el dueño.
+
 ### Siguiente
-1. Con la elección del dueño: muestra bien hecha en captura de celular, una ronda de `revisor-pixel`, esperar el «sí».
-2. Ulti original: 3–4 imágenes fijas y luego video corto.
-- Al tener el «sí»: piezas a `assets/referencia/hoja-referencia.png`, fijar paleta v1 y cerrar etapa 0.
-- Sigue pendiente: la lista de escenarios.
+1. Muestra bien hecha en estilo plano: captura completa de celular (270×480) con horda, héroe, un ataque,
+   brasas e interfaz mínima. Decidir ahí el acercamiento: con piezas tan chicas quizá convenga una pantalla
+   base más pequeña (por ejemplo 180×320) para que todo se vea más grande; mostrar las 2 opciones.
+   Una ronda de `revisor-pixel` antes de mostrar.
+2. Con el «sí»: hoja de referencia `assets/referencia/hoja-referencia.png`, fijar paleta v1, cerrar etapa 0.
+3. Ulti y poderes: 3–4 imágenes fijas y luego video corto.
+- Pendiente del dueño: si los enemigos (polilla, paraguas) se quedan o aporta dibujos; lista de escenarios.
