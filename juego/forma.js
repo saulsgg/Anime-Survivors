@@ -17,7 +17,7 @@ const FORMA = {
     fuegos: 14, fuegoVida: 2.5, fuegoCada: 0.4, fuegoDano: 6 },
   santuario: { rx: 190, ry: 170, dura: 12, tick: 0.15, danoTick: 1.8, maxFuerte: 0.35, cortesPorSeg: 48, tajosPorSeg: 20, tajoGrandeCada: 0.6 },
   // Cinemática de apertura (segundos del reloj ta): todo el mundo congelado.
-  cine: { blanco: 0.08, tramado: [0.08, 0.5], cinta: [0.5, 2.0], cierre: [2.0, 2.6], blanco2: [2.6, 2.66], suelo: [2.66, 3.2], templo: [2.8, 3.4], fin: 3.4, cintaAlto: 124 },
+  cine: { blanco: 0.08, tramado: [0.08, 0.5], cinta: [0.5, 2.0], cierre: [2.0, 2.6], blanco2: [2.6, 2.66], suelo: [2.66, 3.2], templo: [2.8, 3.4], fin: 3.4, cintaAlto: 104, cintaInc: 0.22 },
 };
 const ULTI_MULT = 1.6;                          // el medidor se llena 1.6 veces más rápido (con ~63 bajas; un jugador real llega hacia el minuto 2)
 const ULTI_GANA = { comun: 1 * ULTI_MULT, fuerte: 3 * ULTI_MULT, elite: 15 * ULTI_MULT, jefe: 40 * ULTI_MULT };
@@ -658,31 +658,43 @@ const LINEAS_CINTA = (() => {
   return l;
 })();
 function pintaCintaCine(S) {
-  const K = FORMA.cine, ta = S.ta, H = K.cintaAlto, y0 = Math.round(VH * 0.45 - H / 2);
-  let cintaX = 0;
-  if (ta < 0.7) cintaX = Math.round(VW * (1 - easeOut((ta - 0.5) / 0.2)));
-  else if (ta >= 1.8) cintaX = -Math.round(VW * easeIn((ta - 1.8) / 0.2));
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(Math.max(0, cintaX), y0, VW - Math.abs(cintaX), H);
-  ctx.clip();
-  ctx.fillStyle = '#13111b';
-  ctx.fillRect(cintaX, y0, VW, H);
-  for (const l of LINEAS_CINTA) {                             // líneas de velocidad corriendo a la izquierda
-    const x = ((l.fase - ta * l.vel) % (VW + l.len) + (VW + l.len)) % (VW + l.len) - l.len;
-    ctx.fillStyle = l.c;
-    ctx.fillRect(Math.round(cintaX + x), y0 + l.y, l.len, 1);
+  // Cinta en diagonal (sube de izquierda a derecha); entra desde la izquierda y se va por la derecha.
+  // Se pinta por columnas de 1 px para que la orilla quede en escalón de pixel, sin medios tonos.
+  const K = FORMA.cine, ta = S.ta, H = K.cintaAlto, inc = K.cintaInc, yc = VH * 0.45;
+  let dx = 0;
+  if (ta < 0.7) dx = -Math.round(VW * (1 - easeOut((ta - 0.5) / 0.2)));
+  else if (ta >= 1.8) dx = Math.round(VW * easeIn((ta - 1.8) / 0.2));
+  // Todo en bloques de 2 px, igual que el personaje y las letras de la cinta.
+  const arriba = x => 2 * Math.round((yc + (VW / 2 - x) * inc - H / 2) / 2);
+  const x0 = Math.max(0, dx), x1 = Math.min(VW, dx + VW);
+  if (x1 <= x0) return;
+  for (let x = x0 - (x0 & 1); x < x1; x += 2) {
+    const t = arriba(x), w = Math.min(2, x1 - Math.max(x, x0)), xx = Math.max(x, x0);
+    ctx.fillStyle = '#13111b'; ctx.fillRect(xx, t, w, H);
+    ctx.fillStyle = '#a01d2b';
+    ctx.fillRect(xx, t, w, 2); ctx.fillRect(xx, t + H - 2, w, 2); ctx.fillRect(xx, t + 8, w, 2); ctx.fillRect(xx, t + H - 10, w, 2);
+    ctx.fillStyle = '#d62b33';
+    ctx.fillRect(xx, t + 2, w, 4); ctx.fillRect(xx, t + H - 6, w, 4);
   }
-  ctx.fillStyle = '#a01d2b';
-  ctx.fillRect(cintaX, y0, VW, 1); ctx.fillRect(cintaX, y0 + H - 1, VW, 1);
-  ctx.fillRect(cintaX, y0 + 4, VW, 1); ctx.fillRect(cintaX, y0 + H - 5, VW, 1);
-  ctx.fillStyle = '#d62b33';
-  ctx.fillRect(cintaX, y0 + 1, VW, 3); ctx.fillRect(cintaX, y0 + H - 4, VW, 3);
+  for (const l of LINEAS_CINTA) {                             // líneas de velocidad corriendo a la derecha, siguiendo la diagonal
+    const u = ((l.fase + ta * l.vel) % (VW + l.len) + (VW + l.len)) % (VW + l.len) - l.len;
+    const ly = 2 * Math.round((l.y * (H - 28) / 107 + 14) / 2);
+    ctx.fillStyle = l.c;
+    for (let i = 0; i < l.len; i += 2) {
+      const x = 2 * Math.round((dx + u + i) / 2);
+      if (x >= x0 && x + 2 <= x1) ctx.fillRect(x, arriba(x) + ly, 2, 2);
+    }
+  }
   const re = ARTE['santuario-retrato'], le = ARTE['santuario-letrero'];
-  const reX = Math.round(cintaX * (1 - 10 / VW) + VW * 0.27);   // el retrato se desliza 10 px más lento (profundidad)
-  ctx.drawImage(re.cuad[0].der, reX - (re.w >> 1), y0 + ((H - re.h) >> 1));
-  ctx.drawImage(le.cuad[0].der, Math.round(cintaX + VW * 0.72) - (le.w >> 1), y0 + ((H - le.h) >> 1));
-  ctx.restore();
+  const pon = (sp, u) => {                                    // la imagen va derecha, centrada sobre la línea media de la cinta
+    const cx = 2 * Math.round((dx + u) / 2);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x0, 0, x1 - x0, VH); ctx.clip();
+    ctx.drawImage(sp.cuad[0].der, cx - (sp.w >> 1), arriba(cx) + ((H - sp.h) >> 1));
+    ctx.restore();
+  };
+  pon(re, VW * 0.18 - dx * 10 / VW);                          // el personaje se desliza un poco más lento (profundidad)
+  pon(le, VW * 0.62);
 }
 CAPAS.interfaz.push(() => {
   const S = J.forma && J.forma.sant;

@@ -447,11 +447,118 @@ def forma_nombre():
     return c
 
 
+
+# ---------------------------------------------------------------- versión pixel (la que se usa)
+# Personaje chibi de frente, como el del juego, haciendo la seña (mitad izquierda; se espeja).
+CHIBI_COL = {'K': 'K', 'd': 'P2', 'b': 'P3', 'c': 'P4', 'e': 'S2', 'f': 'S3', 'g': 'UD', 'h': 'R', 'i': 'W',
+             'j': 'RD', 'k': 'U3', 'l': 'U1', 'm': 'U2', 'n': 'O', 'o': 'G4', 'R': 'R3', 'F': 'S4'}
+CHIBI = [
+"....K....K.",
+"...KbK..KbK",
+".K.KbbK.Kbb",
+".KbKbbbKbbb",
+"..Kbbcbbbcb",
+"KKbbbbbbbbb",
+"Kdbbbbbbbbb",
+".Kdbdbbbdbb",
+".KdddKdddKd",
+"..KdKfKdKff",
+"..KefggKfff",
+"..KeKiRKfff",
+"..KefjKffff",
+"..Keeffjfff",
+"...KefffKii",
+"....KeffKjj",
+".....KKeeff",
+"....kKjhhhh",
+"...kljjhhjj",
+"..kllllllll",
+"..kllllllKf",
+"..kllllllKf",
+"..klllllKff",
+".klmmmkKfff",
+".klmmkmKfef",
+".klmkmmKeee",
+".klkmmmlKKK",
+".klmmlllmmm",
+".klmmlmlmml",
+".klmmlmmmmn",
+"..kllmlmmml",
+"...kllmmklm",
+"...klmmk.kl",
+"...kjjk..kj",
+"..koojk..kj",
+"..kkkkk..kk",
+]
+
+
+CHIBI_RETOQUE = {(11, 20): 'e', (11, 21): 'e', (11, 22): 'e', (12, 22): 'e', (11, 23): 'e', (11, 24): 'e', (10, 20): 'F',
+                 (11, 25): 'e', (8, 23): 'F', (9, 22): 'F'}   # mano derecha en sombra y unión entre las manos
+
+
+def chibi_sena(e=2):
+    filas = [list(r + r[::-1]) for r in CHIBI]
+    for (x, y), ch in CHIBI_RETOQUE.items():
+        filas[y][x] = ch
+    w, h = len(filas[0]), len(filas)
+    c = capa(w * e, h * e)
+    for y, r in enumerate(filas):
+        for x, ch in enumerate(r):
+            if ch != '.':
+                for a in range(e):
+                    for b in range(e):
+                        c.p(x * e + a, y * e + b, CHIBI_COL[ch])
+    return c
+
+
+def kanji(t, tam=16):
+    """Letras japonesas desde una fuente de pixel de 16 px (sin suavizado), en negrita (+1 a la derecha)."""
+    from PIL import ImageFont, ImageDraw
+    f = ImageFont.truetype('/usr/share/fonts/opentype/unifont/unifont_jp.otf', tam)
+    w = tam * len(t) + len(t) * 2
+    im = Image.new('L', (w, tam + 2), 0)
+    d = ImageDraw.Draw(im)
+    x = 0
+    for ch in t:
+        d.text((x, 0), ch, font=f, fill=255)
+        x += tam + 2
+    m = [[im.getpixel((x, y)) > 127 for x in range(w)] for y in range(tam + 2)]
+    return [[m[y][x] or (x > 0 and m[y][x - 1]) for x in range(w)] for y in range(tam + 2)]
+
+
+def letrero_jp():
+    m = kanji('領域展開')
+    e = 2
+    mw = max(x for y in range(len(m)) for x in range(len(m[0])) if m[y][x]) + 1
+    W, Hh = mw * e + 8, len(m) * e + 26
+    c = capa(W, Hh)
+    ox, oy = 3, 2
+    for y in range(len(m)):
+        for x in range(mw):
+            if m[y][x]:
+                for a in range(e):
+                    for b in range(e):
+                        c.p(ox + x * e + a + 2, oy + y * e + b + 2, 'RD')
+    for y in range(len(m)):
+        for x in range(mw):
+            if m[y][x]:
+                for a in range(e):
+                    for b in range(e):
+                        c.p(ox + x * e + a, oy + y * e + b, 'W')
+    yl = oy + len(m) * e + 2
+    for x in range(6, W - 6):
+        c.p(x, yl, 'RD' if x < 14 or x > W - 15 else 'R')
+    t = 'SANTUARIO'
+    wt = ancho_texto(t, 2, 2)
+    texto(c, t, (W - wt) // 2, yl + 4, 2, ('R3', 'R'), sombra='RO')
+    c.contorno('K')
+    return c
+
 def hojas():
     import os
     return {
-        'santuario-retrato.png': retrato(os.environ.get('RETRATO', 'b') != 'a').im,
-        'santuario-letrero.png': letrero().im,
+        'santuario-retrato.png': chibi_sena().im,
+        'santuario-letrero.png': letrero_jp().im,
         'forma-nombre.png': forma_nombre().im,
     }
 
