@@ -372,13 +372,14 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 - **Respuesta del dueño (lo jugó):** el combo «está bien», le gusta que vibre en el tercer golpe. **El esquivar se
   queda, con el botón a la derecha** (pulgar izquierdo mueve, pulgar derecho esquiva).
 - **Anotado para cuando se haga el menú:** opción para **apagar la vibración**.
-- **Pregunta abierta del dueño:** con habilidades manuales, ¿botones a la derecha, juego horizontal o ambos?
-  Se decide al empezar el paso 3.
+- **Decidido (dueño, «para ver qué tal»):** se sigue en **vertical**. Modo manual: **ulti grande en la esquina de
+  abajo a la derecha, esquivar a su lado, las 4 habilidades más chicas en arco encima** (al alcance del pulgar).
+  En automático solo se ven ulti y esquivar. Horizontal queda para después, solo si el arco se siente apretado.
 
 ### Siguiente (orden aprobado)
 1. Movimiento natural y animación de caminar (héroe y monstruos). ← HECHO (filo azul, caminar tranquilo, caminar de lado).
 2. Básico de 3 golpes y esquivar. ← HECHO y aprobado (esquivar se queda, botón a la derecha).
-3. Las 5 habilidades libres de Itadori, una por una. ← SIGUE ESTE.
+3. Las 5 habilidades libres de Itadori, una por una. ← SIGUE ESTE (con Fable, esfuerzo alto: dibujo y diseño desde cero; botones en arco a la derecha).
 4. Forma Sukuna.
 5. Equipamiento y objetos.
 - Para el menú (cuando se haga): apagar vibración.

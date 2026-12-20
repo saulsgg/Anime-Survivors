@@ -26,6 +26,8 @@ eliges) y **Halls of Torment** (equipas objetos a tu personaje). Tú controlas a
 - **Botón automático / manual dentro de la partida** (sin entrar a ajustes):
   - Automático: las 4 habilidades se tiran solas; solo la ulti lleva botón.
   - Manual: 4 botones a la derecha + ulti. PC: teclas 1–4 y Q.
+    Acomodo aprobado (vertical): ulti grande abajo a la derecha, esquivar a su lado, las 4 habilidades más chicas
+    en arco encima, al alcance del pulgar. Horizontal solo si el arco se siente apretado.
 - **Esquivar:** salto rápido hacia donde caminas, con un instante sin recibir daño y unos segundos de espera.
   **Aprobado: se queda, botón abajo a la derecha.**
 - Menú (cuando se haga): opción para apagar la vibración.
