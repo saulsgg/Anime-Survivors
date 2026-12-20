@@ -5,19 +5,22 @@
 //        HABILIDAD=sismico (capturas del Golpe sísmico: 1-preparacion, 2-golpe, 3-polvo, 4-aturdidos, 5-manual; con el sello replica
 //          añade 3b-replica (0.65 s después) y con grietas añade 4b-grietas (1.2 s después, grietas brillando)),
 //        HABILIDAD=escombros (Lanzar escombros: 1-arranca, 2-vuelo, 3-rompe, 4-manual; con recoge deja 2 escombros en el suelo si no hay),
+//        HABILIDAD=barrido (Barrido: 1-giro, 2-arco, 3-empuje, 4-manual; rodeado de monstruos; con jala el 3 es el jalón),
+//        HABILIDAD=embestida (Embestida: 1-prepara, 2-carrera, 3-golpe-final, 4-marcados, 5-manual; monstruos en línea a la derecha),
 //        HABILIDAD=1 (7 capturas del Puño divergente + modo manual, con recortes ampliados; con VIDEO=1 da la habilidad al empezar).
 //        HABILIDAD acepta combinaciones: HABILIDAD=sismico,escombros (primero una y luego la otra), HABILIDAD=1,sismico, etc.
-//        SELLOS=onda,doble,grande,grietas,replica,atraviesa,divide,recoge: pone esos sellos (de cualquier habilidad que se haya dado) antes de capturar.
+//        SELLOS=onda,doble,grande,grietas,replica,atraviesa,divide,recoge,giro2,jala,empuje,larga,vuelta,estela: pone esos sellos (de cualquier habilidad que se haya dado) antes de capturar.
 const { chromium, devices } = require('playwright');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
 const RAIZ = path.join(__dirname, '..');
-const DEMOS = path.join(RAIZ, 'assets', 'demos');
+const DEMOS = process.env.DEMOS || path.join(RAIZ, 'assets', 'demos');
 const prefijo = process.argv[2] || 'e1-juego';
 const HAB = (process.env.HABILIDAD || '').split(',').filter(Boolean);   // 1 = Puño divergente, sismico = Golpe sísmico
-const conDiv = HAB.includes('1'), conSis = HAB.includes('sismico'), conEsc = HAB.includes('escombros'), conHab = conDiv || conSis || conEsc;
+const conDiv = HAB.includes('1'), conSis = HAB.includes('sismico'), conEsc = HAB.includes('escombros'), conBar = HAB.includes('barrido'), conEmb = HAB.includes('embestida');
+const conHab = conDiv || conSis || conEsc || conBar || conEmb;
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
 function servidor() {
@@ -155,6 +158,8 @@ function servidor() {
     if (conDiv) await pagina.evaluate(() => window.__juego.daHabilidad('divergente'));
     if (conSis) await pagina.evaluate(() => window.__juego.daHabilidad('sismico'));
     if (conEsc) await pagina.evaluate(() => window.__juego.daHabilidad('escombros'));
+    if (conBar) await pagina.evaluate(() => window.__juego.daHabilidad('barrido'));
+    if (conEmb) await pagina.evaluate(() => window.__juego.daHabilidad('embestida'));
     for (const id of (process.env.SELLOS || '').split(',').filter(Boolean)) await pagina.evaluate((x) => window.__juego.daSello(x), id);   // SELLOS=onda,doble
     const congela = () => pagina.evaluate(() => { const J = window.__juego.J; J.pausa = 1e6; J.sacude = 0; });
     const descongela = () => pagina.evaluate(() => { window.__juego.J.pausa = 0; });
@@ -226,7 +231,7 @@ function servidor() {
         if (!(await avanza('J.zonas.length > 0 && J.zonas[0].t >= 1.2', 5))) console.log('no se logró 4b-grietas');
         else await saca('4b-grietas', centro, 100, 5);
       }
-      if (!conEsc) {
+      if (!conEsc && !conBar && !conEmb) {
         await pagina.evaluate(() => { const g = window.__juego; g.daHabilidad('divergente'); g.ponModo('manual'); });   // las dos en el arco
         await saca('5-manual', 'esquina', 120, 4);
         await pagina.evaluate(() => window.__juego.ponModo('auto'));
@@ -260,9 +265,73 @@ function servidor() {
       await pagina.evaluate(() => { const g = window.__juego; if (g.J.habs.length < 4) g.daHabilidad('divergente'); g.ponModo('manual'); });
       await saca('4-manual', 'esquina', 120, 4);
       await pagina.evaluate(() => window.__juego.ponModo('auto'));
+      if (!conBar && !conEmb) {
+        console.log(fallas.length ? 'FALLAS:\n' + fallas.join('\n') : 'sin fallas en la página');
+        await navegador.close();
+        s.close();
+        return;
+      }
+    }
+    // Apaga las demás habilidades (que no salgan solas) y deja lista solo la que se va a captar.
+    const soloEsta = (id) => pagina.evaluate((x) => { const J_ = window.__juego.J; J_.estado === 'jugando' && J_.habs.forEach((hb) => { hb.espera = hb.id === x ? 0 : 99; }); J_.hab = null; J_.heroe.intocable = 0; }, id);
+    const cierra = async () => {
       console.log(fallas.length ? 'FALLAS:\n' + fallas.join('\n') : 'sin fallas en la página');
       await navegador.close();
       s.close();
+    };
+    if (conBar) {
+      // Barrido: monstruos pegados alrededor del héroe (los más lejanos, hasta 52, para ver el jalón); se capta giro, arco y empuje o jalón.
+      const sels = (process.env.SELLOS || '').split(',');
+      await soloEsta('barrido');
+      await pagina.evaluate((jala) => {
+        const J = window.__juego.J, h = J.heroe;
+        J.efectos.length = 0;
+        J.enemigos.forEach((e, i) => {
+          if (i >= 10) return;
+          const a = i / 10 * Math.PI * 2 + 0.2, d = jala ? 34 + (i % 3) * 7 : 14 + (i % 3) * 5;
+          e.x = h.x + Math.cos(a) * d; e.y = h.y + Math.sin(a) * d * 0.7; e.px = undefined; e.py = undefined;
+          e.vida = 500; e.empuje = 0; e.vel = 3; e.atur = 0;
+        });
+        J.enemigos.slice(10).forEach((e) => { e.x = h.x + 400; });
+      }, sels.includes('jala'));
+      const centroB = '[J.heroe.x, J.heroe.y - 10]';
+      if (!(await avanza('J.hab && J.hab.id === "barrido" && J.hab.fase === 1 && J.hab.t > 0.06', 10))) console.log('no se logró 1-giro');
+      else await saca('1-giro', centroB, 100, 5);
+      if (!(await avanza('J.arcos.some((a) => a.t >= 0.1 && a.t < 0.15)', 5))) console.log('no se logró 2-arco');
+      else await saca('2-arco', centroB, 100, 5);
+      if (!(await avanza('J.enemigos.some((e) => e.empuje > 0 && e.empuje < 0.1)', 5))) console.log('no se logró 3-empuje');
+      else await saca('3-empuje', centroB, 130, 4);
+      await pagina.evaluate(() => { const g = window.__juego; if (g.J.habs.length < 4) g.daHabilidad('divergente'); g.ponModo('manual'); });
+      await saca('4-manual', 'esquina', 120, 4);
+      await pagina.evaluate(() => window.__juego.ponModo('auto'));
+      if (!conEmb) { await cierra(); return; }
+    }
+    if (conEmb) {
+      // Embestida: monstruos en línea a la derecha (40 a 150) para que los atraviese; el héroe espera quieto.
+      await soloEsta('embestida');
+      await pagina.evaluate(() => {
+        const J = window.__juego.J, h = J.heroe;
+        J.efectos.length = 0; J.rocas.length = 0;
+        J.enemigos.forEach((e, i) => {
+          if (i >= 9) return;
+          e.x = h.x + 45 + i * 11; e.y = h.y - 4 + ((i % 3) - 1) * 4; e.px = undefined; e.py = undefined;
+          e.vida = 500; e.empuje = 0; e.vel = 3; e.atur = 0; e.marca = 0;
+        });
+        J.enemigos.slice(9).forEach((e) => { e.x = h.x - 400; });
+      });
+      const centroE = '[J.heroe.x + 25, J.heroe.y - 10]';
+      if (!(await avanza('J.hab && J.hab.id === "embestida" && J.hab.fase === 0 && J.hab.t > 0.05', 10))) console.log('no se logró 1-prepara');
+      else await saca('1-prepara', centroE, 120, 4);
+      if (!(await avanza('J.hab && J.hab.e && J.hab.e.fase === "ida" && J.hab.t > 0.12', 5))) console.log('no se logró 2-carrera');
+      else await saca('2-carrera', '[J.heroe.x + 10, J.heroe.y - 10]', 120, 4);
+      if (!(await avanza('J.efectos.some((f) => f.hoja === "embestida-golpe" && f.t >= 0.05 && f.t < 0.1)', 5))) console.log('no se logró 3-golpe-final');
+      else await saca('3-golpe-final', '[J.heroe.x + 10, J.heroe.y - 10]', 120, 4);
+      if (!(await avanza('J.enemigos.some((e) => e.marca > 4)', 5))) console.log('no se logró 4-marcados');
+      else { await avanza('true', 0.4); await saca('4-marcados', '[J.heroe.x + 20, J.heroe.y - 10]', 120, 4); }
+      await pagina.evaluate(() => { const g = window.__juego; if (g.J.habs.length < 4) g.daHabilidad('divergente'); g.ponModo('manual'); });
+      await saca('5-manual', 'esquina', 120, 4);
+      await pagina.evaluate(() => window.__juego.ponModo('auto'));
+      await cierra();
       return;
     }
     // 1. preparación; aquí subimos la vida de los monstruos cercanos para que el golpeado siga vivo en las capturas siguientes

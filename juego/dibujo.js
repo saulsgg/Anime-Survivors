@@ -67,6 +67,13 @@ function pintaBoton(sp, bx, by, frac) {
   if (filas > 0) ctx.drawImage(sp.cuad[0].der, 0, sp.h - filas, sp.w, filas, bx, by + sp.h - filas, sp.w, filas);
 }
 
+// Arco del Barrido en dos pasadas: la mitad de arriba va debajo de los personajes y la de abajo encima.
+function pintaArco(a, hx, hy, arriba) {
+  const sp = ARTE[a.hoja], k = Math.min(sp.n - 1, Math.floor(a.t / BAR.tArco));
+  const cu = sp.cuad[k], im = a.mira > 0 ? cu.der : cu.izq, mitad = sp.h >> 1;
+  ctx.drawImage(im, 0, arriba ? 0 : mitad, sp.w, mitad, hx - (sp.w >> 1), hy - 6 - mitad + (arriba ? 0 : mitad), sp.w, mitad);
+}
+
 function pinta() {
   const h = J.heroe;
   const hx = Math.round(h.x), hy = Math.round(h.y);
@@ -105,6 +112,15 @@ function pinta() {
     ctx.drawImage(st.mira > 0 ? cu.der : cu.izq, Math.round(st.x) - 13, Math.round(st.y) - 27);
   }
 
+  // estelas de la Embestida (debajo del héroe): cuadro recién dejado y cuadro ralo
+  for (const st of J.estelasE) {
+    const sp = ARTE['heroe-embestida'], cu = sp.cuad[st.t < 0.06 ? 3 : 4];
+    ctx.drawImage(st.mira > 0 ? cu.der : cu.izq, Math.round(st.x) - (sp.w >> 1), Math.round(st.y) - sp.h + 1);
+  }
+
+  // mitad de arriba del arco del Barrido (debajo de los personajes)
+  for (const a of J.arcos) pintaArco(a, hx, hy, true);
+
   // energía en el suelo: rombo dorado
   for (const g of J.gemas) {
     const x = Math.round(g.x), y = Math.round(g.y), r = g.v >= 5 ? 3 : 2;
@@ -139,12 +155,28 @@ function pinta() {
     ctx.drawImage(sp.cuad[Math.floor(z.t / G.tiempoCuadro) % sp.n].der, Math.round(z.x) - ax, Math.round(z.y) - ay);
   }
 
+  // rastro de la Embestida: manchas de energía en el suelo, también debajo de los personajes
+  for (const r of J.rastros) {
+    const S = SELLOS_EMB.estela;
+    if (S.dur - r.t < S.parpadea && Math.floor(r.t / 0.08) % 2 === 1) continue;
+    const sp = ARTE['embestida-estela'];
+    for (const m of r.manchas) {
+      if (r.t < m.nace) continue;
+      ctx.drawImage(sp.cuad[Math.floor((r.t + m.fase) / S.tCuadro) % sp.n].der, Math.round(m.x) - (sp.w >> 1), Math.round(m.y) - (sp.h >> 1));
+    }
+  }
+
   for (const e of vista) {
     if (e === h) {
       const blanco = h.inv > 0 && Math.floor(h.inv / 0.07) % 2 === 1;
       const ar = J.arma;
       let sp, cu, mira = h.mira, ox = 0, oy = 0, col = h.cuadro;
-      if (h.esqT > 0) {
+      const defHab = J.hab && HABILIDADES[J.hab.id], gancho = defHab && defHab.cuadroHeroe ? defHab.cuadroHeroe(J.hab) : null;
+      if (gancho) {                                     // la habilidad en curso dice qué dibujo del héroe toca
+        sp = ARTE[gancho.hoja];
+        cu = sp.cuad[gancho.cuadro];
+        mira = gancho.mira;
+      } else if (h.esqT > 0) {
         sp = ARTE['heroe-esquivar'];
         cu = sp.cuad[0];
         mira = h.esqMira;
@@ -165,7 +197,7 @@ function pinta() {
       const im = mira > 0 ? (blanco ? cu.derB : cu.der) : (blanco ? cu.izqB : cu.izq);
       const sx = hx - (sp.w >> 1) + ox, sy = hy - sp.h + 1 + oy;
       ctx.drawImage(im, sx, sy);
-      if (h.esqT <= 0 && (ar.pose === 2 || ar.pose === 3)) {   // llama azul en el puño
+      if (!gancho && h.esqT <= 0 && (ar.pose === 2 || ar.pose === 3)) {   // llama azul en el puño
         let px = ar.pose === 2 ? 16 : 19, py = ar.pose === 2 ? 10 : 12;
         if (mira < 0) px = sp.w - px - 10;
         if (col === 1 || col === 2 || col === 4 || col === 6 || col === 8) py += 1;
@@ -203,6 +235,9 @@ function pinta() {
   ctx.fillRect(hx - 10, hy + 5, 20, 4);
   ctx.fillStyle = COLOR.rojo;
   ctx.fillRect(hx - 9, hy + 6, Math.round(18 * h.vida / h.vidaMax), 2);
+
+  // mitad de abajo del arco del Barrido (encima de los personajes)
+  for (const a of J.arcos) pintaArco(a, hx, hy, false);
 
   // rocas lanzadas (encima de los personajes) con su sombrita en el suelo
   for (const r of J.rocas) {

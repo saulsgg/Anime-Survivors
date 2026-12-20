@@ -13,7 +13,8 @@ function cuadro(ms) {
 const IMAGENES = ['heroe', 'enemigo-masa', 'enemigo-mosca', 'enemigo-flaco', 'enemigo-bestia', 'suelo',
   'heroe-golpes', 'heroe-esquivar', 'golpe-arco', 'golpe-impacto', 'remate-arco', 'remate-impacto', 'puno-aura', 'boton-esquivar',
   'divergente-puno', 'divergente-espera', 'divergente-eco', 'divergente-onda', 'divergente-eco-grande', 'sello', 'marca', 'boton-divergente', 'sismico-golpe', 'sismico-polvo', 'escombros', 'aturdido', 'boton-sismico', 'boton-vacio', 'boton-ulti', 'boton-modo',
-  'sismico-golpe-grande', 'sismico-polvo-grande', 'sismico-grietas', 'sismico-grietas-grande', 'roca', 'roca-rompe', 'roca-chica', 'boton-escombros'];
+  'sismico-golpe-grande', 'sismico-polvo-grande', 'sismico-grietas', 'sismico-grietas-grande', 'roca', 'roca-rompe', 'roca-chica', 'boton-escombros',
+  'heroe-barrido', 'barrido-arco', 'barrido-jala', 'boton-barrido', 'boton-embestida', 'heroe-embestida', 'embestida-golpe', 'embestida-estela'];
 Promise.all(IMAGENES.map(carga))
   .then((lista) => {
     for (const [nombre, im] of lista) {
@@ -38,5 +39,5 @@ try {
 } catch (_) { /* sin instalación también se juega */ }
 
 // Para las pruebas automáticas.
-window.__juego = { get J() { return J; }, paso, esquiva, empieza, elige, MEJORAS, DIV, SIS, ROC, HABILIDADES,
+window.__juego = { get J() { return J; }, paso, esquiva, empieza, elige, MEJORAS, DIV, SIS, ROC, BAR, EMB, HABILIDADES,
   daHabilidad, daSello, usaHabilidad: (i) => activaHab(i), ponModo };

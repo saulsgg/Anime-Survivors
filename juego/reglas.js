@@ -275,6 +275,9 @@ function paso(dt) {
     h.moviendo = true;
     if (h.esqT <= 0) { h.esqT = 0; h.vx = h.esqDx * h.vel; h.vy = h.esqDy * h.vel; }
   }
+  else if (J.hab && HABILIDADES[J.hab.id].fijaHeroe) {   // la habilidad mueve al héroe (Embestida): la palanca no cuenta
+    h.vx = 0; h.vy = 0; h.moviendo = false;
+  }
   else {
   const quiere = dir.x !== 0 || dir.y !== 0, tope = h.vel;
   const rapAntes = Math.hypot(h.vx, h.vy), dm = Math.hypot(dir.x, dir.y);
@@ -341,7 +344,7 @@ function paso(dt) {
       const tope = 4 * dt;
       e.ang += giro > tope ? tope : giro < -tope ? -tope : giro;
       if (d > e.radio + 3) {                                    // pegado al héroe: se queda quieto
-        const v = e.vel * (e.tipo === 'masa' ? (e.cuadro === 0 ? 1.5 : 0.5) : 1) * dt;
+        const v = e.vel * (e.tipo === 'masa' ? (e.cuadro === 0 ? 1.5 : 0.5) : 1) * (e.lento > 0 ? 1 - SELLOS_EMB.estela.lento : 1) * dt;
         e.x += Math.cos(e.ang) * v;
         e.y += Math.sin(e.ang) * v;
       }
@@ -350,6 +353,7 @@ function paso(dt) {
     if (e.golpe > 0) e.golpe -= dt;
     if (e.marca > 0) e.marca -= dt;
     if (e.atur > 0) e.atur -= dt;
+    if (e.lento > 0) e.lento -= dt;
     if (e.atur <= 0 && d < e.radio + 5 && h.inv <= 0 && h.intocable <= 0) {
       h.vida -= e.dano;
       h.inv = 0.6;

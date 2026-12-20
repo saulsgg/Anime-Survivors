@@ -514,3 +514,25 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 - **Sigue: Entrega 2** (Barrido y Embestida con sus sellos, diseño ya aprobado en `docs/diseno-itadori-habilidades.md`).
   Costo real de la entrega 1: ~50 min y ~400 mil tokens. Estimado entrega 2: ~1.5–2 h y ~1 millón (más poses nuevas).
   Con Opus, esfuerzo alto (dibujos desde cero). Espera el «sí» del dueño por pasar de 1 hora.
+
+## Entrega 2 — Barrido y Embestida con sus sellos (hecha, espera revisión del dueño)
+- **Barrido:** patada giratoria (4 cuadros nuevos del héroe: pierna a la derecha, por delante, a la izquierda, por
+  atrás) con arco blanco y azul de una vuelta que pasa por detrás y por delante de los personajes. Empuja y daña en
+  círculo. Botón: bota con estela circular. Sellos: Doble giro (`giro2`), Jala hacia ti (`jala`, arco grande con rayas
+  hacia adentro) y Más empuje (`empuje`: choques entre monstruos y aturdidos). Combinaciones Jala+Doble y Jala+Empuje.
+- **Embestida:** se agacha y sale disparado (2 cuadros de carrera inclinada) dejando estelas (silueta tramada y luego
+  rayas de velocidad), daña y aparta a los que cruza, golpe final con estallido y marca de adorno. Botón: doble flecha
+  con líneas de velocidad. Sellos: Más larga (`larga`), Ida y vuelta (`vuelta`), Deja estela (`estela`: manchitas en el
+  suelo que dañan y frenan).
+- Decisiones del ayudante que no estaban en el diseño (para que el dueño opine): Jala+Más empuje hace 12 de daño en la
+  explosión; Más empuje también aturde en el jalón y en la segunda vuelta; en Ida y vuelta hay remate de 0.10 s antes
+  de regresar y la vuelta también es invulnerable; el jalón dura 0.15 s.
+- Código: `juego/habilidades/barrido.js`, `embestida.js` (+ ganchos en base, reglas, dibujo, arranque); `sw.js` v13.
+  Arte: `herramientas/entrega2_arte.py` (entra por `arte_juego.py`).
+- Revisor de dibujos: 1 ronda (6 en «revisar», 2 aprobados); arreglados: arco más grueso y sin pixeles sueltos, rayas
+  del jalón, inclinación al correr, estela en rayas, estallido sin simetría de mira, botón del Barrido, zapato del
+  cuadro de atrás. La estela de la carrera se juntaba en un bloque: ahora salen menos copias.
+- Verificado: todas las habilidades viejas y nuevas sin errores. Una vez la captura «4-marcados» no se logró (azar de
+  la prueba, no del juego). Sin probar: en celular real.
+- Capturas: `assets/demos/e8-*` (resumen: `e8-resumen.png`, dibujos: `e8-dibujos.png`).
+- Costo real: ~1 h y ~600 mil tokens.
