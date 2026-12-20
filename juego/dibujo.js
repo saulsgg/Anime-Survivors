@@ -180,12 +180,13 @@ function pinta() {
         sp = ARTE[gancho.hoja];
         cu = sp.cuad[gancho.cuadro];
         mira = gancho.mira;
+        oy = gancho.oy || 0;                            // la habilidad puede subir al héroe del suelo (Patada)
       } else if (h.esqT > 0) {
-        sp = ARTE['heroe-esquivar'];
+        sp = hojaH('heroe-esquivar');
         cu = sp.cuad[0];
         mira = h.esqMira;
       } else if (ar.pose >= 0) {
-        sp = ARTE['heroe-golpes'];
+        sp = hojaH('heroe-golpes');
         if (!h.moviendo) { if (ar.pose === 2 || ar.pose === 4) col = 1; else if (ar.pose === 3 || ar.pose === 5) col = 6; }
         // Mientras la hoja no tenga 6 renglones, arranca y lanza (4 y 5) usan los renglones 2 y 3.
         const fila = ar.pose >= 4 && sp.filas < 6 ? ar.pose - 2 : ar.pose;
@@ -195,13 +196,13 @@ function pinta() {
         const k = ar.pose === 2 ? -1 : ar.pose === 3 ? (t < 0.09 ? 3 : 1) : ar.pose === 4 ? 0 : ar.pose === 5 ? 2 : (t < 0.06 ? 2 : 0);
         ox = Math.round(ar.dx * k); oy = Math.round(ar.dy * k);
       } else {
-        sp = ARTE.heroe;
+        sp = hojaH('heroe');
         cu = sp.cuad[h.cuadro];
       }
       const im = mira > 0 ? (blanco ? cu.derB : cu.der) : (blanco ? cu.izqB : cu.izq);
       const sx = hx - (sp.w >> 1) + ox, sy = hy - sp.h + 1 + oy;
       ctx.drawImage(im, sx, sy);
-      if (!gancho && h.esqT <= 0 && (ar.pose === 2 || ar.pose === 3)) {   // llama azul en el puño
+      if (!gancho && h.esqT <= 0 && !aspectoForma() && (ar.pose === 2 || ar.pose === 3)) {   // llama azul en el puño
         let px = ar.pose === 2 ? 16 : 19, py = ar.pose === 2 ? 10 : 12;
         if (mira < 0) px = sp.w - px - 10;
         if (col === 1 || col === 2 || col === 4 || col === 6 || col === 8) py += 1;
@@ -291,11 +292,12 @@ function pinta() {
   if (J.estado === 'jugando') {
     const manual = J.modo === 'manual';
     const ult = ARTE['boton-ulti'];
-    ctx.drawImage(ult.cuad[0].der, VW - 26 - (ult.w >> 1), VH - 44 - (ult.h >> 1));
+    pintaBotonUlti();                                   // medidor de la forma / Santuario (forma.js)
     const frac = J.heroe.esqEspera > 0 ? Math.max(0, 1 - J.heroe.esqEspera / ESQ.espera) : 1;
     pintaBoton(ARTE['boton-esquivar'], VW - 64 - 14, VH - 36 - 14, frac);
     ctx.drawImage(ARTE['boton-modo'].cuad[manual ? 1 : 0].der, VW - 35, modoY());
-    ESPACIOS.forEach((p, i) => {
+    if (enForma()) pintaBotonesForma(manual);           // en la forma: las 3 habilidades de la forma (forma.js)
+    else ESPACIOS.forEach((p, i) => {
       const hb = J.habs[i], bx = VW - p[0] - 12, by = VH - p[1] - 12;
       if (!hb) { if (manual) ctx.drawImage(ARTE['boton-vacio'].cuad[0].der, bx, by); }
       else {

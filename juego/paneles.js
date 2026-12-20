@@ -12,6 +12,7 @@ function boton(titulo, detalle, clase, alTocar) {
 
 function muestra(titulo, lineas, botones) {
   panel.textContent = '';
+  panel.classList.remove('prueba');
   const t = document.createElement('h1');
   t.textContent = titulo;
   panel.appendChild(t);
@@ -42,7 +43,8 @@ function empieza() {
 
 function panelInicio() {
   muestra('ANIME SURVIVORS', ['Arrastra el dedo para moverte.', 'El héroe ataca solo.'],
-    [boton('Jugar', '', 'principal', () => { pantallaCompleta(); empieza(); })]);
+    [boton('Jugar', '', 'principal', () => { pantallaCompleta(); empieza(); }),
+      boton('Modo prueba', '', '', panelPrueba)]);
 }
 
 function subeNivel() {

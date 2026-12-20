@@ -57,7 +57,8 @@ function polvo(h, cuantas) {
 // Solo daño (sin empuje): quita vida, destello blanco y, si muere, suelta energía.
 function lastima(e, dano) {
   e.vida -= dano;
-  e.golpe = 0.09;
+  // destello blanco como parpadeo: con daño seguido (Santuario, zarpazos) no se queda blanco
+  if (!(e.blancoT > J.t)) { e.golpe = 0.09; e.blancoT = J.t + 0.22; }
   if (e.vida <= 0 && !e.muerto) {
     e.muerto = true;
     J.bajas += 1;
@@ -215,6 +216,7 @@ function daSello(id, i) {
 // Activa la habilidad del espacio i (si se puede ahora).
 function activaHab(i) {
   if (!J || J.estado !== 'jugando') return false;
+  if (enForma()) return activaHabForma(i);              // en la forma los botones son los de la forma
   const hb = J.habs[i], h = J.heroe;
   if (!hb || hb.espera > 0 || h.esqT > 0 || J.hab) return false;
   const def = HABILIDADES[hb.id];
@@ -249,7 +251,7 @@ function habilidades(dt) {
         a.pose = -1; a.tPose = 0; a.fase = 0; a.prepara = 0; a.reloj = Math.max(a.reloj, 0.25);
       }
     }
-  } else if (J.modo === 'auto' && h.esqT <= 0) {          // cada habilidad lista sale sola si hay monstruo en SU alcance
+  } else if (J.modo === 'auto' && h.esqT <= 0 && !enForma()) {          // cada habilidad lista sale sola si hay monstruo en SU alcance
     for (let i = 0; i < J.habs.length; i++) {
       if (J.habs[i].espera <= 0 && masCercano(HABILIDADES[J.habs[i].id].alcance)) { activaHab(i); break; }
     }
@@ -259,6 +261,7 @@ function habilidades(dt) {
 
 function paso(dt) {
   if (J.pausa > 0) { J.pausa -= dt; return; }         // pausa de impacto: el mundo se detiene un instante
+  if (pasoEntradaForma(dt)) return;                   // entrada de la forma: todo congelado (forma.js)
   const h = J.heroe;
   J.t += dt;
   if (J.sacude > 0) J.sacude -= dt;
@@ -378,8 +381,9 @@ function paso(dt) {
   }
 
   // ataque automático: combo de 3 golpes
-  combo(dt);
+  if (!enForma()) combo(dt);                          // en la forma el básico son los zarpazos (forma.js)
   habilidades(dt);
+  actualizaForma(dt);
   for (const f of J.efectos) f.t += dt;
   J.efectos = J.efectos.filter((f) => f.t < f.total);
   J.enemigos = en.filter((e) => !e.muerto);

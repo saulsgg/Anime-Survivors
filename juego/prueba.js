@@ -1,2 +1,203 @@
 'use strict';
-/* (por escribir) */
+/* Modo de prueba: elegir habilidades y sellos, jefe de prueba, "Llenar ulti" y héroe que no muere.
+   Se engancha por CAPAS.interfaz / CAPAS.encima y GANCHOS_PRUEBA; el panel lo abre panelInicio (paneles.js). */
+
+const NOMBRE_JEFE = 'Jefe de prueba';
+const SEL_PRUEBA = { habs: [], sellos: {} };            // lo elegido en el panel (se recuerda mientras no recargues)
+
+// ---------- estilos del panel y de los botones de la partida ----------
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `
+  #panel.prueba { justify-content: flex-start; overflow-y: auto; gap: calc(var(--px) * 3);
+    padding-top: calc(env(safe-area-inset-top) + var(--px) * 8); padding-bottom: calc(env(safe-area-inset-bottom) + var(--px) * 6); }
+  #panel.prueba h1 { font-size: calc(var(--px) * 12); }
+  #panel.prueba button { flex: none; }
+  #panel.prueba .hab-p { width: min(100%, calc(var(--px) * 200)); display: flex; flex-direction: column; gap: calc(var(--px) * 2); flex: none; }
+  #panel.prueba .hab-p > button { width: 100%; padding: calc(var(--px) * 5); font-size: calc(var(--px) * 9); }
+  #panel.prueba .hab-p > button.marcada { background: #4f8fe0; color: #fcfbf9; }
+  #panel.prueba .sellos-p { display: flex; gap: calc(var(--px) * 2); }
+  #panel.prueba .sellos-p button { flex: 1; width: auto; padding: calc(var(--px) * 4) calc(var(--px) * 2); font-size: calc(var(--px) * 8); background: #22243b; }
+  #panel.prueba .sellos-p button.marcada { background: #fcc03a; color: #191622; border-color: #fff1b8; }
+  #panel.prueba .jugar-p { position: sticky; bottom: 0; margin-top: auto; flex: none; display: flex; flex-direction: column; align-items: center; gap: calc(var(--px) * 3); width: 100%; }
+  .btn-prueba { position: fixed; z-index: 5; top: calc(env(safe-area-inset-top) + var(--px) * 44); font: inherit; font-weight: 700;
+    font-size: calc(var(--px) * 8); color: #f4efe6; background: rgba(49, 55, 87, .9); border: var(--px) solid #f4efe6;
+    padding: calc(var(--px) * 4) calc(var(--px) * 5); box-shadow: 0 calc(var(--px) * 2) 0 #191622; cursor: pointer; touch-action: manipulation; }
+  .btn-prueba:active { transform: translateY(calc(var(--px) * 2)); box-shadow: none; }
+  .btn-prueba[hidden] { display: none; }`;
+  document.head.appendChild(st);
+})();
+
+// ---------- panel de modo prueba ----------
+function panelPrueba() {
+  panel.textContent = '';
+  panel.classList.add('prueba');
+  const t = document.createElement('h1');
+  t.textContent = 'MODO PRUEBA';
+  const p = document.createElement('p');
+  p.textContent = 'Elige hasta 4 habilidades y 2 sellos de cada una.';
+  panel.append(t, p);
+  const ids = Object.keys(HABILIDADES);
+  SEL_PRUEBA.habs = SEL_PRUEBA.habs.filter((id) => HABILIDADES[id]);
+  const cuantas = document.createElement('p');
+  const redibuja = () => {
+    cuantas.textContent = 'Elegidas: ' + SEL_PRUEBA.habs.length + ' de 4';
+    for (const b of panel.querySelectorAll('.hab-p')) b.remove();
+    let ant = cuantas;
+    for (const id of ids) {
+      const def = HABILIDADES[id], on = SEL_PRUEBA.habs.includes(id);
+      const caja = document.createElement('div');
+      caja.className = 'hab-p';
+      const b = boton(def.nombre, '', on ? 'marcada' : '', () => {
+        if (on) SEL_PRUEBA.habs = SEL_PRUEBA.habs.filter((x) => x !== id);
+        else if (SEL_PRUEBA.habs.length < 4) { SEL_PRUEBA.habs.push(id); SEL_PRUEBA.sellos[id] = SEL_PRUEBA.sellos[id] || []; }
+        const y = panel.scrollTop;
+        redibuja();
+        panel.scrollTop = y;
+      });
+      caja.appendChild(b);
+      if (on) {
+        const fila = document.createElement('div');
+        fila.className = 'sellos-p';
+        const mios = SEL_PRUEBA.sellos[id] = (SEL_PRUEBA.sellos[id] || []).filter((s) => def.sellos[s]);
+        for (const sid of Object.keys(def.sellos)) {
+          const marc = mios.includes(sid);
+          fila.appendChild(boton(def.sellos[sid].nombre, '', marc ? 'marcada' : '', () => {
+            if (marc) SEL_PRUEBA.sellos[id] = mios.filter((x) => x !== sid);
+            else if (mios.length < ESPACIOS_SELLO) mios.push(sid);
+            const y = panel.scrollTop;
+            redibuja();
+            panel.scrollTop = y;
+          }));
+        }
+        caja.appendChild(fila);
+      }
+      ant.after(caja);
+      ant = caja;
+    }
+  };
+  panel.appendChild(cuantas);
+  redibuja();
+  const pie = document.createElement('div');
+  pie.className = 'jugar-p';
+  pie.append(
+    boton('Jugar', '', 'principal', () => {
+      pantallaCompleta();
+      iniciaPrueba(SEL_PRUEBA.habs.slice(), SEL_PRUEBA.sellos);
+    }),
+    boton('Volver', '', '', panelInicio));
+  panel.appendChild(pie);
+  panel.hidden = false;
+  panel.scrollTop = 0;
+  palanca = null;
+  teclas.clear();
+}
+
+// Arranca la partida de prueba sin tocar menús.
+function iniciaPrueba(listaHabs, sellosPorHab) {
+  empieza();
+  J.prueba = true;
+  (listaHabs || []).slice(0, 4).forEach((id) => {
+    if (!daHabilidad(id)) return;
+    const i = J.habs.findIndex((x) => x.id === id);
+    for (const s of ((sellosPorHab && sellosPorHab[id]) || []).slice(0, ESPACIOS_SELLO)) daSello(s, i);
+  });
+}
+
+// ---------- jefe de prueba ----------
+let spJefe = null;
+function spGrande() {                                    // la bestia al doble de tamaño (se hace una vez)
+  if (spJefe) return spJefe;
+  const o = ARTE['enemigo-bestia'], k = 2;
+  const amplia = (c) => {
+    const n = document.createElement('canvas');
+    n.width = c.width * k; n.height = c.height * k;
+    const x = n.getContext('2d');
+    x.imageSmoothingEnabled = false;
+    x.drawImage(c, 0, 0, n.width, n.height);
+    return n;
+  };
+  spJefe = { w: o.w * k, h: o.h * k, n: o.n, filas: o.filas,
+    cuad: o.cuad.map((q) => { const r = {}; for (const key in q) r[key] = amplia(q[key]); return r; }) };
+  return spJefe;
+}
+
+function sueltaJefe() {
+  if (!J || J.estado !== 'jugando') return null;
+  const h = J.heroe, tp = TIPOS.bestia, vida = 3000 * (1 + J.t / 150);
+  const e = {
+    tipo: 'bestia', sp: spGrande(), x: h.x, y: h.y - 70,
+    vida, vidaMax: vida, vel: 9, dano: 20, radio: 22, xp: 30,
+    mira: 1, golpe: 0, empuje: 0, ex: 0, ey: 0, fase: 0, muerto: false, marca: 0, atur: 0,
+    ang: Math.PI / 2, cuadro: 0, jefe: true, nombre: NOMBRE_JEFE,
+  };
+  J.enemigos.push(e);
+  return e;
+}
+
+function llenaUltiPrueba() {
+  if (typeof GANCHOS_PRUEBA.llenaUlti === 'function') GANCHOS_PRUEBA.llenaUlti();
+}
+
+Object.assign(GANCHOS_PRUEBA, { modoPrueba: iniciaPrueba, sueltaJefe });
+
+// ---------- botones en la partida ----------
+function creaBtn(texto, izq, alTocar) {
+  const b = document.createElement('button');
+  b.className = 'btn-prueba';
+  b.textContent = texto;
+  b.hidden = true;
+  b.style.left = izq;
+  b.addEventListener('pointerdown', (e) => e.stopPropagation());
+  b.addEventListener('click', alTocar);
+  document.body.appendChild(b);
+  return b;
+}
+const btnJefe = creaBtn('Jefe', 'calc(var(--px) * 4)', sueltaJefe);
+const btnUlti = creaBtn('Llenar ulti', 'calc(var(--px) * 40)', llenaUltiPrueba);
+let btnVisible = false;
+
+// ---------- anillo bajo el jefe y barra de vida ----------
+function jefeVivo() {
+  if (!J) return null;
+  for (const e of J.enemigos) if (e.jefe && !e.muerto) return e;
+  return null;
+}
+
+CAPAS.encima.push(() => {
+  const e = jefeVivo();
+  if (!e) return;
+  const x = Math.round(e.x), y = Math.round(e.y);
+  ctx.strokeStyle = COLOR.rojo;
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.7;
+  ctx.beginPath();
+  ctx.ellipse(x, y, e.radio + 6, (e.radio + 6) * 0.45, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+});
+
+CAPAS.interfaz.push(() => {
+  if (!J) return;
+  if (J.prueba && J.heroe.vida < J.heroe.vidaMax) J.heroe.vida = J.heroe.vidaMax;   // no muere
+  const ver = !!J.prueba && J.estado === 'jugando';
+  if (ver !== btnVisible) { btnVisible = ver; btnJefe.hidden = btnUlti.hidden = !ver; }
+  const e = jefeVivo();
+  if (!e) return;
+  const x = 8, w = VW - 16, y = 34, hh = 8, f = Math.max(0, Math.min(1, e.vida / e.vidaMax));
+  ctx.font = '700 9px ui-monospace, Menlo, Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COLOR.oscuro;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) ctx.fillText(e.nombre || NOMBRE_JEFE, VW / 2 + dx, y - 3 + dy);
+  ctx.fillStyle = COLOR.crema;
+  ctx.fillText(e.nombre || NOMBRE_JEFE, VW / 2, y - 3);
+  ctx.fillStyle = COLOR.crema;
+  ctx.fillRect(x - 1, y - 1, w + 2, hh + 2);
+  ctx.fillStyle = COLOR.oscuro;
+  ctx.fillRect(x, y, w, hh);
+  ctx.fillStyle = COLOR.rojo;
+  ctx.fillRect(x, y, Math.round(w * f), hh);
+  ctx.fillStyle = '#ff7a80';
+  ctx.fillRect(x, y, Math.round(w * f), 2);
+});

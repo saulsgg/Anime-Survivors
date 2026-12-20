@@ -8,6 +8,8 @@
 //        HABILIDAD=barrido (Barrido: 1-giro, 2-arco, 3-empuje, 4-manual; rodeado de monstruos; con jala el 3 es el jalón),
 //        HABILIDAD=embestida (Embestida: 1-prepara, 2-carrera, 3-golpe-final, 4-marcados, 5-manual; monstruos en línea a la derecha),
 //        HABILIDAD=1 (7 capturas del Puño divergente + modo manual, con recortes ampliados; con VIDEO=1 da la habilidad al empezar).
+//        HABILIDAD=<cualquier otra id de HABILIDADES> (blackflash, rafaga, agarre, patada, sangre...): monstruos al frente y alrededor (algunos marcados/aturdidos);
+//          1-preparacion y 6 capturas seguidas cada 0.15 s desde que arranca (2-uso1 ... 7-uso6), más 8-manual.
 //        HABILIDAD acepta combinaciones: HABILIDAD=sismico,escombros (primero una y luego la otra), HABILIDAD=1,sismico, etc.
 //        SELLOS=onda,doble,grande,grietas,replica,atraviesa,divide,recoge,giro2,jala,empuje,larga,vuelta,estela: pone esos sellos (de cualquier habilidad que se haya dado) antes de capturar.
 const { chromium, devices } = require('playwright');
@@ -20,7 +22,9 @@ const DEMOS = process.env.DEMOS || path.join(RAIZ, 'assets', 'demos');
 const prefijo = process.argv[2] || 'e1-juego';
 const HAB = (process.env.HABILIDAD || '').split(',').filter(Boolean);   // 1 = Puño divergente, sismico = Golpe sísmico
 const conDiv = HAB.includes('1'), conSis = HAB.includes('sismico'), conEsc = HAB.includes('escombros'), conBar = HAB.includes('barrido'), conEmb = HAB.includes('embestida');
-const conHab = conDiv || conSis || conEsc || conBar || conEmb;
+const LEGADO = ['1', 'sismico', 'escombros', 'barrido', 'embestida'];
+const GEN = HAB.filter((x) => !LEGADO.includes(x));   // cualquier otra habilidad registrada en HABILIDADES (blackflash, rafaga, agarre, patada, sangre...)
+const conHab = conDiv || conSis || conEsc || conBar || conEmb || GEN.length > 0;
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
 function servidor() {
@@ -56,6 +60,31 @@ function servidor() {
 
   await pagina.goto(url);
   await pagina.waitForSelector('#panel button');
+  if (process.env.PRUEBA === '1') {   // modo prueba: panel, 2 habilidades con un sello, jefe y su barra
+    await foto('1-inicio');
+    await pagina.tap('#panel button:has-text("Modo prueba")');
+    await pagina.waitForSelector('#panel.prueba .hab-p');
+    await pagina.tap('#panel .hab-p:nth-of-type(1) > button');
+    await pagina.tap('#panel .hab-p:nth-of-type(1) .sellos-p button');
+    await pagina.tap('#panel .hab-p:nth-of-type(2) > button');
+    await pagina.tap('#panel .hab-p:nth-of-type(2) .sellos-p button');
+    await foto('2-panel');
+    await pagina.tap('#panel .jugar-p button.principal');
+    await pagina.waitForTimeout(300);
+    await pagina.tap('.btn-prueba:has-text("Llenar ulti")');
+    await pagina.tap('.btn-prueba:has-text("Jefe")');
+    await pagina.evaluate(() => { const g = window.__juego; for (let i = 0; i < 90 && g.J.estado === 'jugando'; i++) g.paso(1 / 30); });
+    await pagina.waitForTimeout(200);
+    await foto('3-jefe');
+    await pagina.evaluate(() => { const g = window.__juego; for (let i = 0; i < 150 && g.J.estado === 'jugando'; i++) g.paso(1 / 30); });
+    await pagina.waitForTimeout(200);
+    await foto('4-jefe-herido');
+    console.log('prueba:', JSON.stringify(await pagina.evaluate(() => { const j = window.__juego.J; const e = j.enemigos.find((x) => x.jefe); return { estado: j.estado, vida: j.heroe.vida, habs: j.habs.map((h) => h.id + ':' + h.sellos.join('+')), jefe: e && Math.round(e.vida) + '/' + Math.round(e.vidaMax) }; })));
+    console.log(fallas.length ? 'FALLAS:\n' + fallas.join('\n') : 'sin fallas en la página');
+    await navegador.close();
+    s.close();
+    return;
+  }
   if (process.env.TIRA !== '1' && process.env.VIDEO !== '1' && process.env.GOLPES !== '1' && !conHab) await foto('1-inicio');
   await pagina.tap('#panel button');
 
@@ -160,6 +189,7 @@ function servidor() {
     if (conEsc) await pagina.evaluate(() => window.__juego.daHabilidad('escombros'));
     if (conBar) await pagina.evaluate(() => window.__juego.daHabilidad('barrido'));
     if (conEmb) await pagina.evaluate(() => window.__juego.daHabilidad('embestida'));
+    for (const id of GEN) await pagina.evaluate((x) => window.__juego.daHabilidad(x), id);
     for (const id of (process.env.SELLOS || '').split(',').filter(Boolean)) await pagina.evaluate((x) => window.__juego.daSello(x), id);   // SELLOS=onda,doble
     const congela = () => pagina.evaluate(() => { const J = window.__juego.J; J.pausa = 1e6; J.sacude = 0; });
     const descongela = () => pagina.evaluate(() => { window.__juego.J.pausa = 0; });
@@ -200,6 +230,41 @@ function servidor() {
     };
     const PECHO_H = '[J.heroe.x, J.heroe.y - 14]';
     await avanza('J.enemigos.length > 6', 40);
+    if (GEN.length) {
+      const sels = (process.env.SELLOS || '').split(',');
+      for (const id of GEN) {
+        const ok = await pagina.evaluate((x) => !!window.__juego.HABILIDADES[x], id);
+        if (!ok) { console.log('habilidad desconocida:', id); continue; }
+        const pre = GEN.length > 1 ? id + '-' : '';
+        // Solo esta habilidad sale; monstruos: 5 en fila al frente (derecha) y el resto en anillo cerca; algunos marcados o aturdidos.
+        await pagina.evaluate((x) => {
+          const J = window.__juego.J, h = J.heroe;
+          J.habs.forEach((hb) => { hb.espera = hb.id === x ? 0 : 99; }); J.hab = null; h.intocable = 0; J.efectos.length = 0;
+          J.enemigos.forEach((e, i) => {
+            if (i >= 12) { e.x = h.x + 400; return; }
+            if (i < 5) { e.x = h.x + 28 + i * 14; e.y = h.y - 4 + ((i % 3) - 1) * 5; }
+            else { const a = (i - 5) / 7 * Math.PI * 2 + 0.4, d = 22 + (i % 3) * 8; e.x = h.x + Math.cos(a) * d; e.y = h.y + Math.sin(a) * d * 0.7; }
+            e.px = undefined; e.py = undefined; e.vida = 500; e.empuje = 0; e.vel = 3; e.atur = i % 4 === 1 ? 3 : 0; e.marca = i % 3 === 0 ? 5 : 0;
+          });
+        }, id);
+        const centro = '[J.heroe.x + 20, J.heroe.y - 10]';
+        if (!(await avanza(`J.hab && J.hab.id === "${id}"`, 10))) { console.log('no se logró 1-preparacion de', id, JSON.stringify(await pagina.evaluate(() => { const J = window.__juego.J; return [J.estado, J.modo, J.enemigos.length, J.habs, J.heroe.x, J.enemigos[0] && J.enemigos[0].x]; }))); continue; }
+        await saca(pre + '1-preparacion', centro, 120, 4);
+        const PASO = Number(process.env.PASO || 0.15), NUM = Number(process.env.NUM || 6);   // PASO=0.05 NUM=16 para ver la habilidad completa
+        for (let k = 2; k <= NUM + 1; k++) { await avanza('true', PASO); await saca(pre + k + '-uso' + (k - 1), centro, 120, 4); }
+        await avanza('!J.hab', 5);
+      }
+      await pagina.evaluate(() => { const g = window.__juego; g.J.habs.forEach((hb) => { hb.espera = 99; }); if (g.J.habs.length < 4) g.daHabilidad('divergente'); g.ponModo('manual'); });
+      await saca('8-manual', 'esquina', 120, 4);
+      await pagina.evaluate(() => window.__juego.ponModo('auto'));
+      if (!conSis && !conEsc && !conBar && !conEmb && !conDiv) {
+        console.log(fallas.length ? 'FALLAS:\n' + fallas.join('\n') : 'sin fallas en la página');
+        await navegador.close();
+        s.close();
+        return;
+      }
+      await pagina.evaluate(() => { window.__juego.J.habs.forEach((hb) => { hb.espera = 0; }); window.__juego.J.hab = null; });
+    }
     if (conSis) {
       // Recorrido del Golpe sísmico: varios monstruos pegados al héroe (dos con marca, para ver cómo se acomodan las estrellitas).
       await pagina.evaluate(() => {
@@ -367,6 +432,74 @@ function servidor() {
     return;
   }
 
+  // Modo FORMA=1 (sin VIDEO): medidor lleno, entrada, forma con zarpazos y habilidades, botones en forma, Santuario abierto en medio de la horda y roto.
+  // Con VIDEO=1 la forma se activa justo al empezar a grabar (y el Santuario se abre a los ~6 s).
+  if (process.env.FORMA === '1' && process.env.VIDEO !== '1') {
+    fs.mkdirSync(DEMOS, { recursive: true });
+    const congela = () => pagina.evaluate(() => { const J = window.__juego.J; J.pausa = 1e6; J.sacude = 0; });
+    const descongela = () => pagina.evaluate(() => { window.__juego.J.pausa = 0; });
+    const avanza = (cond, maxSeg) => pagina.evaluate(([c, max]) => {
+      const g = window.__juego, J = g.J, h = J.heroe, f = new Function('J', 'return (' + c + ')');
+      for (let i = 0; i < max * 60; i++) {
+        if (J.estado === 'nivel') g.elige(g.MEJORAS[0]);
+        h.vida = h.vidaMax;
+        g.paso(1 / 60);
+        if (f(J)) return true;
+      }
+      return false;
+    }, [cond, maxSeg]);
+    const saca = async (nombre) => {
+      await congela();
+      await pagina.waitForTimeout(150);
+      await foto(nombre);
+      await descongela();
+      console.log('captura', nombre);
+    };
+    // Monstruos en anillo alrededor del héroe (con mucha vida para que duren en la captura).
+    const anillo = (n, d0, d1, vida) => pagina.evaluate(([n, d0, d1, vida]) => {
+      const J = window.__juego.J, h = J.heroe;
+      J.enemigos.forEach((e, i) => {
+        if (i >= n) return;
+        const a = i / n * Math.PI * 2 + 0.2, d = d0 + (d1 - d0) * ((i * 7) % 5) / 4;
+        e.x = h.x + Math.cos(a) * d; e.y = h.y + Math.sin(a) * d * 0.8; e.px = undefined; e.py = undefined;
+        e.vida = Math.max(e.vida, vida); e.empuje = 0; e.vel = 3; e.atur = 0;
+      });
+    }, [n, d0, d1, vida]);
+    await pagina.evaluate(() => { window.__juego.J.t = 120; });          // minuto 2: más monstruos
+    await avanza('J.enemigos.length > 45', 60);
+    await pagina.evaluate(() => window.__juego.llenaUlti());
+    await saca('1-ulti-lleno');
+    await pagina.evaluate(() => window.__juego.transforma());
+    if (!(await avanza('J.forma.fase === "entrada" && J.forma.entT > 0.4', 2))) console.log('no se logró 2-entrada');
+    else await saca('2-entrada');
+    await anillo(10, 16, 44, 400);
+    if (!(await avanza('J.forma.fase === "forma" && J.efectos.some((f) => f.hoja === "zarpazo-cruz" || f.hoja === "zarpazo-arco")', 5))) console.log('no se logró 3-zarpazos');
+    else await saca('3-zarpazos');
+    // Habilidades de la forma una por una (las que salieron), con monstruos cerca.
+    await pagina.evaluate(() => window.__juego.ponModo('manual'));
+    await avanza('true', 0.5);
+    await saca('4-botones-manual');
+    await pagina.evaluate(() => window.__juego.ponModo('auto'));
+    await avanza('J.efectos.some((f) => f.hoja === "desmantelar" || f.hoja === "partir" || f.hoja === "red-cortes") || J.forma.flechas.length > 0 || J.forma.carga', 4);
+    await saca('5-habilidad');
+    console.log('estado forma:', JSON.stringify(await pagina.evaluate(() => window.__juego.estadoForma())));
+    // Santuario en medio de la horda
+    await anillo(40, 14, 80, 60);
+    await pagina.evaluate(() => window.__juego.santuario());
+    if (!(await avanza('J.forma.sant && J.forma.sant.t > 1.2', 3))) console.log('no se logró 6-santuario');
+    else await saca('6-santuario');
+    if (await avanza('J.forma.sant && J.forma.sant.t > 5', 6)) await saca('7-santuario-cortes');
+    if (!(await avanza('J.efectos.some((f) => f.hoja === "santuario-rompe" && f.t > 0.1)', 6))) console.log('no se logró 8-rompe');
+    else await saca('8-rompe');
+    await avanza('J.forma.fase === "tropiezo"', 20);
+    await avanza('J.forma.fase === "no"', 2);
+    console.log('estado final:', JSON.stringify(await pagina.evaluate(() => window.__juego.estadoForma())));
+    console.log(fallas.length ? 'FALLAS:\n' + fallas.join('\n') : 'sin fallas en la página');
+    await navegador.close();
+    s.close();
+    return;
+  }
+
   // Modo VIDEO=1: cuadros directo del lienzo del juego (sin screenshot) + tiempos.json con la hora de juego de cada uno.
   if (process.env.VIDEO === '1') {
     const salida = process.env.SALIDA || require('path').join(require('os').tmpdir(), 'horda-video');
@@ -375,6 +508,7 @@ function servidor() {
     if (conDiv) await pagina.evaluate(() => window.__juego.daHabilidad('divergente'));
     if (conSis) await pagina.evaluate(() => window.__juego.daHabilidad('sismico'));
     if (conEsc) await pagina.evaluate(() => window.__juego.daHabilidad('escombros'));
+    for (const id of [...(conBar ? ['barrido'] : []), ...(conEmb ? ['embestida'] : []), ...GEN]) await pagina.evaluate((x) => window.__juego.daHabilidad(x), id);   // cualquier otra habilidad
     for (const id of (process.env.SELLOS || '').split(',').filter(Boolean)) await pagina.evaluate((x) => window.__juego.daSello(x), id);   // SELLOS=onda,doble   // modo auto: la usa sola
     const espera = Number(process.env.ESPERA || 14), graba = Number(process.env.SEGUNDOS || 16);
     const revisaNivel = async () => {
@@ -391,6 +525,9 @@ function servidor() {
       await pagina.waitForTimeout(100);
     }
     await toca('touchEnd');
+    if (process.env.FORMA === '1') {   // FORMA=1: la forma arranca con la grabación; el Santuario se abre a los ~6 s
+      await pagina.evaluate(() => { window.__juego.llenaUlti(); window.__juego.transforma(); setTimeout(() => window.__juego.santuario(), 6000); });
+    }
     // Grabación: cuadros lo más seguido posible (mínimo 66 ms entre uno y otro).
     const tiempos = [];
     let grabando = true;

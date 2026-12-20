@@ -1,2 +1,577 @@
 'use strict';
-/* (por escribir) */
+/* Forma Sukuna (ulti): medidor, entrada, forma de 15 s con zarpazos y 3 habilidades al azar, salida y Santuario.
+   Diseño en docs/diseno-forma.md; medidas de los dibujos en docs/noche-medidas.md.
+   Se engancha al juego con: CAPAS, AL_MORIR, MULT_VEL, MULT_DANO_RECIBIDO y GANCHOS_PRUEBA (base.js) y unas pocas líneas
+   en reglas.js (paso, activaHab, habilidades), dibujo.js (hojas del héroe y botones) y controles.js (ulti, Q). */
+
+// ---------- números (se ajustan jugando) ----------
+const FORMA = {
+  ulti: 100,                                   // el medidor llega a 100
+  entrada: 0.6, dura: 15, tropiezo: 0.3, intocableSalida: 1,
+  dano: 1.3,                                   // todo lo que hace la forma pega 30 % más (y crece con el minuto: ver danoForma)
+  recibido: 0.5, vel: 1.15,
+  viento: { radio: 60, dano: 20, fuerza: 240, tEmp: 0.25 },
+  zarpazo: { cada: 0.25, alcance: 30, danos: [12, 12, 20], poses: [0, 1, 3] },
+  dedos: { porBaja: 0.05, tope: 5 },
+  flecha: { carga: 1, vel: 280, rango: 230, dano: 80, ancho: 5, fuegoVida: 2, fuegoCada: 0.4, fuegoDano: 6, sep: 9 },
+  santuario: { rx: 60, ry: 48, dura: 8, tick: 0.15, danoTick: 1.2, maxFuerte: 0.35, cortesPorSeg: 9, sube: 0.08, subeN: 6 },
+};
+const ULTI_GANA = { comun: 1, fuerte: 3, elite: 15, jefe: 40 };
+// Cuántos puntos de ulti da un monstruo al morir.
+function puntosUlti(e) {
+  if (e.jefe) return ULTI_GANA.jefe;
+  if (e.elite) return ULTI_GANA.elite;
+  return e.tipo === 'flaco' || e.tipo === 'bestia' ? ULTI_GANA.fuerte : ULTI_GANA.comun;
+}
+// El Santuario trata distinto a élites, jefes y a los que tienen vida de bestia o más (pierden como máximo 35 % de su vida total).
+function esFuerteSantuario(e) {
+  return !!(e.elite || e.jefe || e.tipo === 'bestia' || e.vidaMax >= 60 * (1 + J.t / 150));
+}
+
+// ---------- dibujos ----------
+registraArte('heroe-forma', 10, 1, false);
+registraArte('heroe-forma-golpes', 10, 6, false);
+registraArte('heroe-forma-esquivar', 3, 1, false);
+registraArte('forma-aura-atras', 4);
+registraArte('forma-aura-frente', 4);
+registraArte('forma-entrada', 6);
+registraArte('forma-viento', 5);
+registraArte('zarpazo-arco', 3, 8);
+registraArte('zarpazo-cruz', 4);
+registraArte('desmantelar', 4, 4);
+registraArte('partir', 5);
+registraArte('red-cortes', 5);
+registraArte('flecha-carga', 4);
+registraArte('flecha', 2, 8);
+registraArte('fuego-suelo', 3);
+registraArte('santuario-templo', 8);
+registraArte('santuario-suelo', 2);
+registraArte('santuario-pared', 4);
+registraArte('santuario-rompe', 6);
+for (const id of ['desmantelar', 'partir', 'flecha', 'red', 'dedos']) registraArte('boton-' + id, 2);
+registraArte('boton-forma', 2);
+registraArte('boton-santuario', 2);
+
+// ---------- estado ----------
+// J.ulti (0-100) y J.forma se crean al primer uso (nueva() no los conoce); cada partida empieza limpia.
+function fz() {
+  if (!J) return null;
+  if (J.ulti === undefined) J.ulti = 0;
+  if (!J.forma) {
+    J.forma = { fase: 'no', entT: 0, rest: 0, ganado: 0, habs: [], santUsado: false, sant: null, tt: 0,
+      zf: 0, zr: 0, zSin: 0, carga: null, flechas: [], fuegos: [], fuegoTic: 0, pend: [], cortes: 0, tickS: 0 };
+  }
+  return J.forma;
+}
+const enForma = () => !!J && !!J.forma && J.forma.fase === 'forma';
+// Aspecto de la forma (los tatuajes salen a media entrada).
+const aspectoForma = () => !!J && !!J.forma && (J.forma.fase === 'forma' || (J.forma.fase === 'entrada' && J.forma.entT >= FORMA.entrada / 2));
+const HOJA_FORMA = { heroe: 'heroe-forma', 'heroe-golpes': 'heroe-forma-golpes', 'heroe-esquivar': 'heroe-forma-esquivar' };
+// Hoja del héroe que toca pintar (dibujo.js la usa en vez de ARTE.heroe, etc.).
+function hojaH(nombre) { return (aspectoForma() && ARTE[HOJA_FORMA[nombre]]) || ARTE[nombre]; }
+
+const danoForma = (base) => base * FORMA.dano * (1 + J.t / 150);
+const pecho = () => ({ x: J.heroe.x, y: J.heroe.y - PECHO });
+const enemigosEn = (radio) => {
+  const o = pecho();
+  return J.enemigos.filter((e) => !e.muerto && Math.hypot(e.x - o.x, centroY(e) - o.y) <= radio);
+};
+function pend(t, f) { fz().pend.push({ t, f }); }
+
+MULT_VEL.push(() => {
+  const F = J && J.forma;
+  if (!F) return 1;
+  return F.fase === 'forma' ? FORMA.vel : F.fase === 'tropiezo' ? 0.001 : 1;
+});
+MULT_DANO_RECIBIDO.push(() => (enForma() ? FORMA.recibido : 1));
+
+// ---------- medidor ----------
+AL_MORIR.push((e) => {
+  const F = fz();
+  if (!F) return;
+  if (F.fase === 'no') J.ulti = Math.min(FORMA.ulti, J.ulti + puntosUlti(e));
+  if (F.fase === 'forma' && F.habs.some((x) => x.id === 'dedos') && F.ganado < FORMA.dedos.tope) {
+    const g = Math.min(FORMA.dedos.porBaja, FORMA.dedos.tope - F.ganado);
+    F.ganado += g;
+    F.rest += g;
+  }
+});
+
+// ---------- activar ----------
+function usaUlti() {
+  if (!J || J.estado !== 'jugando') return false;
+  const F = fz();
+  if (F.fase === 'forma') return abreSantuario();
+  if (F.fase === 'no') return transformaForma();
+  return false;
+}
+
+function avisaForma(txt) {
+  let el = document.getElementById('aviso-forma');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'aviso-forma';
+    el.style.cssText = 'position:fixed;left:0;right:0;top:24%;text-align:center;pointer-events:none;font-weight:700;' +
+      'font-size:calc(var(--px) * 7);color:#f4efe6;transition:opacity .5s;opacity:0;' +
+      'text-shadow:var(--px) 0 #191622,calc(var(--px) * -1) 0 #191622,0 var(--px) #191622,0 calc(var(--px) * -1) #191622';
+    document.body.appendChild(el);
+  }
+  el.textContent = txt;
+  el.style.opacity = '1';
+  clearTimeout(avisaForma.t);
+  avisaForma.t = setTimeout(() => { el.style.opacity = '0'; }, 2800);
+}
+
+function transformaForma(forzar) {
+  if (!J || J.estado !== 'jugando') return false;
+  const F = fz(), h = J.heroe, a = J.arma;
+  if (F.fase !== 'no') return false;
+  if (J.ulti < FORMA.ulti) { if (!forzar) return false; J.ulti = FORMA.ulti; }
+  J.ulti = 0;
+  F.fase = 'entrada'; F.entT = 0; F.ganado = 0; F.santUsado = false; F.carga = null;
+  F.zf = 0; F.zr = 0; F.zSin = 0;
+  const ids = Object.keys(HABS_FORMA).sort(() => Math.random() - 0.5).slice(0, 3);
+  F.habs = ids.map((id) => ({ id, espera: 0.3 }));
+  J.hab = null; h.esqT = 0; h.vx = 0; h.vy = 0; h.intocable = Math.max(h.intocable, 0.2);
+  a.pose = -1; a.tPose = 0; a.prepara = 0;
+  J.sacude = FORMA.entrada;
+  try { if (navigator.vibrate) navigator.vibrate([40, 30, 80]); } catch (_) { /* sin vibración */ }
+  avisaForma('Forma Sukuna: ' + ids.map((id) => HABS_FORMA[id].nombre).join(' · '));
+  return true;
+}
+
+// Entrada: el juego se congela (no avanza nada salvo este contador). Devuelve true mientras dura.
+function pasoEntradaForma(dt) {
+  const F = J.forma;
+  if (!F || F.fase !== 'entrada') return false;
+  F.entT += dt;
+  if (J.sacude > 0) J.sacude -= dt;
+  if (F.entT >= FORMA.entrada) {
+    F.fase = 'forma';
+    F.rest = FORMA.dura;
+    const o = pecho(), V = FORMA.viento;
+    for (const e of J.enemigos) {
+      if (e.muerto) continue;
+      const dx = e.x - o.x, dy = centroY(e) - o.y, d = Math.hypot(dx, dy);
+      if (d > V.radio + e.radio) continue;
+      const m = d || 1;
+      golpea(e, dx / m, dy / m, danoForma(V.dano), V.fuerza, V.tEmp);
+    }
+    efecto('forma-viento', 0, 5, 0.06, o.x, o.y);
+    J.sacude = 0.25;
+  }
+  return true;
+}
+
+// ---------- paso de la forma (se llama desde paso() de reglas.js) ----------
+function actualizaForma(dt) {
+  const F = fz();
+  for (const p of F.pend) p.t -= dt;
+  const listas = F.pend.filter((p) => p.t <= 0);
+  if (listas.length) { F.pend = F.pend.filter((p) => p.t > 0); for (const p of listas) p.f(); }
+  actualizaFlechas(dt);
+  actualizaFuego(dt);
+  actualizaSantuario(dt);
+  if (F.fase === 'tropiezo') {
+    J.heroe.vx = 0; J.heroe.vy = 0;
+    F.tt -= dt;
+    if (F.tt <= 0) F.fase = 'no';
+    return;
+  }
+  if (F.fase !== 'forma') return;
+  F.rest -= dt;
+  if (F.rest <= 0) { saleForma(); return; }
+  zarpazos(dt);
+  for (const hb of F.habs) if (hb.espera > 0) hb.espera -= dt;
+  actualizaCarga(dt);
+  if (J.modo === 'auto' && J.heroe.esqT <= 0) {            // en automático las habilidades de la forma salen solas
+    F.habs.forEach((hb, i) => {
+      const def = HABS_FORMA[hb.id];
+      if (!def.pasiva && hb.espera <= 0 && def.hay()) activaHabForma(i);
+    });
+  }
+}
+
+function saleForma() {
+  const F = J.forma, h = J.heroe, a = J.arma;
+  F.fase = 'tropiezo'; F.tt = FORMA.tropiezo; F.carga = null;
+  h.intocable = Math.max(h.intocable, FORMA.tropiezo + FORMA.intocableSalida);
+  h.vx = 0; h.vy = 0;
+  a.pose = -1; a.tPose = 0; a.fase = 0; a.prepara = 0; a.reloj = 0.4;
+}
+
+// ---------- zarpazos ----------
+function zarpazos(dt) {
+  const F = J.forma, h = J.heroe, a = J.arma, Z = FORMA.zarpazo;
+  if (a.tPose > 0) { a.tPose -= dt; if (a.tPose <= 0) a.pose = -1; }
+  if (h.esqT > 0) { a.pose = -1; a.tPose = 0; return; }
+  F.zr -= dt;
+  const b = masCercano(Z.alcance);
+  if (!b) { F.zSin += dt; if (F.zSin >= 0.8) F.zf = 0; return; }
+  F.zSin = 0;
+  if (F.zr > 0) return;
+  const o = pecho(), vx = b.x - o.x, vy = centroY(b) - o.y, m = Math.hypot(vx, vy) || 1, dx = vx / m, dy = vy / m;
+  a.dx = dx; a.dy = dy;
+  const k = F.zf, cruz = k === 2;
+  for (const e of J.enemigos) {
+    if (e.muerto) continue;
+    const ex = e.x - o.x, ey = centroY(e) - o.y, d = Math.hypot(ex, ey);
+    if (d - e.radio > Z.alcance) continue;
+    if (d > e.radio + 6 && (ex * dx + ey * dy) / d < (cruz ? -0.35 : 0)) continue;     // media luna al frente (la cruz abarca más)
+    lastima(e, danoForma(Z.danos[k]));
+    chispa(e.x, centroY(e), COLOR.blanco, 3);
+  }
+  if (cruz) {
+    efecto('zarpazo-cruz', 0, 4, 0.05, o.x + dx * 18, o.y + dy * 18);
+    J.sacude = Math.max(J.sacude, 0.06);
+  } else {
+    efecto('zarpazo-arco', renglonDireccion(dx, dy), 3, 0.05, o.x + dx * 15, o.y + dy * 15);
+  }
+  a.pose = Z.poses[k]; a.durPose = a.tPose = 0.18;
+  F.zf = cruz ? 0 : k + 1;
+  F.zr = Z.cada;
+}
+
+// ---------- habilidades de la forma ----------
+const hayEn = (r) => enemigosEn(r).length > 0;
+const azar = (n) => Math.floor(Math.random() * n);
+
+// Dirección (una de 8) hacia donde hay más monstruos en línea; si no hay, el más cercano o hacia donde mira.
+function direccionMasMonstruos() {
+  const o = pecho();
+  let mejor = 0, mk = -1;
+  for (let k = 0; k < 8; k++) {
+    const dx = Math.cos(k * Math.PI / 4), dy = Math.sin(k * Math.PI / 4);
+    let n = 0;
+    for (const e of J.enemigos) {
+      if (e.muerto) continue;
+      const rx = e.x - o.x, ry = centroY(e) - o.y, along = rx * dx + ry * dy;
+      if (along < 0 || along > 220) continue;
+      if (Math.abs(-rx * dy + ry * dx) <= 10 + e.radio) n++;
+    }
+    if (n > mejor) { mejor = n; mk = k; }
+  }
+  if (mk >= 0) return [Math.cos(mk * Math.PI / 4), Math.sin(mk * Math.PI / 4)];
+  const b = masCercano(260);
+  if (b) { const vx = b.x - o.x, vy = centroY(b) - o.y, m = Math.hypot(vx, vy) || 1; return [vx / m, vy / m]; }
+  return [J.heroe.mira, 0];
+}
+
+const HABS_FORMA = {
+  desmantelar: {
+    nombre: 'Desmantelar', espera: 1.2, hay: () => hayEn(110),
+    lanza() {
+      const lista = enemigosEn(110);
+      if (!lista.length) return false;
+      for (let i = 0; i < 3 && lista.length; i++) {
+        const e = lista.splice(azar(lista.length), 1)[0];
+        efecto('desmantelar', azar(4), 4, 0.04, e.x, centroY(e));
+        pend(0.06, () => { if (!e.muerto) lastima(e, danoForma(18)); });
+      }
+      return true;
+    },
+  },
+  partir: {
+    nombre: 'Partir', espera: 3, hay: () => hayEn(90),
+    lanza() {
+      let mejor = null;
+      for (const e of enemigosEn(90)) if (!mejor || e.vida > mejor.vida) mejor = e;
+      if (!mejor) return false;
+      const e = mejor;
+      efecto('partir', 0, 5, 0.05, e.x, centroY(e));
+      pend(0.1, () => { if (!e.muerto) { lastima(e, danoForma(Math.min(300, 25 + 0.2 * e.vida))); J.sacude = Math.max(J.sacude, 0.08); } });
+      return true;
+    },
+  },
+  flecha: {
+    nombre: 'Flecha de fuego', espera: 6, hay: () => hayEn(180),
+    lanza() {
+      const F = J.forma;
+      if (F.carga) return false;
+      const d = direccionMasMonstruos();
+      F.carga = { t: 0, dx: d[0], dy: d[1], re: 0 };
+      return true;
+    },
+  },
+  red: {
+    nombre: 'Red de cortes', espera: 4, hay: () => hayEn(55),
+    lanza() {
+      const o = pecho();
+      efecto('red-cortes', 0, 5, 0.05, o.x, o.y);
+      pend(0.15, () => {
+        for (const e of J.enemigos) {
+          if (e.muerto) continue;
+          if (Math.abs(e.x - o.x) <= 40 + e.radio * 0.5 && Math.abs(centroY(e) - o.y) <= 40 + e.radio * 0.5) lastima(e, danoForma(22));
+        }
+        J.sacude = Math.max(J.sacude, 0.08);
+      });
+      return true;
+    },
+  },
+  dedos: { nombre: 'Dedos malditos', espera: 0, pasiva: true, hay: () => false, lanza: () => false },
+};
+
+// Activa la habilidad de la forma del hueco i (botón o tecla). Devuelve true si salió.
+function activaHabForma(i) {
+  const F = J && J.forma;
+  if (!F || F.fase !== 'forma') return false;
+  const hb = F.habs[i];
+  if (!hb || hb.espera > 0) return false;
+  const def = HABS_FORMA[hb.id];
+  if (def.pasiva || J.heroe.esqT > 0) return false;
+  if (!def.lanza()) return false;
+  hb.espera = def.espera;
+  return true;
+}
+
+// Flecha de fuego: carga 1 s caminando, luego sale la flecha.
+function actualizaCarga(dt) {
+  const F = J.forma, c = F.carga, P = FORMA.flecha;
+  if (!c) return;
+  c.t += dt; c.re -= dt;
+  if (c.re <= 0) { const d = direccionMasMonstruos(); c.dx = d[0]; c.dy = d[1]; c.re = 0.2; }
+  if (c.t < P.carga) return;
+  const o = pecho();
+  F.flechas.push({ x: o.x + c.dx * 8, y: o.y + c.dy * 8, dx: c.dx, dy: c.dy, rec: 0, t: 0, tocados: new Set(), sig: 0 });
+  F.carga = null;
+  J.sacude = Math.max(J.sacude, 0.08);
+}
+
+function actualizaFlechas(dt) {
+  const F = J.forma, P = FORMA.flecha;
+  for (const f of F.flechas) {
+    const paso = Math.min(P.vel * dt, P.rango - f.rec), nx = f.x + f.dx * paso, ny = f.y + f.dy * paso;
+    for (const e of J.enemigos) {
+      if (e.muerto || f.tocados.has(e)) continue;
+      if (distSegmento(e.x, centroY(e), f.x, f.y, nx, ny) > P.ancho + e.radio) continue;
+      f.tocados.add(e);
+      lastima(e, danoForma(P.dano));
+      chispa(e.x, centroY(e), '#fcc03a', 4);
+    }
+    f.t += dt;
+    f.rec += paso; f.x = nx; f.y = ny;
+    while (f.sig <= f.rec) {                          // deja la línea ardiendo en el suelo (a la altura de los pies)
+      const k = f.sig;
+      F.fuegos.push({ x: f.x - f.dx * (f.rec - k), y: f.y - f.dy * (f.rec - k) + PECHO, t: 0, ph: Math.random() * 3 });
+      f.sig += P.sep;
+    }
+  }
+  F.flechas = F.flechas.filter((f) => f.rec < P.rango);
+}
+
+function actualizaFuego(dt) {
+  const F = J.forma, P = FORMA.flecha;
+  for (const p of F.fuegos) p.t += dt;
+  F.fuegos = F.fuegos.filter((p) => p.t < P.fuegoVida);
+  if (!F.fuegos.length) { F.fuegoTic = P.fuegoCada; return; }
+  F.fuegoTic -= dt;
+  if (F.fuegoTic > 0) return;
+  F.fuegoTic += P.fuegoCada;
+  for (const e of J.enemigos) {
+    if (e.muerto) continue;
+    const r = 7 + e.radio * 0.6;
+    if (F.fuegos.some((p) => Math.abs(p.x - e.x) <= r && Math.abs(p.y - e.y) <= r)) lastima(e, danoForma(P.fuegoDano));
+  }
+}
+
+// ---------- Santuario Malévolo incompleto ----------
+const dentroDomo = (S, x, y) => ((x - S.x) / FORMA.santuario.rx) ** 2 + ((y - S.y) / FORMA.santuario.ry) ** 2;
+
+function abreSantuario() {
+  const F = J.forma, h = J.heroe;
+  if (!F || F.fase !== 'forma' || F.santUsado || F.sant) return false;
+  F.santUsado = true;
+  F.sant = { x: Math.round(h.x), y: Math.round(h.y - 6), t: 0, tick: 0, cortes: 0 };
+  for (const e of J.enemigos) { e.atrapado = false; e.sdano = 0; }
+  J.sacude = 0.3;
+  try { if (navigator.vibrate) navigator.vibrate([30, 20, 60]); } catch (_) { /* sin vibración */ }
+  return true;
+}
+
+function actualizaSantuario(dt) {
+  const F = J.forma, S = F.sant, C = FORMA.santuario;
+  if (!S) return;
+  S.t += dt;
+  if (S.t >= C.dura) {                                   // se rompe
+    efecto('santuario-rompe', 0, 6, 0.07, S.x, S.y);
+    J.sacude = 0.3;
+    for (const e of J.enemigos) e.atrapado = false;
+    F.sant = null;
+    try { if (navigator.vibrate) navigator.vibrate(60); } catch (_) { /* sin vibración */ }
+    return;
+  }
+  // los de dentro no salen: se quedan atrapados; los de fuera entran libremente
+  for (const e of J.enemigos) {
+    if (e.muerto) continue;
+    const q = dentroDomo(S, e.x, e.y);
+    if (!e.atrapado) { if (q <= 1) { e.atrapado = true; e.sdano = e.sdano || 0; } continue; }
+    if (q > 1) { const k = 0.98 / Math.sqrt(q); e.x = S.x + (e.x - S.x) * k; e.y = S.y + (e.y - S.y) * k; }
+  }
+  // cortes constantes
+  S.tick -= dt;
+  while (S.tick <= 0) {
+    S.tick += C.tick;
+    const base = C.danoTick * (1 + J.t / 150);
+    for (const e of J.enemigos) {
+      if (e.muerto || dentroDomo(S, e.x, e.y) > 1) continue;
+      let d = base;
+      if (esFuerteSantuario(e)) d = Math.min(d, C.maxFuerte * e.vidaMax - (e.sdano || 0));
+      if (d <= 0) continue;
+      e.sdano = (e.sdano || 0) + d;
+      lastima(e, d);
+    }
+  }
+  // cortes que aparecen sin parar en puntos al azar del domo (solo se ven)
+  S.cortes += C.cortesPorSeg * dt;
+  while (S.cortes >= 1) {
+    S.cortes -= 1;
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.9;
+    efecto('desmantelar', azar(4), 4, 0.04, S.x + Math.cos(a) * r * C.rx, S.y + Math.sin(a) * r * C.ry - 6);
+  }
+}
+
+// ---------- pintar ----------
+function pintaSantuarioSuelo() {
+  const S = J.forma && J.forma.sant;
+  if (!S) return;
+  const su = ARTE['santuario-suelo'], te = ARTE['santuario-templo'], pa = ARTE['santuario-pared'], C = FORMA.santuario;
+  ctx.drawImage(su.cuad[Math.floor(S.t / 0.25) % 2].der, S.x - (su.w >> 1), S.y - (su.h >> 1));
+  const k = S.t < C.sube * C.subeN ? Math.floor(S.t / C.sube) : 6 + Math.floor((S.t - C.sube * C.subeN) / 0.2) % 2;
+  ctx.drawImage(te.cuad[k].der, S.x - 48, S.y - 10 - 78);
+  const mitad = pa.h >> 1;
+  ctx.drawImage(pa.cuad[Math.floor(S.t / 0.08) % 4].der, 0, 0, pa.w, mitad, S.x - (pa.w >> 1), S.y - (pa.h >> 1), pa.w, mitad);
+}
+function pintaFuego() {
+  const F = J.forma, sp = ARTE['fuego-suelo'];
+  if (!F || !F.fuegos.length) return;
+  for (const p of F.fuegos) {
+    if (FORMA.flecha.fuegoVida - p.t < 0.3 && Math.floor(p.t / 0.06) % 2 === 1) continue;
+    ctx.drawImage(sp.cuad[Math.floor(p.t / 0.1 + p.ph) % 3].der, Math.round(p.x) - 6, Math.round(p.y) - 10);
+  }
+}
+CAPAS.suelo.push(() => { if (!J || !J.forma) return; pintaSantuarioSuelo(); pintaFuego(); });
+
+CAPAS.heroeAtras.push((hx, hy) => {
+  if (!enForma()) return;
+  ctx.drawImage(ARTE['forma-aura-atras'].cuad[Math.floor(J.t / 0.1) % 4].der, hx - 16, hy - 38);
+});
+CAPAS.heroeFrente.push((hx, hy) => {
+  const F = J.forma;
+  if (!F) return;
+  if (F.fase === 'forma') ctx.drawImage(ARTE['forma-aura-frente'].cuad[Math.floor(J.t / 0.1) % 4].der, hx - 16, hy - 38);
+  if (F.fase === 'entrada') ctx.drawImage(ARTE['forma-entrada'].cuad[Math.min(5, Math.floor(F.entT / 0.1))].der, hx - 20, hy - 46);
+  if (F.carga) {
+    const c = F.carga;
+    ctx.drawImage(ARTE['flecha-carga'].cuad[Math.floor(c.t / 0.1) % 4].der, Math.round(hx + c.dx * 8 - 12), Math.round(hy - PECHO + c.dy * 8 - 12));
+  }
+});
+CAPAS.encima.push(() => {
+  const F = J.forma;
+  if (!F) return;
+  for (const f of F.flechas) {
+    ctx.drawImage(ARTE.flecha.cuad[renglonDireccion(f.dx, f.dy) * 2 + (Math.floor(f.t / 0.05) & 1)].der, Math.round(f.x) - 16, Math.round(f.y) - 16);
+  }
+  const S = F.sant;
+  if (S) {
+    const pa = ARTE['santuario-pared'], mitad = pa.h >> 1;
+    ctx.drawImage(pa.cuad[Math.floor(S.t / 0.08) % 4].der, 0, mitad, pa.w, mitad, S.x - (pa.w >> 1), S.y - (pa.h >> 1) + mitad, pa.w, mitad);
+  }
+});
+
+// Cifras de 3×5 pixeles (para los segundos de Dedos malditos).
+const CIFRAS = { 0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 4: '101101111001001',
+  5: '111100111001111', 6: '111100111101111', 7: '111001001001001', 8: '111101111101111', 9: '111101111001111',
+  '+': '000010111010000', '.': '000000000000010' };
+function pintaCifras(txt, x, y) {                          // (x, y) = esquina de arriba a la izquierda
+  const pinta1 = (dx, dy, color) => {
+    ctx.fillStyle = color;
+    let cx = x + dx;
+    for (const ch of txt) {
+      const g = CIFRAS[ch];
+      for (let i = 0; i < 15; i++) if (g[i] === '1') ctx.fillRect(cx + (i % 3), y + dy + Math.floor(i / 3), 1, 1);
+      cx += ch === '.' ? 2 : 4;
+    }
+  };
+  pinta1(1, 1, COLOR.oscuro);
+  pinta1(0, 0, COLOR.blanco);
+}
+const anchoCifras = (txt) => { let w = -1; for (const ch of txt) w += ch === '.' ? 2 : 4; return w; };
+
+// Botones de habilidad durante la forma: las 3 elegidas (el 4.º vacío).
+function pintaBotonesForma(manual) {
+  const F = J.forma;
+  for (let i = 0; i < ESPACIOS.length; i++) {
+    const p = ESPACIOS[i], bx = VW - p[0] - 12, by = VH - p[1] - 12, hb = F.habs[i];
+    if (!hb) { if (manual) ctx.drawImage(ARTE['boton-vacio'].cuad[0].der, bx, by); continue; }
+    const def = HABS_FORMA[hb.id], sp = ARTE['boton-' + hb.id];
+    pintaBoton(sp, bx, by, def.pasiva || hb.espera <= 0 ? 1 : Math.max(0, 1 - hb.espera / def.espera));
+    if (def.pasiva) {
+      const txt = '+' + F.ganado.toFixed(1);
+      pintaCifras(txt, bx + ((sp.w - anchoCifras(txt)) >> 1), by + sp.h - 7);
+    }
+  }
+}
+
+// Botón grande de la ulti: medidor (forma) o Santuario (durante la forma).
+const PUNTOS_ARCO = (() => {
+  const l = [];
+  for (let i = 0; i < 150; i++) {
+    const a = -Math.PI / 2 + i / 150 * Math.PI * 2;
+    const x = Math.round(Math.cos(a) * 21), y = Math.round(Math.sin(a) * 21);
+    if (!l.length || l[l.length - 1][0] !== x || l[l.length - 1][1] !== y) l.push([x, y]);
+  }
+  return l;
+})();
+const ANILLO_ULTI = circulo(22, false, COLOR.oroClaro);
+function pintaBotonUlti() {
+  const F = fz(), cx = VW - 26, cy = VH - 44;
+  if (F.fase === 'forma') {
+    const sp = ARTE['boton-santuario'];
+    pintaBoton(sp, cx - (sp.w >> 1), cy - (sp.h >> 1), F.santUsado ? 0 : 1);
+    return;
+  }
+  const sp = ARTE['boton-forma'], frac = Math.min(1, J.ulti / FORMA.ulti);
+  pintaBoton(sp, cx - (sp.w >> 1), cy - (sp.h >> 1), frac);
+  if (frac >= 1) {
+    ctx.globalAlpha = 0.45 + 0.45 * Math.sin(performance.now() / 160);
+    ctx.drawImage(ANILLO_ULTI, cx - 22, cy - 22);
+    ctx.globalAlpha = 1;
+  } else if (frac > 0) {
+    ctx.fillStyle = COLOR.oro;
+    const n = Math.floor(PUNTOS_ARCO.length * frac);
+    for (let i = 0; i < n; i++) ctx.fillRect(cx + PUNTOS_ARCO[i][0], cy + PUNTOS_ARCO[i][1], 1, 1);
+  }
+}
+
+CAPAS.interfaz.push(() => {
+  const F = J.forma;
+  if (!F) return;
+  if (F.fase === 'entrada') {                                 // la pantalla se oscurece
+    const k = F.entT / FORMA.entrada;
+    ctx.globalAlpha = 0.6 * Math.min(1, k / 0.25, (1 - k) / 0.25 + 0.2);
+    ctx.fillStyle = COLOR.sombra;
+    ctx.fillRect(0, 0, VW, VH);
+    ctx.globalAlpha = 1;
+  }
+  if (F.fase === 'forma') {                                   // barrita del tiempo que queda, junto al reloj
+    const w = 60, x = (VW - w) >> 1, y = 30, frac = Math.max(0, Math.min(1, F.rest / (FORMA.dura + F.ganado)));
+    ctx.fillStyle = '#5c1030';
+    ctx.fillRect(x - 1, y - 1, w + 2, 6);
+    ctx.fillStyle = COLOR.sombra;
+    ctx.fillRect(x, y, w, 4);
+    ctx.fillStyle = '#b0203a';
+    ctx.fillRect(x, y + 1, Math.round(w * frac), 2);
+  }
+});
+
+// ---------- pruebas ----------
+Object.assign(GANCHOS_PRUEBA, {
+  llenaUlti: () => { fz(); J.ulti = FORMA.ulti; },
+  transforma: () => { fz(); return transformaForma(true); },
+  santuario: () => { fz(); return abreSantuario(); },
+  estadoForma: () => {
+    const F = fz();
+    return { activa: F.fase === 'forma', fase: F.fase, tiempo: Math.max(0, F.rest), ulti: J.ulti, habs: F.habs.map((x) => x.id),
+      ganado: F.ganado, santuario: { abierto: !!F.sant, usado: F.santUsado, t: F.sant ? F.sant.t : 0 } };
+  },
+});

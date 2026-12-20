@@ -12,7 +12,7 @@ function botones() {
   const l = [];
   // Los botones de habilidad van primero para ganarle el toque al margen del letrero.
   ESPACIOS.forEach((p, i) => {
-    if (J && (J.modo === 'manual' || J.habs[i])) l.push({ k: 'hab', i, x: VW - p[0], y: VH - p[1], r: 14 });
+    if (J && (J.modo === 'manual' || J.habs[i] || (enForma() && J.forma.habs[i]))) l.push({ k: 'hab', i, x: VW - p[0], y: VH - p[1], r: 14 });
   });
   l.push({ k: 'ulti', x: VW - 26, y: VH - 44, r: 20 }, { k: 'esq', x: VW - 64, y: VH - 36, r: 18 },
     { k: 'modo', rx: VW - 35, ry: modoY(), w: 31, h: 11, marg: 8 });
@@ -40,7 +40,8 @@ lienzo.addEventListener('pointerdown', (e) => {
     if (b.k === 'esq') esquiva();
     else if (b.k === 'modo') ponModo(J.modo === 'auto' ? 'manual' : 'auto');
     else if (b.k === 'hab') activaHab(b.i);
-    return;                                             // la ulti todavía no hace nada
+    else if (b.k === 'ulti') usaUlti();                 // forma Sukuna / Santuario (forma.js); siempre manual
+    return;
   }
   if (palanca) return;
   palanca = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY };
@@ -69,6 +70,10 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.key === 'm' || e.key === 'M') {
     if (!e.repeat && J && J.estado === 'jugando') ponModo(J.modo === 'auto' ? 'manual' : 'auto');
+    return;
+  }
+  if (e.key === 'q' || e.key === 'Q') {
+    if (!e.repeat && J && J.estado === 'jugando') usaUlti();
     return;
   }
   if (e.key >= '1' && e.key <= '4') {

@@ -73,6 +73,10 @@ def hojas():
     h['heroe-forma.png'] = hoja_forma('heroe', 18)
     h['heroe-forma-golpes.png'] = hoja_forma('heroe-golpes', 26)
     h['heroe-forma-esquivar.png'] = hoja_forma('heroe-esquivar', 26)
+    import forma_efectos
+    h.update(forma_efectos.hojas())
+    import conseguir_arte
+    h.update(conseguir_arte.hojas())
     return h
 
 
