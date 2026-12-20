@@ -70,6 +70,25 @@ const HABILIDADES = {};
 
 // ---------- dibujos ----------
 const ARTE = {};
+// Dibujos que agregan los módulos nuevos (forma, habilidades nuevas, modo de prueba) sin tocar las listas de abajo.
+const IMAGENES_EXTRA = [];
+function registraArte(nombre, cuadros = 1, renglones = 1, sinEspejo = true) {
+  if (!IMAGENES_EXTRA.includes(nombre)) IMAGENES_EXTRA.push(nombre);
+  CUADROS[nombre] = cuadros;
+  if (renglones > 1) RENGLONES[nombre] = renglones;
+  if (sinEspejo) SIN_ESPEJO.add(nombre);
+}
+// Ganchos para los módulos: listas de funciones que el juego llama en su momento.
+//   CAPAS.suelo(cx, cy)   encima del suelo y debajo de los personajes (coordenadas del mundo)
+//   CAPAS.heroeAtras(hx, hy) / CAPAS.heroeFrente(hx, hy)   justo antes / después de pintar al héroe
+//   CAPAS.encima(cx, cy)  encima de personajes y efectos (mundo)
+//   CAPAS.interfaz()      encima de todo, en coordenadas de pantalla (después de los botones)
+//   AL_MORIR(e)           cada monstruo que muere
+//   MULT_VEL()            factores de velocidad del héroe (se multiplican)
+//   MULT_DANO_RECIBIDO()  factores del daño que recibe el héroe (se multiplican)
+const CAPAS = { suelo: [], heroeAtras: [], heroeFrente: [], encima: [], interfaz: [] };
+const AL_MORIR = [], MULT_VEL = [], MULT_DANO_RECIBIDO = [];
+const producto = (lista) => { let k = 1; for (const f of lista) k *= f(); return k; };
 let hojaSuelo = null;
 
 function carga(nombre) {

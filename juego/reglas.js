@@ -63,6 +63,7 @@ function lastima(e, dano) {
     J.bajas += 1;
     J.gemas.push({ x: e.x, y: e.y - 3, v: e.xp });
     chispa(e.x, e.y - e.sp.h * 0.45, '#9a8ad6', 6);
+    for (const f of AL_MORIR) f(e);
   }
 }
 
@@ -279,7 +280,7 @@ function paso(dt) {
     h.vx = 0; h.vy = 0; h.moviendo = false;
   }
   else {
-  const quiere = dir.x !== 0 || dir.y !== 0, tope = h.vel;
+  const quiere = dir.x !== 0 || dir.y !== 0, tope = h.vel * producto(MULT_VEL);
   const rapAntes = Math.hypot(h.vx, h.vy), dm = Math.hypot(dir.x, dir.y);
   const cambioSentido = quiere && rapAntes > tope * 0.5 && (h.vx * dir.x + h.vy * dir.y) / (rapAntes * dm) < -0.5;
   const acc = (quiere ? tope / 0.10 : tope / 0.14) * dt;
@@ -355,7 +356,7 @@ function paso(dt) {
     if (e.atur > 0) e.atur -= dt;
     if (e.lento > 0) e.lento -= dt;
     if (e.atur <= 0 && d < e.radio + 5 && h.inv <= 0 && h.intocable <= 0) {
-      h.vida -= e.dano;
+      h.vida -= e.dano * producto(MULT_DANO_RECIBIDO);
       h.inv = 0.6;
       J.sacude = 0.15;
       try { if (navigator.vibrate) navigator.vibrate(30); } catch (_) { /* sin vibración */ }

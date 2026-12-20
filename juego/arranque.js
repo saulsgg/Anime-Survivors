@@ -15,7 +15,7 @@ const IMAGENES = ['heroe', 'enemigo-masa', 'enemigo-mosca', 'enemigo-flaco', 'en
   'divergente-puno', 'divergente-espera', 'divergente-eco', 'divergente-onda', 'divergente-eco-grande', 'sello', 'marca', 'boton-divergente', 'sismico-golpe', 'sismico-polvo', 'escombros', 'aturdido', 'boton-sismico', 'boton-vacio', 'boton-ulti', 'boton-modo',
   'sismico-golpe-grande', 'sismico-polvo-grande', 'sismico-grietas', 'sismico-grietas-grande', 'roca', 'roca-rompe', 'roca-chica', 'boton-escombros',
   'heroe-barrido', 'barrido-arco', 'barrido-jala', 'boton-barrido', 'boton-embestida', 'heroe-embestida', 'embestida-golpe', 'embestida-estela'];
-Promise.all(IMAGENES.map(carga))
+Promise.all(IMAGENES.concat(IMAGENES_EXTRA).map(carga))
   .then((lista) => {
     for (const [nombre, im] of lista) {
       if (nombre === 'suelo') hojaSuelo = im;

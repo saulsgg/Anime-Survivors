@@ -167,8 +167,11 @@ function pinta() {
     }
   }
 
+  for (const f of CAPAS.suelo) f(cx, cy);
+
   for (const e of vista) {
     if (e === h) {
+      for (const f of CAPAS.heroeAtras) f(hx, hy);
       const blanco = h.inv > 0 && Math.floor(h.inv / 0.07) % 2 === 1;
       const ar = J.arma;
       let sp, cu, mira = h.mira, ox = 0, oy = 0, col = h.cuadro;
@@ -204,6 +207,7 @@ function pinta() {
         if (col === 1 || col === 2 || col === 4 || col === 6 || col === 8) py += 1;
         ctx.drawImage(ARTE['puno-aura'].cuad[Math.floor(J.t / 0.05) % 3].der, sx + px, sy + py);
       }
+      for (const f of CAPAS.heroeFrente) f(hx, hy);
     } else {
       const sp = e.sp;
       const brinco = sp.n > 1 ? 0 : Math.floor((J.t + e.fase) / 0.26) % 2;
@@ -270,6 +274,8 @@ function pinta() {
     ctx.fillRect(Math.round(c.x), Math.round(c.y), t, t);
   }
 
+  for (const f of CAPAS.encima) f(cx, cy);
+
   // palanca
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (palanca && J.estado === 'jugando') {
@@ -301,5 +307,6 @@ function pinta() {
       }
     });
   }
+  for (const f of CAPAS.interfaz) f();
   pintaMarcador();
 }
