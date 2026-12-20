@@ -76,16 +76,20 @@
     });
   }
 
-  // Cada dibujo en 4 versiones: derecha, izquierda (espejo) y las dos en blanco (destello al recibir golpe).
-  function prepara(im) {
-    const copia = (espejo, blanco) => {
+  // Cuántos cuadros tiene cada dibujo (tira horizontal). Los que no están aquí tienen 1.
+  const CUADROS = { heroe: 6, 'enemigo-masa': 2, 'enemigo-mosca': 1, 'enemigo-flaco': 1, 'enemigo-bestia': 1 };
+
+  // Cada cuadro en 4 versiones: derecha, izquierda (espejo) y las dos en blanco (destello al recibir golpe).
+  function prepara(im, n) {
+    const fw = Math.floor(im.width / n);
+    const copia = (k, espejo, blanco) => {
       const c = document.createElement('canvas');
-      c.width = im.width;
+      c.width = fw;
       c.height = im.height;
       const x = c.getContext('2d');
       x.imageSmoothingEnabled = false;
-      if (espejo) { x.translate(im.width, 0); x.scale(-1, 1); }
-      x.drawImage(im, 0, 0);
+      if (espejo) { x.translate(fw, 0); x.scale(-1, 1); }   // el espejo es por cuadro
+      x.drawImage(im, k * fw, 0, fw, im.height, 0, 0, fw, im.height);
       if (blanco) {
         x.setTransform(1, 0, 0, 1, 0, 0);
         x.globalCompositeOperation = 'source-in';
@@ -94,7 +98,9 @@
       }
       return c;
     };
-    return { w: im.width, h: im.height, der: copia(false, false), izq: copia(true, false), derB: copia(false, true), izqB: copia(true, true) };
+    const cuad = [];
+    for (let k = 0; k < n; k++) cuad.push({ der: copia(k, false, false), izq: copia(k, true, false), derB: copia(k, false, true), izqB: copia(k, true, true) });
+    return { w: fw, h: im.height, n, cuad };
   }
 
   // Círculos de la palanca, hechos de pixeles enteros.
@@ -121,9 +127,10 @@
   function nueva() {
     J = {
       estado: 'inicio', t: 0, bajas: 0, nivel: 1, xp: 0, xpMeta: 3,
-      heroe: { x: INICIO.x, y: INICIO.y, vida: 100, vidaMax: 100, vel: 52, mira: 1, inv: 0, anda: 0, moviendo: false },
+      heroe: { x: INICIO.x, y: INICIO.y, vida: 100, vidaMax: 100, vel: 52, velBase: 52, mira: 1, inv: 0, moviendo: false,
+        vx: 0, vy: 0, dist: 0, paso: 1, reposo: 0, cuadro: 0, giro: false },
       arma: { cadencia: 0.7, dano: 10, balas: 1, vel: 170, atraviesa: 0, reloj: 0.5, alcance: 150 },
-      iman: 30, enemigos: [], balas: [], gemas: [], chispas: [], aparece: 0.5, sacude: 0,
+      iman: 30, enemigos: [], balas: [], gemas: [], chispas: [], polvo: [], aparece: 0.5, sacude: 0, cdx: 0, cdy: 0,
     };
   }
 
@@ -188,11 +195,13 @@
 
   function creaEnemigo() {
     const nombre = elegirTipo(), tp = TIPOS[nombre], a = Math.random() * Math.PI * 2, r = radioAparicion();
+    const x = J.heroe.x + Math.cos(a) * r, y = J.heroe.y - 14 + Math.sin(a) * r;
     J.enemigos.push({
       tipo: nombre, sp: ARTE['enemigo-' + nombre],
-      x: J.heroe.x + Math.cos(a) * r, y: J.heroe.y - 14 + Math.sin(a) * r,
-      vida: tp.vida * (1 + J.t / 150), vel: tp.vel * (0.9 + Math.random() * 0.2), dano: tp.dano, radio: tp.radio, xp: tp.xp,
+      x, y,
+      vida: tp.vida * (1 + J.t / 150), vel: tp.vel * (0.88 + Math.random() * 0.24), dano: tp.dano, radio: tp.radio, xp: tp.xp,
       mira: 1, golpe: 0, empuje: 0, ex: 0, ey: 0, fase: Math.random(), muerto: false,
+      ang: Math.atan2(J.heroe.y - y, J.heroe.x - x), cuadro: 0,
     });
   }
 
@@ -208,6 +217,15 @@
     for (let i = 0; i < cuantas; i++) {
       const a = Math.random() * Math.PI * 2, v = 20 + Math.random() * 40;
       J.chispas.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 0.18 + Math.random() * 0.14, color });
+    }
+  }
+
+  // Polvo de los pies: cuadritos de 1 px que suben un poco y se van.
+  const COLOR_POLVO = ['#8a8794', '#6b6876'];
+  function polvo(h, cuantas) {
+    const rap = Math.hypot(h.vx, h.vy) || 1, ux = h.vx / rap, uy = h.vy / rap;
+    for (let i = 0; i < cuantas; i++) {
+      J.polvo.push({ x: h.x - ux * 4 + (Math.random() - 0.5) * 4, y: h.y - uy * 2 + Math.random() * 2, t: 0, color: COLOR_POLVO[i & 1] });
     }
   }
 
@@ -248,14 +266,42 @@
     J.t += dt;
     if (J.sacude > 0) J.sacude -= dt;
 
-    // héroe
+    // héroe: velocidad con arranque y frenado
     const dir = direccion();
-    h.moviendo = dir.x !== 0 || dir.y !== 0;
-    h.x += dir.x * h.vel * dt;
-    h.y += dir.y * h.vel * dt;
+    const quiere = dir.x !== 0 || dir.y !== 0, tope = h.vel;
+    const rapAntes = Math.hypot(h.vx, h.vy), dm = Math.hypot(dir.x, dir.y);
+    const cambioSentido = quiere && rapAntes > tope * 0.15 && (h.vx * dir.x + h.vy * dir.y) / (rapAntes * dm) < -0.5;
+    const acc = (quiere ? tope / 0.10 : tope / 0.14) * dt;
+    const ddx = dir.x * tope - h.vx, ddy = dir.y * tope - h.vy, dd = Math.hypot(ddx, ddy);
+    if (dd <= acc) { h.vx = dir.x * tope; h.vy = dir.y * tope; }
+    else { h.vx += ddx / dd * acc; h.vy += ddy / dd * acc; }
+    h.x += h.vx * dt;
+    h.y += h.vy * dt;
+    const rap = Math.hypot(h.vx, h.vy), movAntes = h.moviendo;
+    h.moviendo = rap > tope * 0.15;
     if (dir.x > 0.15) h.mira = 1; else if (dir.x < -0.15) h.mira = -1;
-    h.anda = h.moviendo ? h.anda + dt : 0;
+    if (cambioSentido) { if (!h.giro) { h.giro = true; polvo(h, 3); } } else h.giro = false;
+    if (h.moviendo) {
+      if (!movAntes) { h.paso = 1; h.dist = 0; polvo(h, 3); }   // arranca levantando el pie (cuadro 3)
+      h.dist += rap * dt;
+      const largo = h.velBase * 0.13;
+      while (h.dist >= largo) {
+        h.dist -= largo;
+        h.paso = (h.paso + 1) & 3;
+        if ((h.paso & 1) === 0) polvo(h, 1);                    // pisada: cuadros 2 y 4
+      }
+      h.cuadro = 2 + h.paso;
+      h.reposo = 0;
+    } else {
+      h.reposo += dt;
+      h.cuadro = h.reposo % 1 < 0.6 ? 0 : 1;
+    }
     if (h.inv > 0) h.inv -= dt;
+
+    // cámara con peso: el desfase persigue suavemente a -velocidad × 0,10
+    const k = 1 - Math.exp(-8 * dt);
+    J.cdx += (-h.vx * 0.10 - J.cdx) * k;
+    J.cdy += (-h.vy * 0.10 - J.cdy) * k;
 
     // enemigos
     apareceEnemigos(dt);
@@ -266,10 +312,25 @@
         const a = Math.random() * Math.PI * 2, r = radioAparicion();
         e.x = h.x + Math.cos(a) * r;
         e.y = h.y - 14 + Math.sin(a) * r;
+        e.ang = Math.atan2(h.y - e.y, h.x - e.x);
         continue;
       }
       if (e.empuje > 0) { e.empuje -= dt; e.x += e.ex * dt; e.y += e.ey * dt; }
-      else if (d > e.radio + 3) { e.x += dx / d * e.vel * dt; e.y += dy / d * e.vel * dt; }  // pegado al héroe: se queda quieto
+      else {
+        // giro suave: hacia el héroe con un vaivén, como mucho 4 rad/s
+        const sp = e.sp;
+        e.cuadro = sp.n > 1 ? Math.floor((J.t + e.fase) / 0.28) % sp.n : 0;
+        const quiere = Math.atan2(dy, dx) + (d > 40 ? Math.sin(J.t * 1.3 + e.fase * 7) * 0.35 : 0);
+        let giro = quiere - e.ang;
+        giro -= Math.PI * 2 * Math.round(giro / (Math.PI * 2));
+        const tope = 4 * dt;
+        e.ang += giro > tope ? tope : giro < -tope ? -tope : giro;
+        if (d > e.radio + 3) {                                    // pegado al héroe: se queda quieto
+          const v = e.vel * (e.tipo === 'masa' ? (e.cuadro === 0 ? 1.5 : 0.5) : 1) * dt;
+          e.x += Math.cos(e.ang) * v;
+          e.y += Math.sin(e.ang) * v;
+        }
+      }
       if (dx > 4) e.mira = 1; else if (dx < -4) e.mira = -1;   // no voltea si lo tiene justo arriba o abajo
       if (e.golpe > 0) e.golpe -= dt;
       if (d < e.radio + 5 && h.inv <= 0) {
@@ -325,6 +386,8 @@
 
     for (const c of J.chispas) { c.x += c.vx * dt; c.y += c.vy * dt; c.vida -= dt; }
     J.chispas = J.chispas.filter((c) => c.vida > 0);
+    for (const p of J.polvo) p.t += dt;
+    J.polvo = J.polvo.filter((p) => p.t < 0.25);
 
     if (h.vida <= 0) { h.vida = 0; termina(); return; }
     if (J.xp >= J.xpMeta) subeNivel();
@@ -464,7 +527,7 @@
   function pinta() {
     const h = J.heroe;
     const hx = Math.round(h.x), hy = Math.round(h.y);
-    let cx = hx - (VW >> 1), cy = hy - Math.round(VH * 0.55);
+    let cx = hx + Math.round(J.cdx) - (VW >> 1), cy = hy + Math.round(J.cdy) - Math.round(VH * 0.55);
     if (J.sacude > 0) { cx += Math.random() < 0.5 ? -1 : 1; cy += Math.random() < 0.5 ? -1 : 1; }
 
     pintaSuelo(cx, cy);
@@ -487,6 +550,12 @@
       sombra(e.px, e.py, e.sp.w);
     }
 
+    // polvo de los pies (debajo de los personajes)
+    for (const p of J.polvo) {
+      ctx.fillStyle = p.color;
+      ctx.fillRect(Math.round(p.x), Math.round(p.y - p.t / 0.25 * 2.5), 1, 1);
+    }
+
     // energía en el suelo: rombo dorado
     for (const g of J.gemas) {
       const x = Math.round(g.x), y = Math.round(g.y), r = g.v >= 5 ? 3 : 2;
@@ -505,15 +574,16 @@
     for (const e of vista) {
       if (e === h) {
         const sp = ARTE.heroe;
-        const brinco = h.moviendo ? Math.floor(h.anda / 0.14) % 2 : 0;
+        const cu = sp.cuad[h.cuadro];
         const blanco = h.inv > 0 && Math.floor(h.inv / 0.07) % 2 === 1;
-        const im = h.mira > 0 ? (blanco ? sp.derB : sp.der) : (blanco ? sp.izqB : sp.izq);
-        ctx.drawImage(im, hx - (sp.w >> 1), hy - sp.h + 2 - brinco);
+        const im = h.mira > 0 ? (blanco ? cu.derB : cu.der) : (blanco ? cu.izqB : cu.izq);
+        ctx.drawImage(im, hx - (sp.w >> 1), hy - sp.h + 2);
       } else {
         const sp = e.sp;
-        const brinco = Math.floor((J.t + e.fase) / 0.26) % 2;
+        const brinco = sp.n > 1 ? 0 : Math.floor((J.t + e.fase) / 0.26) % 2;
+        const cu = sp.cuad[e.cuadro];
         const blanco = e.golpe > 0;
-        const im = e.mira > 0 ? (blanco ? sp.derB : sp.der) : (blanco ? sp.izqB : sp.izq);
+        const im = e.mira > 0 ? (blanco ? cu.derB : cu.der) : (blanco ? cu.izqB : cu.izq);
         ctx.drawImage(im, e.px - (sp.w >> 1), e.py - sp.h + 1 - brinco);
       }
     }
@@ -570,7 +640,7 @@
     .then((lista) => {
       for (const [nombre, im] of lista) {
         if (nombre === 'suelo') hojaSuelo = im;
-        else ARTE[nombre] = prepara(im);
+        else ARTE[nombre] = prepara(im, CUADROS[nombre] || 1);
       }
       nueva();
       panelInicio();

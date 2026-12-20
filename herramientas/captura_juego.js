@@ -40,13 +40,105 @@ function servidor() {
 
   await pagina.goto(url);
   await pagina.waitForSelector('#panel button');
-  await foto('1-inicio');
+  if (process.env.TIRA !== '1' && process.env.VIDEO !== '1') await foto('1-inicio');
   await pagina.tap('#panel button');
 
   // Dedo de verdad: tocar y arrastrar, sosteniendo.
   const dedo = await contexto.newCDPSession(pagina);
   const toca = (tipo, x, y) => dedo.send('Input.dispatchTouchEvent', { type: tipo, touchPoints: tipo === 'touchEnd' ? [] : [{ x, y }] });
   const ancho = celular.viewport.width, alto = celular.viewport.height;
+  // Modo TIRA=1: camina con el dedo y guarda un recorte del héroe cada 100 ms (para ver la animación).
+  if (process.env.TIRA === '1') {
+    const salida = process.env.SALIDA || require('path').join(require('os').tmpdir(), 'horda-tira');
+    fs.mkdirSync(salida, { recursive: true });
+    const lado = 360, clip = { x: Math.max(0, Math.round(ancho / 2 - lado / 2)), y: Math.max(0, Math.round(alto * 0.55 - lado / 2)), width: lado, height: lado };
+    let n = 0;
+    const tomar = async (ms) => {
+      const fin = Date.now() + ms;
+      while (Date.now() < fin) {
+        const t0 = Date.now();
+        await pagina.screenshot({ path: path.join(salida, String(n++).padStart(2, '0') + '.png'), clip });
+        const resto = 100 - (Date.now() - t0);
+        if (resto > 0) await pagina.waitForTimeout(resto);
+      }
+    };
+    const mover = async (dx, dy) => {
+      await toca('touchStart', ancho * 0.5, alto * 0.75);
+      for (let i = 1; i <= 8; i++) await toca('touchMove', ancho * 0.5 + dx * i, alto * 0.75 + dy * i);
+    };
+    await mover(8, 0);   await tomar(1200); await toca('touchEnd');
+    await tomar(600);
+    await mover(-6, 4);  await tomar(1200); await toca('touchEnd');
+    await tomar(300);
+    console.log('capturas guardadas:', n, 'en', salida);
+    console.log(fallas.length ? 'FALLAS:\n' + fallas.join('\n') : 'sin fallas en la página');
+    await navegador.close();
+    s.close();
+    return;
+  }
+
+  // Modo VIDEO=1: cuadros directo del lienzo del juego (sin screenshot) + tiempos.json con la hora de juego de cada uno.
+  if (process.env.VIDEO === '1') {
+    const salida = process.env.SALIDA || require('path').join(require('os').tmpdir(), 'horda-video');
+    fs.mkdirSync(salida, { recursive: true });
+    for (const f of fs.readdirSync(salida)) if (/^\d+\.png$|^tiempos\.json$/.test(f)) fs.unlinkSync(path.join(salida, f));
+    const espera = Number(process.env.ESPERA || 14), graba = Number(process.env.SEGUNDOS || 16);
+    const revisaNivel = async () => {
+      if ((await estado()).estado === 'nivel') { await toca('touchEnd'); await pagina.tap('#panel button'); return true; }
+      return false;
+    };
+    // Primero, sin grabar: círculos con el dedo para que ya haya monstruos.
+    let fin = Date.now() + espera * 1000, ang = 0;
+    await toca('touchStart', ancho * 0.5, alto * 0.75);
+    while (Date.now() < fin) {
+      if (await revisaNivel()) await toca('touchStart', ancho * 0.5, alto * 0.75);
+      ang += 0.35;
+      await toca('touchMove', ancho * 0.5 + Math.cos(ang) * 30, alto * 0.75 + Math.sin(ang) * 30);
+      await pagina.waitForTimeout(100);
+    }
+    await toca('touchEnd');
+    // Grabación: cuadros lo más seguido posible (mínimo 66 ms entre uno y otro).
+    const tiempos = [];
+    let grabando = true;
+    const grabador = (async () => {
+      while (grabando) {
+        const t0 = Date.now();
+        const r = await pagina.evaluate(() => ({ t: window.__juego.J.t, png: document.getElementById('lienzo').toDataURL('image/png') }));
+        fs.writeFileSync(path.join(salida, String(tiempos.length).padStart(3, '0') + '.png'), Buffer.from(r.png.split(',')[1], 'base64'));
+        tiempos.push(r.t);
+        const resto = 66 - (Date.now() - t0);
+        if (resto > 0) await pagina.waitForTimeout(resto);
+      }
+    })();
+    const RUTA = [[1, 0, 1600], [0, 0, 700], [-1, 1, 1600], [0, -1, 1400], [0, 0, 700], [-1, 0, 1600], [1, -1, 1400]];
+    fin = Date.now() + graba * 1000;
+    for (let i = 0; Date.now() < fin; i++) {
+      const [dx, dy, ms] = RUTA[i % RUTA.length];
+      const hasta = Math.min(fin, Date.now() + ms);
+      if (dx === 0 && dy === 0) await toca('touchEnd');
+      else {
+        await toca('touchStart', ancho * 0.5, alto * 0.75);
+        for (let k = 1; k <= 8; k++) await toca('touchMove', ancho * 0.5 + dx * k * 6, alto * 0.75 + dy * k * 6);
+      }
+      while (Date.now() < hasta) {
+        await pagina.waitForTimeout(Math.min(100, Math.max(1, hasta - Date.now())));
+        if (await revisaNivel() && !(dx === 0 && dy === 0)) {
+          await toca('touchStart', ancho * 0.5, alto * 0.75);
+          for (let k = 1; k <= 8; k++) await toca('touchMove', ancho * 0.5 + dx * k * 6, alto * 0.75 + dy * k * 6);
+        }
+      }
+    }
+    await toca('touchEnd').catch(() => {}); // puede que el dedo ya esté levantado
+    grabando = false;
+    await grabador;
+    fs.writeFileSync(path.join(salida, 'tiempos.json'), JSON.stringify(tiempos));
+    console.log('cuadros guardados:', tiempos.length, 'en', salida, '| juego:', (tiempos[tiempos.length - 1] - tiempos[0]).toFixed(1), 's');
+    console.log(fallas.length ? 'FALLAS:\n' + fallas.join('\n') : 'sin fallas en la página');
+    await navegador.close();
+    s.close();
+    return;
+  }
+
   const antes = await estado();
   await toca('touchStart', ancho * 0.5, alto * 0.75);
   for (let i = 1; i <= 10; i++) await toca('touchMove', ancho * 0.5 + i * 6, alto * 0.75 - i * 3);

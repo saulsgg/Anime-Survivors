@@ -276,8 +276,26 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   fuertes, élites y jefes. Itadori completo (10 habilidades, sinergias y forma Sukuna) = plantilla para cada personaje.
 - Quejas del dueño sobre lo actual: movimiento «como arrastrar una imagen» y disparos malos.
 
+### Paso 1 — Movimiento natural (muestra hecha, mostrada, falta su «sí»)
+- **Dibujos (hechos con Fable):** héroe con 6 cuadros (2 quieto + 4 caminando) en `juego/arte/heroe.png`
+  (tira de 6 cuadros de 20×31): el cuerpo sube y baja 2 px, los brazos van al revés de las piernas y el pie que
+  avanza se levanta 3 px. Masa con 2 cuadros (normal y aplastada) en `juego/arte/enemigo-masa.png`.
+  Todo sale de `herramientas/animaciones.py` (lo usa `herramientas/arte_juego.py`). Colores dentro de la paleta.
+- **Revisión independiente (1 ronda):** héroe 78 (faltaba que se notara el paso: se corrigió subiendo el cuerpo
+  y levantando más el pie), masa 82 (pasa).
+- **Movimiento en el juego (programado por el ayudante):** el héroe arranca y frena suave en vez de moverse de
+  golpe; los pasos avanzan según lo que camina (no patina); respira cuando está quieto; levanta polvo al arrancar,
+  al girar brusco y en cada pisada; la cámara lo sigue con un poco de peso. Monstruos: cada uno con su velocidad,
+  giran poco a poco y con vaivén (ya no van en línea recta todos igual) y no caminan sincronizados; la masa avanza
+  a empujones (se estira y se aplasta).
+- **Falta (solo con su «sí»):** segundo cuadro de mosca, flaco y bestia (hoy tienen 1 dibujo y solo el movimiento nuevo).
+- **Probado:** celular normal, Fold abierto y Fold cerrado, sin fallas.
+- **Muestras:** `assets/demos/e3-movimiento-cuadros.png` (de cerca), `e3-movimiento-juego.png` (pantalla) y
+  `e3-movimiento.gif` (16 s). Para grabar otro video: `VIDEO=1 SALIDA=carpeta node herramientas/captura_juego.js`
+  y luego `python3 herramientas/video_juego.py carpeta salida.gif --zoom 2 --recorte 200x260`.
+
 ### Siguiente (orden aprobado)
-1. Movimiento natural y animación de caminar (héroe y monstruos).
+1. Movimiento natural y animación de caminar (héroe y monstruos). ← muestra hecha, falta su «sí» y completar los otros 3 monstruos.
 2. Básico de 3 golpes y esquivar.
 3. Las 5 habilidades libres de Itadori, una por una.
 4. Forma Sukuna.
