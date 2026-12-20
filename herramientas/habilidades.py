@@ -315,6 +315,9 @@ def _grietas(im, hasta, trama=False, apagada=False):
                     _pon(im, x, y + 1, 'd' if apagada else 'l')
 
 
+_HUECO = 0   # Área grande: ancho del hueco sin bultos detrás del héroe (0 = sin hueco, como el dibujo aprobado)
+
+
 def _polvo(im, rx, bulto, n, giro, capas='cgd', faltan=()):
     """Nube de polvo maciza: bultos redondos repartidos en un óvalo de radio `rx` por el suelo, que suben (el de
     atrás queda más alto). Arriba claro, abajo más oscuro, en tonos planos. `faltan` = bultos que ya se deshicieron."""
@@ -324,6 +327,8 @@ def _polvo(im, rx, bulto, n, giro, capas='cgd', faltan=()):
             continue
         a = giro + i * 2 * math.pi / n + 0.35 * math.sin(i * 2.3)
         r = bulto * (0.75 + 0.4 * abs(math.sin(i * 1.7 + giro)))
+        if _HUECO and math.sin(a) < 0 and abs(math.cos(a) * rx) < _HUECO:
+            continue                                         # no tapar al héroe con el polvo de atrás
         bultos.append((_SCX + math.cos(a) * rx, _SCY + math.sin(a) * rx * 0.5 - r * 0.6, r))
     for y in range(im.height):
         for x in range(im.width):
@@ -370,8 +375,10 @@ def _piedras(im, t):
                     _pon(im, round(x) + fx - 1, round(y) + fy - len(forma), c)
 
 
-def sismico_golpe(capa='suelo'):
-    """capa 'suelo': solo las grietas (van bajo los personajes); capa 'aire': destello, polvo y piedras (encima)."""
+def sismico_golpe(capa='suelo', escala=1.0, mas=0):
+    """capa 'suelo': solo las grietas (van bajo los personajes); capa 'aire': destello, polvo y piedras (encima).
+    `escala` y `mas` (bultos de polvo de más) los usa el sello Área grande (escombros_arte.py), que además cambia la
+    celda, el centro, las grietas y las piedras; con los valores por omisión sale el dibujo aprobado."""
     cuadros = []
     plan = [  # (destello, polvo (rx, bulto, n, capas, faltan) o None, grietas, piedras t, grieta apagada/borrándose)
         (12, (9, 4.0, 7, 'wcg', ()), 0.35, 0.0, 0),
@@ -389,10 +396,10 @@ def sismico_golpe(capa='suelo'):
             cuadros.append(im)
             continue
         if dest:
-            _destello(im, dest)
+            _destello(im, dest * escala)
         if polvo:
             rx, bulto, n, capas, faltan = polvo
-            _polvo(im, rx, bulto, n, 0.3 * i, capas, faltan)
+            _polvo(im, rx * escala, bulto * (1 + (escala - 1) * 0.5), n + mas, 0.3 * i, capas, faltan)
         if pt is not None:
             _piedras(im, pt)
         cuadros.append(im)

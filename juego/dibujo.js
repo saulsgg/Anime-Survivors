@@ -131,6 +131,13 @@ function pinta() {
     const sp = ARTE[f.hoja];
     ctx.drawImage(sp.cuad[f.renglon * sp.n + cuadroEfecto(f)].der, Math.round(f.x) - f.ax, Math.round(f.y) - f.ay);
   }
+  // grietas brillando (sello del Golpe sísmico): encima de los efectos de suelo, debajo de héroe y monstruos
+  for (const z of J.zonas) {
+    const G = SELLOS_SIS.grietas;
+    if (z.t < G.empieza || (z.fin - z.t < G.parpadea && Math.floor(z.t / G.parp) % 2 === 1)) continue;
+    const sp = ARTE[z.grande ? 'sismico-grietas-grande' : 'sismico-grietas'], ax = sp.w >> 1, ay = z.grande ? 50 : 36;
+    ctx.drawImage(sp.cuad[Math.floor(z.t / G.tiempoCuadro) % sp.n].der, Math.round(z.x) - ax, Math.round(z.y) - ay);
+  }
 
   for (const e of vista) {
     if (e === h) {
@@ -143,11 +150,13 @@ function pinta() {
         mira = h.esqMira;
       } else if (ar.pose >= 0) {
         sp = ARTE['heroe-golpes'];
-        if (!h.moviendo) { if (ar.pose === 2) col = 1; else if (ar.pose === 3) col = 6; }
-        cu = sp.cuad[ar.pose * sp.n + col];
+        if (!h.moviendo) { if (ar.pose === 2 || ar.pose === 4) col = 1; else if (ar.pose === 3 || ar.pose === 5) col = 6; }
+        // Mientras la hoja no tenga 6 renglones, arranca y lanza (4 y 5) usan los renglones 2 y 3.
+        const fila = ar.pose >= 4 && sp.filas < 6 ? ar.pose - 2 : ar.pose;
+        cu = sp.cuad[fila * sp.n + col];
         if (Math.abs(ar.dx) >= 0.15) mira = ar.dx > 0 ? 1 : -1;
         const t = ar.durPose - ar.tPose;                // tiempo desde que empezó la pose
-        const k = ar.pose === 2 ? -1 : ar.pose === 3 ? (t < 0.09 ? 3 : 1) : (t < 0.06 ? 2 : 0);
+        const k = ar.pose === 2 ? -1 : ar.pose === 3 ? (t < 0.09 ? 3 : 1) : ar.pose === 4 ? 0 : ar.pose === 5 ? 2 : (t < 0.06 ? 2 : 0);
         ox = Math.round(ar.dx * k); oy = Math.round(ar.dy * k);
       } else {
         sp = ARTE.heroe;
@@ -194,6 +203,19 @@ function pinta() {
   ctx.fillRect(hx - 10, hy + 5, 20, 4);
   ctx.fillStyle = COLOR.rojo;
   ctx.fillRect(hx - 9, hy + 6, Math.round(18 * h.vida / h.vidaMax), 2);
+
+  // rocas lanzadas (encima de los personajes) con su sombrita en el suelo
+  for (const r of J.rocas) {
+    const sp = ARTE[r.chica ? 'roca-chica' : 'roca'], x = Math.round(r.x), y = Math.round(r.y);
+    if (!r.chica) {
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = COLOR.oscuro;
+      ctx.fillRect(x - 2, y + ROC.sombraAbajo, 4, 1);
+      ctx.fillRect(x - 3, y + ROC.sombraAbajo + 1, 6, 1);
+      ctx.globalAlpha = 1;
+    }
+    ctx.drawImage(sp.cuad[Math.floor(r.t / ROC.tCuadro) % sp.n].der, x - (sp.w >> 1), y - (sp.h >> 1));
+  }
 
   // efectos de los golpes (encima de los personajes)
   for (const f of J.efectos) {

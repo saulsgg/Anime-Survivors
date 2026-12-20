@@ -2,8 +2,12 @@
 // Uso: node herramientas/captura_juego.js [prefijo]     (por defecto: e1-juego)
 // Modos: TIRA=1 (tira del caminar), VIDEO=1 (cuadros para video; pulsa esquivar cada ~4 s),
 //        GOLPES=1 (4 capturas del combo y del esquivar, más un recorte ampliado ×6 de cada una),
-//        HABILIDAD=sismico (5 capturas del Golpe sísmico: 1-preparacion, 2-golpe, 3-polvo, 4-aturdidos, 5-manual; acepta HABILIDAD=1,sismico),
-//        HABILIDAD=1 (7 capturas del Puño divergente + modo manual, con recortes ampliados; con VIDEO=1 da la habilidad al empezar). SELLOS=onda,doble (con HABILIDAD=1) pone sellos antes de capturar.
+//        HABILIDAD=sismico (capturas del Golpe sísmico: 1-preparacion, 2-golpe, 3-polvo, 4-aturdidos, 5-manual; con el sello replica
+//          añade 3b-replica (0.65 s después) y con grietas añade 4b-grietas (1.2 s después, grietas brillando)),
+//        HABILIDAD=escombros (Lanzar escombros: 1-arranca, 2-vuelo, 3-rompe, 4-manual; con recoge deja 2 escombros en el suelo si no hay),
+//        HABILIDAD=1 (7 capturas del Puño divergente + modo manual, con recortes ampliados; con VIDEO=1 da la habilidad al empezar).
+//        HABILIDAD acepta combinaciones: HABILIDAD=sismico,escombros (primero una y luego la otra), HABILIDAD=1,sismico, etc.
+//        SELLOS=onda,doble,grande,grietas,replica,atraviesa,divide,recoge: pone esos sellos (de cualquier habilidad que se haya dado) antes de capturar.
 const { chromium, devices } = require('playwright');
 const http = require('http');
 const fs = require('fs');
@@ -13,7 +17,7 @@ const RAIZ = path.join(__dirname, '..');
 const DEMOS = path.join(RAIZ, 'assets', 'demos');
 const prefijo = process.argv[2] || 'e1-juego';
 const HAB = (process.env.HABILIDAD || '').split(',').filter(Boolean);   // 1 = Puño divergente, sismico = Golpe sísmico
-const conDiv = HAB.includes('1'), conSis = HAB.includes('sismico'), conHab = conDiv || conSis;
+const conDiv = HAB.includes('1'), conSis = HAB.includes('sismico'), conEsc = HAB.includes('escombros'), conHab = conDiv || conSis || conEsc;
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
 function servidor() {
@@ -150,6 +154,7 @@ function servidor() {
     fs.mkdirSync(DEMOS, { recursive: true });
     if (conDiv) await pagina.evaluate(() => window.__juego.daHabilidad('divergente'));
     if (conSis) await pagina.evaluate(() => window.__juego.daHabilidad('sismico'));
+    if (conEsc) await pagina.evaluate(() => window.__juego.daHabilidad('escombros'));
     for (const id of (process.env.SELLOS || '').split(',').filter(Boolean)) await pagina.evaluate((x) => window.__juego.daSello(x), id);   // SELLOS=onda,doble
     const congela = () => pagina.evaluate(() => { const J = window.__juego.J; J.pausa = 1e6; J.sacude = 0; });
     const descongela = () => pagina.evaluate(() => { window.__juego.J.pausa = 0; });
@@ -203,16 +208,57 @@ function servidor() {
         });
       });
       const centro = '[J.heroe.x, J.heroe.y - 10]';
+      const sels = (process.env.SELLOS || '').split(',');
+      if (conEsc) await pagina.evaluate(() => { const J_ = window.__juego.J; J_.habs.find((x) => x.id === 'escombros').espera = 99; });   // que no salga sola mientras tanto
       if (!(await avanza('J.hab && J.hab.id === "sismico" && J.hab.fase === 0 && J.hab.t > 0.1', 10))) console.log('no se logró 1-preparacion');
       else await saca('1-preparacion', centro, 100, 5);
-      if (!(await avanza('J.efectos.some((f) => f.hoja === "sismico-golpe" && f.t >= 0.055 && f.t < 0.12)', 5))) console.log('no se logró 2-golpe');
+      if (!(await avanza('J.efectos.some((f) => f.hoja.startsWith("sismico-golpe") && f.t >= 0.055 && f.t < 0.12)', 5))) console.log('no se logró 2-golpe');
       else await saca('2-golpe', centro, 100, 5);
-      if (!(await avanza('J.efectos.some((f) => f.hoja === "sismico-golpe" && f.t >= 0.13 && f.t < 0.20)', 5))) console.log('no se logró 3-polvo');
+      if (!(await avanza('J.efectos.some((f) => f.hoja.startsWith("sismico-golpe") && f.t >= 0.13 && f.t < 0.20)', 5))) console.log('no se logró 3-polvo');
       else await saca('3-polvo', centro, 100, 5);
-      if (!(await avanza('J.escombros.length >= 3 && J.enemigos.filter((e) => e.atur > 0.1).length >= 3 && J.efectos.every((f) => f.hoja !== "sismico-golpe")', 5))) console.log('no se logró 4-aturdidos');
+      if (sels.includes('replica')) {   // el segundo temblor: dos polvos a la vez, el nuevo recién empezado
+        if (!(await avanza('J.efectos.filter((f) => f.hoja.startsWith("sismico-polvo")).length >= 2 && J.efectos.some((f) => f.hoja.startsWith("sismico-polvo") && f.t >= 0.1 && f.t < 0.2)', 5))) console.log('no se logró 3b-replica');
+        else await saca('3b-replica', centro, 100, 5);
+      }
+      if (!(await avanza('J.escombros.length >= 1 && J.enemigos.filter((e) => e.atur > 0.1).length >= 3 && J.efectos.every((f) => !f.hoja.startsWith("sismico-golpe"))', 5))) console.log('no se logró 4-aturdidos');
       else await saca('4-aturdidos', centro, 100, 5);
-      await pagina.evaluate(() => { const g = window.__juego; g.daHabilidad('divergente'); g.ponModo('manual'); });   // las dos en el arco
-      await saca('5-manual', 'esquina', 120, 4);
+      if (sels.includes('grietas')) {   // grietas brillando, 1.2 s después del golpe
+        if (!(await avanza('J.zonas.length > 0 && J.zonas[0].t >= 1.2', 5))) console.log('no se logró 4b-grietas');
+        else await saca('4b-grietas', centro, 100, 5);
+      }
+      if (!conEsc) {
+        await pagina.evaluate(() => { const g = window.__juego; g.daHabilidad('divergente'); g.ponModo('manual'); });   // las dos en el arco
+        await saca('5-manual', 'esquina', 120, 4);
+        await pagina.evaluate(() => window.__juego.ponModo('auto'));
+        console.log(fallas.length ? 'FALLAS:\n' + fallas.join('\n') : 'sin fallas en la página');
+        await navegador.close();
+        s.close();
+        return;
+      }
+      await pagina.evaluate(() => { const J = window.__juego.J; J.habs.find((x) => x.id === 'escombros').espera = 0; J.habs.find((x) => x.id === 'sismico').espera = 99; });
+    }
+    if (conEsc) {
+      // Lanzar escombros: monstruos en fila a la derecha y alrededor; se captura arranque, vuelo y rompimiento.
+      const sels = (process.env.SELLOS || '').split(',');
+      await pagina.evaluate((conSello) => {
+        const J = window.__juego.J, h = J.heroe;
+        J.enemigos.forEach((e, i) => {
+          if (i >= 7) return;
+          const lado = i < 4 ? 1 : -1, d = 55 + (i % 4) * 14;
+          e.x = h.x + lado * d; e.y = h.y - 8 + (i % 3) * 6; e.px = undefined; e.py = undefined;
+          e.vida = 500; e.empuje = 0; e.vel = 3;
+        });
+        if (conSello && J.escombros.length < 2) for (let i = 0; i < 2; i++) J.escombros.push({ x: h.x - 14 + i * 26, y: h.y + 6, forma: i, t: 12 });
+      }, sels.includes('recoge'));
+      const centroR = '[J.heroe.x, J.heroe.y - 14]';
+      if (!(await avanza('J.hab && J.hab.id === "escombros" && J.hab.fase === 0 && J.hab.t > 0.1', 10))) console.log('no se logró 1-arranca');
+      else await saca('1-arranca', centroR, 100, 5);
+      if (!(await avanza('J.rocas.some((r) => !r.chica && r.rec > 25 && r.rec < 60)', 5))) console.log('no se logró 2-vuelo');
+      else await saca('2-vuelo', '(() => { const r = J.rocas.find((r) => !r.chica && r.rec > 25); return [r.x, r.y]; })()', 100, 5);
+      if (!(await avanza('J.efectos.some((f) => f.hoja === "roca-rompe" && f.t >= 0.05 && f.t < 0.12)', 5))) console.log('no se logró 3-rompe');
+      else await saca('3-rompe', '(() => { const f = J.efectos.find((f) => f.hoja === "roca-rompe"); return [f.x, f.y]; })()', 100, 5);
+      await pagina.evaluate(() => { const g = window.__juego; if (g.J.habs.length < 4) g.daHabilidad('divergente'); g.ponModo('manual'); });
+      await saca('4-manual', 'esquina', 120, 4);
       await pagina.evaluate(() => window.__juego.ponModo('auto'));
       console.log(fallas.length ? 'FALLAS:\n' + fallas.join('\n') : 'sin fallas en la página');
       await navegador.close();
@@ -259,6 +305,7 @@ function servidor() {
     for (const f of fs.readdirSync(salida)) if (/^\d+\.png$|^tiempos\.json$/.test(f)) fs.unlinkSync(path.join(salida, f));
     if (conDiv) await pagina.evaluate(() => window.__juego.daHabilidad('divergente'));
     if (conSis) await pagina.evaluate(() => window.__juego.daHabilidad('sismico'));
+    if (conEsc) await pagina.evaluate(() => window.__juego.daHabilidad('escombros'));
     for (const id of (process.env.SELLOS || '').split(',').filter(Boolean)) await pagina.evaluate((x) => window.__juego.daSello(x), id);   // SELLOS=onda,doble   // modo auto: la usa sola
     const espera = Number(process.env.ESPERA || 14), graba = Number(process.env.SEGUNDOS || 16);
     const revisaNivel = async () => {

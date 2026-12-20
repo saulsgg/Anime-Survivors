@@ -16,6 +16,7 @@ import mapa_piezas               # noqa: E402
 import animaciones as A          # noqa: E402
 import golpes                    # noqa: E402
 import habilidades               # noqa: E402
+import escombros_arte            # noqa: E402
 
 ARTE = os.path.join(C.RAIZ, 'juego', 'arte')
 FONDO = (25, 22, 34)
@@ -41,6 +42,8 @@ def todo():
     for archivo, hoja in golpes.hojas().items():         # básico de 3 golpes y esquivar: poses, efectos y botón
         hoja.save(os.path.join(ARTE, archivo))
     for archivo, hoja in habilidades.hojas().items():    # habilidades de Itadori: efectos y botones
+        hoja.save(os.path.join(ARTE, archivo))
+    for archivo, hoja in escombros_arte.hojas().items():    # entrega 1: golpe grande, grietas, rocas y botón
         hoja.save(os.path.join(ARTE, archivo))
     mapa_piezas.guarda()                                 # suelo redibujado en piezas (ciudad sin fin)
     for lado in (192, 512):

@@ -4,10 +4,11 @@ Regla de la biblia (sección 7): no se redibuja al héroe, se le mueven los braz
 El azul es el color del héroe (puños, filo): los efectos van en blanco y azul claro.
 
 Hojas que deja en juego/arte/ (las usa herramientas/arte_juego.py):
-  heroe-golpes.png    10 columnas × 4 renglones, celdas de 26×28. El cuerpo va 4 px adentro de la celda
+  heroe-golpes.png    10 columnas × 6 renglones, celdas de 26×28. El cuerpo va 4 px adentro de la celda
                       (queda espacio a los lados para el brazo estirado). Mira a la derecha; a la izquierda es espejo.
                       Columnas: las mismas 10 piernas de heroe.png (0–1 quieto, 2–5 de frente, 6–9 de lado).
-                      Renglones: 0 golpe 1 (directo), 1 golpe 2 (cruzado), 2 preparación del remate, 3 remate.
+                      Renglones: 0 golpe 1 (directo), 1 golpe 2 (cruzado), 2 preparación del remate, 3 remate,
+                      4 arranca la roca y 5 la lanza (Lanzar escombros).
   heroe-esquivar.png  3 celdas de 26×28: pose del salto, estela azul entera, estela azul tramada.
   golpe-arco.png      3 cuadros × 8 direcciones, celdas de 16×16 (renglón 0 = derecha y sigue como el reloj:
                       abajo-derecha, abajo, abajo-izquierda, izquierda, arriba-izquierda, arriba, arriba-derecha).
@@ -99,7 +100,32 @@ DER_REMATE = [
     (5, 18, 'AA'),
 ]
 
-C.COLORES.setdefault('Z', A.FILO)   # canto azul del brazo que cruza por delante del pecho
+# Lanzar escombros: arranca un pedazo de suelo (roca en la mano, abajo, junto al pie) y lo lanza (brazo
+# estirado hacia arriba y adelante, mano abierta). La roca usa los colores de las piedras del Golpe sísmico.
+DER_ARRANCA = [
+    (2, 14, 'QA'),
+    (3, 14, 'QQA'),
+    (4, 15, 'QRA'),
+    (5, 15, 'ARWA'),
+    (6, 16, 'AWFA'),
+    (7, 15, 'AcFFEcA'),
+    (8, 15, 'AuucupA'),
+    (9, 15, 'ApppqqA'),
+    (10, 16, 'AAAAA'),
+]
+DER_LANZA = [
+    (-1, 19, 'AA'),
+    (0, 17, 'AAFFA'),
+    (1, 15, 'AAQWFFA'),
+    (2, 14, 'QQRWWEA'),
+    (3, 14, 'QQAAAA'),
+]
+
+C.COLORES.setdefault('Z', A.FILO)
+C.COLORES.setdefault('c', '#cfc8ba')   # roca: luz
+C.COLORES.setdefault('u', '#9aa4ae')   # roca: cara de arriba
+C.COLORES.setdefault('p', '#5a6e80')   # roca: canto
+C.COLORES.setdefault('q', '#3a4a5c')   # roca: sombra   # canto azul del brazo que cruza por delante del pecho
 
 # renglón de la hoja: los dos brazos, en el orden en que se dibujan
 POSES = [
@@ -107,6 +133,8 @@ POSES = [
     (DER_GUARDIA, IZQ_CRUZADO),    # 1 golpe 2 (el brazo que cruza se dibuja encima)
     (IZQ_NORMAL, DER_RECOGIDO),    # 2 preparación
     (IZQ_CORTO, DER_REMATE),       # 3 remate
+    (IZQ_NORMAL, DER_ARRANCA),     # 4 arranca la roca (Lanzar escombros)
+    (IZQ_CORTO, DER_LANZA),        # 5 la lanza
 ]
 
 
@@ -134,7 +162,7 @@ def cuadro(piernas, baja, brazos, borde=None):
 
 
 def heroe_golpes():
-    """Hoja de 10 × 4: cada pose de golpe con cada una de las 10 piernas."""
+    """Hoja de 10 × 6: cada pose de golpe con cada una de las 10 piernas."""
     hoja = Image.new('RGBA', (CELDA * len(A.CUADROS_HEROE), ALTO * len(POSES)), (0, 0, 0, 0))
     for r, (izq, der) in enumerate(POSES):
         for c, (piernas, _i, _d, baja) in enumerate(A.CUADROS_HEROE):

@@ -64,6 +64,10 @@ window.addEventListener('resize', ajusta);
 window.addEventListener('orientationchange', ajusta);
 ajusta();
 
+// Habilidades del héroe: cada archivo de juego/habilidades/ registra aquí su definición
+// { nombre, texto, espera, alcance, busca, prepara, pose, poses, sellos, ejecuta, avanza?, actualiza? }.
+const HABILIDADES = {};
+
 // ---------- dibujos ----------
 const ARTE = {};
 let hojaSuelo = null;
@@ -81,12 +85,15 @@ function carga(nombre) {
 const CUADROS = { heroe: 10, 'enemigo-masa': 2, 'enemigo-mosca': 1, 'enemigo-flaco': 1, 'enemigo-bestia': 1,
   'heroe-golpes': 10, 'heroe-esquivar': 3, 'golpe-arco': 3, 'golpe-impacto': 3, 'remate-arco': 4, 'remate-impacto': 4,
   'puno-aura': 3, 'boton-esquivar': 2, 'divergente-puno': 3, 'divergente-espera': 3, 'divergente-eco': 5, 'divergente-onda': 5, 'divergente-eco-grande': 6, sello: 2, marca: 2,
-  'boton-divergente': 2, 'sismico-golpe': 7, 'sismico-polvo': 7, escombros: 3, aturdido: 3, 'boton-sismico': 2, 'boton-vacio': 1, 'boton-ulti': 1, 'boton-modo': 2 };
+  'boton-divergente': 2, 'sismico-golpe': 7, 'sismico-polvo': 7, escombros: 3, aturdido: 3, 'boton-sismico': 2, 'boton-vacio': 1, 'boton-ulti': 1, 'boton-modo': 2,
+  'sismico-golpe-grande': 7, 'sismico-polvo-grande': 7, 'sismico-grietas': 4, 'sismico-grietas-grande': 4,
+  roca: 4, 'roca-rompe': 5, 'roca-chica': 2, 'boton-escombros': 2 };
 // Hojas con varios renglones (cuadros por renglón = CUADROS; aquí cuántos renglones).
-const RENGLONES = { 'heroe-golpes': 4, 'golpe-arco': 8, 'remate-arco': 8, 'divergente-puno': 8 };
+const RENGLONES = { 'heroe-golpes': 6, 'golpe-arco': 8, 'remate-arco': 8, 'divergente-puno': 8 };
 // Los efectos y el botón se dibujan tal cual: sin espejo ni versión blanca.
 const SIN_ESPEJO = new Set(['golpe-arco', 'golpe-impacto', 'remate-arco', 'remate-impacto', 'puno-aura', 'boton-esquivar',
-  'divergente-puno', 'divergente-espera', 'divergente-eco', 'divergente-onda', 'divergente-eco-grande', 'sello', 'marca', 'boton-divergente', 'sismico-golpe', 'sismico-polvo', 'escombros', 'aturdido', 'boton-sismico', 'boton-vacio', 'boton-ulti', 'boton-modo']);
+  'divergente-puno', 'divergente-espera', 'divergente-eco', 'divergente-onda', 'divergente-eco-grande', 'sello', 'marca', 'boton-divergente', 'sismico-golpe', 'sismico-polvo', 'escombros', 'aturdido', 'boton-sismico', 'boton-vacio', 'boton-ulti', 'boton-modo',
+  'sismico-golpe-grande', 'sismico-polvo-grande', 'sismico-grietas', 'sismico-grietas-grande', 'roca', 'roca-rompe', 'roca-chica', 'boton-escombros']);
 
 // Cada cuadro en 4 versiones: derecha, izquierda (espejo) y las dos en blanco (destello al recibir golpe).
 // `filas` > 1: hoja con renglones; el cuadro (renglón r, columna k) queda en cuad[r * n + k].
@@ -148,7 +155,7 @@ function nueva() {
     arma: { dano: 10, ritmo: 1, alcance: 1, remate: 2, empuje: 1, fase: 0, reloj: 0.4, pose: -1, tPose: 0, durPose: 0.12,
       prepara: 0, dx: 1, dy: 0, sinBlanco: 0 },
     efectos: [], pausa: 0,
-    habs: [], hab: null, escombros: [], ecos: [], ecosNuevos: [], ondas: [], modo: MODO,
+    habs: [], hab: null, escombros: [], ecos: [], ecosNuevos: [], ondas: [], replicas: [], zonas: [], rocas: [], modo: MODO,
     iman: 30, enemigos: [], gemas: [], chispas: [], polvo: [], aparece: 0.5, sacude: 0, cdx: 0, cdy: 0,
   };
 }

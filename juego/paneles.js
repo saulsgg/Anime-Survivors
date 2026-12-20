@@ -57,11 +57,13 @@ function subeNivel() {
     const id = faltan[Math.floor(Math.random() * faltan.length)], hd = HABILIDADES[id];
     especiales.push({ nombre: hd.nombre, texto: hd.texto, etiqueta: 'HABILIDAD NUEVA', aplica: (j) => { daHabilidad(id); } });
   }
-  const hdiv = J.habs.find((x) => x.id === 'divergente');
-  const libres = hdiv && hdiv.sellos.length < ESPACIOS_SELLO ? Object.keys(SELLOS).filter((k) => !hdiv.sellos.includes(k)) : [];
-  if (libres.length) {
-    const id = libres[Math.floor(Math.random() * libres.length)], sd = SELLOS[id];
-    especiales.push({ nombre: sd.nombre, texto: sd.texto, etiqueta: 'SELLO · PUÑO DIVERGENTE', aplica: (j) => { daSello(id); } });
+  // sello: una habilidad con espacio libre al azar y un sello libre al azar
+  const conEspacio = J.habs.filter((hb) => hb.sellos.length < ESPACIOS_SELLO && Object.keys(HABILIDADES[hb.id].sellos).some((k) => !hb.sellos.includes(k)));
+  if (conEspacio.length) {
+    const hb = conEspacio[Math.floor(Math.random() * conEspacio.length)], hd = HABILIDADES[hb.id];
+    const libres = Object.keys(hd.sellos).filter((k) => !hb.sellos.includes(k));
+    const id = libres[Math.floor(Math.random() * libres.length)], sd = hd.sellos[id];
+    especiales.push({ nombre: sd.nombre, texto: sd.texto, etiqueta: 'SELLO · ' + hd.nombre.toUpperCase(), aplica: (j) => { daSello(id); } });
   }
   const cartas = especiales.concat(baraja).slice(0, 3);
   muestra('¡NIVEL ' + J.nivel + '!', ['Elige una mejora'],

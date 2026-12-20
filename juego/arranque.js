@@ -12,12 +12,17 @@ function cuadro(ms) {
 
 const IMAGENES = ['heroe', 'enemigo-masa', 'enemigo-mosca', 'enemigo-flaco', 'enemigo-bestia', 'suelo',
   'heroe-golpes', 'heroe-esquivar', 'golpe-arco', 'golpe-impacto', 'remate-arco', 'remate-impacto', 'puno-aura', 'boton-esquivar',
-  'divergente-puno', 'divergente-espera', 'divergente-eco', 'divergente-onda', 'divergente-eco-grande', 'sello', 'marca', 'boton-divergente', 'sismico-golpe', 'sismico-polvo', 'escombros', 'aturdido', 'boton-sismico', 'boton-vacio', 'boton-ulti', 'boton-modo'];
+  'divergente-puno', 'divergente-espera', 'divergente-eco', 'divergente-onda', 'divergente-eco-grande', 'sello', 'marca', 'boton-divergente', 'sismico-golpe', 'sismico-polvo', 'escombros', 'aturdido', 'boton-sismico', 'boton-vacio', 'boton-ulti', 'boton-modo',
+  'sismico-golpe-grande', 'sismico-polvo-grande', 'sismico-grietas', 'sismico-grietas-grande', 'roca', 'roca-rompe', 'roca-chica', 'boton-escombros'];
 Promise.all(IMAGENES.map(carga))
   .then((lista) => {
     for (const [nombre, im] of lista) {
       if (nombre === 'suelo') hojaSuelo = im;
-      else ARTE[nombre] = prepara(im, CUADROS[nombre] || 1, RENGLONES[nombre] || 1, SIN_ESPEJO.has(nombre));
+      else {
+        // La hoja del héroe tiene celdas de 28 px de alto: 4 renglones (vieja) o 6 (con arranca y lanza).
+        const filas = nombre === 'heroe-golpes' ? Math.max(1, Math.round(im.height / 28)) : RENGLONES[nombre] || 1;
+        ARTE[nombre] = prepara(im, CUADROS[nombre] || 1, filas, SIN_ESPEJO.has(nombre));
+      }
     }
     nueva();
     panelInicio();
@@ -33,5 +38,5 @@ try {
 } catch (_) { /* sin instalación también se juega */ }
 
 // Para las pruebas automáticas.
-window.__juego = { get J() { return J; }, paso, esquiva, empieza, elige, MEJORAS, DIV, SIS, HABILIDADES,
+window.__juego = { get J() { return J; }, paso, esquiva, empieza, elige, MEJORAS, DIV, SIS, ROC, HABILIDADES,
   daHabilidad, daSello, usaHabilidad: (i) => activaHab(i), ponModo };
