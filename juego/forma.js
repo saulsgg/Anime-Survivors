@@ -17,7 +17,7 @@ const FORMA = {
     fuegos: 14, fuegoVida: 2.5, fuegoCada: 0.4, fuegoDano: 6 },
   santuario: { rx: 190, ry: 170, dura: 12, tick: 0.15, danoTick: 1.8, maxFuerte: 0.35, cortesPorSeg: 48, tajosPorSeg: 20, tajoGrandeCada: 0.6 },
   // Cinemática de apertura (segundos del reloj ta): todo el mundo congelado.
-  cine: { blanco: 0.08, tramado: [0.08, 0.5], cinta: [0.5, 2.0], cierre: [2.0, 2.6], blanco2: [2.6, 2.66], suelo: [2.66, 3.2], templo: [2.8, 3.4], fin: 3.4, cintaAlto: 128, cintaInc: 0.22 },
+  cine: { blanco: 0.08, tramado: [0.08, 0.5], cinta: [0.5, 2.0], cierre: [2.0, 2.6], blanco2: [2.6, 2.66], suelo: [2.66, 3.2], templo: [2.8, 3.4], fin: 3.4, cintaAlto: 150, cintaInc: 0.22 },
 };
 const ULTI_MULT = 1.6;                          // el medidor se llena 1.6 veces más rápido (con ~63 bajas; un jugador real llega hacia el minuto 2)
 const ULTI_GANA = { comun: 1 * ULTI_MULT, fuerte: 3 * ULTI_MULT, elite: 15 * ULTI_MULT, jefe: 40 * ULTI_MULT };

@@ -386,6 +386,9 @@ LETRAS = {
     'T': '11111 00100 00100 00100 00100 00100 00100', 'U': '10001 10001 10001 10001 10001 10001 01110',
     'R': '11110 10001 10001 11110 10100 10010 10001', 'K': '10001 10010 10100 11000 10100 10010 10001',
     ' ': '000 000 000 000 000 000 000',
+    'Y': '10001 10001 01010 00100 00100 00100 00100', 'G': '01111 10000 10000 10011 10001 10001 01110',
+    'J': '00111 00010 00010 00010 00010 10010 01100', 'L': '10000 10000 10000 10000 10000 10000 11111',
+    '1': '010 110 010 010 010 010 111',
 }
 
 
@@ -554,11 +557,35 @@ def letrero_jp():
     c.contorno('K')
     return c
 
+def letrero_romaji(jugador='JUGADOR 1'):
+    """RYOIKI / TENKAI grande en dos renglones, SANTUARIO y el nombre del jugador que la lanzó."""
+    l1, l2 = 'RYOIKI', 'TENKAI'
+    w1, w2 = ancho_texto(l1, 3, 3), ancho_texto(l2, 3, 3)
+    wn = ancho_texto('SANTUARIO', 2, 2)
+    W = max(w1, w2, wn) + 10
+    Hh = 4 + 21 + 4 + 21 + 6 + 14 + 6 + 7 + 3 + 3
+    c = capa(W, Hh)
+    y = 3
+    texto(c, l1, (W - w1) // 2, y, 3, 'W', sombra='RD', sep=3)
+    y += 25
+    texto(c, l2, (W - w2) // 2, y, 3, 'W', sombra='RD', sep=3)
+    y += 26
+    for x in range(4, W - 4):
+        c.p(x, y, 'RD' if x < 10 or x > W - 11 else 'R')
+    y += 5
+    texto(c, 'SANTUARIO', (W - wn) // 2, y, 2, 'R3', sombra='RO')
+    y += 19
+    wj = ancho_texto(jugador, 1, 2)
+    texto(c, jugador, (W - wj) // 2, y, 1, 'W', sep=2)
+    c.contorno('K')
+    return c
+
+
 def hojas():
     import os
     return {
         'santuario-retrato.png': chibi_sena().im,
-        'santuario-letrero.png': letrero_jp().im,
+        'santuario-letrero.png': letrero_romaji().im,
         'forma-nombre.png': forma_nombre().im,
     }
 
