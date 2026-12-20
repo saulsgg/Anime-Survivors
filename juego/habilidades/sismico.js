@@ -40,6 +40,7 @@ function golpeSismico() {
   const h = J.heroe, sl = J.habs.find((x) => x.id === 'sismico').sellos;
   const grande = sl.includes('grande'), G = SELLOS_SIS.grande, R = SELLOS_SIS.replica, GR = SELLOS_SIS.grietas;
   const radio = grande ? G.radio : SIS.radio;
+  SONIDO.toca('sismico');
   temblor(h.x, h.y, radio, SIS.dano, SIS.fuerza, SIS.aturde);
   if (grande) {
     efecto('sismico-golpe-grande', 0, 7, SIS.tiempos, h.x, h.y, { suelo: true, ax: G.ax, ay: G.ay });

@@ -14,6 +14,7 @@ function golpeDivergente() {
     const p = rx * dx + ry * dy, lado = Math.abs(rx * -dy + ry * dx);
     if (p < -4 || p > DIV.largo + e.radio || lado > DIV.medio + e.radio) continue;
     golpea(e, dx, dy, DIV.dano, DIV.fuerza, DIV.tEmp);
+    if (dados === 0) SONIDO.toca('golpe', { vol: 0.8 });
     efecto('golpe-impacto', 0, 3, 0.04, e.x, centroY(e));
     const sl = J.habs.find((x) => x.id === 'divergente').sellos, ret = sl.includes('retardado');
     const dur = ret ? SELLOS_DIV.retardado.ecoT : DIV.ecoT;
@@ -49,6 +50,7 @@ function actualizaDivergente(dt) {
     c.t -= dt;
     if (c.t > 0) continue;
     estalla = true;
+    SONIDO.toca('divergente', { vol: c.rep ? 0.7 : 1 });
     if (c.grande) efecto('divergente-eco-grande', 0, 6, 0.06, c.x, c.y);
     else efecto('divergente-eco', 0, 5, 0.06, c.x, c.y);
     for (const e2 of J.enemigos) {

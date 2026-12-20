@@ -277,6 +277,7 @@ const HABS_FORMA = {
     lanza() {
       const lista = enemigosEn(110);
       if (!lista.length) return false;
+      SONIDO.toca('desmantelar');
       for (let i = 0; i < 3 && lista.length; i++) {
         const e = lista.splice(azar(lista.length), 1)[0];
         efecto('desmantelar', azar(4), 4, 0.04, e.x, centroY(e));
@@ -292,6 +293,7 @@ const HABS_FORMA = {
       for (const e of enemigosEn(90)) if (!mejor || e.vida > mejor.vida) mejor = e;
       if (!mejor) return false;
       const e = mejor;
+      SONIDO.toca('partir');
       efecto('partir', 0, 5, 0.05, e.x, centroY(e));
       pend(0.1, () => { if (!e.muerto) { lastima(e, danoForma(Math.min(300, 25 + 0.2 * e.vida))); J.sacude = Math.max(J.sacude, 0.08); } });
       return true;
@@ -313,6 +315,7 @@ const HABS_FORMA = {
     lanza() {
       const o = pecho();
       efecto('red-cortes', 0, 5, 0.05, o.x, o.y);
+      SONIDO.toca('red', { vol: 0.6 });
       pend(0.15, () => {
         for (const e of J.enemigos) {
           if (e.muerto) continue;
@@ -354,6 +357,7 @@ function actualizaCarga(dt) {
 
 function explotaFlecha(x, y) {
   const F = J.forma, P = FORMA.flecha;
+  SONIDO.toca('fuego');
   efecto('flecha-columna', 0, 8, [0.05, 0.06, 0.1, 0.1, 0.1, 0.12, 0.14, 0.14], x, y - 124);
   for (const e of J.enemigos) {
     if (e.muerto) continue;
@@ -444,11 +448,7 @@ function abreSantuario() {
 
 // Sonido de la expansión: el archivo lo pone el dueño (si no existe, no pasa nada).
 function suenaSantuario() {
-  try {
-    const a = new Audio('sonidos/expansion.mp3');
-    const p = a.play();
-    if (p && p.catch) p.catch(() => {});
-  } catch (_) { /* sin sonido */ }
+  SONIDO.toca('expansion', { varia: 0 });
 }
 
 const easeOut = (k) => 1 - (1 - Math.max(0, Math.min(1, k))) ** 3;

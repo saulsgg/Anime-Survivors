@@ -765,3 +765,14 @@ Pedido: la cinta se queda; cúpula totalmente negra; más cortes; suelo de sangr
   habilidades y objetos para curarse.
 - Propuesta completa en `docs/diseno-etapa-juego.md`: pantallas, objetos rompibles con temas de anime y 3 entregas.
 - El dueño está buscando los sonidos; la lista de lo que conviene buscar está en ese mismo archivo.
+
+## Sonidos de efectos (v22)
+- El dueño pidió buscar sonidos antes de seguir. Se bajaron de Freesound, todos con licencia CC0 (libres), y se
+  recortaron y emparejaron de volumen. Lista y enlaces en `sonidos/CREDITOS.md`.
+- `sonidos/<nombre>.mp3` es el que suena en el juego; `sonidos/alt/<nombre>.mp3` es la opción B.
+- Página para escucharlos: `assets/demos/sonidos/` (en línea: …/Anime-Survivors/assets/demos/sonidos/).
+- El juego los toca con `juego/sonido.js` (Web Audio, volumen guardado en `as-vol-efectos`, pausa mínima por sonido).
+- `expansion.mp3` es PROVISIONAL (mezcla de soplido al revés + bajo + explosión). No se puede sacar del anime desde
+  aquí; si el dueño consigue el audio, se recorta y se pone en su lugar.
+- Pendiente: música (menú, partida, jefe); el dueño la busca o se ve después. romper/comer/reloj/explosion ya están
+  bajados para los objetos de la entrega 3.

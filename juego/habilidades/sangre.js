@@ -66,6 +66,7 @@ function disparaRayo(ox, oy, a, dano, fino) {
 function ejecutaSan(hab) {
   const h = J.heroe, S = SELLOS_SAN, fino = selloSan('fino'), abanico = selloSan('abanico');
   if (h.vida > SAN.minVida) h.vida = Math.max(SAN.minVida, h.vida - SAN.costo);   // cuesta vida, pero nunca te deja en menos de 10
+  SONIDO.toca('sangre');
   const a = Math.atan2(hab.dy, hab.dx), ox = h.x + hab.dx * SAN.salida, oy = h.y - PECHO + hab.dy * SAN.salida;
   const dano = abanico ? S.abanico.dano : fino ? S.fino.dano : SAN.dano;
   let n = 0;

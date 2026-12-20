@@ -89,6 +89,7 @@ function actualizaEscombros(dt) {
       const e = tocaRoca(r);
       if (e) {
         r.tocados.add(e);
+        SONIDO.toca('escombros');
         if (r.chica) {
           const D = SELLOS_ROC.divide;
           golpea(e, r.dx, r.dy, D.dano, D.fuerza, D.tEmp);

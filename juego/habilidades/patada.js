@@ -58,6 +58,7 @@ function ejecutaPat(hab) {
 
 // Caída: daño en óvalo, empuje y (con el sello) aturdir.
 function aterrizaPat(x, y, dano) {
+  SONIDO.toca('patada');
   const alto = selloPat('alto'), radio = alto ? SELLOS_PAT.alto.radio : PAT.radio;
   const aturde = selloPat('aturde') ? SELLOS_PAT.aturde.aturde : 0;
   for (const e of J.enemigos) {

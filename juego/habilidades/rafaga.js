@@ -26,6 +26,7 @@ function ejecutaRaf(hab) {
 function golpeRaf(hab, ultimo) {
   const h = J.heroe, r = hab.raf, dx = hab.dx, dy = hab.dy, ox = h.x, oy = h.y - PECHO;
   const remate = ultimo && r.remate;
+  SONIDO.toca('rafaga', { vol: 0.5 });
   let efectos = 0;
   for (const e of J.enemigos) {
     if (e.muerto) continue;

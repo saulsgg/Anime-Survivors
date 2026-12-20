@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sonidos de prueba · Anime Survivors</title>
+<style>
+body{margin:0;background:#131119;color:#e8e2d8;font:15px/1.35 monospace;padding:12px}
+h1{font-size:18px;color:#d9443a;margin:4px 0 2px}h2{font-size:14px;color:#c9a54a;margin:18px 0 6px}
+p{margin:4px 0 10px;color:#a89f97}
+.f{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #2a2230}
+.n{flex:1}.n b{display:block}.n small{color:#8c837c}
+button{font:bold 16px monospace;background:#33292c;color:#fff;border:2px solid #857c77;border-radius:4px;width:52px;height:44px}
+button.b{border-color:#5a6b8c}button:active{background:#d9443a}
+</style></head><body>
+<h1>Sonidos de prueba</h1>
+<p>Toca <b>A</b> y <b>B</b> para escuchar. <b>A</b> es el que ya suena en el juego. Si prefieres B en alguno, dime cuál.</p>
+<div id="l"></div>
+<script>
+const L=[
+['Habilidades de Itadori'],
+['golpe','Golpe','al pegar (barrido, patada, embestida…)'],
+['rafaga','Ráfaga de puños','cada puñetazo rápido'],
+['barrido','Barrido','la patada giratoria'],
+['patada','Patada Manji','al caer del salto'],
+['divergente','Puño divergente','el segundo impacto que llega tarde'],
+['blackflash','Black Flash','cuando sale el destello negro'],
+['embestida','Embestida','al arrancar la carrera'],
+['agarre','Agarre','al agarrar al monstruo'],
+['cae','Lanzamiento','cuando el monstruo lanzado cae'],
+['escombros','Lanzar escombros','cuando pega el pedazo de suelo'],
+['sismico','Golpe sísmico','al golpear el suelo'],
+['sangre','Sangre perforante','al disparar el rayo'],
+['Forma Sukuna'],
+['desmantelar','Desmantelar','corte rápido'],
+['partir','Partir','corte grande'],
+['red','Red de cortes','cada corte de la red'],
+['fuego','Flecha de fuego','al lanzarla'],
+['expansion','Expansión de dominio','PROVISIONAL hasta que me pases el del anime'],
+['Partida'],
+['nivel','Subir de nivel',''],
+['gema','Recoger gema',''],
+['herido','El héroe recibe daño',''],
+['derrota','Fin de partida',''],
+['boton','Botón','al elegir una opción'],
+['Para los objetos (todavía no suenan en el juego)'],
+['romper','Romper objeto','bote, caja, máquina…'],
+['comer','Comer','onigiri, bento, ramen'],
+['reloj','Reloj','congela el tiempo'],
+['explosion','Talismán','explosión de toda la pantalla'],
+];
+const R='../../../sonidos/',el=document.getElementById('l');let a=new Audio();
+const toca=u=>{a.pause();a=new Audio(u);a.play()};
+for(const x of L){if(x.length==1){el.insertAdjacentHTML('beforeend',`<h2>${x[0]}</h2>`);continue}
+ const d=document.createElement('div');d.className='f';
+ d.innerHTML=`<div class="n"><b>${x[1]}</b><small>${x[2]}</small></div><button>A</button><button class="b">B</button>`;
+ const [ba,bb]=d.querySelectorAll('button');ba.onclick=()=>toca(R+x[0]+'.mp3');bb.onclick=()=>toca(R+'alt/'+x[0]+'.mp3');el.appendChild(d)}
+</script></body></html>

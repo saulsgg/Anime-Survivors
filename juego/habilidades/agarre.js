@@ -63,11 +63,12 @@ function ejecutaAga(hab) {
     J.lanzados.push({ e, t: tv, dx, dy, lejos, cruzados: new Set([e]), x: e.x, y: e.y });
     hubo++;
   }
-  if (hubo) { J.sacude = Math.max(J.sacude, 0.08); try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) { /* sin vibración */ } }
+  if (hubo) { SONIDO.toca('agarre'); J.sacude = Math.max(J.sacude, 0.08); try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) { /* sin vibración */ } }
 }
 
 // Caída: golpe en área, aturde y dibujo.
 function caeLanzado(l) {
+  SONIDO.toca('cae');
   const e = l.e, x = l.x, y = l.y, ex = selloAga('explota'), S = SELLOS_AGA.explota;
   const radio = ex ? S.radio : AGA.radioCaida, dano = ex ? S.dano : AGA.danoCaida;
   if (!e.muerto) { lastima(e, AGA.danoLanzado); if (!e.muerto) e.atur = Math.max(e.atur, AGA.aturde); }

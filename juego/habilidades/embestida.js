@@ -54,6 +54,7 @@ function ejecutaEmbestida(hab) {
   hab.e = { sx: h.x, sy: h.y, dx, dy, L: M.dist, T: M.dur, vuelta, tocados: new Set(), px: h.x, py: h.y, mira, miraLeg: mira,
     fase: 'ida', final: false, est: 0, ex: h.x + dx * M.dist, ey: h.y + dy * M.dist };
   h.intocable = Math.max(h.intocable, duraEmb() + 0.02);
+  SONIDO.toca('embestida');
   if (selloEmb('estela')) {                             // el rastro se queda en el trayecto de ida (la vuelta pasa por el mismo lugar)
     const S = SELLOS_EMB.estela, n = Math.floor(M.dist / S.sep) + 1, manchas = [];
     for (let k = 0; k < n; k++) manchas.push({ x: h.x + dx * k * S.sep, y: h.y + dy * k * S.sep, fase: k * 0.07, nace: k * S.sep / M.dist * M.dur });
@@ -106,7 +107,7 @@ function avanzaEmbestida(dt, hab) {
     if (e.vuelta && t2 >= 0) {
       const p = Math.min(1, t2 / T);
       x = e.ex - e.dx * e.L * p; y = e.ey - e.dy * e.L * p; corre = true; e.fase = 'vuelta'; ux = -e.dx; uy = -e.dy;
-      if (!e.vueltaIni) { e.vueltaIni = true; e.tocados = new Set(); e.px = e.ex; e.py = e.ey; e.miraLeg = miraDe(-e.dx, e.mira); }
+      if (!e.vueltaIni) { e.vueltaIni = true; SONIDO.toca('embestida'); e.tocados = new Set(); e.px = e.ex; e.py = e.ey; e.miraLeg = miraDe(-e.dx, e.mira); }
     }
   }
   if (corre) {

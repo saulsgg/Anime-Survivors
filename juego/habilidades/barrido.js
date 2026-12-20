@@ -18,6 +18,7 @@ const selloBar = (id) => { const hb = J && J.habs.find((x) => x.id === 'barrido'
 function golpeBarrido(modo, radio, dano, mira) {
   const h = J.heroe, oy = h.y - PECHO, S = SELLOS_BAR, fuerte = selloBar('empuje');
   const estado = { t: 0, vol: [], choc: new Set() };
+  SONIDO.toca('barrido');
   let n = 0;
   for (const e of J.enemigos) {
     if (e.muerto) continue;

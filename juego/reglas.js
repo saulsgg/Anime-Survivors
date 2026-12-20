@@ -361,6 +361,7 @@ function paso(dt) {
     if (e.atur <= 0 && d < e.radio + 5 && h.inv <= 0 && h.intocable <= 0) {
       h.vida -= e.dano * producto(MULT_DANO_RECIBIDO);
       h.inv = 0.6;
+      SONIDO.toca('herido', { vol: 0.7 });
       J.sacude = 0.15;
       try { if (navigator.vibrate) navigator.vibrate(30); } catch (_) { /* sin vibración */ }
     }
@@ -391,7 +392,7 @@ function paso(dt) {
   // energía (experiencia)
   for (const g of J.gemas) {
     const dx = h.x - g.x, dy = h.y - 8 - g.y, d = Math.hypot(dx, dy) || 1;
-    if (d < 7) { g.v = -g.v; J.xp += -g.v; continue; }
+    if (d < 7) { SONIDO.toca('gema', { vol: 0.4, varia: 0.1 }); g.v = -g.v; J.xp += -g.v; continue; }
     if (d < J.iman || g.iman) { g.iman = true; g.x += dx / d * 150 * dt; g.y += dy / d * 150 * dt; }
   }
   J.gemas = J.gemas.filter((g) => g.v > 0);

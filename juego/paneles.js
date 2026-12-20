@@ -6,7 +6,7 @@ function boton(titulo, detalle, clase, alTocar) {
   if (clase) b.className = clase;
   b.textContent = titulo;
   if (detalle) { const s = document.createElement('small'); s.textContent = detalle; b.appendChild(s); }
-  b.addEventListener('click', alTocar);
+  b.addEventListener('click', () => { SONIDO.toca('boton', { vol: 0.6 }); alTocar(); });
   return b;
 }
 
@@ -50,6 +50,7 @@ function panelInicio() {
 function subeNivel() {
   J.xp -= J.xpMeta;
   J.nivel += 1;
+  SONIDO.toca('nivel');
   J.xpMeta = Math.round(J.xpMeta * 1.2 + 3);
   J.estado = 'nivel';
   const baraja = MEJORAS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
@@ -94,6 +95,7 @@ function reloj(t) {
 
 function termina() {
   J.estado = 'fin';
+  SONIDO.toca('derrota');
   muestra('CAÍSTE', ['Aguantaste ' + reloj(J.t), 'Nivel ' + J.nivel + ' · ' + J.bajas + ' enemigos'],
     [boton('Otra vez', '', 'principal', empieza)]);
 }

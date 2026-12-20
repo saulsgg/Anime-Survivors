@@ -42,7 +42,8 @@ function ejecutaBF(hab) {
 }
 
 // Un golpe del Black Flash sobre un monstruo (normal o destello). `dano`: daño del destello.
-function destelloEn(e, dano) {
+function destelloEn(e, dano, vol) {
+  SONIDO.toca('blackflash', { vol: vol === undefined ? 1 : vol });
   const x = e.x, y = centroY(e);
   golpea(e, J.heroe.x < x ? 1 : -1, 0, dano, 40, 0.08);
   if (!e.muerto) e.marca = 0;
@@ -61,6 +62,7 @@ function golpeaBF(hab) {
   const destello = e.marca > 0 || Math.random() < BF.probabilidad;
   if (!destello) {
     golpea(e, hab.dx, hab.dy, BF.dano, 60, 0.08);
+    SONIDO.toca('golpe', { vol: 0.8 });
     efecto('blackflash-normal', 0, 3, BF.tNormal, e.x, centroY(e));
     try { if (navigator.vibrate) navigator.vibrate(10); } catch (_) { /* sin vibración */ }
     return;
@@ -118,7 +120,7 @@ function actualizaBF(dt) {
   for (const p of J.bfPend) {
     p.t -= dt;
     if (p.t > 0) continue;
-    if (!p.e.muerto) destelloEn(p.e, p.dano);
+    if (!p.e.muerto) destelloEn(p.e, p.dano, 0.8);
     else { efecto('blackflash', 0, 6, BF.tDestello, p.e.x, centroY(p.e)); }
     J.sacude = Math.max(J.sacude, 0.12);
   }
