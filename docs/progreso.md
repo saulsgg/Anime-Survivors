@@ -556,3 +556,12 @@ El dueño aprobó toda la entrega 2 menos el giro de la patada, que se veía ext
   Es diseño nuevo, así que va con Opus y esfuerzo alto.
 - Pendientes menores: que la marca se vea de verdad (hoy es solo adorno, hasta Black Flash); zapatos del héroe poco
   visibles en suelo oscuro; apagar vibración cuando exista el menú; lista de escenarios (la da el dueño).
+
+## Paso 4 — Forma Sukuna: diseño escrito (espera el «sí» del dueño)
+- En `docs/diseno-forma.md`: aspecto propio con 2 opciones (A «Tinta» recomendada, B «Brasa»; su cabeza no se toca,
+  solo colores y marcas), nombres propios (Forma del Rey de Tinta, Tajo invisible, Corte a la medida, Flecha de brasa,
+  Red de cortes, Banquete, Templo roto), cómo se llena (matando, 100 puntos) y se activa (siempre con botón),
+  entrada/salida, 20 s, mitad de daño, zarpazos, las 5 habilidades con números, Templo roto al final o al tocar ulti.
+- Sin equipamiento todavía: 3 de 5 al azar por partida (pregunta al dueño).
+- Plan: muestra barata del aspecto → Entrega 1 (núcleo + Tajo, Corte, Red) → Entrega 2 (Flecha, Banquete, azar).
+- Costo de este paso: ~15 min, ~120 mil tokens.
