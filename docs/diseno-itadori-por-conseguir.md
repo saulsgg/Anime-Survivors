@@ -1,4 +1,4 @@
-# Itadori — las 5 habilidades por conseguir (BORRADOR con números, se habla con el dueño)
+# Itadori — las 5 habilidades por conseguir (APROBADAS por el dueño, dic 2026; falta balance general)
 
 Parten de la tabla aprobada en `docs/diseno-juego.md` (sección 7). Mientras no existan retos ni jefes, salen en las
 cartas como las libres (decisión del dueño: lo de conseguirlas se pone después).

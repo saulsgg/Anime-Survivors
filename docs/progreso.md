@@ -581,3 +581,9 @@ El dueño aprobó toda la entrega 2 menos el giro de la patada, que se veía ext
   `heroe-forma*.png` desde un script nuevo que entra por `arte_juego.py`; dibujo aparte del aura (oscura, tramada, con
   chispas rojas, detrás y delante del héroe). El ejecutor agrega un modo de captura `FORMA=1` que cambia las hojas
   y dibuja el aura; capturas en celular con `node herramientas/captura_juego.js`.
+- **Plan de la noche aprobado** (sin esperar «sí» entre entregas; resumen al final): muestra del aspecto, forma parte 1
+  y 2, arreglos chicos (marca visible, zapatos), prueba de rendimiento, las 5 habilidades por conseguir.
+- **Las 5 habilidades por conseguir APROBADAS** (`docs/diseno-itadori-por-conseguir.md`). Pide **balancear todo**
+  (bajar daño o subir vida de los monstruos: propuesta del director pendiente).
+- Santuario en discusión: el dueño no quiere abierto (eso es del Sukuna completo), quiere que sea fijo y que el
+  tope de 20 % a jefes es poco.
