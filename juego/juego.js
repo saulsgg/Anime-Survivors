@@ -11,7 +11,10 @@
     oro: '#fcc03a', oroClaro: '#fff1b8',          // recompensas: oro
     rojo: '#d62b33',
   };
-  const INICIO = { x: 168, y: 272 };              // el cruce del mapa
+  const INICIO = { x: 186, y: 186 };              // el centro de un cruce
+  // Suelo: ciudad sin fin armada con piezas (ver herramientas/mapa_piezas.py; mismas medidas y cuentas).
+  const MZ = 116, CL = 140, PASO = MZ + CL;       // manzana, calle y cada cuánto se repite la cuadrícula
+  const N_MANZANAS = 8, N_CEBRAS = 6, N_TRAMOS = 8, N_CRUCES = 8;
 
   const TIPOS = {
     masa:   { vida: 10, vel: 20, dano: 6,  radio: 8,  xp: 1, desde: 0,  peso: 5 },
@@ -62,7 +65,7 @@
 
   // ---------- dibujos ----------
   const ARTE = {};
-  let patronSuelo = null;
+  let hojaSuelo = null;
 
   function carga(nombre) {
     return new Promise((bien, mal) => {
@@ -418,15 +421,54 @@
     elBajas.textContent = J.bajas + ' ☠';
   }
 
+  // Número revuelto pero siempre igual para el mismo lugar: decide qué pieza toca y cómo va volteada.
+  function revuelve(a, b, k) {
+    let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(k, 2147483647)) >>> 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+    return (h ^ (h >>> 16)) >>> 0;
+  }
+
+  // Pone una pieza de la hoja en el mundo. `o`: 1 = espejo a lo ancho, 2 = espejo a lo alto, 4 = acostada.
+  function pieza(sx, sy, sw, sh, x, y, o, cx, cy) {
+    const dw = (o & 4) ? sh : sw, dh = (o & 4) ? sw : sh;
+    if (x + dw <= cx || y + dh <= cy || x >= cx + VW || y >= cy + VH) return;
+    let a = 1, b = 0, c = 0, d = 1, e = x - cx, f = y - cy;
+    if (o & 4) { a = 0; b = 1; c = 1; d = 0; }
+    if (o & 1) { a = -a; c = -c; e += dw; }
+    if (o & 2) { b = -b; d = -d; f += dh; }
+    ctx.setTransform(a, b, c, d, e, f);
+    ctx.drawImage(hojaSuelo, sx, sy, sw, sh, 0, 0, sw, sh);
+  }
+
+  function pintaSuelo(cx, cy) {
+    const i0 = Math.floor(cx / PASO), i1 = Math.floor((cx + VW) / PASO);
+    const j0 = Math.floor(cy / PASO), j1 = Math.floor((cy + VH) / PASO);
+    for (let j = j0; j <= j1; j++) {
+      for (let i = i0; i <= i1; i++) {
+        const x = i * PASO, y = j * PASO;
+        let h = revuelve(i, j, 1);                                   // manzana (acera)
+        pieza((h % N_MANZANAS) * MZ, 0, MZ, MZ, x, y, (h >>> 8) & 7, cx, cy);
+        for (let k = 2; k <= 3; k++) {                               // calle a la derecha y calle abajo
+          h = revuelve(i, j, k);
+          const n = ((h >>> 4) % 4) ? h % N_CEBRAS : N_CEBRAS + (h >>> 6) % (N_TRAMOS - N_CEBRAS);
+          const o = (h >>> 8) & 3;
+          if (k === 2) pieza(n * CL, MZ, CL, MZ, x + MZ, y, o, cx, cy);
+          else pieza(n * CL, MZ, CL, MZ, x, y + MZ, o | 4, cx, cy);
+        }
+        h = revuelve(i, j, 4);                                       // cruce
+        pieza((h % N_CRUCES) * CL, MZ * 2, CL, CL, x + MZ, y + MZ, (h >>> 8) & 7, cx, cy);
+      }
+    }
+  }
+
   function pinta() {
     const h = J.heroe;
     const hx = Math.round(h.x), hy = Math.round(h.y);
     let cx = hx - (VW >> 1), cy = hy - Math.round(VH * 0.55);
     if (J.sacude > 0) { cx += Math.random() < 0.5 ? -1 : 1; cy += Math.random() < 0.5 ? -1 : 1; }
 
+    pintaSuelo(cx, cy);
     ctx.setTransform(1, 0, 0, 1, -cx, -cy);
-    ctx.fillStyle = patronSuelo;
-    ctx.fillRect(cx, cy, VW, VH);
 
     // quiénes están a la vista, ordenados de arriba a abajo
     const vista = [];
@@ -527,7 +569,7 @@
   Promise.all(['heroe', 'enemigo-masa', 'enemigo-mosca', 'enemigo-flaco', 'enemigo-bestia', 'suelo'].map(carga))
     .then((lista) => {
       for (const [nombre, im] of lista) {
-        if (nombre === 'suelo') patronSuelo = ctx.createPattern(im, 'repeat');
+        if (nombre === 'suelo') hojaSuelo = im;
         else ARTE[nombre] = prepara(im);
       }
       nueva();

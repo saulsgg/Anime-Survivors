@@ -254,15 +254,26 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
      tocar al héroe y el brinco de caminar es más lento.
 - Pidió **un repositorio** para jugarlo en vez de páginas de Claude.
 
-- **Mapa en espera:** el dueño está haciendo el diseño base del mapa aparte. No tocar el mapa hasta que lo pase;
-  entonces se recrea en piezas de pixel art al tamaño del pixel del juego.
 - Repositorio principal ahora **público**; se quitó su correo del primer cambio (rehecho como «Horda» en `main` y en
   la rama de trabajo). Página del juego: https://saulsgg.github.io/Anime-Survivors/ (sale de la rama de trabajo).
 
+### Mapa redibujado (pedido directo del dueño: «lo que habías hecho era poner literal la imagen de fondo»)
+- Ya **no se usa su imagen**: el mapa se dibuja pixel por pixel con `herramientas/mapa_piezas.py`, mirando su imagen
+  como guía. Sale a `juego/arte/suelo.png` (8 aceras, 8 tramos de calle, 8 cruces) y entra al juego con
+  `herramientas/arte_juego.py`. El juego arma con esas piezas una ciudad sin fin (ver `docs/estilo.md` 4b).
+- Revisor de dibujos, su única ronda: **«detener», 64 puntos** al primer intento (grano tipo nieve de tele, grietas
+  como rayones de lápiz, guía táctil muy chica, charcos grandes y chillones, repetición a la vista). Se rehízo todo
+  el dibujo con su lista de arreglos; el segundo intento lo aprobó el director comparándolo con la imagen del dueño.
+- Revisión automática: pixeles de 1×1, 44 colores, todos en la paleta. Probado en Pixel 7 (50 s) y Fold abierto
+  (30 s): se juega sin fallas. Capturas: `assets/demos/e2-mapa-*.png`.
+- **Falta el «sí» del dueño al mapa nuevo.**
+- Costo real del paso: cerca de 1 hora y unos 550 mil tokens (incluye el intento que se desechó).
+
 ### Siguiente
-1. **Que el dueño lo pruebe en su celular y diga qué se siente mal** (velocidad, tamaño, dificultad, la palanca).
+1. **Que el dueño vea el mapa nuevo y lo pruebe en su celular**; que diga qué se siente mal (mapa, velocidad,
+   tamaño, dificultad, la palanca).
 2. Arte directo en el juego, una cosa a la vez y con captura: caminar del héroe, disparo y energía dibujados,
-   letra de pixeles para la interfaz, piezas del mapa sin fin.
+   letra de pixeles para la interfaz.
 3. Hoja de referencia `assets/referencia/hoja-referencia.png` y medidas fijas en `docs/estilo.md` (héroe 18×28).
 4. Ulti y poderes, ya dentro del juego.
 - Pendiente del dueño: lista de los demás escenarios. Pendiente menor: zapatos del héroe poco visibles en suelo oscuro.

@@ -31,7 +31,7 @@ la complexión del personaje manda.
 | Mini jefe / jefe | **32×32** a **64×64** | |
 | Proyectil / ataque | **8×8** chico, **16×16** grande | Ataques de área: en cuadros de 16. |
 | Objetos (experiencia, monedas) | **5×5** a **8×8** | Cofre y objetos grandes 16×16. |
-| Suelo | El mapa del dueño, recortado en piezas | Ver sección 4b. |
+| Suelo | Piezas redibujadas a partir del mapa del dueño: acera 116×116, tramo de calle 140×116, cruce 140×140 | Ver sección 4b. |
 | Letras de interfaz | Letra de pixel **3×5** (chica) y **5×7** (grande), con contorno de 1 px | |
 
 ## 3. Colores
@@ -40,7 +40,7 @@ la complexión del personaje manda.
   y del mapa del dueño**. Cada personaje y enemigo lleva **sus propios colores**; no se fuerza a nadie a un morado común.
 - **Luces y sombras**: 2–3 tonos por parte (base, sombra y, donde ayude, luz), como en los dibujos del dueño.
 - **Personajes y objetos: sin transparencias a medias ni desenfoques.** Cada pixel es opaco o transparente.
-  El mapa sí puede traer los degradados suaves de la imagen del dueño, ya limpios y nítidos al tamaño del juego.
+  El mapa tampoco lleva degradados suaves: donde hace falta transición se usa tramado de cuadritos.
 - Significado de color en los **efectos** (no en los personajes): rojo vivo = peligro, oro = recompensa,
   azul claro y blanco = ataques del héroe.
 
@@ -56,10 +56,17 @@ la complexión del personaje manda.
 ## 4b. Mapa
 
 - Base: la imagen del dueño (`assets/aportes/mapa-shibuya-referencia.webp`, cruce de Shibuya destruido). Debe verse
-  **como su imagen**, no una versión simplificada.
-- Se reduce para que una raya del paso de cebra quede más o menos del ancho del héroe y se limpia para que quede nítida.
-- **Sin fin**: se recorta en piezas (cruce, calle recta, acera, grietas, charcos, coladeras, parches) y el juego arma con
-  ellas una ciudad que no termina. Grietas, charcos y parches caen en lugares distintos para que no se note la repetición.
+  **como su imagen**, pero **no se pega la imagen**: se **redibuja pixel por pixel** al tamaño del pixel del juego.
+- Lo dibuja `herramientas/mapa_piezas.py` y sale a una sola hoja, `juego/arte/suelo.png` (1120×372):
+  **8 aceras** de 116×116 (bordillo, losas de 20 px, guía táctil en L como la del dueño, losas rotas),
+  **8 tramos de calle** de 140×116 (6 con paso de cebra, 2 con rayas de carril) y **8 cruces** de 140×140.
+- **Sin fin**: el juego arma la ciudad con esas piezas en una cuadrícula de 256 px (acera 116 + calle 140) y a cada
+  lugar le toca siempre la misma pieza y el mismo giro o espejo, para que no se note la repetición.
+- Como el juego gira y voltea las piezas, **ninguna pieza lleva luz de un lado ni sombras caídas**.
+- Reglas del dibujo: asfalto y losas de color plano con pocas marcas puestas a propósito (nada de grano tipo
+  «nieve de tele»); rayas planas con mordidas y desgaste desde el borde; grietas de 2 px que se adelgazan, con brillo
+  rosa solo en una o dos grandes; charcos chicos y apagados (rosa o azul) en pocas piezas; parches, coladeras y rejillas.
+- Sus colores (44) están en la lista `mapa_shibuya` de `assets/referencia/paleta.json`.
 - Sin animación. Opcional más adelante: parpadeo de 2 dibujos en charcos.
 
 ## 5. Silueta y lectura
