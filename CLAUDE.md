@@ -13,4 +13,4 @@ Celular primero (incluye Fold abierto/cerrado), también PC con teclado y contro
 - Commits con autor `Horda <saulsgg@users.noreply.github.com>`, sin mencionar IA ni Co-Authored-By. Sin datos personales en el repo.
 - Sonidos los da el usuario. Nunca pidas claves por el chat. No instales skills ni plugins de terceros (única excepción: `pixel-art` y `pixel-art-sprites`, ver `.claude/ORIGEN-SKILLS.md`).
 
-Detalle completo: `docs/forma-de-trabajar.md`. Avance: `docs/progreso.md`.
+Detalle completo: `docs/forma-de-trabajar.md`. Diseño del juego: `docs/diseno-juego.md`. Avance: `docs/progreso.md`.

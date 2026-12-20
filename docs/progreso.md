@@ -266,14 +266,20 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   el dibujo con su lista de arreglos; el segundo intento lo aprobó el director comparándolo con la imagen del dueño.
 - Revisión automática: pixeles de 1×1, 44 colores, todos en la paleta. Probado en Pixel 7 (50 s) y Fold abierto
   (30 s): se juega sin fallas. Capturas: `assets/demos/e2-mapa-*.png`.
-- **Falta el «sí» del dueño al mapa nuevo.**
+- **Mapa aprobado por el dueño** («se ve todo bien»).
 - Costo real del paso: cerca de 1 hora y unos 550 mil tokens (incluye el intento que se desechó).
 
-### Siguiente
-1. **Que el dueño vea el mapa nuevo y lo pruebe en su celular**; que diga qué se siente mal (mapa, velocidad,
-   tamaño, dificultad, la palanca).
-2. Arte directo en el juego, una cosa a la vez y con captura: caminar del héroe, disparo y energía dibujados,
-   letra de pixeles para la interfaz.
-3. Hoja de referencia `assets/referencia/hoja-referencia.png` y medidas fijas en `docs/estilo.md` (héroe 18×28).
-4. Ulti y poderes, ya dentro del juego.
+### Diseño del juego cerrado (con el dueño)
+- Todo lo decidido está en **`docs/diseno-juego.md`**: mezcla Vampire Survivors + Path of Exile + Halls of Torment;
+  4 habilidades + ulti, 6 elegidas antes de jugar, cartas al azar, mejoras y sellos con lista cerrada, botón
+  automático/manual, esquivar de prueba, partidas de 20 min, equipamiento con objetos por rareza, monstruos más
+  fuertes, élites y jefes. Itadori completo (10 habilidades, sinergias y forma Sukuna) = plantilla para cada personaje.
+- Quejas del dueño sobre lo actual: movimiento «como arrastrar una imagen» y disparos malos.
+
+### Siguiente (orden aprobado)
+1. Movimiento natural y animación de caminar (héroe y monstruos).
+2. Básico de 3 golpes y esquivar.
+3. Las 5 habilidades libres de Itadori, una por una.
+4. Forma Sukuna.
+5. Equipamiento y objetos.
 - Pendiente del dueño: lista de los demás escenarios. Pendiente menor: zapatos del héroe poco visibles en suelo oscuro.
