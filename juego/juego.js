@@ -167,12 +167,16 @@
 
   // Botones en pantalla (posiciones en px de juego, ver docs). Cada uno: k = qué es, centro (x, y) y radio r,
   // o un rectángulo (x, y, w, h) con `marg` px de margen de toque.
-  const MODO_Y = 28;                                      // el marcador de arriba ocupa hasta y = 26
+  const modoY = () => VH - 134;                           // el letrero va encima del arco de botones de habilidad
   const ESPACIOS = [[86, 61], [72, 86], [49, 102], [22, 106]];
   function botones() {
-    const l = [{ k: 'ulti', x: VW - 26, y: VH - 44, r: 20 }, { k: 'esq', x: VW - 64, y: VH - 36, r: 18 },
-      { k: 'modo', rx: VW - 35, ry: MODO_Y, w: 31, h: 11, marg: 6 }];
-    if (J && J.modo === 'manual') ESPACIOS.forEach((p, i) => l.push({ k: 'hab', i, x: VW - p[0], y: VH - p[1], r: 14 }));
+    const l = [];
+    // Los botones de habilidad van primero para ganarle el toque al margen del letrero.
+    ESPACIOS.forEach((p, i) => {
+      if (J && (J.modo === 'manual' || J.habs[i])) l.push({ k: 'hab', i, x: VW - p[0], y: VH - p[1], r: 14 });
+    });
+    l.push({ k: 'ulti', x: VW - 26, y: VH - 44, r: 20 }, { k: 'esq', x: VW - 64, y: VH - 36, r: 18 },
+      { k: 'modo', rx: VW - 35, ry: modoY(), w: 31, h: 11, marg: 8 });
     return l;
   }
   // Qué botón tocó este dedo (o null si ninguno).
@@ -229,7 +233,7 @@
       return;
     }
     if (e.key >= '1' && e.key <= '4') {
-      if (!e.repeat && J && J.estado === 'jugando' && J.modo === 'manual') activaHab(Number(e.key) - 1);
+      if (!e.repeat && J && J.estado === 'jugando') activaHab(Number(e.key) - 1);
       return;
     }
     if (TECLA[e.key]) { teclas.add(TECLA[e.key]); e.preventDefault(); }
@@ -955,14 +959,12 @@
       ctx.drawImage(ult.cuad[0].der, VW - 26 - (ult.w >> 1), VH - 44 - (ult.h >> 1));
       const frac = J.heroe.esqEspera > 0 ? Math.max(0, 1 - J.heroe.esqEspera / ESQ.espera) : 1;
       pintaBoton(ARTE['boton-esquivar'], VW - 64 - 14, VH - 36 - 14, frac);
-      ctx.drawImage(ARTE['boton-modo'].cuad[manual ? 1 : 0].der, VW - 35, MODO_Y);
-      if (manual) {
-        ESPACIOS.forEach((p, i) => {
-          const hb = J.habs[i], bx = VW - p[0] - 12, by = VH - p[1] - 12;
-          if (!hb) ctx.drawImage(ARTE['boton-vacio'].cuad[0].der, bx, by);
-          else pintaBoton(ARTE['boton-' + hb.id], bx, by, hb.espera > 0 ? Math.max(0, 1 - hb.espera / HABILIDADES[hb.id].espera) : 1);
-        });
-      }
+      ctx.drawImage(ARTE['boton-modo'].cuad[manual ? 1 : 0].der, VW - 35, modoY());
+      ESPACIOS.forEach((p, i) => {
+        const hb = J.habs[i], bx = VW - p[0] - 12, by = VH - p[1] - 12;
+        if (!hb) { if (manual) ctx.drawImage(ARTE['boton-vacio'].cuad[0].der, bx, by); }
+        else pintaBoton(ARTE['boton-' + hb.id], bx, by, hb.espera > 0 ? Math.max(0, 1 - hb.espera / HABILIDADES[hb.id].espera) : 1);
+      });
     }
     pintaMarcador();
   }

@@ -193,17 +193,25 @@ MARCA = ["""
 
 
 # ---------- botones ----------
-# Puño de frente (nudillos hacia ti) con su «eco» atrás, más claro y corrido: dos golpes en uno.
+# Puño cerrado grande visto de frente, con muñeca: cuatro nudillos arriba y el pulgar cruzado.
+# Mismo lenguaje que el botón de esquivar: un solo símbolo claro, sin orilla, sobre el azul oscuro.
+# w puño · s sombra · r raya entre dedos y del pulgar
 PUNO = """
-.ww.ww.ww.ww.
+..ww.ww.ww...
+..wwrwwrwwrww
+..wwrwwrwwrww
+..wwrwwrwwrww
+.wwwrwwrwwrww
 wwwwwwwwwwwww
-www-ww-ww-www
-www-ww-ww-www
-wwwwwwwwwwwww
-s--------swww
-swwwwwwww-www
-sswwwwwww-wws
-.sssssssssss.
+wwrrrrrrrrwww
+wwwwwwwwwwrww
+swwwwwwwwwrww
+ssrrrrrrrrwww
+.sswwwwwwwwww
+..sswwwwwwww.
+...swwwwwww..
+...swwwwwww..
+...swwwwwww..
 """
 
 
@@ -232,22 +240,12 @@ def _aro(tam, grueso, color, dentro=None, guiones=0):
     return im
 
 
-def _boton_puno(aro, fondo, eco, puno, sombra, raya):
+def _boton_puno(aro, fondo, colores):
     im = _aro(24, 1.3, aro, dentro=fondo)
-    filas = PUNO.strip().split('\n')
-    for y, fila in enumerate(filas):                    # eco: la misma silueta, maciza, 3 px arriba a la izquierda
+    for y, fila in enumerate(PUNO.strip().split('\n')):
         for x, ch in enumerate(fila):
             if ch != '.':
-                im.putpixel((4 + x, 5 + y), _rgba(eco))
-    for y, fila in enumerate(filas):                    # separación entre el puño y su eco
-        for x, ch in enumerate(fila):
-            if ch != '.':
-                for ox, oy in ((-1, 0), (0, -1), (-1, -1), (1, -1), (-1, 1)):
-                    im.putpixel((7 + x + ox, 9 + y + oy), _rgba(fondo))
-    for y, fila in enumerate(filas):
-        for x, ch in enumerate(fila):
-            if ch != '.':
-                im.putpixel((7 + x, 9 + y), _rgba({'w': puno, 's': sombra, '-': raya}[ch]))
+                im.putpixel((5 + x, 5 + y), _rgba(colores[ch]))
     return im
 
 
@@ -283,8 +281,8 @@ def _letrero(texto, fondo, orilla, letra, w=31, h=11):
 
 
 def boton_divergente():
-    listo = _boton_puno('2', '1', '3', 'w', '4', '1')
-    espera = _boton_puno('h', 'g', 'k', 'h', 'h', 'g')
+    listo = _boton_puno('2', '1', dict(w='w', s='4', r='2', a='3'))
+    espera = _boton_puno('h', 'g', dict(w='h', s='h', r='g', a='k'))
     return A.tira([listo, espera])
 
 

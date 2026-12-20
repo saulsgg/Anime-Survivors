@@ -2,7 +2,7 @@
 // Uso: node herramientas/captura_juego.js [prefijo]     (por defecto: e1-juego)
 // Modos: TIRA=1 (tira del caminar), VIDEO=1 (cuadros para video; pulsa esquivar cada ~4 s),
 //        GOLPES=1 (4 capturas del combo y del esquivar, más un recorte ampliado ×6 de cada una),
-//        HABILIDAD=1 (6 capturas del Puño divergente + modo manual, con recortes ampliados; con VIDEO=1 da la habilidad al empezar).
+//        HABILIDAD=1 (7 capturas del Puño divergente + modo manual, con recortes ampliados; con VIDEO=1 da la habilidad al empezar).
 const { chromium, devices } = require('playwright');
 const http = require('http');
 const fs = require('fs');
@@ -203,6 +203,12 @@ function servidor() {
     await pagina.evaluate(() => window.__juego.ponModo('manual'));
     await saca('6-manual', 'esquina', 120, 4);
     await pagina.evaluate(() => window.__juego.ponModo('auto'));
+    // 7. modo automático: se ve el letrero y el botón de la habilidad (pantalla completa)
+    await congela();
+    await pagina.waitForTimeout(150);
+    await foto('7-auto');
+    await descongela();
+    console.log('captura 7-auto');
     console.log(fallas.length ? 'FALLAS:\n' + fallas.join('\n') : 'sin fallas en la página');
     await navegador.close();
     s.close();
