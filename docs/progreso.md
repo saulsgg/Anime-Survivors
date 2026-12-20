@@ -110,14 +110,31 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
 - El dueño cree que se mezclaron reglas de otro proyecto suyo: ante la duda, mandan sus dibujos y lo que él diga.
 - Trato: avisar y dar costo antes de cada paso; no empezar sin su «sí».
 
+### Muestra detallada (mostrada, falta su «sí» y elegir héroe A o B)
+- Lámina: `assets/demos/e0-muestra-detallada.png` (dos pantallas de celular 270×480 a ×4, una por opción de héroe).
+  Se arma sola con `python3 herramientas/muestra_detallada.py` (también reescribe la paleta). Piezas en `assets/kit/detallado/`.
+- **Mapa**: su imagen ya está al tamaño del juego (una raya de cebra ≈ 17 px ≈ ancho del héroe), no hubo que reducirla.
+  Solo se limpió (más nitidez y 64 colores): `assets/kit/detallado/mapa-base.png`. Queda nítida y se parece a la suya.
+- **Héroe** (`herramientas/heroe_detallado.py`, cuadrícula de letras): **A** 16×29, cabeza grande como su dibujo;
+  **B** 16×30, más alto y esbelto. Los dos delgados (cuerpo de 10 px con contorno), uniforme aclarado con luz en mangas y
+  orilla de las piernas, sin las chispas rojas (serán efecto aparte).
+- **Enemigos**: sus cuatro dibujos reducidos a 1 pixel por celda, tal cual (`enemigo-*.png`). Para el juego
+  (`enemigo-*-juego.png`): relleno aclarado ×1.2 y borde fino de 1 px de su propio color (arriba y a los lados).
+  Sin eso el flaco, la masa y la bestia se perdían en el asfalto. Las alas blancas de la mosca no se tocaron.
+- **Borde claro del héroe** (1 px, `#f4efe6`, por fuera de su contorno): con 64 enemigos en pantalla es lo que hace que
+  se le encuentre al instante, también en grises. Es propuesta del director; el dueño puede quitarlo.
+- **Paleta v2 abierta** en `assets/referencia/paleta.json`: base + colores del héroe, de cada enemigo y del mapa.
+- **Ronda de revisor-pixel (la única):** héroe A 71, héroe B 77, pantalla A 72, pantalla B 74, todos «corregir».
+  Fallas: A rechoncho y de piernas cortas; B con manos de 1 px; el héroe no resaltaba entre los enemigos. Ya corregido
+  (más delgados, piernas más largas, manos de 2 px, borde claro, prueba con 64 enemigos). No se volvió a calificar
+  (regla: una ronda). El revisor prefiere la B. Revisión automática: todo dentro de la paleta, pixel de 1×1.
+- Costo real del paso: cerca de lo avisado (unos 40 minutos y 250 mil tokens).
+
 ### Siguiente
-1. **Muestra (ya tiene el «sí» del dueño; empezar al volver del /clear):** una imagen al tamaño del celular (270×480, ×4)
-   con su mapa real ya reducido, el héroe redibujado con más detalle en **2 opciones de complexión** (ambas delgadas), y
-   sus cuatro enemigos alrededor, a su tamaño y con sus colores. Agregar a `assets/referencia/paleta.json` los colores
-   que hagan falta (o `revisar_pixel.py` los marcará fuera de paleta). Una ronda de `revisor-pixel` antes de mostrar.
-   Guardar en `assets/demos/`. Costo avisado: unos 40 minutos y cerca de 250 mil tokens.
-2. Con su «sí» a la muestra: hoja de referencia `assets/referencia/hoja-referencia.png`, fijar medidas en
-   `docs/estilo.md`, cerrar etapa 0.
+1. Esperar al dueño: héroe **A o B**, y si le parecen bien el borde claro del héroe y el borde de los enemigos.
+2. Con su «sí»: hoja de referencia `assets/referencia/hoja-referencia.png`, fijar medidas en `docs/estilo.md` (tamaño
+   del héroe elegido, regla del borde de enemigos, borde claro del héroe, paleta abierta v2), cerrar etapa 0.
+   Costo estimado: unos 20 minutos y 100 mil tokens.
 3. Piezas del mapa sin fin y prueba de que no se nota la repetición.
 4. Ulti y poderes: 3–4 imágenes fijas y luego video corto.
 - Pendiente del dueño: lista de los demás escenarios.
