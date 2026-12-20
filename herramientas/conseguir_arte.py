@@ -110,9 +110,12 @@ def blackflash():
             for a in angs:
                 rayo(c, cx, cy, a, ro * 0.6, 30 if k == 2 else 26, rnd)
             c.contorno('R')
-            disco(c, cx, cy, 6 + k, 'R')
-            disco(c, cx, cy, 4.5 + k, 'R3')
-            disco(c, cx, cy, 3 + k, 'W')
+            # núcleo desigual y descentrado (no un aro con punto), cruzado por una esquirla negra
+            estrella(c, cx + 1, cy - 1, 4 + k, 8 + k, 5, 'R', giro=0.3 + k, rnd=random.Random(40 + k))
+            estrella(c, cx + 1.5, cy - 1.5, 3 + k, 6 + k, 4, 'R3', giro=0.9 + k, rnd=random.Random(50 + k))
+            estrella(c, cx + 2, cy - 2, 1.5 + k * 0.5, 4 + k, 3, 'W', giro=0.2 + k)
+            for o in (0, 1):
+                c.linea(cx - 8 + o, cy + 6, cx + 7 + o, cy - 7, 'K')
             for i in range(10 + k * 4):
                 a = rnd.random() * 2 * math.pi
                 r = rnd.uniform(ro * 0.7, 30)
@@ -120,8 +123,7 @@ def blackflash():
         else:
             for a in angs:
                 r0 = 10 + (k - 3) * 6
-                rayo(c, cx, cy, a + (k - 2) * 0.05, r0, min(31, r0 + 18), rnd, grueso=1 if k == 3 else 0)
-            disco(c, cx, cy, 4 if k == 3 else 2, 'R')
+                rayo(c, cx, cy, a + (k - 2) * 0.05, r0 + 4, min(31, r0 + 20), rnd, grueso=0)   # centro hueco: el héroe se sigue viendo
             for i in range(16):
                 a = rnd.random() * 2 * math.pi
                 r = rnd.uniform(14, 31) + (k - 3) * 2
@@ -164,11 +166,14 @@ def puno(c, x, y):
             if dx in (-1, 4) and dy in (-1, 4):
                 continue
             c.p(x + dx, y + dy, 'K')
-    tono = ['P1P1P1P1', 'P1P2P1P2', 'P1P1P1P2', 'P2P2P2P3']
+    tono = ['W W W W ', 'W BHW BH', 'W W W W ', 'BHBHBHB2']
     for dy, fila in enumerate(tono):
         for dx in range(4):
-            c.p(x + dx, y + dy, fila[dx * 2:dx * 2 + 2])
-    c.p(x, y, 'W')
+            c.p(x + dx, y + dy, fila[dx * 2:dx * 2 + 2].strip())
+    c.p(x - 1, y + 2, 'BH')      # pulgar que sobresale
+    c.p(x - 2, y + 2, 'K')
+    c.p(x - 1, y + 1, 'K')
+    c.p(x - 1, y + 3, 'K')
 
 
 def rafaga():
@@ -324,17 +329,26 @@ def sangre_punta():
     sal = []
     for k in range(3):
         c = L(16, 16)
+        rnd = random.Random(70)
+        puntas = [(a, l) for a, l in ((0.3, 7), (1.9, 5), (3.4, 7.5), (4.8, 4.5))]
         if k == 0:
-            estrella(c, 8, 8, 2, 7, 4, 'RD', giro=math.pi / 4)
-            disco(c, 8, 8, 3.5, 'R3')
-            disco(c, 8, 8, 2, 'W')
+            for a, l in puntas:
+                c.linea(8, 8, 8 + math.cos(a) * l, 8 + math.sin(a) * l, 'RD')
+                c.linea(8, 8, 8 + math.cos(a) * l * 0.6, 8 + math.sin(a) * l * 0.6, 'R3')
+            estrella(c, 8.5, 7.5, 1.5, 3.5, 4, 'R3', giro=0.5)
+            c.p(8, 8, 'W'); c.p(9, 7, 'W')
         elif k == 1:
-            anillo(c, 8, 8, 6.5, 6.5, 2, ['RO', 'RD'])
-            disco(c, 8, 8, 3, 'R')
-            disco(c, 8, 8, 1.5, 'R3')
+            for a, l in puntas:
+                c.linea(8 + math.cos(a) * 2, 8 + math.sin(a) * 2, 8 + math.cos(a) * (l + 1), 8 + math.sin(a) * (l + 1), 'R')
+            estrella(c, 8, 8, 1, 2.5, 4, 'RD', giro=0.2)
+            c.p(8, 8, 'R3')
         else:
-            anillo(c, 8, 8, 7.5, 7.5, 1, ['RO'], hueco=lambda t: math.sin(t * 6) > 0.3)
-            disco(c, 8, 8, 1.5, 'RD')
+            for i, (a, l) in enumerate(puntas):
+                x, y = 8 + math.cos(a) * (l + 1.5), 8 + math.sin(a) * (l + 1.5)
+                c.p(x, y, 'RD')
+                if i % 2 == 0:
+                    c.p(x + 1, y + 1, 'RO')
+            c.p(8, 8, 'RO')
         sal.append(c.im)
     return sal
 
