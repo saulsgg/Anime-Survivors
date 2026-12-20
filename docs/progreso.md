@@ -240,7 +240,8 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   simples, héroe y enemigos sin animación de caminar, colores de efectos (`#8fd3ff`, `#4f8fe0`, `#fff1b8`) aún fuera
   de la paleta, equilibrio a ojo. Sin sonido (los da el dueño). Sin ulti todavía.
 - Para que el dueño lo juegue en su celular: el repositorio es privado y no tiene página pública, así que se sube
-  como página privada de Claude (solo la ve él). Ahí no funciona «instalar», lo demás sí.
+  como página privada de Claude (solo la ve él; creada, se llama «Anime Survivors»). Ahí no funciona «instalar»,
+  lo demás sí. Tras cada cambio al juego hay que actualizar esa página con los archivos nuevos.
 - Costo real del paso: unos 50 minutos y 600 mil tokens.
 
 ### Siguiente
