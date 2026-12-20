@@ -254,6 +254,11 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
      tocar al héroe y el brinco de caminar es más lento.
 - Pidió **un repositorio** para jugarlo en vez de páginas de Claude.
 
+- **Mapa en espera:** el dueño está haciendo el diseño base del mapa aparte. No tocar el mapa hasta que lo pase;
+  entonces se recrea en piezas de pixel art al tamaño del pixel del juego.
+- Repositorio principal ahora **público**; se quitó su correo del primer cambio (rehecho como «Horda» en `main` y en
+  la rama de trabajo). Página del juego: https://saulsgg.github.io/Anime-Survivors/ (sale de la rama de trabajo).
+
 ### Siguiente
 1. **Que el dueño lo pruebe en su celular y diga qué se siente mal** (velocidad, tamaño, dificultad, la palanca).
 2. Arte directo en el juego, una cosa a la vez y con captura: caminar del héroe, disparo y energía dibujados,
