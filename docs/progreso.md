@@ -130,11 +130,24 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   (regla: una ronda). El revisor prefiere la B. Revisión automática: todo dentro de la paleta, pixel de 1×1.
 - Costo real del paso: cerca de lo avisado (unos 40 minutos y 250 mil tokens).
 
+### Respuesta del dueño a la muestra detallada (manda sobre lo de arriba)
+- **Mapa y enemigos: bien.** Pero los colores se mezclan y algunos bichos pasan desapercibidos; propone contorno de otro color.
+- **Héroe: rechazadas las dos opciones (A y B).** No se parecen a su dibujo ni al personaje; las cejas no le gustan y el
+  héroe no encaja con el mapa. Causa (del director): se redibujó desde cero y se inventaron cosas que su dibujo no tiene
+  (botones dorados, uniforme azul claro, otra cara, otra pose). Su dibujo: 18×26, uniforme casi negro, puños cerrados,
+  ceja gruesa pegada al ojo, capucha roja. `herramientas/heroe_detallado.py` queda solo como referencia.
+- **Tamaño:** siente todo muy chico frente al mapa, que se ve gigante. El director coincide: una sola raya de cebra mide
+  lo mismo que el héroe entero. Salida propuesta: reducir el mapa a la mitad (ya probado: sigue nítido y cabe el cruce
+  entero en la pantalla) y, si aún se ve chico, acercar un poco la cámara.
+
 ### Siguiente
-1. Esperar al dueño: héroe **A o B**, y si le parecen bien el borde claro del héroe y el borde de los enemigos.
-2. Con su «sí»: hoja de referencia `assets/referencia/hoja-referencia.png`, fijar medidas en `docs/estilo.md` (tamaño
-   del héroe elegido, regla del borde de enemigos, borde claro del héroe, paleta abierta v2), cerrar etapa 0.
-   Costo estimado: unos 20 minutos y 100 mil tokens.
+1. **Muestra corregida (falta su «sí» para empezar):** una imagen con dos pantallas. En las dos: mapa a la mitad, héroe
+   partiendo de su dibujo pixel por pixel (misma cara, cejas, pelo, uniforme oscuro y puños; solo más delgado y con las
+   piernas un poco más largas) y enemigos con contorno claro de otro color, con el suelo apenas más apagado.
+   Opción A: cámara como ahora. Opción B: cámara un poco más cerca (todo 25 % más grande). Una ronda de revisor-pixel.
+   Costo estimado: unos 30 minutos y 150 mil tokens.
+2. Con su «sí» a esa muestra: hoja de referencia `assets/referencia/hoja-referencia.png`, fijar medidas en
+   `docs/estilo.md`, cerrar etapa 0. Costo estimado: unos 20 minutos y 100 mil tokens.
 3. Piezas del mapa sin fin y prueba de que no se nota la repetición.
 4. Ulti y poderes: 3–4 imágenes fijas y luego video corto.
 - Pendiente del dueño: lista de los demás escenarios.
