@@ -415,12 +415,16 @@ todo soso y plano, enemigos todos morados, mapa muy lejos de su referencia. Qued
   dibujo del botón es ahora un puño cerrado de frente, con muñeca. Captura nueva: `e5-divergente-7-auto`.
 - **Reglas nuevas del dueño (ya están en `CLAUDE.md`):** Fable ya no se usa en este proyecto, todo con Opus (alto
   para arte desde cero, medio para lo demás); y mandarle el enlace del juego cada vez que tenga algo que probar.
-- Falta su «sí» a la habilidad ya corregida; luego van los 3 sellos.
+- **El dueño dijo «todo bien»: Puño divergente APROBADO** (con el botón y el letrero ya corregidos).
+- **Sigue:** los 3 sellos (Onda, Impacto retardado, Doble eco), con Opus en esfuerzo medio. Al terminar, mandarle
+  el enlace del juego.
+- Avisado al dueño: cuando toque dibujar un personaje o una forma nueva, será con diseño propio (nombre, figura y
+  colores originales); los efectos, reglas y botones siguen como hasta ahora.
 
 ### Siguiente (orden aprobado)
 1. Movimiento natural y animación de caminar (héroe y monstruos). ← HECHO (filo azul, caminar tranquilo, caminar de lado).
 2. Básico de 3 golpes y esquivar. ← HECHO y aprobado (esquivar se queda, botón a la derecha).
-3. Las 5 habilidades libres de Itadori, una por una. ← EN CURSO: Puño divergente hecha, falta su «sí»; luego sus sellos y las otras 4 (con Opus, esfuerzo alto para los dibujos nuevos) (con Fable, esfuerzo alto: dibujo y diseño desde cero; botones en arco a la derecha).
+3. Las 5 habilidades libres de Itadori, una por una. ← EN CURSO: Puño divergente aprobado; SIGUEN sus 3 sellos y luego las otras 4 (con Opus, esfuerzo alto para los dibujos nuevos) (con Fable, esfuerzo alto: dibujo y diseño desde cero; botones en arco a la derecha).
 4. Forma Sukuna.
 5. Equipamiento y objetos.
 - Para el menú (cuando se haga): apagar vibración.
