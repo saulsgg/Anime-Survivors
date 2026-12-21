@@ -1,8 +1,22 @@
-# Goyo (jugable) y Yogo (jefe del minuto 10) — PLAN DE DISEÑO v2 (con las correcciones del dueño; falta su «sí»)
+# Goyo (jugable) y Yogo (jefe del minuto 10) — DISEÑO APROBADO v2 (con las correcciones del dueño)
 
 Bocetos del dueño: `assets/referencia/goyo-boceto.png` y `assets/referencia/yogo-boceto.png`.
 Se redibujan en el estilo del juego (`docs/estilo.md`, paleta de `assets/referencia/paleta.json`).
 Todos los números son para empezar: se ajustan después de jugar.
+
+**Decisiones finales del dueño** (al aprobar):
+- **Orden de empeño y presupuesto:**
+  1. **Choque de dominios:** máxima prioridad hasta que quede al 100 %. Sale una vez por partida, tiene que lucirse.
+  2. **Dominios:** todos los efectos del Ataúd del Volcán, del dominio de 0.2 s y del Vacío infinito.
+     El Vacío infinito es lo más trabajado.
+  3. **Ultis.**
+  4. **Estrella** (Púrpura).
+  5. **Básicos:** Azul y Rojo con mucho detalle, porque son todo lo que Goyo lanza.
+- **Si ganas el choque, sale tu cinemática de dominio completa:**
+  - Con Goyo, la apertura del Vacío infinito; con el dominio de 0.2 s, su destello.
+  - Con Itadori, la del Santuario.
+  - Luego tu dominio funciona normal.
+- **Infinito:** el de la opción A, con este ajuste (ver B8).
 
 **Qué cambió desde la v1** (lo pidió el dueño):
 - El Meteorito ahora es gigante.
@@ -243,18 +257,19 @@ Al bajar de **33 %**: se mueve y ataca 30 % más rápido, y los insectos salen d
 - Salta 45 px hacia donde caminas, **invencible** durante el salto, y deja una sombra que se desvanece.
 - **2 cargas**; cada una se recarga en 1.2 s.
 
-### B8. Infinito: siempre activo, pero más débil
-Dos maneras de hacerlo más débil:
-- **Opción A (recomendada): el Infinito se cansa.**
-  - Siempre activo: los enemigos que se pegan a Goyo **van a la mitad de velocidad**, ya no se detienen.
-  - Además **bloquea golpes completos**, hasta **3 seguidos**. Cada bloqueo hace una ondita transparente y un «tin».
-  - Al tercero **se cansa**: se ve una grieta y por **8 s** no bloquea (el freno sigue).
-  - Luego vuelve con un brillo.
-  - Cuando un jefe le pega muy fuerte (el Meteorito), lo cansa de golpe.
-- **Opción B: el Infinito solo baja el daño.**
-  - Todo golpe que le llega pierde **el 35 %**. Siempre, sin pausas.
-  - Más fácil, pero menos vistoso.
-- Carta propia: **Infinito más fuerte** (se cansa menos tiempo, 5 s; se toma hasta 2 veces).
+### B8. Infinito: siempre activo, pero más débil (APROBADO)
+- **Freno:**
+  - Los enemigos que se acercan a Goyo (unos 24 px) van **muy lentos**, y su golpe también sale muy lento.
+  - Frena **como máximo a 5 enemigos a la vez**, los 5 más cercanos. El resto va normal.
+  - No los detiene del todo: si te quedas pegado, el golpe llega.
+- **Bloqueo:**
+  - Cuando un golpe sí llega, el Infinito lo **bloquea**, hasta **3 golpes seguidos**. Cada bloqueo hace una ondita
+    transparente y un «tin».
+  - Al tercero **se agrieta**: por **8 s** no bloquea y el freno baja a la mitad. Luego vuelve con un brillo.
+  - Un golpe muy fuerte de jefe (el Meteorito) lo agrieta de una vez.
+- El jugador bueno lo administra alejándose a tiempo. El que no, gasta los 3 bloqueos.
+- Carta propia: **Infinito más fuerte** (se agrieta solo 5 s; se toma hasta 2 veces).
+- Se vuelve a ajustar cuando lleguen las habilidades grandes.
 
 ### B9. Movimientos que salen solos (se ganan de los jefes jugando con Goyo; 2 lugares)
 **Respuesta a tu duda:** con 2 movimientos quedaba corto, así que propongo 4. Así siempre hay algo nuevo que ganar.
@@ -300,4 +315,5 @@ Dos maneras de hacerlo más débil:
 
 **Total: ~9–10 h y ~7.5 millones de tokens.** Pasa el aviso de 1 hora y de 1 millón.
 Se publica al final de cada tanda, con capturas en `assets/demos/goyo-yogo/` y el enlace.
-**Pendiente del dueño:** la canción del choque de dominios (cuando la tengas, mándala por aquí).
+**Pendiente del dueño:** la canción del choque de dominios. Cuando la mande, se guarda como
+`sonidos/choque-dominios.mp3`; el juego ya la busca ahí.

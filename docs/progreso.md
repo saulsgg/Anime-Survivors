@@ -1001,3 +1001,12 @@ Correcciones del dueño en un solo mensaje. Capturas en `assets/demos/noche-v3-a
   - Racha «En la zona»: los Black Flash seguidos pegan ×1.15 / ×1.3 / ×1.5 y la recarga baja 15 / 30 / 45 %. (v49: tope subido a x6 con ×2 de daño.)
     Se ve «x2–x4» junto al contador y sale «¡EN LA ZONA!» al máximo. La racha se rompe con un golpe sin Black Flash
     o a los 12 s.
+
+## Diseño de Goyo y Yogo — aprobado
+- Diseño en `docs/diseno-goyo-yogo.md` (v2, aprobado). Bocetos del dueño en `assets/referencia/`.
+- Plan de trabajo en `docs/tanda-goyo-yogo.md`: Yogo, choque de dominios, base para dos personajes y Goyo.
+- **Orden de empeño:** choque de dominios → dominios (el Vacío infinito es lo más trabajado) → ultis → estrella →
+  básicos.
+- **Infinito:** frena muy lento a los 5 enemigos más cercanos, bloquea 3 golpes seguidos y se agrieta 8 s.
+- **Pendiente del dueño:** la canción del choque de dominios, que va en `sonidos/choque-dominios.mp3`.
+- **Idea guardada:** el juego en Roblox (el dueño no la descarta); dominios que se mezclan, para más adelante.
