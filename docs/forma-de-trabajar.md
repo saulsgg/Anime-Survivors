@@ -91,3 +91,20 @@ Reglas completas en `docs/estilo.md` (la biblia de estilo, manda sobre todo lo d
   ambos válidos según la documentación oficial.
 - Comandos para el dueño: `/model <nombre>` cambia el modelo, `/effort <nivel>` cambia el esfuerzo
   (low, medium, high, xhigh, max) y la palabra `ultrathink` en un mensaje sube el esfuerzo solo en ese mensaje.
+
+## Investigar cada personaje a fondo (regla del dueño)
+Antes de diseñar o rehacer a un personaje:
+1. **Wiki de Jujutsu Kaisen** por su API (la página normal da 403):
+   - texto: `https://jujutsu-kaisen.fandom.com/api.php?action=parse&page=<Página>&prop=wikitext&format=json`;
+   - lista de imágenes: `prop=images`;
+   - dirección de cada imagen: `action=query&prop=imageinfo&iiprop=url&titles=File:<nombre>`.
+2. **Imágenes y animaciones** de cada poder (las de nombre con «(Anime)»):
+   - convertir cada animación en una hoja de 12 cuadros en `assets/referencia/<personaje>-anime/`;
+   - el director las mira **antes** de dibujar.
+3. **Frases y conjuros:** sacarlos de la wiki para letreros y cintas.
+4. **Videos del dueño:**
+   - los sube al chat o, desde el navegador, a la carpeta `assets/referencia/videos/` de la rama de trabajo en GitHub;
+   - se parten en cuadros con ffmpeg (`ffmpeg -i video.mp4 -vf fps=4,scale=480:-1 cuadros/%03d.png`) y se juntan en hojas;
+   - el video no se sube al juego.
+5. **Audios:** no se pueden escuchar. El dueño los da y dice si quedan bien.
+6. Todo se anota en el documento del personaje: qué se vio y en qué imagen.
