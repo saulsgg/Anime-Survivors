@@ -32,7 +32,7 @@ function creaEnemigo() {
 
 function apareceEnemigos(dt) {
   J.aparece -= dt;
-  if (J.aparece > 0 || J.enemigos.length >= 220) return;
+  if (J.aparece > 0 || J.enemigos.length - J.rompibles.length >= 220) return;
   J.aparece = Math.max(0.25, 0.9 - J.t * 0.0011);
   const lote = 1 + Math.floor(J.t / 150);
   for (let i = 0; i < lote; i++) creaEnemigo();
@@ -76,6 +76,7 @@ function numeroDano(e, dano) {
 
 // Solo daño (sin empuje): quita vida, destello blanco y, si muere, suelta energía.
 function lastima(e, dano, fuente) {
+  if (e.rompible) { rompe(e); return; }               // cosa de la calle: se rompe y nada más (objetos.js)
   const util = Math.max(0, Math.min(dano, e.vida));      // no cuenta daño de más sobre monstruos muertos
   if (util > 0) { const k = fuente || 'otro'; J.danoPor[k] = (J.danoPor[k] || 0) + util; }
   if (OPC.numeros && dano >= 1) numeroDano(e, dano);
@@ -94,6 +95,7 @@ function lastima(e, dano, fuente) {
 // Daño y empuje a un enemigo. (dx, dy): dirección del golpe; fuerza en px/s durante `tEmp` s.
 function golpea(e, dx, dy, dano, fuerza, tEmp, fuente) {
   lastima(e, dano, fuente);
+  if (e.rompible) return;
   e.ex = dx * fuerza;
   e.ey = dy * fuerza;
   e.empuje = tEmp;
@@ -108,7 +110,7 @@ function masCercano(tiro) {
   const h = J.heroe, ox = h.x, oy = h.y - PECHO;
   let mejor = null, mejorD = tiro;
   for (const e of J.enemigos) {
-    if (e.muerto) continue;
+    if (e.muerto || e.rompible) continue;
     const d = Math.hypot(e.x - ox, centroY(e) - oy) - e.radio;
     if (d <= mejorD) { mejorD = d; mejor = e; }
   }
@@ -352,6 +354,7 @@ function paso(dt) {
   apareceEnemigos(dt);
   const lejos = radioAparicion() * 1.7;
   for (const e of J.enemigos) {
+    if (e.rompible) continue;                         // quietos, sin daño (objetos.js)
     const dx = h.x - e.x, dy = h.y - e.y, d = Math.hypot(dx, dy) || 1;
     if (d > lejos) {            // se quedó muy atrás: vuelve a entrar por la orilla
       const a = Math.random() * Math.PI * 2, r = radioAparicion();
@@ -393,8 +396,11 @@ function paso(dt) {
   const en = J.enemigos;
   for (let i = 0; i < en.length; i++) {
     const a = en[i];
+    if (a.rompible) continue;
     for (let k = i + 1; k < en.length; k++) {
-      const b = en[k], dx = b.x - a.x, dy = b.y - a.y, r = (a.radio + b.radio) * 0.75;
+      const b = en[k];
+      if (b.rompible) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, r = (a.radio + b.radio) * 0.75;
       if (dx > r || dx < -r || dy > r || dy < -r) continue;
       const d2 = dx * dx + dy * dy;
       if (d2 >= r * r || d2 === 0) continue;
@@ -408,6 +414,7 @@ function paso(dt) {
   if (!enForma()) combo(dt);                          // en la forma el básico son los zarpazos (forma.js)
   habilidades(dt);
   actualizaForma(dt);
+  actualizaObjetos(dt);
   for (const f of J.efectos) f.t += dt;
   J.efectos = J.efectos.filter((f) => f.t < f.total);
   J.enemigos = en.filter((e) => !e.muerto);
@@ -435,6 +442,7 @@ function paso(dt) {
 
 // ---------- dibujo de los números de daño: letra 3x5 con contorno de 1 px, un pixel de letra = un pixel del juego ----------
 const DIGITOS = {
+  10: ['000', '010', '111', '010', '000'],              // el «+»
   0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'],
   3: ['111', '001', '111', '001', '111'], 4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '111', '001', '111'],
   6: ['111', '100', '111', '101', '111'], 7: ['111', '001', '010', '010', '010'], 8: ['111', '101', '111', '101', '111'],
@@ -444,7 +452,7 @@ const HOJA_NUM = {};                                      // color -> 10 canvas 
 function digitosColor(color) {
   if (HOJA_NUM[color]) return HOJA_NUM[color];
   const lista = [];
-  for (let d = 0; d < 10; d++) {
+  for (let d = 0; d <= 10; d++) {
     const c = document.createElement('canvas'), x = c.getContext('2d');
     c.width = 5; c.height = 7;
     const m = DIGITOS[d];
@@ -460,12 +468,13 @@ function digitosColor(color) {
   return (HOJA_NUM[color] = lista);
 }
 CAPAS.encima.push(() => {
-  if (!J || !OPC.numeros || !J.numeros.length) return;
+  if (!J || !J.numeros.length) return;
   for (const n of J.numeros) {
+    if (!OPC.numeros && !n.verde) continue;             // los «+N» de curación salen siempre
     if (n.t > NUM.dur - NUM.parpadeo && Math.floor(n.t / 0.04) % 2) continue;   // parpadeo final, sin transparencias
-    const k = n.t / NUM.dur, txt = String(n.v), hoja = digitosColor(n.oro ? COLOR.oro : COLOR.crema);
+    const k = n.t / NUM.dur, txt = String(n.v), hoja = digitosColor(n.verde ? VERDE : n.oro ? COLOR.oro : COLOR.crema);
     const ancho = txt.length * 4 + 1;                   // 3 de letra + 1 de espacio por dígito, más el contorno
     const x = Math.round(n.x + n.desvio * k - ancho / 2), y = Math.round(n.y - NUM.sube * k);
-    for (let i = 0; i < txt.length; i++) ctx.drawImage(hoja[txt.charCodeAt(i) - 48], x + i * 4, y);
+    for (let i = 0; i < txt.length; i++) ctx.drawImage(hoja[txt[i] === '+' ? 10 : txt.charCodeAt(i) - 48], x + i * 4, y);
   }
 });

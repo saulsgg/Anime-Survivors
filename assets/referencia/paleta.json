@@ -17,5 +17,6 @@
   "sombra_suelo": "#13111b",
   "filo_heroe": "#46507a",
   "borde_enemigos": "#9a8ad6",
-  "dominio_hueso": ["#7a6c66"]
+  "dominio_hueso": ["#7a6c66"],
+  "objetos_calle": {"N": "#16231e", "z": "#8fb88f", "q": "#5a8a5a", "Q": "#3a5e3e", "i": "#d8a868", "m": "#b07a48", "j": "#7a5030", "t": "#c89058"}
 }

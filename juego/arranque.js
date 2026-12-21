@@ -17,9 +17,12 @@ const IMAGENES = ['heroe', 'enemigo-masa', 'enemigo-mosca', 'enemigo-flaco', 'en
   'divergente-puno', 'divergente-espera', 'divergente-eco', 'divergente-onda', 'divergente-eco-grande', 'sello', 'marca', 'boton-divergente', 'sismico-golpe', 'sismico-polvo', 'escombros', 'aturdido', 'boton-sismico', 'boton-vacio', 'boton-ulti', 'boton-modo',
   'sismico-golpe-grande', 'sismico-polvo-grande', 'sismico-grietas', 'sismico-grietas-grande', 'roca', 'roca-rompe', 'roca-chica', 'boton-escombros',
   'heroe-barrido', 'barrido-arco', 'barrido-jala', 'boton-barrido', 'boton-embestida', 'heroe-embestida', 'embestida-golpe', 'embestida-estela'];
-Promise.all(IMAGENES.concat(IMAGENES_EXTRA).map(carga))
+// Los dibujos de ARTE_OPCIONAL (objetos.js) pueden faltar: el juego usa rectángulos de color en su lugar.
+const cargaOpcional = (n) => carga(n).catch(() => [n, null]);
+Promise.all(IMAGENES.concat(IMAGENES_EXTRA).map(carga).concat(ARTE_OPCIONAL.map(cargaOpcional)))
   .then((lista) => {
     for (const [nombre, im] of lista) {
+      if (!im) continue;
       if (nombre === 'suelo') hojaSuelo = im;
       else {
         // La hoja del héroe tiene celdas de 28 px de alto: 4 renglones (vieja) o 6 (con arranca y lanza).

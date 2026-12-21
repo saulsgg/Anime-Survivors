@@ -24,7 +24,7 @@ function mejorDireccion(desde, excluir, evita, porDefecto) {
     if (evita !== null && Math.abs(((a - evita + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 1.0) continue;
     let n = 0;
     for (const o of J.enemigos) {
-      if (o.muerto || excluir.includes(o)) continue;
+      if (o.muerto || o.rompible || excluir.includes(o)) continue;
       const vx = o.x - desde.x, vy = o.y - desde.y, d = Math.hypot(vx, vy);
       if (d > AGA.radioBusca || d < 8) continue;
       const da = Math.abs(((Math.atan2(vy, vx) - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
@@ -41,7 +41,7 @@ function mejorDireccion(desde, excluir, evita, porDefecto) {
 function ejecutaAga(hab) {
   const h = J.heroe, ox = h.x, oy = h.y - PECHO;
   // los dos más cercanos a menos de 24 (o uno solo)
-  const cerca = J.enemigos.filter((e) => !e.muerto).map((e) => ({ e, d: Math.hypot(e.x - ox, centroY(e) - oy) - e.radio }))
+  const cerca = J.enemigos.filter((e) => !e.muerto && !e.rompible).map((e) => ({ e, d: Math.hypot(e.x - ox, centroY(e) - oy) - e.radio }))
     .filter((c) => c.d <= AGA.alcance).sort((a, b) => a.d - b.d).map((c) => c.e);
   const n = selloAga('agarra2') ? 2 : 1;
   const presas = cerca.slice(0, n);

@@ -21,6 +21,7 @@ import entrega2_arte             # noqa: E402
 import forma_arte                # noqa: E402
 import titulo_arte               # noqa: E402
 import cartas_arte               # noqa: E402
+import objetos_arte              # noqa: E402
 
 ARTE = os.path.join(C.RAIZ, 'juego', 'arte')
 FONDO = (25, 22, 34)
@@ -56,6 +57,8 @@ def todo():
     for archivo, hoja in titulo_arte.hojas().items():       # pantalla de título y botón de pausa
         hoja.save(os.path.join(ARTE, archivo))
     for archivo, hoja in cartas_arte.hojas().items():       # cartas de subir nivel: iconos de mejora, sellito y candado
+        hoja.save(os.path.join(ARTE, archivo))
+    for archivo, hoja in objetos_arte.hojas().items():      # entrega 3: cosas que se rompen y objetos
         hoja.save(os.path.join(ARTE, archivo))
     mapa_piezas.guarda()                                 # suelo redibujado en piezas (ciudad sin fin)
     for lado in (192, 512):

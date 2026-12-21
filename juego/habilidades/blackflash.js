@@ -23,7 +23,7 @@ function blancoBF() {
   const h = J.heroe, ox = h.x, oy = h.y - PECHO;
   let marcado = null, dm = BF.busca, cerca = null, dc = BF.busca;
   for (const e of J.enemigos) {
-    if (e.muerto) continue;
+    if (e.muerto || e.rompible) continue;
     const d = Math.hypot(e.x - ox, centroY(e) - oy) - e.radio;
     if (d > BF.busca) continue;
     if (d < dc) { dc = d; cerca = e; }

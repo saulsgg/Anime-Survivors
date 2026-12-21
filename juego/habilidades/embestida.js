@@ -30,7 +30,7 @@ function direccionEmbestida() {
   const ox = h.x, oy = h.y - PECHO;
   let banda = null, bandaD = 1e9, cerca = null, cercaD = 1e9;
   for (const e of J.enemigos) {
-    if (e.muerto) continue;
+    if (e.muerto || e.rompible) continue;
     const dd = Math.hypot(e.x - ox, centroY(e) - oy) - e.radio;
     if (dd >= EMB.busca) continue;
     if (dd < cercaD) { cercaD = dd; cerca = e; }

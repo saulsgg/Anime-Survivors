@@ -27,14 +27,14 @@ function destinoPatada(hab) {
   }
   let mejor = null, mejorN = 0;
   for (const e of J.enemigos) {
-    if (e.muerto || Math.hypot(e.x - h.x, e.y - h.y) > PAT.busca) continue;
+    if (e.muerto || e.rompible || Math.hypot(e.x - h.x, e.y - h.y) > PAT.busca) continue;
     let n = 0;
-    for (const o of J.enemigos) if (!o.muerto && Math.hypot(o.x - e.x, o.y - e.y) <= PAT.cluster) n++;
+    for (const o of J.enemigos) if (!o.muerto && !o.rompible && Math.hypot(o.x - e.x, o.y - e.y) <= PAT.cluster) n++;
     if (n > mejorN) { mejorN = n; mejor = e; }
   }
   if (mejor) {
     let sx = 0, sy = 0, n = 0;
-    for (const o of J.enemigos) if (!o.muerto && Math.hypot(o.x - mejor.x, o.y - mejor.y) <= PAT.cluster) { sx += o.x; sy += o.y; n++; }
+    for (const o of J.enemigos) if (!o.muerto && !o.rompible && Math.hypot(o.x - mejor.x, o.y - mejor.y) <= PAT.cluster) { sx += o.x; sy += o.y; n++; }
     let x = sx / n, y = sy / n;
     const dx = x - h.x, dy = y - h.y, d = Math.hypot(dx, dy);
     if (d > PAT.busca) { x = h.x + dx / d * PAT.busca; y = h.y + dy / d * PAT.busca; }

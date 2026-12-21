@@ -89,6 +89,9 @@ function pinta() {
   for (const e of J.enemigos) {
     if (e.x > cx - 20 && e.x < cx + VW + 20 && e.y > cy - 6 && e.y < cy + VH + 34) vista.push(e);
   }
+  for (const r of J.rotos) {
+    if (r.x > cx - 20 && r.x < cx + VW + 20 && r.y > cy - 6 && r.y < cy + VH + 34) vista.push(r);
+  }
   vista.push(h);
   vista.sort((a, b) => a.y - b.y);
 
@@ -209,6 +212,8 @@ function pinta() {
         ctx.drawImage(ARTE['puno-aura'].cuad[Math.floor(J.t / 0.05) % 3].der, sx + px, sy + py);
       }
       for (const f of CAPAS.heroeFrente) f(hx, hy);
+    } else if (e.rompible || e.roto) {
+      pintaRompible(e);
     } else {
       const sp = e.sp;
       const brinco = sp.n > 1 ? 0 : Math.floor((J.t + e.fase) / 0.26) % 2;

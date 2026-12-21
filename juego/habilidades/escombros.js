@@ -23,7 +23,7 @@ function lanzaEscombros() {
   const mira = Math.abs(hab.dx) >= 0.15 ? (hab.dx > 0 ? 1 : -1) : h.mira;
   const mx = h.x + mira * ROC.mano, my = oy;
   // monstruos a tiro, del más cercano al más lejano
-  const lista = J.enemigos.filter((e) => !e.muerto && Math.hypot(e.x - ox, centroY(e) - oy) - e.radio <= ROC.alcance)
+  const lista = J.enemigos.filter((e) => !e.muerto && !e.rompible && Math.hypot(e.x - ox, centroY(e) - oy) - e.radio <= ROC.alcance)
     .sort((a, b) => (Math.hypot(a.x - ox, centroY(a) - oy) - a.radio) - (Math.hypot(b.x - ox, centroY(b) - oy) - b.radio));
   const apunta = (x, y, e) => {
     if (!e) return [hab.dx, hab.dy];

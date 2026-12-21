@@ -86,7 +86,7 @@ const danoForma = (base) => base * FORMA.dano * (1 + J.t / 150);
 const pecho = () => ({ x: J.heroe.x, y: J.heroe.y - PECHO });
 const enemigosEn = (radio) => {
   const o = pecho();
-  return J.enemigos.filter((e) => !e.muerto && Math.hypot(e.x - o.x, centroY(e) - o.y) <= radio);
+  return J.enemigos.filter((e) => !e.muerto && !e.rompible && Math.hypot(e.x - o.x, centroY(e) - o.y) <= radio);
 };
 function pend(t, f) { fz().pend.push({ t, f }); }
 
@@ -258,7 +258,7 @@ function direccionMasMonstruos() {
     const dx = Math.cos(k * Math.PI / 4), dy = Math.sin(k * Math.PI / 4);
     let n = 0;
     for (const e of J.enemigos) {
-      if (e.muerto) continue;
+      if (e.muerto || e.rompible) continue;
       const rx = e.x - o.x, ry = centroY(e) - o.y, along = rx * dx + ry * dy;
       if (along < 0 || along > 220) continue;
       if (Math.abs(-rx * dy + ry * dx) <= 10 + e.radio) n++;

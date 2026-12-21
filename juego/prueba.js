@@ -24,7 +24,11 @@ const SEL_PRUEBA = { habs: [], sellos: {} };            // lo elegido en el pane
     font-size: calc(var(--px) * 8); color: #f4efe6; background: rgba(49, 55, 87, .9); border: var(--px) solid #f4efe6;
     padding: calc(var(--px) * 4) calc(var(--px) * 5); box-shadow: 0 calc(var(--px) * 2) 0 #191622; cursor: pointer; touch-action: manipulation; }
   .btn-prueba:active { transform: translateY(calc(var(--px) * 2)); box-shadow: none; }
-  .btn-prueba[hidden] { display: none; }`;
+  .btn-prueba[hidden] { display: none; }
+  .cont-prueba { position: fixed; z-index: 5; left: calc(var(--px) * 4); top: calc(env(safe-area-inset-top) + var(--px) * 68);
+    display: flex; flex-wrap: wrap; gap: calc(var(--px) * 3); max-width: calc(var(--px) * 250); }
+  .cont-prueba[hidden] { display: none; }
+  .cont-prueba .btn-prueba { position: static; padding: calc(var(--px) * 3) calc(var(--px) * 4); }`;
   document.head.appendChild(st);
 })();
 
@@ -155,6 +159,23 @@ function creaBtn(texto, izq, alTocar) {
 }
 const btnJefe = creaBtn('Jefe', 'calc(var(--px) * 4)', sueltaJefe);
 const btnUlti = creaBtn('Llenar ulti', 'calc(var(--px) * 54)', llenaUltiPrueba);
+// Objetos y rompibles de la entrega 3 (objetos.js): sueltan junto al héroe.
+const contObj = document.createElement('div');
+contObj.className = 'cont-prueba';
+contObj.hidden = true;
+contObj.addEventListener('pointerdown', (e) => e.stopPropagation());
+document.body.appendChild(contObj);
+function btnObj(texto, alTocar) {
+  const b = document.createElement('button');
+  b.className = 'btn-prueba';
+  b.textContent = texto;
+  b.addEventListener('click', () => { if (J && J.estado === 'jugando') alTocar(J.heroe); });
+  contObj.appendChild(b);
+}
+for (const [txt, id] of [['Onigiri', 'onigiri'], ['Bento', 'bento'], ['Ramen', 'ramen'], ['Imán', 'iman']]) {
+  btnObj(txt, (h) => { const a = Math.random() * Math.PI * 2; sueltaObjeto(id, h.x, h.y - 6, h.x + Math.cos(a) * 20, h.y + Math.sin(a) * 20); });
+}
+btnObj('Poner rompible', (h) => { const a = Math.random() * Math.PI * 2; ponRompible(null, Math.round(h.x + Math.cos(a) * 40), Math.round(h.y + Math.sin(a) * 40)); });
 let btnVisible = false;
 
 // ---------- anillo bajo el jefe y barra de vida ----------
@@ -181,7 +202,7 @@ CAPAS.interfaz.push(() => {
   if (!J) return;
   if (J.prueba && J.heroe.vida < J.heroe.vidaMax) J.heroe.vida = J.heroe.vidaMax;   // no muere
   const ver = !!J.prueba && J.estado === 'jugando';
-  if (ver !== btnVisible) { btnVisible = ver; btnJefe.hidden = btnUlti.hidden = !ver; }
+  if (ver !== btnVisible) { btnVisible = ver; btnJefe.hidden = btnUlti.hidden = contObj.hidden = !ver; }
   const e = jefeVivo();
   if (!e) return;
   const x = 8, w = VW - 16, y = 34, hh = 8, f = Math.max(0, Math.min(1, e.vida / e.vidaMax));
