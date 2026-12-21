@@ -8,6 +8,12 @@ registraArte('fuego-azul', 4, 1);
 registraArte('golpe-azul', 4, 1);
 registraArte('quema-azul', 3, 1);
 registraArte('onda-azul', 5, 1);
+// Puños de fuego azul: una hoja por cada hoja del héroe, mismos cuadros × 4 parpadeos (herramientas/punos_fuego_arte.py).
+registraArte('fuego-heroe', 10, 4);
+registraArte('fuego-heroe-golpes', 10, 24);
+registraArte('fuego-heroe-patada', 3, 4);
+registraArte('fuego-heroe-barrido', 4, 4);
+registraArte('fuego-heroe-embestida', 5, 4);
 // Combo de 4 golpes: puño, puño, remate y Patada Manji (saltito + caída con golpe en círculo).
 const COMBO = { manjiAire: 0.25, manjiRecupera: 0.08, manjiAltura: 10, manjiAvance: 12, manjiVeces: 2.5, manjiEmpuje: 170, manjiTEmp: 0.16,
   evoMas: 1.5, quemaDano: 3, quemaCada: 0.5, quemaDur: 1.5, ondaRadio: 44, ondaDano: 20 };

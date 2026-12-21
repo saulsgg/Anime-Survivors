@@ -72,7 +72,23 @@
 @keyframes evo-marco { 0% { border-color: #8fd3ff; } 50% { border-color: #fcfbf9; } }
 .carta.evo .et { color: #8fd3ff; }
 .carta.evo .no { color: #fcfbf9; }
-.carta.evo .ico i { background-size: 400% 100%; }
+.carta.evo .ico i { background-size: 400% 100%; animation: evo-fuego .6s steps(1) infinite; }
+@keyframes evo-fuego { 0% { background-position: 0 0; } 25% { background-position: 33.333% 0; } 50% { background-position: 66.666% 0; } 75% { background-position: 100% 0; } }
+/* «¡EVOLUCIÓN!»: entra con rebote (0.25 s) y un brillo duro recorre las letras de izquierda a derecha cada 1.5 s */
+.carta.evo .tx span.no, #aviso-forma.evo { color: transparent !important; -webkit-text-fill-color: transparent;
+  background: linear-gradient(90deg, #fcfbf9 0 38%, #8fd3ff 38% 46%, #fff 46% 54%, #8fd3ff 54% 62%, #fcfbf9 62% 100%) 100% 0 / 300% 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text; text-shadow: none !important; animation: evo-brillo 1.5s steps(10) .45s infinite; }
+.carta.evo .tx span.no { transform-origin: 0 50%; animation: evo-pop .25s steps(5) var(--ret, .1s) both, evo-brillo 1.5s steps(10) calc(var(--ret, .1s) + .3s) infinite; }
+@keyframes evo-pop { 0% { scale: 1.6; translate: 0 calc(var(--px) * -5); } 50% { scale: .9; translate: 0 0; } 75% { scale: 1.1; } 100% { scale: 1; } }
+@keyframes evo-brillo { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
+/* pulso de la etiqueta en azul */
+.carta.evo .et { animation: evo-et 1s steps(1) infinite; }
+@keyframes evo-et { 0% { color: #8fd3ff; } 50% { color: #5ac8f0; } }
+#aviso-forma.evo { filter: drop-shadow(calc(var(--px) * 1) 0 0 #191622) drop-shadow(calc(var(--px) * -1) 0 0 #191622) drop-shadow(0 calc(var(--px) * 1) 0 #191622) drop-shadow(0 calc(var(--px) * -1) 0 #191622);
+  animation: evo-pop .25s steps(5) both, evo-brillo 1.5s steps(10) .3s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .carta.evo .ico i, .carta.evo .et, .carta.evo .tx span.no, #aviso-forma.evo { animation: none !important; }
+}
 
 /* Letras de la evolución */
 #evo-letras { position: fixed; z-index: 20; left: 0; right: 0; top: 32%; text-align: center; pointer-events: none; opacity: 0;

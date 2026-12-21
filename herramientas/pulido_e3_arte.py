@@ -615,7 +615,7 @@ def flecha_columna():
     c.contorno()
     sal.append(c.imagen())
     for k in range(1, 8):
-        im = _columna_roja(viejos[k])
+        im = viejos[k].copy()                    # colores de fuego originales (sin pasar a rojo)
         if k <= 6:
             im = _contorno_im(im)
         sal.append(im)
@@ -708,17 +708,34 @@ def heroe_forma_golpes():
     return im
 
 
+# Vuelta a los colores de fuego (naranja/amarillo) de antes de E3, conservando las formas nuevas.
+A_FUEGO = {(0xf0, 0x90, 0x30): '#ffd860', (0xf0, 0x48, 0x48): '#f09030',
+           (0xb0, 0x20, 0x3a): '#d62b33', (0xd6, 0x2b, 0x33): '#d62b33', (0x5c, 0x10, 0x30): '#a01d2b'}
+
+
+def _fuego(im):
+    px = im.load()
+    sal = im.copy()
+    q = sal.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            c = px[x, y]
+            if c[3] and c[:3] in A_FUEGO:
+                h = A_FUEGO[c[:3]]
+                q[x, y] = (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16), 255)
+    return sal
+
+
 def hojas():
     return {
         'zarpazo-arco.png': hoja(zarpazo_arco()),
         'zarpazo-cruz.png': tira(zarpazo_cruz()),
         'desmantelar.png': hoja(desmantelar()),
         'partir.png': tira(partir()),
-        'red-cortes.png': tira(red_cortes()),
-        'flecha-carga.png': hoja(flecha_carga()),
-        'flecha.png': hoja(flecha()),
-        'flecha-columna.png': flecha_columna(),
-        'fuego-suelo.png': fuego_suelo(),
+        'flecha-carga.png': _fuego(hoja(flecha_carga())),
+        'flecha.png': _fuego(hoja(flecha())),
+        'flecha-columna.png': _fuego(flecha_columna()),
+        'fuego-suelo.png': _fuego(fuego_suelo()),
         'heroe-forma-golpes.png': heroe_forma_golpes(),
     }
 

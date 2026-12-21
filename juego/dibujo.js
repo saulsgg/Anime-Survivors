@@ -255,12 +255,15 @@ function pinta() {
       let sx = hx - (sp.w >> 1) + ox, sy = hy - sp.h + 1 + oy;
       if (empuja) { sx += Math.round((h.golpeUx || 0) * GOLPE_FX.px); sy += Math.round((h.golpeUy || 0) * GOLPE_FX.px); }
       ctx.drawImage(im, sx, sy);
-      if (ar.evo && h.esqT <= 0 && !aspectoForma()) {     // evolución del básico: fuego azul en las dos manos (puño que golpea: uno en el pecho)
-        const fa = ARTE['fuego-azul'], golpe = !gancho && ar.pose >= 0 && ar.pose <= 3, k = Math.floor(J.t / 0.08);
-        const pinta1 = (x, y, c) => ctx.drawImage(fa.cuad[((k + c) & 3)].der, Math.round(x) - 6, Math.round(y) - 11);
-        const piso = hy + (gancho ? gancho.oy || 0 : 0);
-        if (golpe) pinta1(hx + ar.dx * 10, hy - PECHO + ar.dy * 10, 0);
-        else { pinta1(hx - 5, piso - 11, 0); pinta1(hx + 5, piso - 11, 2); }
+      if (ar.evo && h.esqT <= 0 && !aspectoForma()) {     // evolución del básico: los puños son fuego azul
+        // Hoja «fuego-<hoja del héroe>»: mismos cuadros que la hoja del héroe (4 parpadeos de 0.08 s, uno tras otro),
+        // celda con margen por lado; se pinta encima del héroe, en su mismo lugar y con su mismo espejo.
+        const fz = ARTE['fuego-' + (gancho ? gancho.hoja : ar.pose >= 0 ? 'heroe-golpes' : 'heroe')], ic = sp.cuad.indexOf(cu);
+        if (fz && ic >= 0) {
+          const fc = fz.cuad[(Math.floor(J.t / 0.08) % 4) * sp.cuad.length + ic].der, mg = (fz.w - sp.w) >> 1;
+          if (mira > 0) ctx.drawImage(fc, sx - mg, sy - mg);
+          else { ctx.save(); ctx.translate(sx - mg + fz.w, sy - mg); ctx.scale(-1, 1); ctx.drawImage(fc, 0, 0); ctx.restore(); }
+        }
       }
       if (!ar.evo && !gancho && h.esqT <= 0 && !aspectoForma() && (ar.pose === 2 || ar.pose === 3)) {   // llama azul en el puño
         let px = ar.pose === 2 ? 16 : 19, py = ar.pose === 2 ? 10 : 12;
