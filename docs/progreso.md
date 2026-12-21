@@ -998,6 +998,6 @@ Correcciones del dueño en un solo mensaje. Capturas en `assets/demos/noche-v3-a
   - Ventana: 0.02 s antes y 0.05 s después del impacto; dominada, 0.04 y 0.10 s (medidas en `EST.antes/despues` de
     `divergente.js`).
   - Si tocas antes de tiempo se echa a perder el intento. Un golpe al aire no cuenta.
-  - Racha «En la zona»: los Black Flash seguidos pegan ×1.15 / ×1.3 / ×1.5 y la recarga baja 15 / 30 / 45 %.
+  - Racha «En la zona»: los Black Flash seguidos pegan ×1.15 / ×1.3 / ×1.5 y la recarga baja 15 / 30 / 45 %. (v49: tope subido a x6 con ×2 de daño.)
     Se ve «x2–x4» junto al contador y sale «¡EN LA ZONA!» al máximo. La racha se rompe con un golpe sin Black Flash
     o a los 12 s.

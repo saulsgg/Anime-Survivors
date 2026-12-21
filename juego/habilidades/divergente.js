@@ -108,8 +108,8 @@ const EST = {
   mantener: 0.3,                     // s apretado para que cuente como «mantener» (modo suerte)
   // Ventana del segundo toque (s REALES, no del juego): antes y después del impacto; ya dominada, más ancha; con «Black Flash fácil», el doble
   antes: 0.02, despues: 0.05, antesDomina: 0.04, despuesDomina: 0.10, facilMul: 2,
-  // Racha «En la zona»: indexadas por la racha que había ANTES de este Black Flash (máx. 3)
-  zonaDano: [1, 1.15, 1.3, 1.5], zonaRecarga: [1, 0.85, 0.7, 0.55], zonaMax: 3, zonaT: 12, zonaLetreroT: 1.2,
+  // Racha «En la zona»: indexadas por la racha que había ANTES de este Black Flash (máx. 5)
+  zonaDano: [1, 1.15, 1.3, 1.5, 1.75, 2], zonaRecarga: [1, 0.85, 0.7, 0.55, 0.5, 0.45], zonaMax: 5, zonaT: 12, zonaLetreroT: 1.2,
   bfDano: 180, bfAlrededor: 50, bfRadio: 32, congela: 0.12, dominaDano: 1.25,
   recargaAcierta: 2, conteo: 5,
   masDano: 1.35, masArea: 1.4, menosRecarga: 0.75,   // sellos
@@ -378,7 +378,7 @@ function pintaBotonEstrella() {
   for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) ctx.fillText(txt, tx + ox, ty + oy);
   ctx.fillStyle = COLOR.blanco;
   ctx.fillText(txt, tx, ty);
-  if (zx) textoPx(zx, tx + txt.length * 8 + 4, ty, COLOR.rojo, false);   // racha «En la zona»: x2, x3, x4
+  if (zx) textoPx(zx, tx + txt.length * 8 + 4, ty, COLOR.rojo, false);   // racha «En la zona»: x2 … x6
   if (S.ayudaT > 0 && !(S.ayudaT < 0.4 && Math.floor(S.ayudaT / 0.04) % 2)) {   // ayuda: 2 renglones a la izquierda del botón, parpadea al irse
     const xr = VW - 4, yb = cy - sp.h / 2 - 28;
     // banda oscura escalonada detrás de los dos renglones, con orilla azul apagada: se lee sobre el paso de cebra
