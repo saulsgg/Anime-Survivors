@@ -823,3 +823,9 @@ Pedido: la cinta se queda; cúpula totalmente negra; más cortes; suelo de sangr
   los 0.4 s callados del arranque del tema, sin fundido) para no llegar después del domo. Música de partida más baja
   aún (volumen propio 0.25). Gema nueva más natural (A «Pop 9», B pop de recoger; mismo volumen, que sí le gusta).
   Subir de nivel sin el aviso «de aeropuerto»: A carga de energía, B golpe de energía metálico.
+- v30: el dueño eligió la opción B en gema y subir de nivel; pasan al juego (las anteriores quedan como alternativa).
+
+**Entrega 1 cerrada.** Sigue la entrega 2 (docs/diseno-etapa-juego.md, sección 3): elegir personaje y equipamiento
+(las 6 habilidades), con el rediseño de la pantalla de elegir cartas al subir de nivel (sección 6). Sonidos que aún
+faltan (los da o aprueba el dueño): música del menú y del jefe; romper objeto, comer, reloj y explosión del talismán
+llegan con la entrega 3.

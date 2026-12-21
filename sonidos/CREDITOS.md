@@ -40,8 +40,8 @@ musica-dominio.mp3 es el tema que dio el dueño (uso personal).
 | alt/red.mp3 | Throw/Swipe | https://freesound.org/s/515625/ |
 | fuego.mp3 | Fireball | https://freesound.org/s/683179/ |
 | alt/fuego.mp3 | Combust.wav | https://freesound.org/s/412558/ |
-| nivel.mp3 | Sci-Fi Charge Up.wav (recortado a 1.05 s) | https://freesound.org/s/558679/ |
-| alt/nivel.mp3 | metal sound, fighting game | https://freesound.org/s/203454/ |
+| nivel.mp3 | metal sound, fighting game | https://freesound.org/s/203454/ |
+| alt/nivel.mp3 | Sci-Fi Charge Up.wav (recortado a 1.05 s) | https://freesound.org/s/558679/ |
 | boton.mp3 | SFX UI Button Click | https://freesound.org/s/253168/ |
 | alt/boton.mp3 | UI Button Click | https://freesound.org/s/467951/ |
 | derrota.mp3 | Life Lost Game Over | https://freesound.org/s/159408/ |
@@ -57,8 +57,8 @@ musica-dominio.mp3 es el tema que dio el dueño (uso personal).
 | alt/expansion.mp3 (mezcla provisional) | Whosh - Reversed/Reverbed breath | https://freesound.org/s/181889/ |
 | alt/expansion.mp3 (mezcla provisional) | sub bass 4 secondsssss.wav | https://freesound.org/s/59540/ |
 | alt/expansion.mp3 (mezcla provisional) | también lleva explosion.mp3 de fondo | |
-| gema.mp3 | Pop 9 (recortado a 0.12 s) | https://freesound.org/s/328119/ |
-| alt/gema.mp3 | Item or Material Pickup Pop 1 of 3 (recortado a 0.12 s) | https://freesound.org/s/665183/ |
+| gema.mp3 | Item or Material Pickup Pop 1 of 3 (recortado a 0.12 s) | https://freesound.org/s/665183/ |
+| alt/gema.mp3 | Pop 9 (recortado a 0.12 s) | https://freesound.org/s/328119/ |
 | puno.mp3 | Punching Light Armour (recortado a 0.15 s, suavizado) | https://freesound.org/s/205744/ |
 | alt/puno.mp3 | found matress hit.wav (recortado a 0.15 s, suavizado) | https://freesound.org/s/405705/ |
 | musica-partida.mp3 | calm_happy_rpgTownBackground.mp3 (bucle de 78 s con fundido cruzado en la unión) | https://freesound.org/s/442911/ |
