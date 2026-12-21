@@ -10,8 +10,8 @@ const SONIDO = (() => {
   // Volumen base: todo bajado a 0.45 menos el dominio. Gema y puño van aún más bajitos.
   const GENERAL = 0.45;
   const BASE = { gema: 0.12 / 0.4, puno: 0.3 };   // gema: con vol 0.4 queda en 0.12 total (ya con GENERAL)
-  // Sutiles (pedido del dueño): todos los efectos a un tercio para que no tapen la música. La expansión de dominio no cambia.
-  const SUTIL = 0.35;
+  // Sutiles (pedido del dueño): todos los efectos a un quinto para que no tapen la música. La expansión de dominio no cambia.
+  const SUTIL = 0.2;
   const baseDe = (n) => n === 'expansion' ? 1 : SUTIL * (BASE[n] !== undefined ? BASE[n] : GENERAL);
   const activas = {};
   const MAX_VOCES = 14;

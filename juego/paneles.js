@@ -166,13 +166,16 @@ function panelOpciones(volver) {
   const nota = document.createElement('p');
   nota.className = 'nota';
   nota.textContent = 'Menos partículas para celulares lentos';
+  const version = document.createElement('p');
+  version.className = 'nota';
+  version.textContent = 'Versión 36';   // igual que el número de sw.js
   muestra('OPCIONES', [], [
     opcBarra('Música', SONIDO.volMusica, (v) => { SONIDO.volMusica = v; }),
     opcBarra('Efectos', SONIDO.volEfectos, (v) => { SONIDO.volEfectos = v; SONIDO.toca('boton', { vol: 0.8 }); }),
     opcAlterna('Vibración', () => sino(OPC.vibra), () => { OPC.vibra = !OPC.vibra; guardaOpciones(); if (OPC.vibra) vibra(30); }),
     opcAlterna('Al empezar', () => (MODO === 'manual' ? 'Manual' : 'Automático'), () => ponModo(MODO === 'manual' ? 'auto' : 'manual')),
     opcAlterna('Números de daño', () => sino(OPC.numeros), () => { OPC.numeros = !OPC.numeros; guardaOpciones(); }),
-    ligero, nota,
+    ligero, nota, version,
     boton('Volver', '', 'principal', volver)], 'compacto');
   ATRAS = volver;
 }
