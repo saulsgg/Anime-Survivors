@@ -67,6 +67,47 @@ Datos sacados de búsquedas:
 - [comicbook — Hollow Purple](https://comicbook.com/anime/news/jujutsu-kaisen-gojo-hollow-purple-anime-video-watch)
 - [gamerant — física de Azul y Rojo](https://gamerant.com/jujutsu-kaisen-physics-behind-gojos-powers/)
 
+## 2b. Los poderes de Goyo en el anime, a fondo
+Desde aquí no se pueden abrir las wikis ni los análisis: la red los bloquea, se probaron 6 páginas. Lo de abajo sale de lo que sé del anime.
+**Hay que confirmarlo con las capturas del dueño** antes de dibujar.
+
+- **Seis Ojos:**
+  - ojos celestes brillantes, con pestañas blancas;
+  - la banda los tapa;
+  - en las peleas serias (Shibuya, contra Toji, contra Sukuna) se quita la banda o se la sube.
+  - *Idea:* que en el dominio se quite la banda y se le vean los ojos en el primer plano.
+- **Infinito:**
+  - lo que se le acerca se va frenando y nunca lo toca;
+  - se ve como el ataque detenido a un palmo de él.
+  - Ya está en el juego (B8); se queda.
+- **Azul (Lapso):**
+  - una bola azul-celeste con el aire torcido alrededor, que **jala** todo hacia ella;
+  - con poco poder junta enemigos en un punto;
+  - en **salida máxima** (contra Toji) **Goyo mueve la mano y la bola la sigue**, arrancando pilares y juntando todo;
+  - también la usa para **jalarse a sí mismo** y moverse de golpe.
+  - *Idea:* el teletransporte se ve como un Azul chiquito que lo jala.
+- **Rojo (Inversión):**
+  - una bolita roja muy brillante en la **punta del dedo** (pose de apuntar con índice y medio);
+  - sale disparada y al pegar **revienta y avienta** lejos;
+  - es proyectil y explosión, **nunca rayo**.
+- **Púrpura (Hueco):**
+  - dice el conjuro y pone el **Azul a un lado y el Rojo al otro**;
+  - las dos bolas giran y **se juntan** en una esfera morada entre sus dedos;
+  - la suelta y avanza en línea recta **borrando todo**, dejando una zanja enorme hasta perderse de vista;
+  - la de **200 %** (contra Sukuna) es gigante.
+- **Vacío infinito:**
+  - **gesto:** índice y medio cruzados frente a la cara;
+  - **por fuera:** una esfera negra;
+  - **por dentro:** espacio negro sin fin, estrellas y un **gran aro de luz** como un eclipse;
+  - el enemigo queda **flotando inmóvil** y Goyo camina tranquilo (contra Jogo, temporada 1, episodio 7).
+- **0.2 s en Shibuya:**
+  - primer plano de su **ojo**;
+  - luego un montaje rapidísimo de **rayos de colores e imágenes reales** (agua, ciudad, naturaleza, galaxias);
+  - todos se quedan parados;
+  - aprovecha para acabar con cientos de maldiciones.
+  - *Idea:* el tiempo de parálisis es una ventana para matar.
+- **Teletransporte:** aparece de golpe detrás del enemigo, sin estela larga.
+
 ## 3. Diseño v3 de Goyo (propuesta; necesita el «sí» del dueño)
 ### 3.1 Muñeco: hecho sobre el de Itadori
 **Hoy:**
@@ -87,15 +128,10 @@ Datos sacados de búsquedas:
 - **Retrato** = el muñeco nuevo agrandado ×4, igual que Itadori.
 - Revisor-pixel y captura en celular **junto a Itadori** para comparar.
 
-### 3.2 Básico: uno solo al empezar
-Dos opciones; la sesión nueva le pregunta al dueño cuál:
-- **A (recomendada): empieza con Rojo.**
-  - Una bolita roja sale de sus dedos al enemigo cercano, revienta pequeño y lo avienta.
-  - Al **3.er nivel** se suma el **Azul**: junta un montón antes de que llegue el Rojo.
-  - Se recomienda porque el Rojo sí mata desde el principio.
-- **B: empieza con Azul.**
-  - Jala y hace poco daño.
-  - Al 3.er nivel se suma el Rojo.
+### 3.2 Básico: empieza con Rojo (decidido por el dueño)
+- **Al empezar:** solo **Rojo**. Una bolita roja sale de la punta de sus dedos hacia el enemigo cercano, revienta pequeño y lo avienta.
+- **Nivel 3 del básico:** se **desbloquea el Azul**. Antes del Rojo, el Azul junta un montón de enemigos y el Rojo les pega ahí (la combinación de hoy, pero ganada).
+- **Al máximo:** las evoluciones de 3.3.
 
 **Ritmo y alcance** (hoy: cada 1.6 s a 130 px, más el Rojo; se sentía rapidísimo):
 - cada **1.8 s** al empezar, bajando hasta **1.2 s** con mejoras;
