@@ -63,5 +63,5 @@ musica-dominio.mp3 es el tema que dio el dueño (uso personal).
 | alt/puno.mp3 | found matress hit.wav (recortado a 0.15 s, suavizado) | https://freesound.org/s/405705/ |
 | musica-partida.mp3 | calm_happy_rpgTownBackground.mp3 (bucle de 78 s con fundido cruzado en la unión) | https://freesound.org/s/442911/ |
 | alt/musica-partida.mp3 | Calm Lofi Ambient (bucle de 36 s, 12 compases, con fundido cruzado) | https://freesound.org/s/746329/ |
-| carta.mp3 | Starry_UI_Click_62 (recortado a 0.5 s) | https://freesound.org/s/876009/ |
-| alt/carta.mp3 | flipCard.wav (recortado a 0.45 s, subido de volumen) | https://freesound.org/s/84322/ |
+| carta.mp3 | flipCard.wav (recortado a 0.45 s, subido de volumen; elegido por el dueño) | https://freesound.org/s/84322/ |
+| alt/carta.mp3 | Starry_UI_Click_62 (recortado a 0.5 s) | https://freesound.org/s/876009/ |

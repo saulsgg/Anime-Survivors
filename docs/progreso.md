@@ -847,3 +847,4 @@ Diseño completo en `docs/diseno-etapa-juego.md` sección 7 (aprobado). Capturas
   cronómetro y tenis.
 - Sonido elegir carta: A «Starry UI Click 62» (tin con brillo) en el juego, B «flipCard» (carta volteándose) en
   `sonidos/alt/`. El dueño elige en la página de sonidos.
+- v32: el dueño eligió el sonido B (carta que se voltea) para elegir carta; pasa al juego y el «tin» queda como alternativa.
