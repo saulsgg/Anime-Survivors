@@ -1034,3 +1034,9 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 - Dibujo del dueño con banda: hojas de prueba `lista-goyo*.png` en `assets/demos/dibujo-adaptado/`, programas en
   `herramientas/dibujo_dueno/`. Falta su «sí», el caminado y las poses hechos a partir de su dibujo, y publicarlo.
 - **Lo que sigue:** el caminado de Goyo desde el dibujo del dueño. Acuerdo y pasos en la sección 0 de `docs/rehacer-goyo.md`.
+
+## Goyo con diseño libre (siguiente paso)
+- El dueño quitó el ancla de Itadori: diseño nuevo de Goyo, sin atarse al estilo actual. Si gusta, se cambia todo el juego poco a poco.
+- Empieza con una muestra: 2 diseños (mediano y grande), parados y caminando sobre el mapa. Se para hasta que elija.
+- Plan completo en la sección 0 de `docs/rehacer-goyo.md`. Nada dibujado todavía; el juego sigue en v52.
+- Arranca con: «empieza la muestra de Goyo». Opus, esfuerzo alto.

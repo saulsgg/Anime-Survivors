@@ -16,14 +16,38 @@ Reglas:
 - Los audios los pone el dueño. Los videos se revisan partidos en imágenes.
 - Si algo no se puede hacer, se le dice en una frase antes de gastar tokens, con otra opción.
 
-**Primer paso (arranca cuando el dueño escriba «empieza con el caminado de Goyo»):**
-1. Base: `assets/demos/dibujo-adaptado/dibujo-con-banda.png` (18×26), salido de `assets/referencia/goyo-boceto.png`.
-   **Sustituye al muñeco propuesto en 3.1.** `lista-goyo.png` solo lo hace subir y bajar: no sirve de caminado final.
-2. Dibujar parado (2), caminar de frente (4) y de lado (4) en la hoja `goyo.png` (10 de 21×30), con el paso de Itadori.
-3. Una ronda de revisor-pixel, capturas en el juego en celular y mostrárselo. **Ahí se para y se espera su «sí».**
-   Sin publicar todavía. Costo dicho al dueño: 200 a 300 mil tokens.
-4. Con su «sí»: poses (`goyo-poses.png`), retrato, ponerlo en el juego, publicar v53 y mandar el enlace.
-5. Después, las 3 entregas de la sección 4. El diseño de la sección 3 todavía necesita su «sí».
+**Primer paso: MUESTRA de diseño nuevo (arranca cuando el dueño escriba «empieza la muestra de Goyo»).**
+Esto **manda sobre todo lo anterior** y sustituye el muñeco de 3.1 (molde de Itadori).
+
+Lo que pidió:
+- **Olvidar el ancla de Itadori.** Diseño nuevo y libre: «experimenta y dame el mejor resultado pixel art».
+  Quiere ver de qué es capaz el modelo nuevo. Los poderes hechos con él le gustaron en las muestras.
+- Puede salirse del estilo actual. **Si le gusta, se cambia todo el juego poco a poco**; no importa que mientras
+  Goyo se vea superior y los demás feos.
+- Eligió pixel art porque permite animaciones exageradísimamente buenas.
+- Pensó los personajes **chicos para que los poderes se vean enormes y el juego se sienta como un anime**.
+  Acepta hacerlos más grandes, pero eso se tiene que conservar.
+- Quiere propuestas, contrapropuestas, opiniones y que se le corrija siempre que haga falta.
+
+Lo único fijo: que se reconozca al instante como Goyo (delgado y alto, pelo blanco hacia arriba, banda negra gruesa,
+cara visible debajo, uniforme oscuro). Nunca gordo, ni cabeza cuadrada, ni aspecto de muñeco 3D.
+Su dibujo (`assets/referencia/goyo-boceto.png`) sigue siendo inspiración.
+
+Qué se hace:
+1. **Es solo una muestra sencilla, no el trabajo completo.** 2 diseños distintos de Goyo, cada uno parado y caminando,
+   sobre el mapa del juego en tamaño celular.
+   - A: mediano, unos 36–38 px de alto. B: grande, unos 45–50 px (hoy mide 28). Que también se distingan en estilo.
+   - En la misma imagen, un poder grande junto a cada uno, para comprobar que el poder sigue viéndose enorme.
+2. Una ronda de revisor-pixel, guardar en `assets/demos/goyo-nuevo/`, mostrarla y **parar hasta que elija**.
+   No tocar `juego/` ni publicar. Costo dicho: 300–400 mil tokens.
+3. Con el que elija: el resto de movimientos, foto, poses y poderes (Azul, Rojo, explosión, Púrpura) en ese estilo.
+   Se enseñan antes de meterlos al juego. Costo dicho: 400–500 mil tokens.
+4. **Guía para sus dibujos:** no hace falta un manual. Con que le guste el modelo, él se inspira en él, dibuja a los
+   demás parecido y el director los adapta.
+5. Cambiar el resto (Itadori, Sukuna, enemigos, mapa) poco a poco; dar el costo antes de cada parte.
+6. Después, las 3 entregas de la sección 4. El diseño de la sección 3 todavía necesita su «sí».
+
+Modelo: el dueño decidió **Opus en esfuerzo alto, sí o sí**.
 
 ## 1. Lo que dijo el dueño (resumen fiel)
 1. **El muñeco está horrible:**
@@ -170,7 +194,7 @@ Visto por el director. **Esto manda sobre lo de memoria.**
   - una mano en el bolsillo, la otra con dos dedos levantados.
 
 ## 3. Diseño v3 de Goyo (propuesta; necesita el «sí» del dueño)
-### 3.1 Muñeco: hecho sobre el de Itadori
+### 3.1 Muñeco: hecho sobre el de Itadori (SUSTITUIDO por la sección 0: diseño libre)
 **Hoy:**
 - El de Goyo (`juego/arte/goyo.png`, 10×21×30) tiene una cabeza-bloque.
 - La banda le tapa la cara como máscara.
