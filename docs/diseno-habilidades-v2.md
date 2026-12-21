@@ -1,4 +1,4 @@
-# Habilidades v2 — todo automático, Black Flash con botón y sin sinergias (PROPUESTA, espera el «sí» del dueño)
+# Habilidades v2 — todo automático, Black Flash con botón y sin sinergias (OBSOLETO: lo reemplaza docs/diseno-itadori-v3.md)
 
 Razón (decisión del dueño): el juego es para él y su sobrino de 10–11 años. Nadie usó el modo manual y nadie va a
 leer combos. Cada habilidad funciona sola con sus sellos; el personaje gana una **habilidad estrella** con botón.

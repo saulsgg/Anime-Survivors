@@ -909,3 +909,33 @@ choque de dominios y la propuesta de equilibrio de dificultad. La siguiente etap
 - **Orden aprobado:** 1) cambios de habilidades, 2) jefe del minuto 10, 3) jefe del minuto 20 con dominio,
   4) choque de dominios (jefe contra jugador; jugador contra jugador queda para cuando haya modo de 2 jugadores),
   5) 2–3 personajes jugables más.
+
+## Rediseño de Itadori v3 (después de jugar v38–v39)
+- v39 (commit af0ba6d) arregló 3 fallas:
+  - El combo básico ahora rompe cajas; las habilidades no apuntan a cajas.
+  - El Santuario es un círculo perfecto de radio 130.
+  - Los monstruos fuertes ya no se quedan «inmortales» dentro del Santuario.
+- El dueño pidió evoluciones, menos habilidades, seguir la historia de cada personaje y cartas sencillas para su
+  sobrino. Todo quedó escrito en `docs/diseno-itadori-v3.md`, que reemplaza a `docs/diseno-habilidades-v2.md`.
+- **Puntos clave:**
+  - **Básico:** el combo trae la Patada Manji. Con 5 mejoras evoluciona a puños de fuego azul; las mejoras no
+    salen siempre y vencer al jefe no es requisito.
+  - **Estrella:** Puño divergente.
+    - El Black Flash sale por suerte, y sale más seguido si presionas con un golpe a tiempo (suerte + habilidad).
+    - Con 5 Black Flash evoluciona a Black Flash dominado, con anillo.
+  - **Ulti:** la forma Sukuna trae siempre los 4 ataques rotando, con Dedos malditos como pasiva.
+    - Con 3 dedos el botón de ulti abre el Santuario, una vez por forma.
+    - La primera vez sale la cinemática completa y después una corta; el Santuario pega más (unos 20 por segundo).
+  - **Dedos:** 3 altares a la vez, cerca, medio y lejos. Cada uno tiene barrera maldita con guardianes, y la
+    barrera cae como tinta al morir el último. El jefe del minuto 10 suelta un dedo. La caja «dedo» pasa a ser la
+    Esfera de energía maldita.
+  - **Movimientos automáticos:** Sangre perforante y Agarre, 2 lugares. Se ganan para siempre con lo que sueltan
+    los jefes (20 % y 35 %), con seguro de mala suerte. «Cura al matar», muy poquito.
+  - **Cartas:**
+    - La primera siempre es la «Recomendada».
+    - Opción «Elegir solo».
+    - Cartas de números fuertes.
+    - Sellos para la estrella, la ulti y los movimientos.
+  - **Equipo:** solo 4 espacios con rareza y 8 objetos. Los jefes sueltan objetos.
+- Se archivan Barrido, Embestida, Sísmico, Escombros y Ráfaga.
+- Entregas A–D: unas 6 h y unos 3.8 millones de tokens en total. Esperan el «sí» del dueño.
