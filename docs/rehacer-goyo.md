@@ -6,6 +6,25 @@ Reglas:
 - Todo va **basado en el anime, lo más idéntico posible**.
 - Yogo y el choque de dominios todavía no los probó el dueño: no se tocan.
 
+## 0. Acuerdo con el dueño y por dónde empezar (21 dic)
+
+**Acuerdo, ya platicado; no volver a discutirlo:**
+- El dueño aporta sus dibujos en pixel, hechos por él e inspirados en el anime. El director los redibuja para el juego
+  y les hace caminado, golpes, poses, retrato y poderes, igual que con Itadori y Sukuna.
+- Las imágenes del anime son solo referencia para estudiar. **Ninguna se mete al juego**: todo se dibuja aquí.
+- Es un pasatiempo del dueño y su sobrino: no se vende ni se sube a tiendas. Nada sexual.
+- Los audios los pone el dueño. Los videos se revisan partidos en imágenes.
+- Si algo no se puede hacer, se le dice en una frase antes de gastar tokens, con otra opción.
+
+**Primer paso (arranca cuando el dueño escriba «empieza con el caminado de Goyo»):**
+1. Base: `assets/demos/dibujo-adaptado/dibujo-con-banda.png` (18×26), salido de `assets/referencia/goyo-boceto.png`.
+   **Sustituye al muñeco propuesto en 3.1.** `lista-goyo.png` solo lo hace subir y bajar: no sirve de caminado final.
+2. Dibujar parado (2), caminar de frente (4) y de lado (4) en la hoja `goyo.png` (10 de 21×30), con el paso de Itadori.
+3. Una ronda de revisor-pixel, capturas en el juego en celular y mostrárselo. **Ahí se para y se espera su «sí».**
+   Sin publicar todavía. Costo dicho al dueño: 200 a 300 mil tokens.
+4. Con su «sí»: poses (`goyo-poses.png`), retrato, ponerlo en el juego, publicar v53 y mandar el enlace.
+5. Después, las 3 entregas de la sección 4. El diseño de la sección 3 todavía necesita su «sí».
+
 ## 1. Lo que dijo el dueño (resumen fiel)
 1. **El muñeco está horrible:**
    - cabeza cuadrada;
