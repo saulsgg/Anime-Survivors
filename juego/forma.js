@@ -5,6 +5,7 @@
    en reglas.js (paso, activaHab, habilidades), dibujo.js (hojas del héroe y botones) y controles.js (ulti, Q). */
 
 // ---------- números (se ajustan jugando) ----------
+const FORMA_DANO = 1;                          // multiplica TODO el daño de la forma (ataques, zarpazos, Santuario). Bájalo si se siente muy fuerte.
 const FORMA = {
   ulti: 100,                                   // el medidor llega a 100
   entrada: 0.6, dura: 15, tropiezo: 0.3, intocableSalida: 1,
@@ -15,18 +16,42 @@ const FORMA = {
   dedos: { porBaja: 0.05, tope: 5 },
   flecha: { carga: 2.2, vel: 340, rango: 210, minimo: 90, ancho: 6, radio: 72, danoCentro: 70, danoBorde: 40, fuerza: 200, tEmp: 0.25, usos: 2,
     fuegos: 14, fuegoVida: 2.5, fuegoCada: 0.4, fuegoDano: 6 },
-  santuario: { rx: 130, ry: 130, dura: 12, tick: 0.15, danoTick: 1.8, maxFuerte: 0.35, minFuerte: 0.35, cortesPorSeg: 96, tajosPorSeg: 40, tajoGrandeCada: 0.3,
+  santuario: { rx: 130, ry: 130, dura: 12, tick: 0.15, danoTick: 1.8, danoTickEvo: 3.0, maxFuerte: 0.35, minFuerte: 0.35, cortesPorSeg: 96, tajosPorSeg: 40, tajoGrandeCada: 0.3,
     cruzadoCada: 0.35, chd: 187, rompe: 0.45 },
   // Cinemática de apertura (segundos del reloj ta): todo el mundo congelado.
   cine: { blanco: 0.08, tramado: [0.08, 0.5], sonido: 0.3, campana: 2.17, cinta: [0.5, 3.7], cierre: [3.7, 4.4], negro: [4.4, 4.54], onda: 0.3, suelo: [4.54, 5.2], templo: [4.8, 5.8], musica: 4.4, fin: 5.8, cintaAlto: 150, cintaInc: 0.22 },
 };
 const ULTI_MULT = 1.6;                          // el medidor se llena 1.6 veces más rápido (con ~63 bajas; un jugador real llega hacia el minuto 2)
+const ULTI_BASE = 130;                          // radio normal del Santuario (el sello «Santuario más grande» lo sube 25 %)
 const ULTI_GANA = { comun: 1 * ULTI_MULT, fuerte: 3 * ULTI_MULT, elite: 15 * ULTI_MULT, jefe: 40 * ULTI_MULT };
 // Cuántos puntos de ulti da un monstruo al morir.
 function puntosUlti(e) {
-  if (e.jefe) return ULTI_GANA.jefe;
-  if (e.elite) return ULTI_GANA.elite;
-  return e.tipo === 'flaco' || e.tipo === 'bestia' ? ULTI_GANA.fuerte : ULTI_GANA.comun;
+  const k = tieneSelloUlti('rapida') ? 1.25 : 1;     // sello «Ulti más rápida»
+  if (e.jefe) return ULTI_GANA.jefe * k;
+  if (e.elite) return ULTI_GANA.elite * k;
+  return (e.tipo === 'flaco' || e.tipo === 'bestia' ? ULTI_GANA.fuerte : ULTI_GANA.comun) * k;
+}
+
+// ---------- evolución del Santuario y sellos de la ulti (noche v3, entrega C) ----------
+// El Santuario solo se puede abrir ya evolucionado: con los 3 dedos de Sukuna (altares.js lleva la cuenta en J.dedos.n).
+const ultiEvo = () => !!J && !!J.dedos && J.dedos.n >= 3;
+// Sellos de la ulti (máximo ESPACIOS_SELLO por partida). Los del Santuario solo salen ya evolucionado.
+const SELLOS_ULTI = {
+  larga:  { nombre: 'Forma más larga', texto: '+4 s de Forma Sukuna', icono: 'mejora-aguante', evo: false },
+  rapida: { nombre: 'Ulti más rápida', texto: 'El medidor se llena 25 % más rápido', icono: 'mejora-rapido', evo: false },
+  grande: { nombre: 'Santuario más grande', texto: '+25 % de radio', icono: 'mejora-alcance', evo: true },
+  fuerte: { nombre: 'Santuario más fuerte', texto: '+30 % de daño', icono: 'mejora-fuerza', evo: true },
+};
+const tieneSelloUlti = (id) => !!J && !!J.sellosUlti && J.sellosUlti.includes(id);
+// Una carta de sello de la ulti al azar (o nada si no hay espacio o no queda ninguno).
+function cartasSellosUlti() {
+  const mios = J.sellosUlti = J.sellosUlti || [];
+  if (mios.length >= ESPACIOS_SELLO) return [];
+  const libres = Object.keys(SELLOS_ULTI).filter((k) => !mios.includes(k) && (!SELLOS_ULTI[k].evo || ultiEvo()));
+  if (!libres.length) return [];
+  const id = libres[Math.floor(Math.random() * libres.length)], sd = SELLOS_ULTI[id];
+  return [{ tipo: 'sello', nombre: sd.nombre, texto: sd.texto, etiqueta: 'SELLO · ULTI', icono: sd.icono, tira: false,
+    llenos: mios.length, aplica: () => { if (mios.length < ESPACIOS_SELLO && !mios.includes(id)) mios.push(id); } }];
 }
 // El Santuario trata distinto a élites, jefes y a los que tienen vida de bestia o más (pierden como máximo 35 % de su vida total).
 function esFuerteSantuario(e) {
@@ -85,7 +110,7 @@ const HOJA_FORMA = { heroe: 'heroe-forma', 'heroe-golpes': 'heroe-forma-golpes',
 // Hoja del héroe que toca pintar (dibujo.js la usa en vez de ARTE.heroe, etc.).
 function hojaH(nombre) { return (aspectoForma() && ARTE[HOJA_FORMA[nombre]]) || ARTE[nombre]; }
 
-const danoForma = (base) => base * FORMA.dano * (1 + J.t / 150);
+const danoForma = (base) => base * FORMA.dano * FORMA_DANO * (1 + J.t / 150);
 const pecho = () => ({ x: J.heroe.x, y: J.heroe.y - PECHO });
 const enemigosEn = (radio) => {
   const o = pecho();
@@ -105,7 +130,7 @@ AL_MORIR.push((e) => {
   const F = fz();
   if (!F) return;
   if (F.fase === 'no') J.ulti = Math.min(FORMA.ulti, J.ulti + puntosUlti(e));
-  if (F.fase === 'forma' && F.habs.some((x) => x.id === 'dedos') && F.ganado < FORMA.dedos.tope) {
+  if (F.fase === 'forma' && F.ganado < FORMA.dedos.tope) {   // Dedos malditos: pasiva, siempre encendida
     const g = Math.min(FORMA.dedos.porBaja, FORMA.dedos.tope - F.ganado);
     F.ganado += g;
     F.rest += g;
@@ -116,12 +141,13 @@ AL_MORIR.push((e) => {
 function usaUlti() {
   if (!J || J.estado !== 'jugando') return false;
   const F = fz();
-  if (F.fase === 'forma') return abreSantuario();
+  if (F.fase === 'forma') return ultiEvo() ? abreSantuario() : false;   // sin los 3 dedos no hay Santuario
   if (F.fase === 'no') return transformaForma();
   return false;
 }
 
-function avisaForma(txt) {
+// yJuego: altura en pixeles del juego (si no, 24 % de la pantalla); seg: cuánto dura el texto.
+function avisaForma(txt, yJuego, seg) {
   let el = document.getElementById('aviso-forma');
   if (!el) {
     el = document.createElement('div');
@@ -132,9 +158,10 @@ function avisaForma(txt) {
     document.body.appendChild(el);
   }
   el.textContent = txt;
+  el.style.top = yJuego === undefined ? '24%' : (yJuego * ESC / DPR) + 'px';
   el.style.opacity = '1';
   clearTimeout(avisaForma.t);
-  avisaForma.t = setTimeout(() => { el.style.opacity = '0'; }, 2800);
+  avisaForma.t = setTimeout(() => { el.style.opacity = '0'; }, (seg || 2.8) * 1000);
 }
 
 function transformaForma(forzar) {
@@ -145,13 +172,13 @@ function transformaForma(forzar) {
   J.ulti = 0;
   F.fase = 'entrada'; F.entT = 0; F.ganado = 0; F.santUsado = false; F.carga = null; F.flechasUsadas = 0;
   F.zf = 0; F.zr = 0; F.zSin = 0;
-  const ids = Object.keys(HABS_FORMA).sort(() => Math.random() - 0.5).slice(0, 3);
-  F.habs = ids.map((id) => ({ id, espera: 0.3 }));
+  F.habs = ORDEN_FORMA.map((id, i) => ({ id, espera: 0.3 + i * 0.3 }));   // los 4 ataques rotando solos
+  F.rot = 0; F.gap = 0.3;
   J.hab = null; h.esqT = 0; h.vx = 0; h.vy = 0; h.intocable = Math.max(h.intocable, 0.2);
   a.pose = -1; a.tPose = 0; a.prepara = 0;
   J.sacude = FORMA.entrada;
   vibra([40, 30, 80]);
-  avisaForma('Forma Sukuna: ' + ids.map((id) => HABS_FORMA[id].nombre).join(' · '));
+  avisaForma('Forma Sukuna');
   return true;
 }
 
@@ -164,7 +191,8 @@ function pasoEntradaForma(dt) {
   if (J.sacude > 0) J.sacude -= dt;
   if (F.entT >= FORMA.entrada) {
     F.fase = 'forma';
-    F.rest = FORMA.dura;
+    F.durMax = FORMA.dura + (tieneSelloUlti('larga') ? 4 : 0);   // sello «Forma más larga»
+    F.rest = F.durMax;
     const o = pecho(), V = FORMA.viento;
     for (const e of J.enemigos) {
       if (e.muerto) continue;
@@ -201,11 +229,13 @@ function actualizaForma(dt) {
   zarpazos(dt);
   for (const hb of F.habs) if (hb.espera > 0) hb.espera -= dt;
   actualizaCarga(dt);
-  if (J.modo === 'auto' && J.heroe.esqT <= 0) {            // en automático las habilidades de la forma salen solas
-    F.habs.forEach((hb, i) => {
-      const def = HABS_FORMA[hb.id];
-      if (!def.pasiva && hb.espera <= 0 && def.hay()) activaHabForma(i);
-    });
+  // Los 4 ataques salen solos y se turnan: cada uno con su espera, y un respiro entre uno y otro.
+  F.gap -= dt;
+  if (F.gap <= 0 && J.heroe.esqT <= 0) {
+    for (let k = 0; k < F.habs.length; k++) {
+      const i = (F.rot + k) % F.habs.length, hb = F.habs[i];
+      if (hb.espera <= 0 && HABS_FORMA[hb.id].hay() && activaHabForma(i)) { F.rot = (i + 1) % F.habs.length; F.gap = 0.4; break; }
+    }
   }
 }
 
@@ -329,8 +359,8 @@ const HABS_FORMA = {
       return true;
     },
   },
-  dedos: { nombre: 'Dedos malditos', espera: 0, pasiva: true, hay: () => false, lanza: () => false },
 };
+const ORDEN_FORMA = ['desmantelar', 'partir', 'flecha', 'red'];
 
 // Activa la habilidad de la forma del hueco i (botón o tecla). Devuelve true si salió.
 function activaHabForma(i) {
@@ -339,7 +369,7 @@ function activaHabForma(i) {
   const hb = F.habs[i];
   if (!hb || hb.espera > 0) return false;
   const def = HABS_FORMA[hb.id];
-  if (def.pasiva || J.heroe.esqT > 0) return false;
+  if (J.heroe.esqT > 0) return false;
   if (!def.lanza()) return false;
   hb.espera = def.espera;
   return true;
@@ -441,10 +471,19 @@ function abreSantuario() {
   const F = J.forma, h = J.heroe, C0 = FORMA.santuario;
   if (!F || F.fase !== 'forma' || F.santUsado || F.sant) return false;
   F.santUsado = true;
-  F.sant = { x: Math.round(h.x), y: Math.round(h.y - 6), fase: 'abre', ta: 0, fx: [], fxT: 0, polvoT: 0, sono: false, t0audio: null, ta0: 0, tReal: null, campanaHecha: false, campanaT: -1, musicaHecha: false,
+  C0.rx = C0.ry = Math.round(ULTI_BASE * (tieneSelloUlti('grande') ? 1.25 : 1));   // sello «Santuario más grande»
+  const corta = !!J.santVisto;                                   // la primera vez, cinemática completa; después, la corta (~2 s)
+  J.santVisto = true;
+  F.sant = { evo: ultiEvo(), corta, x: Math.round(h.x), y: Math.round(h.y - 6), fase: 'abre', ta: 0, fx: [], fxT: 0, polvoT: 0, sono: false, t0audio: null, ta0: 0, tReal: null, campanaHecha: false, campanaT: -1, musicaHecha: false,
     t: 0, tick: 0, cortes: 0, tajos: 0, grande: C0.tajoGrandeCada, cruz: C0.cruzadoCada,
     cortesFx: [], cruzados: [], cicatrices: [], huesos: [], tr: 0, dentroRompe: true };
   F.sant.huesos = generaHuesos(F.sant);
+  if (corta) {                                                   // versión corta: salta lo largo y deja el cierre del domo y el primer corte
+    const S = F.sant;
+    S.ta = FORMA.cine.cinta[1]; S.sono = true; S.campanaHecha = true;
+    SONIDO.musica(null);
+    SONIDO.toca('explosion', { vol: 0.8 });
+  }
   F.carga = null;
   return true;
 }
@@ -573,7 +612,7 @@ function actualizaSantuario(dt) {
   S.tick -= dt;
   while (S.tick <= 0) {
     S.tick += C.tick;
-    const base = C.danoTick * (1 + J.t / 150);
+    const base = (S.evo ? C.danoTickEvo : C.danoTick) * (tieneSelloUlti('fuerte') ? 1.3 : 1) * FORMA_DANO * (1 + J.t / 150);
     for (const e of J.enemigos) {
       if (e.muerto || dentroDomo(S, e.x, e.y) > 1) continue;
       // Todo monstruo dentro recibe cada corte. Los fuertes tienen tope (35 % de su vida): al llegar a él ya no se les
@@ -996,25 +1035,6 @@ function pintaCifras(txt, x, y) {                          // (x, y) = esquina d
 }
 const anchoCifras = (txt) => { let w = -1; for (const ch of txt) w += ch === '.' ? 2 : 4; return w; };
 
-// Botones de habilidad durante la forma: las 3 elegidas (el 4.º vacío).
-function pintaBotonesForma(manual) {
-  const F = J.forma;
-  for (let i = 0; i < ESPACIOS.length; i++) {
-    const p = ESPACIOS[i], bx = VW - p[0] - 12, by = VH - p[1] - 12, hb = F.habs[i];
-    if (!hb) { if (manual) ctx.drawImage(ARTE['boton-vacio'].cuad[0].der, bx, by); continue; }
-    const def = HABS_FORMA[hb.id], sp = ARTE['boton-' + hb.id];
-    const sinUsos = hb.id === 'flecha' && (F.flechasUsadas || 0) >= FORMA.flecha.usos;
-    pintaBoton(sp, bx, by, sinUsos ? 0 : def.pasiva || hb.espera <= 0 ? 1 : Math.max(0, 1 - hb.espera / def.espera));
-    if (def.pasiva) {
-      const txt = '+' + F.ganado.toFixed(1);
-      pintaCifras(txt, bx + ((sp.w - anchoCifras(txt)) >> 1), by + sp.h - 7);
-    } else if (hb.id === 'flecha') {
-      const q = Math.max(0, FORMA.flecha.usos - (F.flechasUsadas || 0)), txt = String(q);
-      pintaCifras(txt, bx + ((sp.w - anchoCifras(txt)) >> 1), by + sp.h - 7);
-    }
-  }
-}
-
 // Botón grande de la ulti: medidor (forma) o Santuario (durante la forma).
 const PUNTOS_ARCO = (() => {
   const l = [];
@@ -1028,9 +1048,9 @@ const PUNTOS_ARCO = (() => {
 const ANILLO_ULTI = circulo(22, false, COLOR.oroClaro);
 function pintaBotonUlti() {
   const F = fz(), cx = VW - 26, cy = VH - 44;
-  if (F.fase === 'forma') {
-    const sp = ARTE['boton-santuario'];
-    pintaBoton(sp, cx - (sp.w >> 1), cy - (sp.h >> 1), F.santUsado ? 0 : 1);
+  if (F.fase === 'forma') {                                   // en la forma el botón es el del Santuario (solo con los 3 dedos); si no, el de la forma apagado
+    const evo = ultiEvo(), sp = ARTE[evo ? 'boton-santuario' : 'boton-forma'];
+    pintaBoton(sp, cx - (sp.w >> 1), cy - (sp.h >> 1), evo && !F.santUsado ? 1 : 0);
     return;
   }
   const sp = ARTE['boton-forma'], frac = Math.min(1, J.ulti / FORMA.ulti);
@@ -1057,7 +1077,7 @@ CAPAS.interfaz.push(() => {
     ctx.globalAlpha = 1;
   }
   if (F.fase === 'forma') {                                   // barra grande del tiempo que queda (debajo del reloj)
-    const tot = FORMA.dura + F.ganado, frac = Math.max(0, Math.min(1, F.rest / tot));
+    const tot = (F.durMax || FORMA.dura) + F.ganado, frac = Math.max(0, Math.min(1, F.rest / tot));
     if (F.ganadoVisto === undefined || F.ganadoVisto > F.ganado) F.ganadoVisto = F.ganado;
     if (F.ganado > F.ganadoVisto) { F.destello = 0.4; F.ganadoVisto = F.ganado; }
     let w = 150;
@@ -1079,6 +1099,7 @@ CAPAS.interfaz.push(() => {
     ctx.drawImage(nom.cuad[0].der, x - 1 - 4 - nom.w, y + ((h - nom.h) >> 1));
     const txt = String(Math.ceil(Math.max(0, F.rest)));
     pintaCifras(txt, x + w + 4, y + 2);
+    if (F.ganado >= 1) pintaCifras('+' + Math.floor(F.ganado), x + w + 4, y + 11);   // lo que han alargado los Dedos malditos
   }
 });
 

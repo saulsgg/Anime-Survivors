@@ -7,11 +7,9 @@ let palanca = null;
 // Botones en pantalla (posiciones en px de juego, ver docs). Cada uno: k = qué es, centro (x, y) y radio r,
 // o un rectángulo (x, y, w, h) con `marg` px de margen de toque.
 // Noche v3: sin botones de habilidad ni modo manual. Los botones son esquivar y ulti; el hueco de la «estrella» queda para la entrega B.
-// En la forma Sukuna (que sigue como antes hasta la entrega C) se conservan sus 3 botones de ataque.
-const ESPACIOS = [[86, 61], [72, 86], [49, 102], [22, 106]];
+// En la forma Sukuna los ataques salen solos: solo queda el botón de la ulti (Santuario) y el de esquivar.
 function botones() {
   const l = [];
-  if (J && enForma()) ESPACIOS.forEach((p, i) => { if (J.forma.habs[i]) l.push({ k: 'hab', i, x: VW - p[0], y: VH - p[1], r: 14 }); });
   l.push({ k: 'ulti', x: VW - 26, y: VH - 44, r: 20 }, { k: 'esq', x: VW - 64, y: VH - 36, r: 18 });
   if (!(J && enForma())) l.push({ k: 'est', x: VW - 48, y: VH - 96, r: 16 });   // la estrella (divergente.js)
   return l;

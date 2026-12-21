@@ -63,6 +63,7 @@ function empieza() {
   J.equipo = cargaEquipo();
   daHabilidad('divergente');                             // la estrella: Itadori la tiene desde el inicio (botón, divergente.js)
   J.estado = 'jugando';
+  iniciaCaza();                                          // altares y dedos (altares.js)
   panel.hidden = true;
   marcador.hidden = false;
   SONIDO.atenua(false);
@@ -169,7 +170,7 @@ function panelOpciones(volver) {
   nota.textContent = 'Elegir solo: al subir de nivel el juego toma la carta recomendada';
   const version = document.createElement('p');
   version.className = 'nota';
-  version.textContent = 'Versión 41';   // igual que el número de sw.js
+  version.textContent = 'Versión 42';   // igual que el número de sw.js
   muestra('OPCIONES', [], [
     opcBarra('Música', SONIDO.volMusica, (v) => { SONIDO.volMusica = v; }),
     opcBarra('Efectos', SONIDO.volEfectos, (v) => { SONIDO.volEfectos = v; SONIDO.toca('boton', { vol: 0.8 }); }),

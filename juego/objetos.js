@@ -32,7 +32,8 @@ const OBJETOS = {
   ramen:    { peso: 7,  activo: true, comida: true, cura: 1.00, color: '#e86a3a', recoge: (h) => curaComida(1.00) },
   reloj:    { peso: 12, activo: true, color: '#8fa8c8', recoge: (h) => usaReloj() },
   talisman: { peso: 10, activo: true, color: '#fff1b8', recoge: (h) => usaTalisman() },
-  dedo:     { peso: 6,  activo: true, color: '#d62b33', recoge: (h) => usaDedo(), disponible: () => dedoUtil() },
+  esfera:   { peso: 6,  activo: true, color: '#9a6ad6', recoge: (h) => usaEsfera(), disponible: () => dedoUtil() },   // Esfera de energía maldita: llena la ulti
+  dedo:     { peso: 0,  activo: false, color: '#d62b33', recoge: (h) => darDedo() },                                    // dedo de verdad: solo lo suelta el jefe del minuto 10
 };
 const VERDE = '#58d858';
 
@@ -138,7 +139,7 @@ function dedoUtil() {
   const F = J.forma;
   return J.ulti !== undefined ? J.ulti < FORMA.ulti && (!F || F.fase === 'no') : true;
 }
-function usaDedo() {
+function usaEsfera() {
   const h = J.heroe;
   if (!dedoUtil() && !J.prueba) return false;
   if (dedoUtil()) { fz(); J.ulti = FORMA.ulti; }
@@ -293,7 +294,7 @@ CAPAS.encima.push(() => {
   }
   if (F.textoT > 0 && !(F.textoT < 0.25 && Math.floor(F.textoT / 0.05) % 2)) {
     const u = 1 - F.textoT / DEDO.texto;
-    pintaTexto('¡ULTI LISTA!', Math.round(h.x), Math.round(h.y - ARTE.heroe.h - 16 - u * 8), 2, COLOR.crema);
+    textoMundo('Esfera maldita', F.textoT, DEDO.texto);
   }
 });
 
@@ -442,7 +443,7 @@ function pintaRompible(e) {
   else ctx.fillRect(x, y, sp.w, sp.h);
 }
 
-function spObjeto(tipo) { return ARTE['objeto-' + tipo]; }
+function spObjeto(tipo) { return ARTE['objeto-' + tipo] || ARTE[tipo]; }
 
 CAPAS.suelo.push(() => {
   if (!J || !J.objetos) return;
@@ -456,7 +457,7 @@ CAPAS.suelo.push(() => {
     } else alto = [0, 1, 1, 0][Math.floor(((o.t + o.fase) % 1) * 4)];   // flota 1 px, ciclo de 1 s
     const sp = spObjeto(o.tipo), w = sp ? sp.w : 12, h = sp ? sp.h : 12;
     const sx = x - (w >> 1), sy = y - h + 1 - alto;
-    if (sp) ctx.drawImage(sp.cuad[0].der, sx, sy);
+    if (sp) ctx.drawImage(sp.cuad[o.tipo === 'esfera' ? Math.floor(o.t / 0.12) % sp.n : 0].der, sx, sy);
     else { ctx.fillStyle = def ? def.color : '#fff'; ctx.fillRect(sx, sy, w, h); }
     if (o.t >= OBJ.salto) {                             // brillito blanco de 1 px en una esquina, cada ~1.2 s
       const c = (o.t + o.fase) / 1.2;

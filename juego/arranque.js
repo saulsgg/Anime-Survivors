@@ -47,5 +47,5 @@ try {
 } catch (_) { /* sin instalación también se juega */ }
 
 // Para las pruebas automáticas.
-window.__juego = Object.assign({ get J() { return J; }, get nivelBasico() { return J ? J.nivelBasico : 0; }, evolucionaBasico, subeNivel, paso, esquiva, empieza, elige, MEJORAS, DIV, SIS, ROC, BAR, EMB, HABILIDADES,
+window.__juego = Object.assign({ get J() { return J; }, get dedos() { return J && J.dedos ? J.dedos.n : 0; }, get altares() { return J ? J.altares : null; }, get nivelBasico() { return J ? J.nivelBasico : 0; }, evolucionaBasico, subeNivel, paso, esquiva, empieza, elige, MEJORAS, DIV, SIS, ROC, BAR, EMB, HABILIDADES,
   daHabilidad, daSello, usaHabilidad: (i) => activaHab(i), ponModo, termina, pausa, seguir, titulo, panelOpciones, panelPausa }, GANCHOS_PRUEBA);

@@ -93,6 +93,9 @@ function pinta() {
     if (r.x > cx - 20 && r.x < cx + VW + 20 && r.y > cy - 6 && r.y < cy + VH + 34) vista.push(r);
   }
   vista.push(h);
+  if (J.altares) for (const a of J.altares) {
+    if (a.x > cx - 40 && a.x < cx + VW + 40 && a.y > cy - 6 && a.y < cy + VH + 70) vista.push({ altar: a, x: a.x, y: a.y, px: a.x, py: a.y, sp: ARTE.altar });
+  }
   vista.sort((a, b) => a.y - b.y);
 
   ctx.fillStyle = COLOR.sombra;
@@ -219,6 +222,8 @@ function pinta() {
         ctx.drawImage(ARTE['puno-aura'].cuad[Math.floor(J.t / 0.05) % 3].der, sx + px, sy + py);
       }
       for (const f of CAPAS.heroeFrente) f(hx, hy);
+    } else if (e.altar) {
+      pintaAltar(e);
     } else if (e.rompible || e.roto) {
       pintaRompible(e);
     } else {
@@ -316,7 +321,6 @@ function pinta() {
     pintaBotonUlti();                                   // medidor de la forma / Santuario (forma.js)
     const frac = J.heroe.esqEspera > 0 ? Math.max(0, 1 - J.heroe.esqEspera / ESQ.espera) : 1;
     pintaBoton(ARTE['boton-esquivar'], VW - 64 - 14, VH - 36 - 14, frac);
-    if (enForma()) pintaBotonesForma(manual);           // en la forma: las 3 habilidades de la forma (forma.js)
     if (!enForma()) pintaBotonEstrella();               // la estrella con su contador (divergente.js)
   }
   if (J.estado === 'titulo' && ARTE['titulo-logo']) {   // logo del título: 1 pixel del dibujo = 1 pixel del juego

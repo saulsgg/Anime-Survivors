@@ -452,8 +452,13 @@ function paso(dt) {
   const lejos = radioAparicion() * 1.7;
   for (const e of J.enemigos) {
     if (e.rompible) continue;                         // quietos, sin daño (objetos.js)
-    const dx = h.x - e.x, dy = h.y - e.y, d = Math.hypot(dx, dy) || 1;
-    if (d > lejos) {            // se quedó muy atrás: vuelve a entrar por la orilla
+    let dx = h.x - e.x, dy = h.y - e.y, d = Math.hypot(dx, dy) || 1;
+    const dReal = d;                                   // distancia de verdad al héroe (para el daño)
+    if (e.guardia) {                                   // guardián de un altar: no persigue lejos; si el héroe se va, vuelve al altar (altares.js)
+      const o = guardiaRumbo(e, h);
+      if (o) { dx = o.dx; dy = o.dy; d = o.d; }
+    }
+    if (d > lejos && !e.guardia) {            // se quedó muy atrás: vuelve a entrar por la orilla
       const a = Math.random() * Math.PI * 2, r = radioAparicion();
       e.x = h.x + Math.cos(a) * r;
       e.y = h.y - 14 + Math.sin(a) * r;
@@ -485,7 +490,7 @@ function paso(dt) {
     if (e.marca > 0) e.marca -= dt;
     if (e.atur > 0) e.atur -= dt;
     if (e.lento > 0) e.lento -= dt;
-    if (!helado && e.atur <= 0 && d < e.radio + 5 && h.inv <= 0 && h.intocable <= 0) {
+    if (!helado && e.atur <= 0 && dReal < e.radio + 5 && h.inv <= 0 && h.intocable <= 0) {
       h.vida -= e.dano * producto(MULT_DANO_RECIBIDO);
       h.inv = 0.6;
       J.sacude = 0.15;
@@ -517,6 +522,7 @@ function paso(dt) {
   actualizaQuema(dt);
   actualizaForma(dt);
   actualizaObjetos(dt);
+  actualizaAltares(dt);                                 // altares, guardianes y dedos (altares.js)
   for (const f of J.efectos) f.t += dt;
   J.efectos = J.efectos.filter((f) => f.t < f.total);
   J.enemigos = en.filter((e) => !e.muerto);

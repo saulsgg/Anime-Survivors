@@ -78,3 +78,20 @@ Hojas ya dibujadas (todas `sinEspejo = true`). Las registra `juego/habilidades/d
 | `anillo-dominado` | 8 × 64×64 (512×64) | Anillo que se cierra (estrella dominada); el cuadro 7 es la ventana de acierto | 0.075 s (cuadro 7: 0.12 s, 0.25 s en fácil) | Centro = pecho del héroe |
 | `rayo-bf` | 1 × 10×12 | Icono del contador «2/5» junto al botón de la estrella | — | Esquina superior izquierda del contador |
 | `evo-letras` | 1 × 3 renglones de 144×28 (144×84) | «¡EVOLUCIÓN!»: 0 azul (básico), 1 rojo (Black Flash dominado), 2 morado (ulti) | — | Centro, a 32 % de la altura |
+
+## Entrega C (ulti y caza de dedos)
+
+Medidas con PIL de las hojas usadas por `juego/altares.js` (y `forma.js` / `objetos.js`). Todas son tiras horizontales; el renglón es la dirección de `renglonDireccion` cuando hay varios.
+
+| Hoja | Archivo (px) | Cuadro | Cuadros | Ancla / uso |
+|---|---|---|---|---|
+| `altar` | 64×32 | 32×32 | 2 (0 con dedo, 1 vacío) | (16, 31), sólido |
+| `barrera` | 256×56 | 64×56 | 4, en bucle cada 0,12 s | (32, 53), sobre el altar |
+| `barrera-cae` | 384×56 | 64×56 | 6, una vez a 0,08 s | (32, 53) |
+| `flecha-borde` | 12×96 | 12×12 | 1 por renglón, 8 renglones | centro del cuadro, pegada al borde (margen 18) |
+| `esfera` | 48×12 | 12×12 | 4, en bucle cada 0,12 s | centrada (en el suelo, como los demás objetos) |
+| `evo-letras` | 144×84 | 144×28 | 3 renglones (el 2 es el morado) | letrero(`'evo'`, 2) |
+| `boton-santuario` | 72×36 | 36×36 | 2 (color / gris) | botón de la ulti ya evolucionada |
+| `objeto-dedo` | 12×12 | 12×12 | 1 | dedo de verdad que suelta el jefe del minuto 10 |
+
+Decisiones de la entrega C: 1 pantalla = 360 px (altares a ~2, ~4 y ~6 pantallas); el altar «sólido» es un círculo de 11 px (la barrera, de 30 px); el contador muestra «vivos/total»; los avisos «DEDO n/3» y «LA ULTI EVOLUCIONA» salen con el aviso de texto de la forma; sin los 3 dedos el botón de la ulti en forma queda apagado (no hay Santuario).

@@ -34,7 +34,7 @@ viene la fase E, de pulido de animaciones con el ayudante **animador**. El dueñ
   y cartas de números.
 - [x] **B. Estrella:** Puño divergente con golpe a tiempo, Black Flash de suerte, contador, Black Flash dominado,
   sellos y arte nuevo.
-- [ ] **C. Ulti y dedos:**
+- [x] **C. Ulti y dedos:**
   - Forma con todos los ataques rotando y Dedos malditos como pasiva.
   - Altares con barrera y guardianes, y flechas en el borde.
   - Santuario evolucionado, con cinemática corta y más daño.

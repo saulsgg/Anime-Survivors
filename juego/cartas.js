@@ -98,6 +98,7 @@ function cartasSellosExtra() {
         llenos: hb.sellos.length, aplica: () => { daSello(id, i); } });
     }
   }
+  lista.push(...cartasSellosUlti());                    // sellos de la ulti (forma.js)
   return lista;
 }
 

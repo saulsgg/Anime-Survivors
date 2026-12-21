@@ -172,10 +172,15 @@ function btnObj(texto, alTocar) {
   b.addEventListener('click', () => { if (J && J.estado === 'jugando') alTocar(J.heroe); });
   contObj.appendChild(b);
 }
-for (const [txt, id] of [['Onigiri', 'onigiri'], ['Bento', 'bento'], ['Ramen', 'ramen'], ['Imán', 'iman'], ['Reloj', 'reloj'], ['Talismán', 'talisman'], ['Dedo', 'dedo']]) {
+for (const [txt, id] of [['Onigiri', 'onigiri'], ['Bento', 'bento'], ['Ramen', 'ramen'], ['Imán', 'iman'], ['Reloj', 'reloj'], ['Talismán', 'talisman'], ['Esfera', 'esfera'], ['Dedo real', 'dedo']]) {
   btnObj(txt, (h) => { const a = Math.random() * Math.PI * 2; sueltaObjeto(id, h.x, h.y - 6, h.x + Math.cos(a) * 20, h.y + Math.sin(a) * 20); });
 }
 btnObj('Élite', (h) => { ponElite(); });
+btnObj('Dedo +1', () => { darDedo(); });                          // como si se hubiera tomado uno (altares.js)
+btnObj('Altar cerca', (h) => {                                   // te lleva junto al altar con dedo más cercano
+  const a = (J.altares || []).filter((x) => x.tiene).sort((p, q) => Math.hypot(p.x - h.x, p.y - h.y) - Math.hypot(q.x - h.x, q.y - h.y))[0];
+  if (a) { h.x = a.x; h.y = a.y + 70; }
+});
 btnObj('Evolución básico', () => { evolucionaBasico(); });
 btnObj('Black Flash +1', () => { GANCHOS_PRUEBA.bfMas1(); });
 btnObj('Dominar estrella', () => { GANCHOS_PRUEBA.dominaEstrella(); });
