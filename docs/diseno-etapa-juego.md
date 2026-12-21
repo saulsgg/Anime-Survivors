@@ -133,3 +133,66 @@ pantalla).
 ### Costo
 Unas **2 horas y ~800 mil tokens** (pasa de 1 hora): yo dibujo los 7 iconos y la ficha de «?» mientras dos
 ejecutores programan las pantallas y las cartas en paralelo; luego revisor y verificador, y capturas en celular.
+
+## 8. Entrega 3 — diseño completo (espera el «sí» del dueño)
+
+Objetivo: que el héroe se pueda curar y que salgan esos momentos de «¡me salvé!». Cosas de la calle que se rompen y
+sueltan objetos, más monstruos élite que siempre sueltan uno.
+
+### Cosas de la calle que se rompen (4 dibujos, cada uno entero y roto)
+| Cosa | Tamaño aprox. | Al romperse |
+|---|---|---|
+| **Máquina expendedora** | 16×26 | vidrio que salta y latas que ruedan |
+| **Bote de basura** | 12×16 | la tapa sale volando y papeles |
+| **Cajas de cartón** (2 apiladas) | 16×14 | cartón que se abre y pedazos |
+| **Farol de papel** (chōchin rojo) | 10×16 | papel rasgado y una chispita |
+
+- Aparece una cada **30–45 s**, a media distancia del héroe (a la orilla de la pantalla, en la acera), para que tengas
+  que ir por ella. Máximo **3 a la vez**; si te alejas mucho, desaparece y sale otra más adelante.
+- Se rompe con **cualquier golpe** tuyo (combo, habilidades, forma Sukuna). Los monstruos no las rompen.
+- Al romperse: pedazos que saltan, sonido `romper` y el objeto queda en el suelo.
+
+### Los 7 objetos (dibujos de 12×12, flotan 1 px arriba y abajo con un brillito)
+| Objeto | Qué hace | Qué tan seguido |
+|---|---|---|
+| **Onigiri** | Cura 20 % de la vida | 30 % |
+| **Imán de energía** | Todas las gemas del mapa vuelan hacia ti | 22 % |
+| **Bento** | Cura 50 % | 13 % |
+| **Reloj de bolsillo** | Congela a los monstruos 6 s (jefes 3 s) | 12 % |
+| **Talismán de papel** | Onda de papel dorado que cubre la pantalla | 10 % |
+| **Tazón de ramen** | Cura toda la vida | 7 % |
+| **Dedo de Sukuna** | Llena la ulti al instante | 6 % |
+
+- Se recogen **pasando encima** (no los jala el imán de gemas).
+- **Comida:** número verde «+20» sobre el héroe, destello verde y sonido `comer`. Con la vida llena no se recoge: se
+  queda en el suelo hasta que la necesites. Si tienes menos de 40 % de vida, la comida sale el doble de seguido.
+- **Imán:** las gemas vuelan todas con su sonido normal en cascada (sin sonido nuevo).
+- **Reloj:** sonido `reloj`; los monstruos se ponen azul grisáceo y quietos, **no hacen daño** mientras están
+  congelados; arriba, un relojito con 6 s que bajan.
+- **Talismán:** sonido `explosion`; una onda de papel dorado sale del héroe y cruza la pantalla (sin destello blanco).
+  Mata a los comunes y fuertes; a élites les quita 40 % y a jefes 10 %.
+- **Dedo de Sukuna:** aura roja breve en el héroe y «¡ULTI LISTA!». Si la ulti ya está llena o estás en la forma,
+  no sale (sale otro objeto en su lugar).
+- En el suelo nunca hay más de 8 objetos; con el resumen de fin no cambia nada.
+
+### Monstruos élite
+- Desde el minuto 2, **uno cada 60 s**: un monstruo del tipo más fuerte que haya en ese momento, con **contorno dorado
+  que late** y una barrita de vida chiquita arriba. Vida ×10 y no lo empujan tus golpes tan fácil.
+- Al morir suelta **siempre un objeto** y una gema grande. (Ya cuentan para la ulti, que les da más.)
+- No necesita dibujo nuevo: el contorno lo pone el juego sobre el dibujo del monstruo.
+
+### Modo prueba
+Botones para soltar cada objeto junto al héroe, para probarlos rápido.
+
+### Sonidos
+`romper`, `comer`, `reloj` y `explosion` ya están bajados (con su opción B) en la página de sonidos. Los oyes jugando
+y, si alguno no te gusta, lo cambiamos.
+
+### Cómo se entrega (2 lotes medianos)
+| Lote | Qué lleva | Costo aprox. |
+|---|---|---|
+| **3a — Curarse** | Las 4 cosas que se rompen, onigiri, bento, ramen e imán | ~1 h, ~450 mil tokens |
+| **3b — Sorpresas** | Reloj, talismán, dedo de Sukuna y monstruos élite | ~50 min, ~350 mil tokens |
+
+Yo dibujo mientras el ejecutor programa; revisor en cada dibujo, verificador al final y capturas en celular.
+Total ~1 h 50 min y ~800 mil tokens (pasa de 1 hora: aviso).
