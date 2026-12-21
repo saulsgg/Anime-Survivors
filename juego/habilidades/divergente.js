@@ -118,6 +118,9 @@ const BF_PROB = { solo: 1 / 25, tiempo: 1 / 8 };
 const BF_PROB_CONC = { solo: 1 / 17, tiempo: 1 / 5 };
 // La mejora de tienda «Suerte» (entrega D) sumará aquí.
 function probBF(aTiempo) {
+  return probBFBase(aTiempo) + suerteBF();
+}
+function probBFBase(aTiempo) {
   const t = selloEst('est-concentra') ? BF_PROB_CONC : BF_PROB;
   return aTiempo ? t.tiempo : t.solo;
 }

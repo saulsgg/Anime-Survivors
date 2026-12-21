@@ -176,7 +176,12 @@ for (const [txt, id] of [['Onigiri', 'onigiri'], ['Bento', 'bento'], ['Ramen', '
   btnObj(txt, (h) => { const a = Math.random() * Math.PI * 2; sueltaObjeto(id, h.x, h.y - 6, h.x + Math.cos(a) * 20, h.y + Math.sin(a) * 20); });
 }
 btnObj('Élite', (h) => { ponElite(); });
-btnObj('Dedo +1', () => { darDedo(); });                          // como si se hubiera tomado uno (altares.js)
+btnObj('Dedo +1', () => { darDedo(); });
+btnObj('Ganar Sangre', () => { ganaMovimiento('sangre'); avisaForma('Ganaste: SANGRE PERFORANTE', undefined, 2); });   // entrega D
+btnObj('Ganar Agarre', () => { ganaMovimiento('agarre'); avisaForma('Ganaste: AGARRE', undefined, 2); });
+btnObj('Olvidar movimientos', () => { olvidaMovimientos(); avisaForma('Movimientos olvidados', undefined, 2); });
+btnObj('Monedas +500', () => { sumaMonedas(500); avisaForma('Monedas: ' + MONEDAS, undefined, 2); });
+btnObj('Botín seguro', () => { J.botinSeguro = !J.botinSeguro; avisaForma('Botín seguro: ' + (J.botinSeguro ? 'SÍ' : 'no'), undefined, 2); });                          // como si se hubiera tomado uno (altares.js)
 btnObj('Altar cerca', (h) => {                                   // te lleva junto al altar con dedo más cercano
   const a = (J.altares || []).filter((x) => x.tiene).sort((p, q) => Math.hypot(p.x - h.x, p.y - h.y) - Math.hypot(q.x - h.x, q.y - h.y))[0];
   if (a) { h.x = a.x; h.y = a.y + 70; }

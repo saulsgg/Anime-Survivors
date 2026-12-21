@@ -4,14 +4,14 @@ registraArte('agarre-caida', 5, 1);
 registraArte('boton-agarre', 2, 1);
 
 const AGA = { espera: 6.0, prepara: 0.10, pose: 0.30, alcance: 24, busca: 40, lanza: 90, vel: 330,
-  danoLanzado: 30, danoElite: 40, danoCaida: 25, radioCaida: 28, aturde: 1.0, tCuadro: 0.06,
+  danoLanzado: 40, danoElite: 50, danoCaida: 35, masAgarra2: 1.3, radioCaida: 28, aturde: 1.0, tCuadro: 0.06,
   radioBusca: 200, cono: 0.55, sacude: 0.14 };
 
 // Sellos del Agarre (máximo 2 de los 3).
 const SELLOS_AGA = {
   lejos: { nombre: 'Lanza más lejos', texto: 'Vuela mucho más y golpea a los que cruza.', lanza: 150, danoCruce: 15 },
-  explota: { nombre: 'Explota al caer', texto: 'El golpe al caer es más grande y pega más fuerte.', radio: 44, dano: 31.5 },
-  agarra2: { nombre: 'Agarra 2', texto: 'Agarra también al segundo más cercano y los lanza a dos sitios.' },
+  explota: { nombre: 'Explota al caer', texto: 'El golpe al caer es más grande y pega más fuerte.', radio: 44, dano: 44 },
+  agarra2: { nombre: 'Agarra 2', texto: 'Agarra también al segundo más cercano y los lanza a dos sitios. +30 % de daño.' },
 };
 
 const selloAga = (id) => { const hb = J && J.habs.find((x) => x.id === 'agarre'); return !!hb && hb.sellos.includes(id); };
@@ -43,7 +43,7 @@ function ejecutaAga(hab) {
   // los dos más cercanos a menos de 24 (o uno solo)
   const cerca = J.enemigos.filter((e) => !e.muerto && !e.rompible).map((e) => ({ e, d: Math.hypot(e.x - ox, centroY(e) - oy) - e.radio }))
     .filter((c) => c.d <= AGA.alcance).sort((a, b) => a.d - b.d).map((c) => c.e);
-  const n = selloAga('agarra2') ? 2 : 1;
+  const n = selloAga('agarra2') ? 2 : 1, mas = n === 2 ? AGA.masAgarra2 : 1;   // Agarra 2: +30 % de daño
   const presas = cerca.slice(0, n);
   if (!presas.length) { const hb = J.habs.find((x) => x.id === 'agarre'); if (hb) hb.espera = Math.min(hb.espera, 0.5); return; }
   if (!J.lanzados) J.lanzados = [];
@@ -51,7 +51,7 @@ function ejecutaAga(hab) {
   let primero = null, hubo = 0;
   for (const e of presas) {
     if (e.jefe || e.elite) {                            // no se dejan agarrar: golpe de 40
-      golpea(e, hab.dx, hab.dy, AGA.danoElite, 90, 0.10, 'agarre');
+      golpea(e, hab.dx, hab.dy, AGA.danoElite * mas, 90, 0.10, 'agarre');
       efecto('golpe-impacto', 0, 3, 0.04, e.x, centroY(e));
       hubo++;
       continue;
@@ -60,7 +60,7 @@ function ejecutaAga(hab) {
     primero = primero === null ? a : primero;
     const dx = Math.cos(a), dy = Math.sin(a), tv = dist / AGA.vel;
     e.ex = dx * AGA.vel; e.ey = dy * AGA.vel; e.empuje = tv; e.atur = 0;
-    J.lanzados.push({ e, t: tv, dx, dy, lejos, cruzados: new Set([e]), x: e.x, y: e.y });
+    J.lanzados.push({ e, t: tv, dx, dy, lejos, mas, cruzados: new Set([e]), x: e.x, y: e.y });
     hubo++;
   }
   if (hubo) { SONIDO.toca('agarre'); J.sacude = Math.max(J.sacude, 0.08); vibra(15); }
@@ -70,8 +70,8 @@ function ejecutaAga(hab) {
 function caeLanzado(l) {
   SONIDO.toca('cae');
   const e = l.e, x = l.x, y = l.y, ex = selloAga('explota'), S = SELLOS_AGA.explota;
-  const radio = ex ? S.radio : AGA.radioCaida, dano = ex ? S.dano : AGA.danoCaida;
-  if (!e.muerto) { lastima(e, AGA.danoLanzado, 'agarre'); if (!e.muerto) e.atur = Math.max(e.atur, AGA.aturde); }
+  const mas = l.mas || 1, radio = ex ? S.radio : AGA.radioCaida, dano = (ex ? S.dano : AGA.danoCaida) * mas;
+  if (!e.muerto) { lastima(e, AGA.danoLanzado * mas, 'agarre'); if (!e.muerto) e.atur = Math.max(e.atur, AGA.aturde); }
   for (const o of J.enemigos) {
     if (o === e || o.muerto) continue;
     const dx = o.x - x, dy = o.y - y;
@@ -98,7 +98,7 @@ function actualizaAga(dt) {
         if (o.muerto || l.cruzados.has(o)) continue;
         if (Math.hypot(o.x - l.x, o.y - l.y) > (l.e.radio + o.radio) * 0.9) continue;
         l.cruzados.add(o);
-        golpea(o, l.dx, l.dy, SELLOS_AGA.lejos.danoCruce, 50, 0.06, 'agarre');
+        golpea(o, l.dx, l.dy, SELLOS_AGA.lejos.danoCruce * (l.mas || 1), 50, 0.06, 'agarre');
         efecto('golpe-impacto', 0, 3, 0.04, o.x, centroY(o));
       }
     }

@@ -66,7 +66,8 @@ function curaComida(frac) {
 }
 function usaIman() {
   const h = J.heroe;
-  for (const g of J.gemas) g.iman = true;               // vuelan con el código normal de las gemas
+  for (const g of J.gemas) g.iman = true;
+  for (const m of J.botin) if (m.tipo !== 'mov') m.iman = true;               // vuelan con el código normal de las gemas
   chispa(h.x, h.y - 12, COLOR.oro, 8);
   chispa(h.x, h.y - 12, COLOR.oroClaro, 4);
   return true;
@@ -376,6 +377,7 @@ function rompe(e) {
   const d = ROMPIBLES[e.kind], x = Math.round(e.x0), y = Math.round(e.y0);
   J.rotos.push({ roto: true, kind: e.kind, sp: e.sp, x, y, px: x, py: y, t: 0 });
   SONIDO.toca('romper');
+  if (e.kind === 'cajas' && Math.random() < BOTIN.caja) sueltaMonton(x, y);   // entrega D: 30 % de monedas
   chispa(x, y - d.h * 0.5, d.trozos[0], 4);
   chispa(x, y - d.h * 0.5, d.trozos[1], 4);
   let n = 5 + Math.floor(Math.random() * 3);

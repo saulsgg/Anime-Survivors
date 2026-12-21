@@ -39,7 +39,7 @@ viene la fase E, de pulido de animaciones con el ayudante **animador**. El dueñ
   - Altares con barrera y guardianes, y flechas en el borde.
   - Santuario evolucionado, con cinemática corta y más daño.
   - Esfera de energía maldita y sellos de la ulti.
-- [ ] **D. Movimientos, tienda y botín:**
+- [x] **D. Movimientos, tienda y botín:**
   - Sangre perforante (redibujada) y Agarre como desbloqueos.
   - Monedas y tienda de mejoras para siempre.
   - Botín de jefes, probado con el jefe de prueba.

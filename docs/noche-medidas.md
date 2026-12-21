@@ -95,3 +95,16 @@ Medidas con PIL de las hojas usadas por `juego/altares.js` (y `forma.js` / `obje
 | `objeto-dedo` | 12×12 | 12×12 | 1 | dedo de verdad que suelta el jefe del minuto 10 |
 
 Decisiones de la entrega C: 1 pantalla = 360 px (altares a ~2, ~4 y ~6 pantallas); el altar «sólido» es un círculo de 11 px (la barrera, de 30 px); el contador muestra «vivos/total»; los avisos «DEDO n/3» y «LA ULTI EVOLUCIONA» salen con el aviso de texto de la forma; sin los 3 dedos el botón de la ulti en forma queda apagado (no hay Santuario).
+
+## Entrega D (monedas, tienda, botín, sangre)
+
+| Hoja | Archivo (px) | Cuadro | Cuadros | Ancla / uso |
+|---|---|---|---|---|
+| `moneda` | 32×8 | 8×8 | 4, bucle cada 0,1 s | abajo al centro (suelo) |
+| `bolsa-monedas` | 16×16 | 16×16 | 1 | abajo al centro; salta un poco al caer; vale 100 (jefe min. 10 y de prueba) o 200 (min. 20) |
+| `icono-moneda` | 10×10 | 10×10 | 1 | contador de la partida y precios de la tienda |
+| `sangre-gota` | 24×6 | 6×6 | 4, a 0,08 s | centro; sale de los puntos del rayo y de los monstruos golpeados |
+| `mejora-fuerza/vida/velocidad/iman/ulti/suerte/revivir` | 24×24 | 24×24 | 1 | tienda, dibujada al doble (48×48) |
+| `boton-sangre`, `boton-agarre` | 48×24 | 24×24 | 2 (cuadro 0 = color) | cuadro 0 flota en el suelo como botín de movimiento |
+
+El rayo de sangre se dibuja en código (6 lienzos, cada 0,045 s): sale, lleno (borde 5, medio 3, brillo 1, centro blanco a rayas) y se seca (borde 3, luego 1, cortado).

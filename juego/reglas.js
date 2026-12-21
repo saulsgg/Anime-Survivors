@@ -522,6 +522,7 @@ function paso(dt) {
   actualizaQuema(dt);
   actualizaForma(dt);
   actualizaObjetos(dt);
+  actualizaBotin(dt);                                   // monedas, bolsas y movimientos del suelo (tienda.js)
   actualizaAltares(dt);                                 // altares, guardianes y dedos (altares.js)
   for (const f of J.efectos) f.t += dt;
   J.efectos = J.efectos.filter((f) => f.t < f.total);
@@ -543,7 +544,7 @@ function paso(dt) {
   for (const p of J.polvo) p.t += dt;
   J.polvo = J.polvo.filter((p) => p.t < 0.25);
 
-  if (h.vida <= 0) { h.vida = 0; termina(); return; }
+  if (h.vida <= 0 && !intentaRevivir()) { h.vida = 0; termina(); return; }
   if (J.t >= 1200 && !J.ganado) { J.ganado = true; termina(true); return; }
   if (J.xp >= J.xpMeta) subeNivel();
 }

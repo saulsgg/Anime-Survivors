@@ -190,6 +190,6 @@ function nueva() {
       prepara: 0, dx: 1, dy: 0, sinBlanco: 0, manji: null, manjiRadio: 34, evo: false },
     efectos: [], pausa: 0, danoPor: {}, numeros: [],
     habs: [], hab: null, escombros: [], ecos: [], ecosNuevos: [], ondas: [], replicas: [], zonas: [], rocas: [], barridos: [], arcos: [], rastros: [], estelasE: [], modo: MODO,
-    iman: 30, enemigos: [], rompibles: [], rotos: [], pedazos: [], objetos: [], romp: { sig: 25 }, gemas: [], chispas: [], polvo: [], aparece: 0.5, sacude: 0, cdx: 0, cdy: 0,
+    iman: 30, enemigos: [], rompibles: [], rotos: [], pedazos: [], objetos: [], romp: { sig: 25 }, gemas: [], botin: [], gotas: [], monedas: 0, chispas: [], polvo: [], aparece: 0.5, sacude: 0, cdx: 0, cdy: 0,
   };
 }

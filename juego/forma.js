@@ -26,7 +26,7 @@ const ULTI_BASE = 130;                          // radio normal del Santuario (e
 const ULTI_GANA = { comun: 1 * ULTI_MULT, fuerte: 3 * ULTI_MULT, elite: 15 * ULTI_MULT, jefe: 40 * ULTI_MULT };
 // Cuántos puntos de ulti da un monstruo al morir.
 function puntosUlti(e) {
-  const k = tieneSelloUlti('rapida') ? 1.25 : 1;     // sello «Ulti más rápida»
+  const k = (tieneSelloUlti('rapida') ? 1.25 : 1) * ultiTienda();     // sello «Ulti más rápida»
   if (e.jefe) return ULTI_GANA.jefe * k;
   if (e.elite) return ULTI_GANA.elite * k;
   return (e.tipo === 'flaco' || e.tipo === 'bestia' ? ULTI_GANA.fuerte : ULTI_GANA.comun) * k;

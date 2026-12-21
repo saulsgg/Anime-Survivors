@@ -123,11 +123,16 @@ function armaCartas(forzar) {
     hechas.push({ tipo: 'sello', nombre: sd.nombre, texto: sd.texto, etiqueta: 'SELLO · ' + hd.nombre.toUpperCase(), icono: 'boton-' + hb.id, tira: true,
       llenos: hb.sellos.length, aplica: () => { daSello(id); } });
   }
-  const pool = Array.isArray(J.equipo) && J.equipo.length ? J.equipo.filter((k) => HABILIDADES[k] && HABS_ACTIVAS.includes(k)) : HABS_ACTIVAS.filter((k) => HABILIDADES[k]);
+  const pool = Array.isArray(J.equipo) && J.equipo.length ? J.equipo.filter((k) => HABILIDADES[k] && HABS_ACTIVAS.includes(k) && movGanado(k)) : HABS_ACTIVAS.filter((k) => HABILIDADES[k] && movGanado(k));
   const faltan = pool.filter((k) => !J.habs.some((x) => x.id === k));
   if (faltan.length && J.habs.length < MAX_HABS) {
     const id = faltan[Math.floor(Math.random() * faltan.length)], hd = HABILIDADES[id];
-    hechas.push({ tipo: 'nueva', nombre: hd.nombre, texto: hd.texto, etiqueta: 'NUEVA', icono: 'boton-' + id, tira: true, aplica: () => { daHabilidad(id); } });
+    hechas.push({ tipo: 'nueva', nombre: hd.nombre, texto: hd.texto, etiqueta: 'NUEVO', icono: 'boton-' + id, tira: true, aplica: () => { daHabilidad(id); } });
+    if (J.recoMov && faltan.includes(J.recoMov)) {        // movimiento recién ganado: sale primero, recomendado
+      const i = hechas.findIndex((c) => c.tipo === 'nueva' && c.icono === 'boton-' + J.recoMov);
+      if (i < 0) { const hd2 = HABILIDADES[J.recoMov]; hechas.unshift({ tipo: 'nueva', nombre: hd2.nombre, texto: hd2.texto, etiqueta: 'NUEVO', icono: 'boton-' + J.recoMov, tira: true, aplica: () => { daHabilidad(J.recoMov); } }); }
+      else hechas.unshift(hechas.splice(i, 1)[0]);
+    }
   }
   const nums = MEJORAS.filter((m) => (J.nums[m.id] || 0) < MAX_NUM).sort(() => Math.random() - 0.5).map((m) => ({
     tipo: 'mejora', nombre: m.nombre, texto: m.texto, etiqueta: 'NÚMEROS', icono: m.icono, tira: false, cuenta: ((J.nums[m.id] || 0) + 1) + '/' + MAX_NUM,

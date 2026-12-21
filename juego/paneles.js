@@ -61,6 +61,7 @@ function pantallaCompleta() {
 function empieza() {
   nueva();
   J.equipo = cargaEquipo();
+  aplicaTienda();                                        // mejoras de la tienda (tienda.js)
   daHabilidad('divergente');                             // la estrella: Itadori la tiene desde el inicio (botón, divergente.js)
   J.estado = 'jugando';
   iniciaCaza();                                          // altares y dedos (altares.js)
@@ -111,6 +112,7 @@ function titulo() {
 function panelTitulo() {
   muestra('', [], [
     boton('Jugar', '', 'principal gran', () => { pantallaCompleta(); panelPersonaje(); }),
+    boton('Tienda', '', 'gran', () => panelTienda(panelTitulo)),
     boton('Opciones', '', 'gran', () => panelOpciones(panelTitulo)),
     boton('Modo prueba', '', 'chico', () => { panel.className = ''; panelPrueba(); })], 'titulo');
 }
@@ -170,7 +172,7 @@ function panelOpciones(volver) {
   nota.textContent = 'Elegir solo: al subir de nivel el juego toma la carta recomendada';
   const version = document.createElement('p');
   version.className = 'nota';
-  version.textContent = 'Versión 42';   // igual que el número de sw.js
+  version.textContent = 'Versión 43';   // igual que el número de sw.js
   muestra('OPCIONES', [], [
     opcBarra('Música', SONIDO.volMusica, (v) => { SONIDO.volMusica = v; }),
     opcBarra('Efectos', SONIDO.volEfectos, (v) => { SONIDO.volEfectos = v; SONIDO.toca('boton', { vol: 0.8 }); }),
@@ -278,11 +280,15 @@ function termina(gano) {
     });
     partes.push(seccion('DAÑO POR HABILIDAD'), caja);
   }
+  const mon = liquidaMonedas();
+  partes.push(seccion('MONEDAS: +' + mon.total), fila('Recogidas', '+' + mon.rec), fila('Tiempo', '+' + mon.tiempo), fila('Bajas', '+' + mon.bajas));
   partes.push(seccion('LO QUE GANASTE'));
   const rp = document.createElement('p');
   if (nuevo) { rp.className = 'oro'; ponTexto(rp, '¡NUEVO RÉCORD!'); } else rp.textContent = 'Récord: ' + reloj(rec.t);
   partes.push(rp);
 
+  const aviso = document.getElementById('aviso-forma');   // que ningún aviso quede encima de la pantalla final
+  if (aviso) { clearTimeout(avisaForma.t); aviso.style.transition = 'none'; aviso.style.opacity = '0'; aviso.offsetWidth; aviso.style.transition = 'opacity .5s'; }
   muestra(gano ? '¡SOBREVIVISTE!' : 'CAÍSTE', [], [], 'compacto');
   if (gano) panel.querySelector('h1').classList.add('oro');
   for (const el of partes) panel.appendChild(el);
