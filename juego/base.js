@@ -32,13 +32,13 @@ const TIPOS = {
 };
 
 const MEJORAS = [
-  { nombre: 'Golpe más fuerte', texto: '+30 % de daño',                    aplica: (j) => { j.arma.dano *= 1.3; } },
-  { nombre: 'Más rápido',       texto: 'Golpeas 15 % más seguido',         aplica: (j) => { j.arma.ritmo *= 0.85; } },
-  { nombre: 'Brazos largos',    texto: '+15 % de alcance en tus golpes',   aplica: (j) => { j.arma.alcance *= 1.15; } },
-  { nombre: 'Remate brutal',    texto: 'El tercer golpe pega y empuja 30 % más', aplica: (j) => { j.arma.remate *= 1.3; j.arma.empuje *= 1.3; } },
-  { nombre: 'Piernas ligeras',  texto: '+12 % de velocidad',               aplica: (j) => { j.heroe.vel *= 1.12; } },
-  { nombre: 'Aguante',          texto: '+25 de vida y te cura 25',         aplica: (j) => { j.heroe.vidaMax += 25; j.heroe.vida = Math.min(j.heroe.vidaMax, j.heroe.vida + 25); } },
-  { nombre: 'Imán',             texto: 'Recoges energía desde más lejos',  aplica: (j) => { j.iman *= 1.4; } },
+  { icono: 'mejora-fuerza', nombre: 'Golpe más fuerte', texto: '+30 % de daño',                    aplica: (j) => { j.arma.dano *= 1.3; } },
+  { icono: 'mejora-rapido', nombre: 'Más rápido',       texto: 'Golpeas 15 % más seguido',         aplica: (j) => { j.arma.ritmo *= 0.85; } },
+  { icono: 'mejora-alcance', nombre: 'Brazos largos',    texto: '+15 % de alcance en tus golpes',   aplica: (j) => { j.arma.alcance *= 1.15; } },
+  { icono: 'mejora-remate', nombre: 'Remate brutal',    texto: 'El tercer golpe pega y empuja 30 % más', aplica: (j) => { j.arma.remate *= 1.3; j.arma.empuje *= 1.3; } },
+  { icono: 'mejora-velocidad', nombre: 'Piernas ligeras',  texto: '+12 % de velocidad',               aplica: (j) => { j.heroe.vel *= 1.12; } },
+  { icono: 'mejora-aguante', nombre: 'Aguante',          texto: '+25 de vida y te cura 25',         aplica: (j) => { j.heroe.vidaMax += 25; j.heroe.vida = Math.min(j.heroe.vidaMax, j.heroe.vida + 25); } },
+  { icono: 'mejora-iman', nombre: 'Imán',             texto: 'Recoges energía desde más lejos',  aplica: (j) => { j.iman *= 1.4; } },
 ];
 
 // ---------- pantalla: escala entera, un solo tamaño de pixel ----------

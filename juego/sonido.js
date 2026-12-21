@@ -1,7 +1,7 @@
 'use strict';
 /* Sonido: efectos cortos con Web Audio. Si algo falla, queda en silencio. */
 const SONIDO = (() => {
-  const NOMBRES = ['agarre', 'barrido', 'blackflash', 'boton', 'cae', 'comer', 'derrota', 'desmantelar', 'divergente', 'embestida',
+  const NOMBRES = ['agarre', 'barrido', 'blackflash', 'boton', 'carta', 'cae', 'comer', 'derrota', 'desmantelar', 'divergente', 'embestida',
     'escombros', 'expansion', 'explosion', 'fuego', 'gema', 'golpe', 'nivel', 'partir', 'patada', 'puno', 'rafaga', 'red', 'reloj',
     'romper', 'sangre', 'sismico'];
   const ESPACIO = { golpe: 0.07, rafaga: 0.06, gema: 0.11, puno: 0.05, red: 0.05, escombros: 0.08 };

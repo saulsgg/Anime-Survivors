@@ -60,6 +60,7 @@ function pantallaCompleta() {
 
 function empieza() {
   nueva();
+  J.equipo = cargaEquipo();
   J.estado = 'jugando';
   panel.hidden = true;
   marcador.hidden = false;
@@ -107,7 +108,7 @@ function titulo() {
 
 function panelTitulo() {
   muestra('', [], [
-    boton('Jugar', '', 'principal gran', () => { pantallaCompleta(); empieza(); }),
+    boton('Jugar', '', 'principal gran', () => { pantallaCompleta(); panelPersonaje(); }),
     boton('Opciones', '', 'gran', () => panelOpciones(panelTitulo)),
     boton('Modo prueba', '', 'chico', () => { panel.className = ''; panelPrueba(); })], 'titulo');
 }
@@ -207,47 +208,6 @@ function seguir() {
   teclas.clear();
 }
 document.getElementById('btn-pausa').addEventListener('pointerdown', (e) => { e.preventDefault(); pausa(); });
-
-function subeNivel() {
-  J.xp -= J.xpMeta;
-  J.nivel += 1;
-  SONIDO.toca('nivel');
-  J.xpMeta = Math.round(J.xpMeta * 1.2 + 3);
-  J.estado = 'nivel';
-  const baraja = MEJORAS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
-  const especiales = [];                                   // cartas especiales: van primero
-  const faltan = Object.keys(HABILIDADES).filter((k) => !J.habs.some((x) => x.id === k));
-  if (faltan.length && J.habs.length < 4) {                // una habilidad nueva al azar entre las que faltan
-    const id = faltan[Math.floor(Math.random() * faltan.length)], hd = HABILIDADES[id];
-    especiales.push({ nombre: hd.nombre, texto: hd.texto, etiqueta: 'HABILIDAD NUEVA', aplica: (j) => { daHabilidad(id); } });
-  }
-  // sello: una habilidad con espacio libre al azar y un sello libre al azar
-  const conEspacio = J.habs.filter((hb) => hb.sellos.length < ESPACIOS_SELLO && Object.keys(HABILIDADES[hb.id].sellos).some((k) => !hb.sellos.includes(k)));
-  if (conEspacio.length) {
-    const hb = conEspacio[Math.floor(Math.random() * conEspacio.length)], hd = HABILIDADES[hb.id];
-    const libres = Object.keys(hd.sellos).filter((k) => !hb.sellos.includes(k));
-    const id = libres[Math.floor(Math.random() * libres.length)], sd = hd.sellos[id];
-    especiales.push({ nombre: sd.nombre, texto: sd.texto, etiqueta: 'SELLO · ' + hd.nombre.toUpperCase(), aplica: (j) => { daSello(id); } });
-  }
-  const cartas = especiales.concat(baraja).slice(0, 3);
-  muestra('¡NIVEL ' + J.nivel + '!', ['Elige una mejora'],
-    cartas.map((m) => {
-      const b = boton(m.nombre, m.texto, '', () => elige(m));
-      if (m.etiqueta) {
-        const et = document.createElement('small');
-        et.className = 'etiqueta';
-        et.textContent = m.etiqueta;
-        b.insertBefore(et, b.firstChild);
-      }
-      return b;
-    }));
-}
-
-function elige(mejora) {
-  mejora.aplica(J);
-  J.estado = 'jugando';
-  panel.hidden = true;
-}
 
 function reloj(t) {
   const s = Math.floor(t);

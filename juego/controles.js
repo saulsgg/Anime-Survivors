@@ -140,6 +140,7 @@ function menuTecla(a) {
     return;
   }
   const act = lista[i];
+  if (act.navega && a !== 'ok' && act.navega(a)) return;   // cuadrículas: el propio elemento mueve el foco
   if (a === 'arr' || a === 'aba') lista[(i + (a === 'aba' ? 1 : lista.length - 1)) % lista.length].focus();
   else if (a === 'ok') { if (!act.classList.contains('barra')) act.click(); }
   else if (act.classList.contains('barra') && act.cambia) act.cambia(a === 'der' ? 1 : -1);

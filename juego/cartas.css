@@ -1,0 +1,57 @@
+/* Elegir carta al subir de nivel (juego/cartas.js). Todo en pixeles del juego (--px). */
+#panel.cartas { background: rgba(16, 15, 22, .93); gap: calc(var(--px) * 4); }
+#panel.cartas h1 { color: #fcc03a; font-size: calc(var(--px) * 16); animation: carta-baja .3s both; }
+@keyframes carta-baja {
+  0% { translate: 0 calc(var(--px) * -60); } 25% { translate: 0 calc(var(--px) * -20); }
+  45% { translate: 0 0; } 60% { translate: 0 calc(var(--px) * -6); } 75% { translate: 0 0; } 100% { translate: 0 0; }
+}
+#panel.cartas h1 + button { margin-top: 0; }
+
+#panel button.carta {
+  display: flex; align-items: flex-start; gap: calc(var(--px) * 6); text-align: left;
+  width: min(100%, calc(var(--px) * 250)); box-sizing: border-box; padding: calc(var(--px) * 4);
+  background: #22202e; border: var(--px) solid #b8b4bc; box-shadow: 0 calc(var(--px) * 2) 0 #0d0b14;
+  animation: carta-entra .2s steps(4) var(--ret, .1s) both;
+}
+@keyframes carta-entra { from { translate: 120% 0; } to { translate: 0 0; } }
+#panel button.carta.nueva { border-color: #fcc03a; }
+#panel button.carta.sello { border-color: #5ac8f0; }
+#panel button.carta.mejora { border-color: #b8b4bc; }
+#panel.teclado button.carta:focus { outline: none; border-color: #fff1b8; }
+#panel button.carta:active { transform: translateY(calc(var(--px) * 2)); box-shadow: none; }
+#panel.bloqueada button.carta { pointer-events: none; }
+
+.carta .ico { position: relative; flex: none; width: calc(var(--px) * 48); height: calc(var(--px) * 48); background: #0d0b14; display: block; }
+.carta .ico i, .equipo .ico i { position: absolute; left: 0; top: 0; width: calc(var(--px) * 24); height: calc(var(--px) * 24);
+  background-repeat: no-repeat; background-size: 100% 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+.carta .ico i { left: calc(var(--px) * 12); top: calc(var(--px) * 12); transform: none; width: calc(var(--px) * 24); height: calc(var(--px) * 24); }
+.ico i.tira { background-size: 200% 100%; background-position: 0 0; }
+.carta .ico i.sellito { left: auto; top: auto; right: 0; bottom: 0; width: calc(var(--px) * 20); height: calc(var(--px) * 20);
+  background-image: url(arte/sellito.png); background-size: 100% 100%; }
+.carta .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--px) * 2); text-align: left; }
+.carta .tx span { display: block; font-size: calc(var(--px) * 8); line-height: calc(var(--px) * 10); overflow-wrap: anywhere; }
+.carta .et { color: #b8b4bc; }
+.carta.nueva .et { color: #fcc03a; }
+.carta.sello .et { color: #5ac8f0; }
+.carta .no { color: #f4efe6; }
+.carta .te { color: #b8b4bc; }
+.carta .tx span.puntos { display: flex; gap: calc(var(--px) * 2); line-height: 0; }
+
+.puntos i { display: block; width: calc(var(--px) * 4); height: calc(var(--px) * 4); box-sizing: border-box; border: var(--px) solid #5ac8f0; }
+.puntos i.on { background: #5ac8f0; }
+.puntos i.nuevo { animation: punto-parpadea .5s steps(1) infinite; }
+@keyframes punto-parpadea { 0% { background: #5ac8f0; } 50% { background: transparent; } }
+.puntos.chicos i { width: calc(var(--px) * 3); height: calc(var(--px) * 3); }
+
+/* Elegir: la carta destella 2 veces, las demás se apagan */
+#panel.elegida button.carta { opacity: .3; pointer-events: none; }
+#panel.elegida button.carta.esta { opacity: 1; animation: carta-destella .25s steps(1) both; }
+@keyframes carta-destella { 0% { filter: brightness(8); } 25% { filter: none; } 50% { filter: brightness(8); } 75% { filter: none; } 100% { filter: none; } }
+
+/* Tu equipo */
+.equipo { width: min(100%, calc(var(--px) * 250)); display: flex; flex-direction: column; align-items: center; gap: calc(var(--px) * 3); margin-top: calc(var(--px) * 2); }
+.equipo p.sec { margin: 0; color: #5ac8f0; }
+.equipo .fila { display: flex; justify-content: center; gap: calc(var(--px) * 12); }
+.equipo .hueco { display: flex; flex-direction: column; align-items: center; gap: calc(var(--px) * 2); }
+.equipo .ico { position: relative; display: block; width: calc(var(--px) * 24); height: calc(var(--px) * 24); }
+.equipo .puntos { display: flex; gap: calc(var(--px) * 2); height: calc(var(--px) * 3); }
