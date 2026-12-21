@@ -78,3 +78,58 @@ El dominio quedó al 100 % (v25): no se toca. Lo demás:
 
 - Elegir cartas al subir de nivel: no le gusta ni el sonido ni cómo se ve la pantalla. Se rediseña más adelante
   (propuesta: junto con la entrega 2, equipamiento, porque usa las mismas fichas de habilidad).
+
+## 7. Entrega 2 — diseño completo (espera el «sí» del dueño)
+
+### Recorrido
+Título → **Jugar** → Elegir personaje → Equipamiento → Partida. En el fin de partida, **Otra vez** salta directo a la
+partida con el mismo equipo (sin pasar por las pantallas); **Menú** vuelve al título. «Volver» (o B / Esc) regresa un
+paso. El modo prueba se queda como está.
+
+### Pantalla «Elegir personaje»
+- Arriba, «ELIGE PERSONAJE». En medio, Itadori grande (su dibujo del juego a ×3, respirando), con su nombre y una línea:
+  «Pelea a puño limpio. Forma: Sukuna».
+- Abajo, una fila de 4 fichas: Itadori (marcada en dorado) y 3 con silueta oscura y «?» («Pronto»).
+- Botón **Elegir** grande abajo. Con una sola opción es un toque; queda lista para cuando lleguen más.
+
+### Pantalla «Equipamiento»
+- Arriba: Itadori a ×3 al centro y, alrededor, los **4 espacios de objeto** (cabeza, cuerpo, manos, amuleto) con
+  candado. Al tocarlos: «Pronto: los sueltan los jefes».
+- En medio: «HABILIDADES 4/6» y una **cuadrícula de 5 × 2** con los 10 iconos que ya existen (los de los botones).
+  - Tocar un icono lo **marca o desmarca** (marco dorado y palomita) y además muestra su información abajo.
+  - Si ya hay 6 y tocas otro: se muestra su información, el contador parpadea y dice «Quita una primero».
+- Abajo: cuadro de información de la última tocada: nombre (dorado), qué hace y sus **3 sellos** (nombre y una línea).
+- Botones: **¡A pelear!** (rojo; solo se enciende con 6 marcadas), **Al azar** (rellena lo que falte) y **Volver**.
+- El juego **recuerda tu última elección**. La primera vez vienen marcadas las 5 de base + Black Flash.
+- Las 5 que en el futuro darán los jefes vienen libres por ahora; en su información dice «Más adelante: la suelta un
+  jefe». Cuando existan los jefes, se les pone candado.
+- Teclado y control: flechas para moverse por la cuadrícula, A/Enter marca, Start/Enter en el botón empieza.
+
+### Qué cambia en la partida
+- Las cartas de «habilidad nueva» **solo ofrecen tus 6 equipadas**. Los sellos, solo de las que ya tienes.
+- Siguen siendo **4 habilidades a la vez** por partida (los 4 botones de hoy). Así cada partida es distinta: de tus 6,
+  te salen 4. *(Opción B, si la prefieres: 6 a la vez con 6 botones; cambia la mano derecha y el balance.)*
+- Las habilidades de la forma Sukuna siguen saliendo 3 de 5 al azar (equiparlas, para después).
+
+### Rediseño de «elegir carta» al subir de nivel
+Lo que hoy molesta: botones azules planos, solo texto, y el toque accidental (vas arrastrando el dedo y sale la
+pantalla).
+- **Cartas de pixel**, una debajo de otra (en celular vertical caben mejor que lado a lado): icono grande a la
+  izquierda (24×24 a ×2) y a la derecha una etiqueta de color, el nombre y una línea.
+  - **Habilidad nueva:** marco dorado, etiqueta «NUEVA», icono de la habilidad.
+  - **Sello:** marco azul, etiqueta «SELLO · nombre de la habilidad», icono de la habilidad con un sellito encima, y
+    puntitos que muestran cuántos sellos lleva (●○ → ●●).
+  - **Mejora:** marco crema, etiqueta «MEJORA». Hacen falta **7 iconos nuevos** que dibujo yo: puño (más fuerte),
+    rayo (más rápido), brazo (alcance), puño con estrellas (remate), tenis con alas (velocidad), corazón (aguante) e
+    imán.
+- **Entrada:** el juego se oscurece, «¡NIVEL 5!» en dorado baja con un rebote y las 3 cartas entran una tras otra desde
+  el lado (0.1 s entre cada una).
+- **Contra toques accidentales:** las cartas no aceptan toque durante los primeros 0.4 s.
+- **Al elegir:** la carta destella, las otras se apagan y en 0.25 s vuelve el juego.
+- **Abajo, tu equipo actual:** tus 4 espacios con sus iconos y puntitos de sellos, para que sepas qué llevas.
+- **Sonido:** uno suave al elegir carta. Busco 2 opciones libres (como en la entrega 1) y tú eliges en la página de
+  sonidos. Si ya tienes uno, usamos el tuyo.
+
+### Costo
+Unas **2 horas y ~800 mil tokens** (pasa de 1 hora): yo dibujo los 7 iconos y la ficha de «?» mientras dos
+ejecutores programan las pantallas y las cartas en paralelo; luego revisor y verificador, y capturas en celular.
