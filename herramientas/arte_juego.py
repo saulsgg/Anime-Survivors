@@ -27,6 +27,7 @@ import noche_v3_estrella         # noqa: E402
 import noche_v3_ulti             # noqa: E402
 import noche_v3_botin            # noqa: E402
 import noche_v3_domo             # noqa: E402
+import pulido_e1_arte             # noqa: E402
 
 ARTE = os.path.join(C.RAIZ, 'juego', 'arte')
 FONDO = (25, 22, 34)
@@ -74,6 +75,8 @@ def todo():
     for archivo, hoja in noche_v3_domo.hojas().items():      # noche v3: domo del Santuario a tamaño real (reemplaza el viejo)
         hoja.save(os.path.join(ARTE, archivo))
     for archivo, hoja in noche_v3_botin.hojas().items():     # noche v3: monedas, gotas de sangre, íconos de la tienda
+        hoja.save(os.path.join(ARTE, archivo))
+    for archivo, hoja in pulido_e1_arte.hojas().items():     # pulido E1: golpes, Patada Manji y fuego azul (reemplaza)
         hoja.save(os.path.join(ARTE, archivo))
     mapa_piezas.guarda()                                 # suelo redibujado en piezas (ciudad sin fin)
     for lado in (192, 512):
