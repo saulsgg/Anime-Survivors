@@ -855,3 +855,18 @@ Diseño completo en `docs/diseno-etapa-juego.md` sección 7 (aprobado). Capturas
 **Entrega 2 cerrada.** Sigue la entrega 3 (docs/diseno-etapa-juego.md, sección 3): objetos rompibles de la calle y
 los 7 objetos (~1 h 30 min, ~700 mil tokens; primero su diseño completo por escrito y el «sí» del dueño). Con ella
 llegan los sonidos de romper, comer, reloj y explosión. Aún faltan la música del menú y la del jefe.
+
+## Entrega 3: cosas que se rompen, objetos y élites (diseño en `docs/diseno-etapa-juego.md` sección 8, aprobado)
+
+### Lote 3a «Curarse» (v34–v36, APROBADO por el dueño)
+- Rompibles en la acera (`juego/objetos.js`): máquina de bebidas, bote de basura, cajas y farol; arte en
+  `herramientas/objetos_arte.py` (12×12 objetos, tiras de 2 cuadros rompibles). El primero sale a los 25 s, luego
+  cada 30–45 s, máximo 3. Cualquier golpe del héroe los rompe (también las áreas, a propósito); sueltan un objeto.
+- Objetos que se recogen caminando: onigiri (20 %), bento (50 %), ramen (vida llena), imán (todas las gemas vuelan).
+  Con vida llena no se come; con poca vida sale más comida. Número verde «+N». Botones nuevos en modo prueba.
+- Revisor: bote roto, farol roto y bento estaban en HOLD; se redibujaron (bote volcado, farol rasgado, bento en charola).
+- Capturas en `assets/demos/entrega3/` (guion `herramientas/captura_objetos.js`).
+- v35–v36: el dueño pidió efectos de sonido sutiles; todos bajan a un quinto (`SUTIL` en `juego/sonido.js`),
+  música igual. En Opciones sale «Versión N» (subirlo junto con `sw.js`).
+
+Sigue el lote 3b «Sorpresas»: reloj, talismán, dedo de Sukuna y monstruos élite (~50 min, ~350 mil tokens).
