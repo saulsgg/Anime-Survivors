@@ -941,3 +941,5 @@ choque de dominios y la propuesta de equilibrio de dificultad. La siguiente etap
 - Se archivan Barrido, Embestida, Sísmico, Escombros y Ráfaga.
 - **Diseño aprobado por el dueño.** Entregas A–D: unas 6 h y unos 3.8 millones de tokens en total. Sigue la
   entrega A (básico y cartas).
+
+**Plan de la noche v3 escrito** en `docs/noche-v3.md`: entregas A–D seguidas y luego la fase E, de pulido de animaciones con el nuevo ayudante `animador` (`.claude/agents/animador.md`). Empieza solo cuando el dueño lo diga, después de /clear.
