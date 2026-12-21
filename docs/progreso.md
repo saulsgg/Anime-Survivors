@@ -899,3 +899,13 @@ choque de dominios y la propuesta de equilibrio de dificultad. La siguiente etap
   un modelo del primer jefe y el director lo redibuja y lo adapta al juego.
 - Los jefes sueltan una de las habilidades bloqueadas, con su probabilidad, y objetos para los 4 espacios del equipo.
 - Después de los jefes (mundo de Jujutsu casi completo): 2 o 3 personajes jugables más.
+- **Todo automático** (el dueño nunca usó el modo manual): se quitan los 4 botones de habilidad y el cambio
+  automático/manual. Quedan 3 botones: esquivar, **habilidad estrella** del personaje y ulti.
+- **Habilidad estrella de Itadori = Black Flash**, con botón y **timing perfecto**: si aciertas, destello negro con
+  letras «BLACK FLASH» y muy buen efecto; si fallas, golpe débil con atraso, como en el anime. Difícil, pero se
+  domina aprendiendo el ritmo. Cada personaje nuevo tendrá su habilidad estrella con botón.
+- El director revisa todos los sellos (sin sinergias). Redibujar la animación de Sangre perforante (hoy parece línea
+  de Paint) y la de Black Flash. Ráfaga de puños se ve bien.
+- **Orden aprobado:** 1) cambios de habilidades, 2) jefe del minuto 10, 3) jefe del minuto 20 con dominio,
+  4) choque de dominios (jefe contra jugador; jugador contra jugador queda para cuando haya modo de 2 jugadores),
+  5) 2–3 personajes jugables más.
