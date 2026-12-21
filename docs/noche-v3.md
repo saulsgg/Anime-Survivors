@@ -43,7 +43,7 @@ viene la fase E, de pulido de animaciones con el ayudante **animador**. El dueñ
   - Sangre perforante (redibujada) y Agarre como desbloqueos.
   - Monedas y tienda de mejoras para siempre.
   - Botín de jefes, probado con el jefe de prueba.
-- [ ] **E. Pulido de animaciones** con el ayudante `animador` (`.claude/agents/animador.md`). Va por tandas de 3–4
+- [x] **E. Pulido de animaciones** con el ayudante `animador` (`.claude/agents/animador.md`). Va por tandas de 3–4
   animaciones; cada una con lámina antes/después y revisor. Prioridad:
   1. Black Flash y Puño divergente (lo más importante del personaje).
   2. Patada Manji del combo y los 3 golpes del básico; fuego azul.
@@ -123,6 +123,13 @@ Lee §1, §2 y §7 de `docs/diseno-itadori-v3.md` y las medidas de `docs/noche-m
      `A-manji.png` y `A-fuego-azul.png`.
 
 ## Notas de la noche
+- Todo A–E quedó hecho y publicado (v40 a v45). Nada se atoró.
+- La herramienta de capturas ahora entra directo a la partida (el título lleva a elegir personaje).
+- El aviso «MOVIMIENTO NUEVO» se quedaba encima de la pantalla final: arreglado.
+- La estela roja de la esquiva en forma Sukuna nunca salía (el código usaba siempre la azul): arreglado.
+- Dudas para el dueño: estela de la forma en rojo (antes azul); la Patada Manji tapada por el destello blanco del
+  héroe; Desmantelar se ve chico en celular; el dedo en el suelo es nuevo (diagonal, con uña y corte rojo).
+- Sin probar a fondo: Fold cerrado, la cinemática larga a tiempo real, sellos de Suerte y Sangre en partida.
 
 ## Encargo B para el ejecutor (estrella)
 Lee §3 y §7 de `docs/diseno-itadori-v3.md`, `docs/noche-medidas.md` y lo que dejó la entrega A (hueco del botón

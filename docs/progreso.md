@@ -943,3 +943,30 @@ choque de dominios y la propuesta de equilibrio de dificultad. La siguiente etap
   entrega A (básico y cartas).
 
 **Plan de la noche v3 escrito** en `docs/noche-v3.md`: entregas A–D seguidas y luego la fase E, de pulido de animaciones con el nuevo ayudante `animador` (`.claude/agents/animador.md`). Empieza solo cuando el dueño lo diga, después de /clear.
+
+## Noche v3 (entregas A–D y pulido E) — v40 a v45
+Trabajo de una noche sin esperar «sí» entre entregas (autorizado en `docs/noche-v3.md`). Capturas en
+`assets/demos/noche-v3/`.
+- **A (v40):** combo básico con Patada Manji, niveles del básico y evolución a puños de fuego azul; cartas con
+  «Recomendada», «Elegir solo» y cartas de números fuertes.
+- **B (v41):** la estrella es un botón: Puño divergente con golpe a tiempo, Black Flash de suerte, contador «x/5» y
+  Black Flash dominado con anillo; sellos nuevos. Domo del Santuario redibujado redondo a su tamaño real.
+- **C (v42):** forma Sukuna con los 4 ataques rotando; dedos malditos (3 altares con barrera y guardianes, el jefe del
+  minuto 10 suelta uno); Santuario con 3 dedos, cinemática completa la primera vez y corta después; Esfera de energía
+  maldita; sellos de la ulti.
+- **D (v43):** Sangre perforante y Agarre se ganan para siempre con el botín de los jefes (con seguro de mala suerte);
+  monedas al final de cada partida; tienda de mejoras para siempre (botón «Tienda» en el título) con «Revivir».
+- **E (v44–v45), pulido con el animador**, cada tanda con lámina antes/después y una ronda de revisor:
+  - E1: Patada Manji, los 3 golpes del combo y fuego azul.
+  - E2: Black Flash y Puño divergente.
+  - E3: ataques de la forma Sukuna (zarpazos, Desmantelar, Partir, Flecha de fuego, Red de cortes).
+  - E4: Sangre perforante (punta, gota, botón) y Agarre (caída con polvo y grieta).
+  - E5: altar, barrera, dedo, esquiva; muertes de monstruos y golpe recibido hechos por código (destello blanco,
+    aplastado y desvanecido con chispas; el héroe parpadea blanco y retrocede 2 px al recibir golpe).
+- **Arreglos sueltos:** el aviso «MOVIMIENTO NUEVO» ya no queda encima de la pantalla final; la herramienta de
+  capturas entra directo a la partida (el título ahora lleva a elegir personaje); la estela roja de la esquiva en
+  forma Sukuna ya sale (antes siempre salía la azul).
+- **Decisiones que el dueño puede cambiar:** 1 pantalla = 360 px para altares; la estela de la esquiva en forma Sukuna
+  pasó de azul a roja; las monedas se suman solo al terminar la partida; sonido de moneda = gema aguda.
+- **Sin probar a fondo:** Fold cerrado; la cinemática larga a tiempo real; sellos de Suerte y Sangre en partida.
+- **Costo de la noche:** unas 5 h y unos 3.1 millones de tokens (dentro de lo autorizado: 8 h y 5.3 millones).
