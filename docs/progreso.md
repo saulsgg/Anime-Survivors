@@ -1010,3 +1010,16 @@ Correcciones del dueño en un solo mensaje. Capturas en `assets/demos/noche-v3-a
 - **Infinito:** frena muy lento a los 5 enemigos más cercanos, bloquea 3 golpes seguidos y se agrieta 8 s.
 - **Pendiente del dueño:** la canción del choque de dominios, que va en `sonidos/choque-dominios.mp3`.
 - **Idea guardada:** el juego en Roblox (el dueño no la descarta); dominios que se mezclan, para más adelante.
+
+## Tanda Goyo y Yogo — v51 y v52
+Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs/tanda-goyo-yogo.md`.
+- **Yogo** (jefe) con meteoros, llamarada y muerte; **choque de dominios** Itadori o Goyo contra Yogo.
+- **Elegir personaje:** Itadori o Goyo. Las fotos son el mismo muñeco del juego agrandado.
+- **Goyo completo:** básicos Azul y Rojo con reversos, Púrpura, teletransporte, Infinito, Vacío infinito (apertura
+  larga solo la 1.ª vez), fragmentos de los Seis Ojos y 4 movimientos (relámpago, patada, Azul máximo, inversa).
+- **Arte rehecho a media tanda** desde los bocetos del dueño: Goyo delgado con venda gruesa, Yogo calcado de su dibujo.
+- **Pulido (v52):** explosión del Rojo, meteoros de Yogo, remolinos del Azul y grieta de muerte de Yogo.
+- **Pendiente:**
+  - canción del choque (`sonidos/choque-dominios.mp3`, la da el dueño);
+  - sin probar en celular real ni en Fold;
+  - el revisor dejó 3 efectos en «puede mejorar» (meteoro, Azul reverso, muerte de Yogo).

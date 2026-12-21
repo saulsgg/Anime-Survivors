@@ -467,16 +467,101 @@ function gyEscala(sp, im, x, y, esc) {                      // centrado en (x, y
   const w = Math.round(sp.w * esc), h = Math.round(sp.h * esc);
   ctx.drawImage(im, Math.round(x) - (w >> 1), Math.round(y) - (h >> 1), w, h);
 }
-function pintaRemolino(x, y, R) {
-  const ph = (J.t * 2) % 1;
-  for (let a = 0; a < 4; a++) {
-    const th0 = a * Math.PI / 2 + J.t * 3;
-    for (let j = 0; j < 6; j++) {
-      const s = (j + ph) / 6, r = R * (1 - s) + 2, th = th0 + s * 2.6;
-      ctx.fillStyle = (a + j) & 1 ? '#7ee8ff' : '#3ea6ff';
-      ctx.fillRect(Math.round(x + Math.cos(th) * r), Math.round(y + Math.sin(th) * r * 0.8), 1, 1);
+// Pixeles sueltos juntados por color y pintados en un solo trazo por color (rinde en celular).
+// El orden de las claves es el orden de pintado: primero los oscuros (sombra) y luego los claros.
+const GY_PIX = {};
+for (const c of ['#07061a', '#14164f', '#1f2f96', '#2a5fd9', '#3ea6ff', '#7ee8ff', '#f2fdff', '#3a0717', '#7a0b26', '#c8142f', '#ff3b4e', '#ffa0a8', '#fff3e6', '#ffffff']) GY_PIX[c] = [];
+function gyPix(col, x, y, w) { (GY_PIX[col] || (GY_PIX[col] = [])).push(x, y, w || 1); }
+function gyPixPinta() {
+  for (const col in GY_PIX) {
+    const a = GY_PIX[col];
+    if (!a.length) continue;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    for (let i = 0; i < a.length; i += 3) ctx.rect(a[i], a[i + 1], a[i + 2], 1);
+    ctx.fill();
+    a.length = 0;
+  }
+}
+// Remolino del Azul: brazos en espiral hechos de trazos cortos que caen hacia el centro y se aclaran por pasos
+// (azul oscuro afuera, celeste y casi blanco adentro), con sombra de 1 px para leerse sobre la horda.
+// nb: brazos. Se pinta antes que la bolita, así los trazos se meten debajo de ella.
+const REM_COL = ['#2a5fd9', '#3ea6ff', '#7ee8ff', '#f2fdff'];
+function pintaRemolino(x, y, R, nb) {
+  nb = nb || 4;
+  x = Math.round(x); y = Math.round(y);
+  const grande = R > 90, nd = grande ? 6 : R > 50 ? 6 : 5, largo = grande ? 16 : 4;
+  const giro = J.t * (grande ? 1.4 : 2.4), flujo = (J.t * (grande ? 0.8 : 1.5)) % 1;
+  const tot = R * (grande ? 2.2 : 1.5), du = 1 / tot, enrosca = grande ? 3.4 : 2.6;
+  for (let b = 0; b < nb; b++) {
+    const th0 = b * Math.PI * 2 / nb + giro;
+    for (let j = 0; j < nd; j++) {
+      const u0 = (j + flujo) / nd;                           // 0 afuera, 1 en el centro
+      let px = 1e9, py = 1e9;
+      for (let k = 0; k < largo; k++) {
+        const u = u0 + k * du;
+        if (u >= 0.97) break;
+        if (u < 0.12 && (k + j) & 1) continue;                // entra tramado desde la orilla
+        const r = R * (1 - u) + 3, th = th0 + enrosca * u * u;
+        const qx = Math.round(x + Math.cos(th) * r), qy = Math.round(y + Math.sin(th) * r * 0.8);
+        if (qx === px && qy === py) continue;
+        px = qx; py = qy;
+        const paso = Math.min(3, Math.floor(u * 4) + (k === largo - 1 ? 1 : 0));   // la punta, un paso más clara
+        const w = grande && u < 0.8 ? 2 : 1;                 // el grande, trazo de 2 px
+        gyPix('#14164f', qx, qy + 1, w);
+        gyPix(REM_COL[paso], qx, qy, w);
+      }
     }
   }
+  gyPixPinta();
+}
+// Estela del Rojo en vuelo: tres pasos de color detrás de la bolita (hacia donde viene).
+function pintaEstelaRojo(x, y, ux, uy) {
+  const alt = Math.floor(J.t / 0.04) & 1;
+  const pasos = [[6, '#ff3b4e', 2], [9, '#c8142f', 2], [12, '#7a0b26', 1 + alt], [15, '#3a0717', alt]];
+  for (const [d, col, t] of pasos) {
+    if (!t) continue;
+    const ex = Math.round(x - ux * d), ey = Math.round(y - uy * d);
+    for (let a = 0; a < t; a++) for (let b = 0; b < t; b++) gyPix(col, ex + a - (t >> 1), ey + b - (t >> 1));
+  }
+  gyPixPinta();
+}
+// Explosión del Rojo: anillo de choque roto que llega al radio real del golpe y chispas que salen y se apagan
+// por pasos de color (crema, rosa, rojo, rojo oscuro). El dibujo de en medio es goyo-rojo-estalla.
+const ROJO_PASOS = ['#fff3e6', '#ffa0a8', '#ff3b4e', '#c8142f', '#7a0b26'];
+function gyRojoChispas(ex, rad) {
+  const n = rad > 40 ? 16 : 12, lista = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i + Math.random() * 0.7) / n * Math.PI * 2;
+    lista.push({ a, lejos: rad * (0.75 + Math.random() * 0.5), vida: 0.18 + Math.random() * 0.12, l: Math.random() < 0.5 ? 4 : 3 });
+  }
+  ex.ch = lista;
+  ex.sem = (Math.random() * 7) | 0;
+}
+function pintaOndaRojo(x, y, rad, ex) {
+  if (!ex.ch) gyRojoChispas(ex, rad);
+  x = Math.round(x); y = Math.round(y);
+  const t = ex.t, u = Math.min(1, t / 0.26);
+  if (u < 1) {                                               // anillo: crece rápido y se frena, se rompe y se oscurece
+    const r = 6 + (rad - 6) * (1 - (1 - u) * (1 - u)), col = ROJO_PASOS[Math.min(3, Math.floor(u * 4))];
+    const n = Math.max(24, Math.round(r * 6.3)), grueso = u < 0.4 ? 2 : 1;
+    for (let i = 0; i < n; i++) {
+      const pedazo = Math.floor(i / 5);
+      if (((pedazo * 7 + ex.sem) % 11) / 11 < u * 0.55) continue;   // cada vez más huecos
+      const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+      const qx = Math.round(x + c * r), qy = Math.round(y + s * r * 0.8);
+      gyPix(col, qx, qy);
+      if (grueso > 1) gyPix(ROJO_PASOS[Math.min(4, Math.floor(u * 4) + 1)], Math.round(x + c * (r - 1)), Math.round(y + s * (r - 1) * 0.8));
+    }
+  }
+  for (const c of ex.ch) {                                   // chispas: rayitas que salen y bajan de color
+    if (t >= c.vida) continue;
+    const k = t / c.vida, d = 4 + c.lejos * (1 - (1 - k) * (1 - k)), ca = Math.cos(c.a), sa = Math.sin(c.a) * 0.8;
+    const paso = Math.min(4, Math.floor(k * 4));
+    for (let q = 0; q < c.l; q++) gyPix(ROJO_PASOS[Math.min(4, paso + (q ? 1 : 0))], Math.round(x + ca * (d - q)), Math.round(y + sa * (d - q)));
+    if (k < 0.5) gyPix(ROJO_PASOS[paso], Math.round(x + ca * d) + 1, Math.round(y + sa * d));   // cabeza más gruesa al salir
+  }
+  gyPixPinta();
 }
 function pintaRayo(x0, y0, x1, y1) {
   const dx = x1 - x0, dy = y1 - y0, horiz = Math.abs(dx) >= Math.abs(dy), n = Math.max(1, Math.ceil(horiz ? Math.abs(dx) : Math.abs(dy)));
@@ -501,18 +586,24 @@ CAPAS.encima.push(() => {
     const P = p.P;
     if (p.azul && !p.expl) {
       if (P.evo) {
-        if (p.ta < GY.revDur) { const sp = ARTE['goyo-azul-reverso']; ctx.drawImage(sp.cuad[Math.floor(p.ta * GY.azulFps) % sp.n].der, Math.round(p.x) - (sp.w >> 1), Math.round(p.y) - (sp.h >> 1)); }
+        if (p.ta < GY.revDur) { const sp = ARTE['goyo-azul-reverso']; pintaRemolino(p.x, p.y, GY.revPega + 10, 3); ctx.drawImage(sp.cuad[Math.floor(p.ta * GY.azulFps) % sp.n].der, Math.round(p.x) - (sp.w >> 1), Math.round(p.y) - (sp.h >> 1)); }
       } else if (p.ta < p.durAzul) {
         const sp = ARTE['goyo-azul'];
+        pintaRemolino(p.x, p.y, P.radioJala, 4);
         gyEscala(sp, sp.cuad[Math.floor(p.ta * GY.azulFps) % sp.n].der, p.x, p.y, P.escAzul);
-        pintaRemolino(p.x, p.y, P.radioJala);
       }
     }
-    if (p.rojo) { const sp = ARTE['goyo-rojo']; gyEscala(sp, sp.cuad[Math.floor(J.t / 0.06) % sp.n].der, p.rojo.x, p.rojo.y, P.escRojo); }
+    if (p.rojo) {
+      const sp = ARTE['goyo-rojo'], dx = p.x - p.rojo.x, dy = p.y - p.rojo.y, d = Math.hypot(dx, dy) || 1;
+      pintaEstelaRojo(p.rojo.x, p.rojo.y, dx / d, dy / d);
+      gyEscala(sp, sp.cuad[Math.floor(J.t / 0.06) % sp.n].der, p.rojo.x, p.rojo.y, P.escRojo);
+    }
     if (p.ray) { const m = gyMano(); pintaRayo(m.x, m.y, p.E.x, p.E.y); }
-    if (p.expl) {
+    if (p.expl) {                                            // dibujo a escala entera; el anillo y las chispas marcan el radio real
       const sp = ARTE['goyo-rojo-estalla'], k = Math.min(sp.n - 1, Math.floor(p.expl.t / (GY.estallaDur / sp.n)));
-      gyEscala(sp, sp.cuad[k].der, p.expl.rev ? p.E.x : p.x, p.expl.rev ? p.E.y : p.y, p.expl.rev ? 2 : P.escExp);
+      const ex = p.expl.rev ? p.E.x : p.x, ey = p.expl.rev ? p.E.y : p.y;
+      gyEscala(sp, sp.cuad[k].der, ex, ey, p.expl.rev ? 2 : 1);
+      pintaOndaRojo(ex, ey, p.expl.rev ? GY.revRadio : P.radioExp, p.expl);
     }
   }
 });

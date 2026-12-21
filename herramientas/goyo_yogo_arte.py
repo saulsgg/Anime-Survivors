@@ -1135,22 +1135,34 @@ def bola(c):
     for (x,y) in ((3,9),(8,9),(9,7)) if c==0 else ((2,7),(9,9),(4,10)): p(x,y,'l5')
     return _contorno(im)
 def meteoro(c):
-    """Meteorito gigante 140x140: roca ardiente con grietas de lava y llamas detrás (cae desde arriba-izquierda)."""
+    """Meteorito gigante 140x140, 8 cuadros: la roca da una vuelta completa (45° por cuadro: cráteres, grietas y
+    bordes giran; la luz se queda arriba a la izquierda), cola de llamas larga hacia arriba-izquierda que cambia en
+    cada cuadro y borde de lava en el frente (donde roza el aire). Cae desde arriba-izquierda (el juego lo voltea)."""
     W=H=140; im=_lienzo(W,H); px=im.load()
     def p(x,y,k):
         if 2<=x<W-2 and 2<=y<H-2: px[x,y]=_rgba(_C[k])
     cx,cy,R=84,84,44
-    # llamas de la estela (de donde viene: arriba-izquierda); solo cambian entre cuadros
-    random.seed(40+c)
-    for capa,(k,dmax,rmax) in enumerate((('l4',R+34,13),('l3',R+22,12),('l2',R+8,9))):
-        for i in range(90):
-            a=math.radians(random.uniform(195,255)); dist=random.uniform(R*0.5,dmax)
-            x=cx+math.cos(a)*dist+random.uniform(-8,8); y=cy+math.sin(a)*dist+random.uniform(-8,8)
-            r=max(2,int(rmax-dist/12)+random.randint(0,2))
-            for yy in range(int(y-r),int(y+r)+1):
-                for xx in range(int(x-r),int(x+r)+1):
-                    if (xx-x)**2+(yy-y)**2<=r*r and (k!='l4' or (xx+yy+c)%2==0 or dist<R+20): p(xx,yy,k)
-    # roca (igual en los dos cuadros)
+    gira=c*math.pi/4
+    def rota(x,y):                                   # punto del dibujo de la roca girado alrededor del centro
+        dx,dy=x-cx,y-cy; ca,sa=math.cos(gira),math.sin(gira)
+        return cx+dx*ca-dy*sa, cy+dx*sa+dy*ca
+    # cola de llamas: un cono de fuego hacia arriba-izquierda con lenguas que ondulan distinto en cada cuadro;
+    # caliente (amarillo) junto a la roca y en el eje, rojo oscuro y tramado en la punta
+    eje=math.radians(225); ex,ey=math.cos(eje),math.sin(eje); L=128.0; fase=c*math.pi/4
+    for y in range(H):
+        for x in range(W):
+            dx,dy=x+0.5-cx,y+0.5-cy
+            al=dx*ex+dy*ey; la=-dx*ey+dy*ex
+            if al<-R*0.35 or al>L: continue
+            w=(R+5)*max(0.0,1-max(0.0,al)/L)**0.75
+            w*=1+0.16*math.sin(al*0.17-fase*2+la*0.05)+0.1*math.sin(la*0.3+al*0.06+fase*3)
+            if al<0: w-=(-al)*1.4
+            if w<=0 or abs(la)>w: continue
+            u=al/L; heat=abs(la)/w*0.55+max(0.0,u)*0.8+(0.05 if (x+y)%2 else -0.05)
+            if u>0.62 and (x+y+c)%2: continue
+            if u>0.85 and (x//2+y//2+c)%2: continue
+            p(x,y,'l1' if heat<0.3 else 'l2' if heat<0.5 else 'l3' if heat<0.7 else 'l4' if heat<0.88 else 'l5')
+    # roca (la silueta gira con ella)
     random.seed(23)
     pts=[R*(0.88+0.12*random.random()) for i in range(16)]
     def radio(a):
@@ -1158,7 +1170,7 @@ def meteoro(c):
         return pts[i%16]*(1-f)+pts[(i+1)%16]*f
     for y in range(H):
         for x in range(W):
-            dx,dy=x+0.5-cx,y+0.5-cy; d=math.hypot(dx,dy); rr=radio(math.atan2(dy,dx))
+            dx,dy=x+0.5-cx,y+0.5-cy; d=math.hypot(dx,dy); rr=radio(math.atan2(dy,dx)-gira)
             if d<=rr:
                 nx,ny=dx/rr,dy/rr; nz=math.sqrt(max(0,1-nx*nx-ny*ny))
                 lum=-nx*0.55-ny*0.65+nz*0.45
@@ -1168,27 +1180,37 @@ def meteoro(c):
                 elif lum+dz>0.0: k='r2'
                 else: k='r3'
                 p(x,y,k)
-    # cráteres
-    for (bx,by,br) in ((70,72,7),(96,70,6),(90,102,8),(66,98,5),(104,88,5),(80,88,4)):
+    # cráteres (giran con la roca; su sombra sigue la luz fija)
+    for (bx0,by0,br) in ((70,72,7),(96,70,6),(90,102,8),(66,98,5),(104,88,5),(80,88,4)):
+        bx,by=rota(bx0,by0); bx,by=int(round(bx)),int(round(by))
         for y in range(by-br,by+br+1):
             for x in range(bx-br,bx+br+1):
                 dd=math.hypot(x-bx,y-by)
-                if dd<=br and px[x,y][3]:
+                if dd<=br and 0<=x<W and 0<=y<H and px[x,y][3]:
                     p(x,y,'r3' if (x-bx)+(y-by)>0 else 'r1')
                     if dd>br-1.2 and (x-bx)+(y-by)>0: p(x,y,'r1')
-    # grietas de lava (iguales en ambos cuadros, brillan distinto)
+    # grietas de lava (giran; brillan más en los cuadros pares)
     random.seed(5)
+    caliente=c%2==0
     for g in range(8):
         a=random.uniform(0,math.tau); x,y=cx+math.cos(a)*4,cy+math.sin(a)*4
         for s_ in range(random.randint(14,26)):
             a+=random.uniform(-0.45,0.45); x+=math.cos(a)*1.4; y+=math.sin(a)*1.4
-            xi,yi=int(x),int(y)
             if math.hypot(x-cx,y-cy)>R*0.8: break
-            p(xi,yi,('l2' if s_<6 else 'l3') if c==0 else ('l1' if s_<4 else 'l2')); p(xi+1,yi+1,'l5' if c==0 else 'l4')
-    for (x,y) in ((84,84),(85,84),(84,85),(83,85)): p(x,y,'l1')
+            xr,yr=rota(x,y); xi,yi=int(xr),int(yr)
+            p(xi,yi,('l2' if s_<6 else 'l3') if not caliente else ('l1' if s_<4 else 'l2')); p(xi+1,yi+1,'l5' if not caliente else 'l4')
+    xr,yr=rota(84,84)
+    for (x,y) in ((0,0),(1,0),(0,1),(-1,1)): p(int(xr)+x,int(yr)+y,'l1')
+    # borde de lava del frente (abajo-derecha): roza el aire y se pone al rojo
+    for y in range(H):
+        for x in range(W):
+            if not px[x,y][3] or px[x,y]==_rgba(_C['o']): continue
+            dx,dy=x+0.5-cx,y+0.5-cy; d=math.hypot(dx,dy); rr=radio(math.atan2(dy,dx)-gira)
+            frente=(dx+dy)/max(1,d)
+            if d>rr-2.2 and frente>0.55: p(x,y,'l4' if d>rr-1.1 else ('l5' if (x+y+c)%2 else 'r3'))
     random.seed(77+c)
-    for i in range(24):
-        a=math.radians(random.uniform(180,270)); d=random.uniform(R+8,R+40)
+    for i in range(30):                                # chispas sueltas de la cola
+        a=eje+random.gauss(0,0.45); d=random.uniform(R+8,R+60)
         p(int(cx+math.cos(a)*d),int(cy+math.sin(a)*d),'l2' if i%2 else 'l1')
     return _contorno(im)
 def roca_fria(c):
@@ -1306,41 +1328,105 @@ def rojo(f):
     return im
 
 
+def _bulto(rnd, n, lo, hi):
+    """Radios desiguales para n lóbulos (borde de explosión que no es un círculo)."""
+    return [rnd.uniform(lo, hi) for _ in range(n)]
+
+
+def _radio_lobulos(lob, a, R):
+    n = len(lob); i = (a + _m.pi) / (2 * _m.pi) * n
+    j = int(i) % n; t = i - int(i)
+    t = t * t * (3 - 2 * t)                                   # lóbulos redondos, no picos rectos
+    return R * (lob[j] * (1 - t) + lob[(j + 1) % n] * t)
+
+
+def _contorno_de(im, col):
+    """Contorno de 1 px de un color dado (rojo muy oscuro para el fuego)."""
+    px = im.load(); w, h = im.size; o = _rgba(col); pon = []
+    for y in range(h):
+        for x in range(w):
+            if px[x, y][3] == 0:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    xx, yy = x + dx, y + dy
+                    if 0 <= xx < w and 0 <= yy < h and px[xx, yy][3] and px[xx, yy] != o: pon.append((x, y)); break
+    for p in pon: px[p] = o
+    return im
+
+
 def rojo_estalla(f):
-    """Estallido del Rojo: 32x32, 4 cuadros: destello, estallido con picos, pedazos, chispas."""
+    """Estallido del Rojo: 32x32, 4 cuadros de 80 ms que bajan de color por pasos.
+    0 destello (estrella blanca con rayos), 1 bola de fuego desigual, 2 se abre y se rompe (humo dentro),
+    3 humo rojo oscuro tramado con brasas. El anillo y las chispas que salen hasta el radio real los pinta goyo.js."""
     W = 32; im = _lienzo(W, W); px = im.load(); c = W / 2
     import random
-    rnd = random.Random(7)
-    picos = [rnd.uniform(0.75, 1.25) for _ in range(12)]
-    def radio(a, R):
-        i = (a + _m.pi) / (2 * _m.pi) * 12
-        j = int(i) % 12; t = i - int(i)
-        return R * (picos[j] * (1 - t) + picos[(j + 1) % 12] * t)
-    if f == 0:
-        _esfera(px, c, c, 8, [ROJO[0], ROJO[0], ROJO[1], ROJO[2], ROJO[3]], dither=True)
-    elif f == 1:
+    rnd = random.Random(11)
+    BL = '#ffffff'
+    if f == 0:                                                # destello: estrella de 8 rayos desiguales
+        largos = [14.5, 11, 12.5, 11.5, 15, 10.5, 13, 12]
         for y in range(W):
             for x in range(W):
-                a = _m.atan2(y + .5 - c, x + .5 - c); d = _m.hypot(x + .5 - c, y + .5 - c)
-                R = radio(a, 12)
-                if d <= R:
-                    q = d / R
-                    px[x, y] = _rgba(ROJO[0] if q < .45 else ROJO[1] if q < .7 else ROJO[2] if q < .9 else ROJO[3])
-    else:
-        R = 12.5 if f == 2 else 14.5
-        for i in range(14 if f == 2 else 10):
-            a = i / (14 if f == 2 else 10) * 6.283 + rnd.uniform(-.2, .2)
-            r = radio(a, R) * rnd.uniform(.8, 1.05)
-            x0, y0 = c + r * _m.cos(a), c + r * _m.sin(a)
-            tam = 3 if f == 2 else 2
-            for yy in range(tam):
-                for xx in range(tam):
-                    k = ROJO[1] if (xx + yy == 0) else ROJO[2] if (i % 2 or f == 2) else ROJO[3]
-                    _put(px, W, W, x0 + xx - 1, y0 + yy - 1, k)
-        for _ in range(6 if f == 2 else 4):
-            a = rnd.random() * 6.283; r = rnd.uniform(4, 9)
-            _put(px, W, W, c + r * _m.cos(a), c + r * _m.sin(a), ROJO[0])
-    _contorno(im)
+                dx, dy = x + .5 - c, y + .5 - c; d = _m.hypot(dx, dy); a = _m.atan2(dy, dx)
+                k = (a / (2 * _m.pi) * 8) % 8; i = int(round(k)) % 8; off = abs(k - round(k))    # distancia al rayo más cercano
+                L = largos[i]
+                ancho = 1.9 * (1 - d / L) + 0.35                   # el rayo se adelgaza hacia la punta
+                en_rayo = d <= L and off * (2 * _m.pi / 8) * d <= ancho
+                if d <= 3.2: px[x, y] = _rgba(BL)
+                elif d <= 5.6: px[x, y] = _rgba(ROJO[0])
+                elif d <= 7.0 and (x + y) & 1: px[x, y] = _rgba(ROJO[1])
+                elif en_rayo: px[x, y] = _rgba(BL if d < 6.5 else ROJO[0] if d < L * 0.62 else ROJO[1] if d < L * 0.85 else ROJO[2])
+        _contorno_de(im, ROJO[3])
+        return im
+    if f == 1:                                                # bola de fuego, borde de lóbulos
+        lob = _bulto(rnd, 9, 0.78, 1.12)
+        for y in range(W):
+            for x in range(W):
+                dx, dy = x + .5 - c, y + .5 - c; d = _m.hypot(dx, dy); a = _m.atan2(dy, dx)
+                R = _radio_lobulos(lob, a, 12.6)
+                if d > R: continue
+                q = d / R - (0.05 if (x + y) & 1 else -0.05)          # trama en los cortes de color
+                q += (dx * 0.012 + dy * 0.016)                       # luz desde arriba a la izquierda
+                px[x, y] = _rgba(ROJO[0] if q < .36 else ROJO[1] if q < .62 else ROJO[2] if q < .86 else ROJO[3])
+        for (x, y) in ((13, 12), (14, 12), (13, 13), (15, 11)):    # punto más caliente, corrido hacia la luz
+            px[x, y] = _rgba(BL)
+        for a, r, t in ((0.4, 14.5, 2), (2.3, 14.2, 2), (4.1, 14.8, 1), (5.4, 14.3, 2)):   # gotas que se despegan
+            x0, y0 = c - .5 + r * _m.cos(a), c - .5 + r * _m.sin(a)
+            for yy in range(t):
+                for xx in range(t): _put(px, W, W, x0 + xx, y0 + yy, ROJO[2] if xx + yy else ROJO[1])
+        _contorno_de(im, ROJO[5])
+        return im
+    if f == 2:                                                # se abre: anillo de fuego roto, humo dentro
+        lob = _bulto(rnd, 10, 0.82, 1.1); lob_in = _bulto(rnd, 7, 0.7, 1.15)
+        for y in range(W):
+            for x in range(W):
+                dx, dy = x + .5 - c, y + .5 - c; d = _m.hypot(dx, dy); a = _m.atan2(dy, dx)
+                R = _radio_lobulos(lob, a, 14.2)
+                di = _m.hypot(dx + 1, dy + 2); Ri = _radio_lobulos(lob_in, _m.atan2(dy + 2, dx + 1) + 0.5, 6.4)
+                if d > R: continue
+                if di < Ri:                                   # humo tramado que sube por dentro (corrido, no es un ojo)
+                    if (x + y) & 1 or di > Ri - 1.5: px[x, y] = _rgba(ROJO[4] if di > Ri * 0.45 else ROJO[3])
+                    continue
+                q = (d - 5) / max(1, R - 5)
+                corte = _m.sin(a * 3 + 0.7) > 0.86 and q > 0.25      # tres mordidas: el anillo se rompe
+                if corte: continue
+                q += 0.08 if (x + y) & 1 else -0.08
+                px[x, y] = _rgba(ROJO[1] if q < .3 else ROJO[2] if q < .62 else ROJO[3])
+        for a in (0.2, 1.3, 2.6, 3.5, 4.4, 5.6):              # brasas que salen
+            r = 15 + rnd.uniform(-0.5, 0.8)
+            _put(px, W, W, c - .5 + r * _m.cos(a), c - .5 + r * _m.sin(a), ROJO[1])
+        _contorno_de(im, ROJO[5])
+        return im
+    # f == 3: humo que se va (tramado, sin contorno) y brasas sueltas
+    for (a, r, R) in ((0.3, 11, 3.6), (1.35, 12, 3.2), (2.2, 10.5, 3.8), (3.2, 12.5, 3.0), (4.1, 11, 3.6), (5.15, 12.2, 3.2), (0.9, 6, 2.6), (3.8, 6.5, 2.4)):
+        bx, by = c + r * _m.cos(a), c + r * _m.sin(a) * 0.95
+        for y in range(int(by - R) - 1, int(by + R) + 2):
+            for x in range(int(bx - R) - 1, int(bx + R) + 2):
+                d = _m.hypot(x + .5 - bx, y + .5 - by)
+                if d > R or not (0 <= x < W and 0 <= y < W): continue
+                arriba = (y + .5 - by) < -R * 0.3
+                if (x + y) & 1: continue                      # la mitad de los pixeles: se está apagando
+                px[x, y] = _rgba(ROJO[3] if arriba else ROJO[4])
+    for (x, y) in ((5, 9), (26, 7), (28, 20), (8, 26), (17, 3), (20, 29), (3, 17)):
+        px[x, y] = _rgba(ROJO[2])
     return im
 
 
@@ -1621,25 +1707,44 @@ def vacio_garabato(k):
 
 
 def azul_reverso(f):
-    """Azul reverso: 32x32, el doble, más oscuro, 3 anillos girando y estrellitas."""
+    """Azul reverso: 32x32, el doble, más oscuro, 3 anillos girando y estrellitas.
+    Pulido: los anillos ya no cambian de forma entre cuadros (antes temblaban y parecía un átomo):
+    su mitad de atrás va oscura y detrás de la bola, la de adelante clara y encima, y en cada anillo
+    corre una cabeza de luz (90° por cuadro) que dice hacia dónde gira. El remolino de trazos lo pinta goyo.js."""
     W = 32; im = _lienzo(W, W); px = im.load(); c = W / 2
     D = ['#b8f4ff', '#3ea6ff', '#2a5fd9', '#1f2f96', '#14164f', '#07061a']
-    for k, (rx, ry, rot) in enumerate(((14, 5, 0.3), (13, 6, 1.4), (14.5, 4.5, 2.5))):
-        a0 = rot + f * (0.4 + k * 0.15)
-        for t in range(70):
-            a = t / 70 * 6.283
-            x0, y0 = rx * _m.cos(a), ry * _m.sin(a)
-            x = c - .5 + x0 * _m.cos(a0) - y0 * _m.sin(a0)
-            y = c - .5 + x0 * _m.sin(a0) + y0 * _m.cos(a0)
-            _put(px, W, W, x, y, D[0] if (t + f * 5) % 23 < 4 else D[1])
+    anillos = ((14, 4.5, 0.35), (13, 5.5, 1.45), (14.5, 4.0, 2.55))
+    def punto(rx, ry, rot, a):
+        x0, y0 = rx * _m.cos(a), ry * _m.sin(a)
+        return c - .5 + x0 * _m.cos(rot) - y0 * _m.sin(rot), c - .5 + x0 * _m.sin(rot) + y0 * _m.cos(rot)
+    N = 90
+    for (rx, ry, rot) in anillos:                              # mitad de atrás (sin(a) < 0): oscura, debajo de la bola
+        for t in range(N):
+            a = t / N * 2 * _m.pi
+            if _m.sin(a) < 0:
+                x, y = punto(rx, ry, rot, a); _put(px, W, W, x, y, D[3])
     _esfera(px, c, c, 8.5, [D[1], D[1], D[2], D[3], D[4]])
     for y in range(W):
         for x in range(W):
-            if _m.hypot(x + .5 - c, y + .5 - c) < 4.2: px[x, y] = _rgba(D[5])
-    for (x, y) in ((4, 6), (27, 4), (29, 25), (3, 26), (16, 1), (16, 30)):
-        if (x + y + f) % 3:
+            d = _m.hypot(x + .5 - c, y + .5 - c)
+            if d < 4.2: px[x, y] = _rgba(D[5])
+            elif d < 5.0 and (x + y) & 1: px[x, y] = _rgba(D[4])
+    for k, (rx, ry, rot) in enumerate(anillos):                # mitad de adelante, clara, con la cabeza de luz
+        cab = (f * _m.pi / 2 + k * 2.1) % (2 * _m.pi)
+        for t in range(N):
+            a = t / N * 2 * _m.pi
+            if _m.sin(a) < 0: continue
+            atras = (cab - a) % (2 * _m.pi)                    # qué tan lejos va detrás de la cabeza
+            col = '#ffffff' if atras < 0.4 else D[0] if atras < 1.3 else D[1]
+            x, y = punto(rx, ry, rot, a); _put(px, W, W, x, y, col)
+        if _m.sin(cab) < 0:                                    # si la cabeza va por detrás, se ve tenue
+            x, y = punto(rx, ry, rot, cab); _put(px, W, W, x, y, D[2])
+    for i2, (x, y) in enumerate(((4, 6), (27, 4), (29, 25), (3, 26))):
+        if (i2 + f) % 2:
             _put(px, W, W, x, y, '#ffffff')
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)): _put(px, W, W, x + dx, y + dy, '#7ee8ff')
+        else:
+            _put(px, W, W, x, y, '#7ee8ff')
     _contorno(im)
     return im
 
@@ -2003,14 +2108,18 @@ def _muerto(g, partido):
     for x, y in ((14, 14), (15, 15), (15, 16), (16, 17), (16, 18), (17, 19), (30, 18), (29, 19), (29, 20), (30, 21), (31, 22), (12, 24), (12, 25), (11, 26)):
         g[y][x] = 'A'                                         # grietas
     if partido:
-        izq = [[g[y][x] for x in range(0, 20)] for y in range(0, 34)]
-        der = [[g[y][x] for x in range(20, 40)] for y in range(0, 34)]
+        # la cabeza se parte por una grieta en zigzag (no en línea recta): cada mitad cae a su lado
+        corte = [21] * 5 + [20] * 3 + [19] * 2 + [20] * 4 + [21] * 3 + [22] * 2 + [21] * 3 + [20] * 4 + [19] * 4 + [20] * 4
+        viejo = [[g[y][x] for x in range(40)] for y in range(34)]
         for y in range(0, 34):
             for x in range(40): g[y][x] = '.'
         for y in range(34):
-            for i in range(20):
-                if izq[y][i] != '.' and 0 <= y + 3 < 54 and i - 1 >= 0: g[y + 3][i - 1] = izq[y][i]
-                if der[y][i] != '.' and y + 1 < 54 and 21 + i < 40: g[y + 1][21 + i] = der[y][i]
+            for x in range(40):
+                c = viejo[y][x]
+                if c == '.': continue
+                if x < corte[y]:
+                    if x - 1 >= 0: g[y + 3][x - 1] = c        # mitad izquierda: cae 3 y se abre 1
+                elif x + 1 < 40: g[y + 1][x + 1] = c          # mitad derecha: cae 1 y se abre 1
         g[:] = _contornea(g)
         _pon(g, 2, 50, ["AA.", "pHA"]); _pon(g, 34, 51, [".AA", "AHA"]); _pon(g, 30, 49, ["A"])
 
@@ -2076,7 +2185,7 @@ def hojas():
         # provisionales, mismo tamaño que el final
         'yogo-insecto.png': tira([insecto(0), insecto(1)]),
         'yogo-bola.png': tira([bola(0), bola(1)]),
-        'yogo-meteoro.png': tira([meteoro(0), meteoro(1)]),
+        'yogo-meteoro.png': tira([meteoro(i) for i in range(8)]),   # 8 cuadros: una vuelta
         'yogo-roca-fria.png': tira([roca_fria(i) for i in range(3)]),
         'retrato-sukuna.png': retrato_de(heroe_manos().crop((18, 0, 36, 28))),
         'retrato-itadori.png': retrato_de(_heroe('heroe.png')),

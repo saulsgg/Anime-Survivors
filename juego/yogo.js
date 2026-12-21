@@ -7,7 +7,7 @@
 registraArte('yogo', 10, 1, false);          // 10 cuadros 40x54: 0-1 quieto, 2-3 caminar, 4 preparar, 5 lanzar, 6 rugir, 7 manos juntas, 8-9 muerte
 registraArte('yogo-insecto', 2);             // 2 cuadros 10x10
 registraArte('yogo-bola', 2);                // 2 cuadros 12x12
-registraArte('yogo-meteoro', 2);             // 2 cuadros 140x140 (se pinta escalado)
+registraArte('yogo-meteoro', 8);             // 8 cuadros 140x140: una vuelta de la roca (se pinta escalado)
 registraArte('yogo-roca-fria', 3);           // 3 cuadros 24x16: firme, hundiéndose, casi hundida
 
 (function () {
@@ -631,11 +631,69 @@ registraArte('yogo-roca-fria', 3);           // 3 cuadros 24x16: firme, hundién
     const tx = m.x, ty = m.y - 30;
     const x = Math.round(m.sx + (tx - m.sx) * pu), y = Math.round(m.sy + (ty - m.sy) * pu);
     const dx = tx - m.sx, dy = ty - m.sy, dl = Math.hypot(dx, dy) || 1, bx = -dx / dl, by = -dy / dl;   // hacia atrás (rastro)
-    const parp = Math.floor(J.t / 0.06) & 1;
     const sp = ARTE['yogo-meteoro'];
+    if (m.f0 == null) m.f0 = (Math.random() * sp.n) | 0;              // cada meteorito empieza girado distinto
+    const cu = sp.cuad[(m.f0 + Math.floor(J.t / 0.09)) % sp.n].der;   // la roca da vueltas y la cola se mueve
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(sp.cuad[parp].der, x - R, y - R, tam, tam);          // el dibujo tal cual, sin nada encima
+    if (m.lado > 0) {                                                  // viene de la derecha: la cola va arriba a la derecha
+      ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1);
+      ctx.drawImage(cu, -R, y - R, tam, tam);
+      ctx.restore();
+    } else ctx.drawImage(cu, x - R, y - R, tam, tam);
     if (Math.random() < 0.9) pc(x + bx * R * rnd(0.7, 1.5), y + by * R * rnd(0.7, 1.5), 0, bx * 24 + rnd(-8, 8), by * 24 + rnd(-8, 8), 0, 0, 0.7, Math.random() < 0.5 ? L.h1 : L.h2, 3);   // rastro de humo
+    if (Math.random() < 0.8) {                                         // brasas que se sueltan de la cola
+      const lx = -by, ly = bx, d = R * rnd(0.3, 0.9), l = R * rnd(-0.35, 0.35);
+      pc(x + bx * d + lx * l, y + by * d + ly * l, 0, bx * rnd(30, 60), by * rnd(30, 60), 0, 0, rnd(0.25, 0.5), Math.random() < 0.5 ? L.c1 : L.c2, esc + 1);
+    }
+  }
+
+  // Golpe del meteorito (dura lo mismo que antes: 1 s; la onda llega igual de lejos en 0.6 s)
+  const IMP_FUEGO = [L.b, L.c1, L.c2, L.c3, L.c4, L.c5];
+  function pintaImpacto(im) {
+    const t = im.t, parp = Math.floor(J.t / 0.05) & 1;
+    if (!im.lob) {                                                     // bultos de la bola de fuego (cada golpe distinto)
+      im.lob = [];
+      for (let i = 0; i < 7; i++) im.lob.push({ a: (i / 7) * Math.PI * 2 + rnd(-0.3, 0.3), r: rnd(0.5, 0.75), k: rnd(0.45, 0.62), sube: rnd(0.6, 1.3) });
+    }
+    // 1) destello en el suelo
+    if (t < 0.12) { ctx.fillStyle = t < 0.05 ? L.b : trama(L.c1, 2, parp); elip(im.x, im.y, im.rx * 0.6, im.ry * 0.6); }
+    // 2) onda de choque: se enfría por escalones de color y se deshace en trama
+    const u = Math.min(1, t / 0.6);
+    if (u < 1) {
+      const rx = Math.round(10 + 150 * u), ry = Math.round(rx * 0.56);
+      const ci = u < 0.12 ? 0 : u < 0.3 ? 1 : u < 0.5 ? 2 : u < 0.75 ? 3 : 4, g = u < 0.3 ? 4 : u < 0.6 ? 3 : 2;
+      ctx.fillStyle = u < 0.8 ? IMP_FUEGO[ci] : trama(IMP_FUEGO[ci], 2, parp); yAro(im.x, im.y, rx, ry, g);
+      ctx.fillStyle = trama(IMP_FUEGO[Math.min(5, ci + 1)], u < 0.5 ? 3 : 1, parp); yAro(im.x, im.y, rx - g, ry - g + 1, 3);
+    }
+    // 3) anillo de polvo que va detrás de la onda
+    if (t > 0.08) {
+      const v = (t - 0.08) / 0.92, rx = 14 + 120 * (1 - (1 - v) * (1 - v)), ry = rx * 0.5, niv = v < 0.4 ? 3 : v < 0.75 ? 2 : 1;
+      ctx.fillStyle = trama(L.h2, niv, parp); yAro(im.x, im.y + 2, rx, ry, Math.max(2, Math.round(8 * (1 - v))));
+      ctx.fillStyle = trama(L.h1, Math.max(1, niv - 1), !parp); yAro(im.x, im.y + 3, rx - 4, ry - 2, 3);
+    }
+    // 4) humo que sube detrás de la bola (aparece cuando el fuego se apaga)
+    const g0 = Math.min(1, t / 0.18), R = 16 + 40 * (1 - (1 - g0) * (1 - g0)), sube = t * 40, cy = im.y - 8 - sube;
+    if (t > 0.4) {
+      const v = (t - 0.4) / 0.6, niv = v < 0.45 ? 3 : v < 0.8 ? 2 : 1;
+      const hx = (l) => im.x + Math.cos(l.a) * R * l.r * 0.95, hy = (l) => cy - 8 - v * 16 + Math.sin(l.a) * R * l.r * 0.55 - l.sube * t * 22;
+      ctx.fillStyle = trama(L.h1, niv, parp);                          // bultos de humo con luz arriba a la izquierda
+      for (const l of im.lob) elip(hx(l), hy(l), R * l.k * 0.95, R * l.k * 0.8);
+      ctx.fillStyle = trama(L.h2, Math.max(1, niv - 1), !parp);
+      for (const l of im.lob) elip(hx(l) - R * l.k * 0.25, hy(l) - R * l.k * 0.25, R * l.k * 0.5, R * l.k * 0.4);
+    }
+    // 5) bola de fuego en capas: cada capa un escalón más fría; con el tiempo todas bajan un escalón
+    if (t < 0.86) {                                                   // va algo más lenta que el destello de pantalla para que se vea
+      const paso = t < 0.08 ? 0 : t < 0.2 ? 1 : t < 0.34 ? 2 : t < 0.5 ? 3 : t < 0.66 ? 4 : 5;
+      const ESC = [1, 0.78, 0.56, 0.34];
+      for (let k = 0; k < 4; k++) {
+        const ci = paso + 3 - k;
+        if (ci > 5) continue;                                          // la capa ya se apagó
+        const s = ESC[k], col = IMP_FUEGO[Math.max(0, ci - (t < 0.08 ? 2 : 0))];
+        ctx.fillStyle = paso === 5 ? trama(col, t < 0.76 ? 2 : 1, parp) : t > 0.56 && k === 0 ? trama(col, 3, parp) : col;   // al final la bola se deshace en trama
+        elip(im.x, cy, R * s, R * s * 0.8);
+        for (const l of im.lob) elip(im.x + Math.cos(l.a) * R * s * l.r, cy + Math.sin(l.a) * R * s * l.r * 0.7 - l.sube * t * 20 * s, R * s * l.k, R * s * l.k * 0.85);
+      }
+    }
   }
 
   // ---------- Ataúd del Volcán (expansión de dominio) ----------
@@ -1075,13 +1133,7 @@ registraArte('yogo-roca-fria', 3);           // 3 cuadros 24x16: firme, hundién
     pintaMuerte(st);
     pintaRocaMeteoro(st);
     pintaBolas(st);
-    if (st.imp) {                                               // anillo de choque que se expande
-      const im = st.imp, u = Math.min(1, im.t / 0.6), rx = Math.round(10 + 150 * u), ry = Math.round(rx * 0.56), parp = Math.floor(J.t / 0.05) & 1;
-      if (u < 1) {
-        ctx.fillStyle = u < 0.5 ? L.b : L.c1; yAro(im.x, im.y, rx, ry, 3);
-        ctx.fillStyle = trama(L.c2, u < 0.5 ? 3 : 1, parp); yAro(im.x, im.y, rx - 3, ry - 2, 3);
-      }
-    }
+    if (st.imp) pintaImpacto(st.imp);                            // golpe del meteorito: destello, onda, polvo, bola de fuego y humo
     for (const p of st.part) {                                  // chispas, rocas y humo
       const x = Math.round(p.x), y = Math.round(p.y - p.z), fin = p.vida - p.t < 0.15;
       if (fin && (Math.floor(p.t / 0.04) & 1)) continue;

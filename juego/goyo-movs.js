@@ -283,9 +283,10 @@ CAPAS.encima.push(() => {
   const z = m.azul;
   if (z) {                                                  // el Azul gigante: el dibujo del Azul de Goyo ampliado
     const sp = ARTE['goyo-azul'], vivo = z.t < GM.azul.dur;
-    const esc = vivo ? z.esc * Math.min(1, 0.4 + z.t * 4) : z.esc * Math.max(0, 1 - (z.t - GM.azul.dur) / GM.azul.cierra);
-    if (esc > 0.05) gyEscala(sp, sp.cuad[Math.floor(z.t * GM.azul.fps) % sp.n].der, z.x, z.y, esc);
-    if (vivo) { pintaRemolino(z.x, z.y, z.R); pintaRemolino(z.x, z.y, z.R * 0.6); }
+    // escala entera (1, 2, 3): crece y se cierra a saltos, sin pixeles de dos tamaños
+    const esc = Math.round(vivo ? z.esc * Math.min(1, 0.4 + z.t * 4) : z.esc * Math.max(0, 1 - (z.t - GM.azul.dur) / GM.azul.cierra));
+    if (vivo) pintaRemolino(z.x, z.y, z.R, 6);                // un solo remolino de 6 brazos (antes eran dos de 4)
+    if (esc >= 1) gyEscala(sp, sp.cuad[Math.floor(z.t * GM.azul.fps) % sp.n].der, z.x, z.y, esc);
   }
 });
 CAPAS.heroeFrente.push((hx, hy) => {                        // brillito verde de la Técnica inversa

@@ -80,13 +80,13 @@ está ocupado a ratos durante el día y revisa al final de cada tanda.
     - Enseguida sale el dominio con su música.
     - Revisa cómo está hoy en `juego/forma.js`.
     - **Lo mismo para el Vacío infinito de Goyo**: la apertura completa solo la primera vez; luego, voz y dominio.
-- [ ] **Publicar la tanda 1** y avisar al dueño.
-- [ ] **4. Base para dos personajes:**
+- [x] **Publicar la tanda 1** y avisar al dueño.
+- [x] **4. Base para dos personajes:**
   - Pantalla de elegir personaje, con retratos de Itadori y Goyo.
   - El juego carga las piezas del personaje elegido: básico, estrella, ulti, esquivar, rasgo, movimientos y pieza de
     evolución (dedos o fragmentos).
   - Itadori tiene que quedar igual que hoy.
-- [ ] **5. Goyo, en orden de empeño:**
+- [x] **5. Goyo, en orden de empeño:**
   1. **Vacío infinito:**
      - La apertura como en el anime: torbellino de colores, escenas en destello, la cúpula se mancha de blanco y se
        abre el ojo.
@@ -98,8 +98,8 @@ está ocupado a ratos durante el día y revisa al final de cada tanda.
   6. **Teletransporte** con 2 cargas y el **Infinito** (B8: freno a 5, 3 bloqueos, grieta).
   7. **Los 4 movimientos:** Golpe relámpago, Patada del Infinito, Azul máximo y Técnica inversa, con sus sellos y
      cartas.
-- [ ] **6. Pulido** con el animador, en el orden de empeño: choque, dominios, ultis, estrella y básicos.
-- [ ] **Publicar la tanda 2**, cerrar en `docs/progreso.md` y avisar al dueño.
+- [x] **6. Pulido** con el animador, en el orden de empeño: choque, dominios, ultis, estrella y básicos.
+- [x] **Publicar la tanda 2**, cerrar en `docs/progreso.md` y avisar al dueño.
 
 ## Notas de la tanda
 - Vigías puestos (borrar los que sobren al final): trig_01YXAP1nLpHYPHSypBU139zq, trig_01HzZ1UYGQ36vhr2iAYVtun3, trig_01KFQUQ2J4XKoAuETXxEjxYd, trig_01NWUZ8rRJCtSqXaevGr3vX4, trig_01Hn9SbDHdddRM1ApYKQea4V.
@@ -110,3 +110,10 @@ está ocupado a ratos durante el día y revisa al final de cada tanda.
   afinados a mano). Las funciones viejas `retrato_*` y `_yogo_cuadro_viejo` quedan en el archivo sin usarse.
 - Regla nueva del dueño: todo dibujo suyo se adapta muy pegado a su boceto y al anime, con el estilo de su dibujo.
 - Sellos del Vacío conectados en `cartas.js`; el letrero de evolución espera a que acabe el choque.
+- Movimientos de Goyo en `juego/goyo-movs.js` (números en `GM`); el botín del jefe suelta los de cada personaje.
+- Arreglos de la revisión: la apertura larga del Vacío sale solo la 1.ª vez por partida; con Goyo el choque ya no
+  saca «Forma Sukuna».
+- Pulido del animador: explosión del Rojo, meteoro de Yogo (8 cuadros girando, impacto con hongo de fuego), remolino
+  del Azul reverso/máximo, grieta en zigzag en la muerte de Yogo. Goyo caminando sin cambios (sin falla clara).
+- Revisor-pixel del pulido: Rojo PASS; meteoro, Azul reverso y muerte de Yogo en HOLD (notas: el meteoro es grande,
+  como ya era; el giro y la grieta podrían leerse mejor). Se dejan así; quedan para la próxima ronda si el dueño lo pide.
