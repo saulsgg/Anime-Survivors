@@ -383,7 +383,8 @@ function pinta() {
     const frac = esGoyo() ? goyoFracBoton() : J.heroe.esqEspera > 0 ? Math.max(0, 1 - J.heroe.esqEspera / ESQ.espera) : 1;
     pintaBoton(ARTE['boton-esquivar'], VW - 64 - 14, VH - 36 - 14, frac);
     if (esGoyo()) pintaGoyoBoton(VW - 64 - 14, VH - 36 - 14);   // 2 puntitos: cargas del teletransporte
-    if (!enForma()) pintaBotonEstrella();               // la estrella con su contador (divergente.js)
+    if (esGoyo()) pintaBotonPurpura();                  // Púrpura de Goyo (goyo.js)
+    else if (!enForma()) pintaBotonEstrella();               // la estrella con su contador (divergente.js)
   }
   if (J.estado === 'titulo' && ARTE['titulo-logo']) {   // logo del título: 1 pixel del dibujo = 1 pixel del juego
     const lg = ARTE['titulo-logo'];

@@ -4,7 +4,7 @@
 // pero no se ofrecen). La pantalla de equipo (panelEquipo) queda sin usar hasta la entrega D, donde se vuelve tienda.
 const EQUIPO_FABRICA = HABS_ACTIVAS.slice();
 const EQUIPO_ORDEN = ['divergente', 'sismico', 'escombros', 'barrido', 'embestida', 'blackflash', 'rafaga', 'agarre', 'patada', 'sangre'];
-const EQUIPO_JEFE = ['blackflash', 'rafaga', 'agarre', 'patada', 'sangre'];   // las que en el futuro soltará un jefe
+const EQUIPO_JEFE = ['blackflash', 'rafaga', 'agarre', 'patada', 'sangre', 'relampago', 'patada-infinito', 'azul-maximo', 'inversa'];   // las que en el futuro soltará un jefe
 const EQUIPO_OBJETOS = [['CABEZA', 'cabeza'], ['CUERPO', 'cuerpo'], ['MANOS', 'manos'], ['AMULETO', 'amuleto']];
 
 function equipoValido(lista) {

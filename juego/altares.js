@@ -37,7 +37,7 @@ function iniciaCaza() {
     J.altares.push({ i, x: Math.round(J.heroe.x + Math.cos(ang) * dist), y: Math.round(J.heroe.y + Math.sin(ang) * dist),
       tiene: true, estado: 'espera', total: G.n, elites: G.elites, vivos: G.n, tCae: 0 });
   }
-  avisaForma('Hay 3 dedos de Sukuna en la ciudad', undefined, 4);
+  avisaForma(esGoyo() ? 'Hay 3 fragmentos de los Seis Ojos en la ciudad' : 'Hay 3 dedos de Sukuna en la ciudad', undefined, 4);
 }
 
 // ---------- dedos ----------
@@ -46,7 +46,7 @@ function darDedo() {
   if (!J || !J.dedos || J.dedos.n >= 3) return false;
   J.dedos.n += 1;
   SONIDO.toca('nivel', { vol: 1 });
-  avisaForma('DEDO ' + J.dedos.n + '/3', undefined, 2.5);
+  avisaForma(esGoyo() ? '¡Fragmento de los Seis Ojos! ' + J.dedos.n + '/3' : 'DEDO ' + J.dedos.n + '/3', undefined, 2.5);
   vibra([30, 20, 50]);
   if (J.dedos.n >= 3) evolucionaUlti();
   return true;
@@ -131,9 +131,10 @@ function textoPx(txt, x, y, color, centrado) {
 
 // Altar con su barrera y el contador (se pinta ordenado por y, junto a los personajes: ver dibujo.js).
 function pintaAltar(e) {
-  const a = e.altar, sp = ARTE.altar;
+  const a = e.altar, ag = esGoyo() && ARTE['goyo-altar'], sp = ag || ARTE.altar;
   if (!sp) return;
-  ctx.drawImage(sp.cuad[a.tiene ? 0 : 1].der, a.x - 16, a.y - 31);
+  if (ag) ctx.drawImage(sp.cuad[a.tiene ? 0 : 1].der, a.x - 14, a.y - 29);          // altar de Goyo: 28x30
+  else ctx.drawImage(sp.cuad[a.tiene ? 0 : 1].der, a.x - 16, a.y - 31);
   let k = null;
   if (a.estado === 'espera' || a.estado === 'activa') k = ARTE.barrera.cuad[Math.floor(J.t / CAZA.barreraCuadro) % 4];
   else if (a.estado === 'cae') k = ARTE['barrera-cae'].cuad[Math.min(5, Math.floor(a.tCae / CAZA.caeCuadro))];

@@ -466,7 +466,7 @@ function paso(dt) {
     h.moviendo = true;
     if (h.esqT <= 0) { h.esqT = 0; h.vx = h.esqDx * h.vel; h.vy = h.esqDy * h.vel; }
   }
-  else if ((J.arma.manji && !enForma()) || (J.hab && HABILIDADES[J.hab.id].fijaHeroe)) {   // la habilidad mueve al héroe (Embestida): la palanca no cuenta
+  else if ((J.arma.manji && !enForma()) || (J.hab && HABILIDADES[J.hab.id].fijaHeroe) || (esGoyo() && J.gy && J.gy.carga)) {   // la habilidad mueve al héroe (Embestida): la palanca no cuenta
     h.vx = 0; h.vy = 0; h.moviendo = false;
   }
   else {

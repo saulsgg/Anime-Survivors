@@ -8,41 +8,41 @@ import random
 
 from PIL import Image, ImageDraw
 
-GOYO_COL = {'A':'#191622','W':'#f6f4fb','w':'#d3d0e3','g':'#a29fbe','h':'#6f6b8e','B':'#141219','b':'#3b3850',
+GOYO_COL = {'A':'#191622','W':'#f6f4fb','w':'#d3d0e3','g':'#a29fbe','h':'#6f6b8e','B':'#2a2633','b':'#4a4560','X':'#ffffff',
 'F':'#fcd2a3','E':'#e79877','G':'#c9706a','N':'#2c335e','M':'#1c2142','L':'#414c86','K':'#46507a','Y':'#fcc03a',
 'S':'#2a2633','s':'#6a6478','C':'#7ee8ff','m':'#a5534f'}
 
 GOYO_QUIETO = """
-.......A..A..A......
-......AWA.AWAWA.....
-....A.AWWAWWWWA.A...
-...AWAWWWWWWWWAAWA..
-..AAWWWWWWWWWWWWWA..
-..AWWWWwWWWWWWWWwA..
-.AWWWwWWWWWWWWwWwgA.
-.AwWWWWWWWWWWWWwwgA.
-AgwWWWwWWWwWWWwwghA.
-AgwWwWgwWWgwWwgwgAA.
-AgAwgBBgwBBBgBBBgBBA
-.ABBBBBBBBBBBBBBBbBA
-.AbbBBBBBBBBBBBBBABBA
-.AwEEEFFFFFFFEEEwA.AA
-..AEFFFFFFEFFFFEA....
-..AEFFFFFmmFFFFEA....
-...AEEFFFFFFFEEA.....
-...AMLLAEEEEEALMA...
-..AMNLNNAAAAANNMMA..
-..AMNNLNNNYNNNNMA...
-.AKMNNLNNNNNNNNMKA..
-.AKMNNLNNNYNNNNMKA..
-.AKMMNLNNNNNNNMMKA..
-..AAMMLNNNYNNMMAA...
-...AMMNNNNNNNMMA....
-....AMMNNAMNMMA.....
-....AMNA..AMNA......
-....AMNA...AMNA.....
-...ASSsA...AsSSA....
-...AAAAA...AAAAA....
+........A..A.........
+.......AWAAWA..A.....
+...A...AWWWWA.AWA....
+...AA.AWWWWWWAAWWA...
+..AWWAAWWWwWWWWWWWA..
+.AAWWWWWWWWWWWWwWWAA.
+..AWWwWWWWWWWWWWWwWA.
+.AWWXWWWWWwWXWXWWwgA.
+..AwWWWWwWWWWWWWwwgA.
+.AwgwWWwgWWwgWwWwgA..
+.AgAwAAwAAAwAAAwAgA..
+..ABbBbbbBBBBBBBBA...
+..ABBBBBBBBBBBBBBA...
+..ABBBBBBBBBBBBBbA...
+..AEFAAAAFFAAAAFEA...
+..AEFFFFFFFFFFFFEA...
+..AEFFFFFFGGFFFFEA...
+...AEEFFFFFFFFEEA....
+.....AMMLNNLMMA......
+....AMNLNNNNLNMA.....
+...AKAMLNNNNLMAKA....
+...AKAMLNNNNLMAKA....
+...AKAMLNNNNLMAKA....
+..AFFAMLNNNNLMAFFA...
+..AEFAMMNNNNMMAFEA...
+..AAAAMMNNNNMMAAAA...
+.....AMNA..ANMA......
+.....AMNA..ANMA......
+....ASSsA..AsSSA.....
+....AAAAA..AAAAA.....
 """
 
 
@@ -65,30 +65,30 @@ def goyo_quieto():
     return mapa(GOYO_QUIETO, GOYO_COL)
 
 GOYO_LADO = """
-........A...A........
-...A...AWA.AWA.A.....
-..AWA.AWWAAWWAAWA....
-.AWWWAWWWWWWWWWWA....
-AWWgWWWWWwWWWWWWWA...
-.AWWwWWWWWWWWWwWWWA..
-AWWWWWwWWWWWWWWwWgA..
-.AgWWWWWWWwWWWWwwgA..
-..AgwWWwWWWWWWwwghA..
-...AgwgWgwWWgwWgwgA..
-AA..AgwBBBBBBBBBBBA..
-ABBAABBBBBBBBBBBBBBA.
-.AbBBBAAbBBBBBBBBBA..
-..AAA.AwgEFFFFFFFFA..
-......AgEEFFFFFFFFFA.
-.......AEEFFFFFmFFA..
-........AEEFFFFFFA...
-........AMNEEEMA.....
+..........A..A.......
+......A..AWAAWA......
+...A.AWAAWWWWWA.A....
+...AAWWWWWWWWWWAWA...
+..AWWWWWWwWWWWWWWA...
+.AAWWwWWWWWWWWWWWWA..
+..AWWWWWWWWWXWWWwWA..
+.AWWWXWWWwWWWWWWwgA..
+..AgWWWWWWWWWWWwwgA..
+...AgwWWwgWWwgWwgA...
+AA..AAwAAAwAAAwAAAA..
+ABBA.ABBbBbbbBBBBBBA.
+ABbBAABBBBBBBBBBBBBA.
+.AbBBBBBBBBBBBBBBBA..
+..AAA.AwEFFFAAAAFFA..
+.....AgEEFFFFFFFFFFA.
+......AEEFFFFFFGFFA..
+.......AEEFFFFFFFA...
+........AMLNNMA......
 .......AMNNNNNNMA....
 .......AMNALLLANA....
 .......AMNALKKANA....
 .......AMNALKKANA....
-.......AMNALKKANA....
-.......AMNNAKANNA....
+.......AMNNAFEANA....
 .......AMMNNANNMA....
 .......AMMNNNNMMA....
 """
@@ -136,13 +136,13 @@ def goyo_cuadros():
     W, H = base.size
     cuerpo = base.crop((0, 0, W, 26))                 # hasta la cadera
     piernas = base.crop((0, 26, W, H))
-    izq = piernas.crop((0, 0, 9, piernas.height))     # pierna izquierda (x < 9)
-    der = piernas.crop((9, 0, W, piernas.height))     # pierna derecha
+    izq = piernas.crop((0, 0, 10, piernas.height))    # pierna izquierda (x < 10)
+    der = piernas.crop((10, 0, W, piernas.height))    # pierna derecha
 
     def cuadro(dy_cuerpo=0, pi=(0, 0), pd=(0, 0)):
         im = Image.new('RGBA', (W, H))
         im.alpha_composite(izq, (pi[0], 26 + pi[1]))
-        im.alpha_composite(der, (9 + pd[0], 26 + pd[1]))
+        im.alpha_composite(der, (10 + pd[0], 26 + pd[1]))
         im.alpha_composite(cuerpo, (0, dy_cuerpo))
         return im
     respira = cuadro(1)
@@ -171,11 +171,10 @@ def goyo_poses():
 
     def quita_brazo(im, der):
         # el brazo sale del bolsillo: se cierra el costado del torso
-        for y in range(19, 24):
-            if der:
-                im.putpixel((OX + 17, y), (0, 0, 0, 0)); pinta(im, [(OX + 16, y)], 'A')
-            else:
-                im.putpixel((OX + 1, y), (0, 0, 0, 0)); pinta(im, [(OX + 2, y)], 'A')
+        for y in range(20, 26):
+            for x in ((15, 16, 17) if der else (2, 3, 4)):
+                im.putpixel((OX + x, y), (0, 0, 0, 0))
+            pinta(im, [(OX + (14 if der else 5), y)], 'A')
 
     def manga(im, a, b):
         """brazo grueso de (x0,y0) a (x1,y1): contorno, luego tela con luz."""
@@ -203,31 +202,31 @@ def goyo_poses():
 
     def apunta(im, brillo):
         quita_brazo(im, True)
-        manga(im, (OX + 15, 18), (OX + 19, 18))
-        mano(im, OX + 20, 17)
+        manga(im, (OX + 15, 20), (OX + 19, 19))
+        mano(im, OX + 20, 18)
         # índice y medio estirados
         for xx in range(OX + 23, OX + 26):
-            pinta(im, [(xx, 16), (xx, 19)], 'A'); pinta(im, [(xx, 17)], 'F'); pinta(im, [(xx, 18)], 'E')
-        pinta(im, [(OX + 26, 17), (OX + 26, 18)], 'A')
+            pinta(im, [(xx, 17), (xx, 20)], 'A'); pinta(im, [(xx, 18)], 'F'); pinta(im, [(xx, 19)], 'E')
+        pinta(im, [(OX + 26, 18), (OX + 26, 19)], 'A')
         if brillo:
-            pinta(im, [(OX + 25, 17), (OX + 25, 18), (OX + 26, 17), (OX + 26, 18)], 'X')
-            pinta(im, [(OX + 27, 17), (OX + 27, 18), (OX + 28, 17)], 'C')
-            pinta(im, [(OX + 25, 15), (OX + 25, 14), (OX + 25, 20), (OX + 25, 21), (OX + 26, 16), (OX + 26, 19)], 'C')
-            pinta(im, [(OX + 24, 17)], 'X')
+            pinta(im, [(OX + 25, 18), (OX + 25, 19), (OX + 26, 18), (OX + 26, 19)], 'X')
+            pinta(im, [(OX + 27, 18), (OX + 27, 19), (OX + 28, 18)], 'C')
+            pinta(im, [(OX + 25, 16), (OX + 25, 15), (OX + 25, 21), (OX + 25, 22), (OX + 26, 17), (OX + 26, 20)], 'C')
+            pinta(im, [(OX + 24, 18)], 'X')
 
     a0 = lienzo(); apunta(a0, False)
     a1 = lienzo(); apunta(a1, True)
 
     # 2) Púrpura: brazos en V por encima de la cabeza, palmas abiertas (rojo en una, azul en otra lo pone el juego)
     c0 = lienzo(); quita_brazo(c0, True); quita_brazo(c0, False)
-    manga(c0, (OX + 16, 18), (OX + 21, 9)); mano(c0, OX + 21, 5)
-    manga(c0, (OX + 2, 18), (OX - 3, 9)); mano(c0, OX - 5, 5)
+    manga(c0, (OX + 15, 20), (OX + 21, 9)); mano(c0, OX + 21, 5)
+    manga(c0, (OX + 4, 20), (OX - 3, 9)); mano(c0, OX - 5, 5)
     pinta(c0, [(OX + 22, 4), (OX + 24, 4), (OX - 4, 4), (OX - 2, 4)], 'A')   # dedos
 
     # 3) Dominio: mano derecha levantada junto a la cara, índice y medio cruzados
     x0 = lienzo(); quita_brazo(x0, True)
-    manga(x0, (OX + 16, 19), (OX + 19, 14))
-    hx, hy = OX + 18, 10
+    manga(x0, (OX + 15, 21), (OX + 20, 15))
+    hx, hy = OX + 20, 10
     for yy in range(hy - 4, hy + 6):
         for xx in range(hx - 1, hx + 6):
             pass
@@ -292,7 +291,7 @@ def yogo_quieto():
     return yogo_cuadro('quieto0')
 
 
-def yogo_cuadro(pose):
+def _yogo_cuadro_viejo(pose):
     """Yogo 40×54. Poses: ver YOGO_POSES (orden de la tira del juego)."""
     random.seed(7 + YOGO_POSES.index(pose))
     W, H = 40, 54
@@ -1869,6 +1868,202 @@ def botones_goyo():
     return h
 
 
+
+# ---------------- Yogo nuevo: calcado del dibujo del dueño (assets/referencia/yogo-boceto.png) ----------------
+# El boceto (20×23) se agrandó ×2 suavizando orillas y se le afinaron ojo, dientes y lava a mano.
+YOGO_COL = {'A':'#171320','r':'#e64928','o':'#fc6a20','y':'#feaa39','Y':'#ffda5f','R':'#a31c2e','m':'#452a2d',
+            'n':'#6d4032','p':'#c5cfc7','H':'#928f93','s':'#3d313f','t':'#ede8d7','u':'#ab9978','v':'#e0d9b8',
+            'x':'#634d34','G':'#777447','w':'#774f56','Z':'#414851','z':'#292a36','W':'#fff6d8','F':'#fff1a0'}
+YOGO_MAPA = [
+    "...............AAAAArrAAA...............",
+    ".............AAroyyrrrrorAA.............",
+    ".............ArrooyYYyoorrA.............",
+    "............ArrroooyYyorrrrA............",
+    "............ArrrmooommrrmmmA............",
+    "...........ArrrmmmoommrrmmmmA...........",
+    "...........ArrrmmmrrnmmrrrmmA...........",
+    ".........AAArmmmmmrnnnnmrrmmAAA.........",
+    ".........AmmmmmmmnnnnnnnrrnnnnA.........",
+    "........AmmmmmmmnnnnnnnnrrnnnnnA........",
+    "........AHHmmmmpnnnnppnnnnppnnnA........",
+    ".......AAAHHmppnpnnppppnnppppnAAA.......",
+    ".......AAAHHppnnnpppppppppHHppHHA.......",
+    ".....AAAAAHHppnnppppppppppHHpppHHAA.....",
+    ".....AnnppHHppppppHHooooooHHpppHHHA.....",
+    "....AnnnppHHpppppHoorRRRRrooHpppHHHA....",
+    "....AnnnppppppppHHyrRAAWRRryHHppHHHA....",
+    "....AnnnppppppppHHyrRAAARRryHHppHHHA....",
+    "....AnnnppHHpppppHYyyrRRryyYHpppHHHA....",
+    ".....AnnppHHppppppHYYYYYYYYHppppHHA.....",
+    ".....AAnpHHHppppppppppppppppppppAAA.....",
+    ".......AAAAHHpppssssssssssssspppA.......",
+    "..........AHHpppsttsttsttsttsppAA.......",
+    "..........AuAHppsttsttsttsttspA.........",
+    ".........AuuAHpAHssssssssssspA..........",
+    "........AuuuAAAAHHppssppsspAuA..........",
+    "........AuuuvvvAAHppssppsspAuuA.........",
+    ".......AAAuuvvvvvAAAAAAAAAAAuuuA........",
+    ".......AxxxxmmuvvvvvZZzzvvvvxxxA........",
+    "......AxxxxxmmuuvvvvZZzzvvvvxxxA........",
+    "......AxxxyyGGGGmmxxAAAAxxmmGGGGA.......",
+    ".....ApAAxyyGGGmGmxxAAAAxxmmGGGGAAA.....",
+    ".....AppAxxxGGmmmGGGAAAAGGyyxxxGppA.....",
+    "....ApppAAAxGGmmGGGAAAAAGGGyxAAApppA....",
+    "....ApppHHAAGGGGGGGGAzzzAGGGGAHHpppA....",
+    ".....AppHHAAAAAGGGAAzzzzzGGGGAHHppA.....",
+    ".....AApHAAAzzAGGAZZZZZZzAGAAAAHpAA.....",
+    ".......AAAAAzzAAAZZZZZZZZzAAAAAAA.......",
+    ".........AAAzzZZZZZZZAzZZZZAAAA.........",
+    "..........AzzzzZZZZAAAAzZZZZZA..........",
+    "..........AzzzzzAZA..AzzzzzzzA..........",
+    ".........AnAzzzzzA....AzzzzzAnA.........",
+    ".........AnnnnmmmA....AmmmnnnnA.........",
+    "........AnnnnnmAAA....AAAmnnnnnA........",
+    "........AAnnnnmAAA....AAAmnnnnAA........",
+    ".........AAAAAAAA......AAAAAAAA.........",
+]
+
+_FLAMA = ["...r...", "..rr...", "..ror..", ".royor.", ".oyYyo.", "royFYyr", ".oyFYo.", "..yYy.."]
+_FLAMA_CH = ["..r..", ".ror.", "royor", ".yFy.", "..Y.."]
+
+def _yogo_g():
+    return [list('.' * 40) for _ in range(8)] + [list(r) for r in YOGO_MAPA]   # lienzo 40×54, mapa en filas 8..53
+
+def _pon(g, x, y, dibujo, solo_vacio=False):
+    for j, fila in enumerate(dibujo):
+        for i, c in enumerate(fila):
+            X, Y = x + i, y + j
+            if c != '.' and 0 <= X < 40 and 0 <= Y < 54 and (not solo_vacio or g[Y][X] == '.'):
+                g[Y][X] = c
+
+def _contornea(g):
+    """Pone contorno a lo que quedó sin él (después de mover piezas)."""
+    v = [r[:] for r in g]
+    for y in range(54):
+        for x in range(40):
+            if g[y][x] != '.': continue
+            for dx, dy in ((1,0),(-1,0),(0,1),(0,-1)):
+                X, Y = x + dx, y + dy
+                if 0 <= X < 40 and 0 <= Y < 54 and g[Y][X] not in '.A' and g[Y][X] not in 'roYyF':
+                    v[y][x] = 'A'; break
+    return v
+
+def _erupcion(g, alto):
+    """Lava que brota del cráter (centro x≈20, borde en fila 8)."""
+    chorros = [(19, alto), (21, alto - 1), (17, alto // 2), (23, alto // 2 + 1)]
+    for x, h in chorros:
+        for k in range(h):
+            y = 8 - k
+            if y < 0: break
+            g[y][x] = 'Y' if k < 2 else ('o' if k % 3 else 'r')
+            if k < h - 2 and x + 1 < 40: g[y][x + 1] = 'y' if k < 3 else 'r'
+    for x, y in ((15, 8 - alto), (25, 8 - alto + 1), (13, 6 - alto // 2), (27, 5 - alto // 2)):
+        if 0 <= y < 54: g[y][x] = 'o'
+
+def _baja(g, n, desde=0, hasta=49):
+    """Baja n filas el cuerpo (filas desde..hasta) sin mover los pies."""
+    seg = g[desde:hasta + 1]
+    g[desde:hasta + 1] = [list('.' * 40) for _ in range(n)] + seg[:len(seg) - n]
+
+def _pierna(g, lado, sube):
+    """Levanta un pie: la pierna se acorta (rodilla doblada)."""
+    xs = range(0, 20) if lado == 0 else range(20, 40)
+    filas = [[g[y][x] for x in xs] for y in range(47, 54)]           # filas del mapa 39..45
+    nuevas = filas[sube:] + [['.'] * 20 for _ in range(sube)]
+    for j, y in enumerate(range(47, 54)):
+        for i, x in enumerate(xs): g[y][x] = nuevas[j][i]
+
+def _brazo_lanza(g):
+    """Brazo derecho estirado hacia adelante 3 px, con bola de fuego en la mano."""
+    for y in range(38, 46):
+        f = g[y]; ext = [f[28] if f[28] != 'A' else 'G'] * 3
+        if y in (38, 45): ext = ['A'] * 3
+        g[y] = f[:29] + ext + f[29:37]
+        g[y] = (g[y] + ['.'] * 40)[:40]
+    _pon(g, 33, 34, _FLAMA)
+
+def _manos_juntas(g):
+    for (x0, x1) in ((4, 10), (30, 37)):
+        for y in range(38, 46):
+            for x in range(x0, x1):
+                if g[y][x] in 'pH': g[y][x] = '.'
+    g[:] = _contornea(g)
+    _pon(g, 15, 39, [".AAA..AAA.", "AppHAAHppA", "AppHppHppA", "ApHppppHpA", ".AHHHHHHA.", "..AAAAAA.."])
+    _pon(g, 17, 34, _FLAMA_CH)
+    _pon(g, 13, 36, ["o", ".", "r"]); _pon(g, 25, 35, ["r", ".", ".", "o"])
+
+def _muerto(g, partido):
+    apaga = {'r': 'n', 'o': 'x', 'y': 'x', 'Y': 'u', 'F': 'u', 'R': 'm', 'W': 'H'}
+    for y in range(54):
+        for x in range(40):
+            if g[y][x] in apaga: g[y][x] = apaga[g[y][x]]
+    for y in range(22, 28):                                   # ojo cerrado
+        for x in range(17, 29): g[y][x] = 'p' if x not in (17, 28) else 'H'
+    _pon(g, 18, 25, ["AAAAAAAAAA"])
+    for x, y in ((14, 14), (15, 15), (15, 16), (16, 17), (16, 18), (17, 19), (30, 18), (29, 19), (29, 20), (30, 21), (31, 22), (12, 24), (12, 25), (11, 26)):
+        g[y][x] = 'A'                                         # grietas
+    if partido:
+        izq = [[g[y][x] for x in range(0, 20)] for y in range(0, 34)]
+        der = [[g[y][x] for x in range(20, 40)] for y in range(0, 34)]
+        for y in range(0, 34):
+            for x in range(40): g[y][x] = '.'
+        for y in range(34):
+            for i in range(20):
+                if izq[y][i] != '.' and 0 <= y + 3 < 54 and i - 1 >= 0: g[y + 3][i - 1] = izq[y][i]
+                if der[y][i] != '.' and y + 1 < 54 and 21 + i < 40: g[y + 1][21 + i] = der[y][i]
+        g[:] = _contornea(g)
+        _pon(g, 2, 50, ["AA.", "pHA"]); _pon(g, 34, 51, [".AA", "AHA"]); _pon(g, 30, 49, ["A"])
+
+def yogo_cuadro(pose):
+    """Yogo 40×54 a partir del dibujo del dueño. Poses: ver YOGO_POSES (orden de la tira del juego)."""
+    g = _yogo_g()
+    if pose == 'quieto1':
+        _baja(g, 1, 0, 49)
+    elif pose == 'camina0':
+        _pierna(g, 0, 2)
+    elif pose == 'camina1':
+        _pierna(g, 1, 2)
+    elif pose == 'prepara':
+        _baja(g, 2, 0, 49)
+        _erupcion(g, 4)
+        _pon(g, 2, 33, _FLAMA_CH); _pon(g, 31, 33, _FLAMA_CH)
+    elif pose == 'lanza':
+        _brazo_lanza(g)
+        _erupcion(g, 3)
+    elif pose == 'ruge':
+        _pon(g, 16, 29, ["sttsttsttstts", "RRrRRRrRRRrRR", "RrRRrRRRrRRrR", ".sstsstsstss."])
+        _erupcion(g, 8)
+    elif pose == 'manos':
+        _manos_juntas(g)
+        _erupcion(g, 2)
+    elif pose == 'muerte0':
+        _muerto(g, False)
+    elif pose == 'muerte1':
+        _muerto(g, True)
+    W, H = 40, 54
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    for y in range(H):
+        for x in range(W):
+            c = g[y][x]
+            if c != '.': im.putpixel((x, y), _hex(YOGO_COL[c]) if len(_hex(YOGO_COL[c])) == 4 else _hex(YOGO_COL[c]) + (255,))
+    return im
+
+def retrato_de(sprite, escala=4, ancho=96, alto=108):
+    """Foto = el mismo muñeco del juego agrandado (cada pixel x4), sin redibujar.
+    Se centra a lo ancho y se corta por abajo si no cabe (se ve de la cabeza a las piernas)."""
+    bb = sprite.getbbox()
+    sp = sprite.crop(bb)
+    g = sp.resize((sp.width * escala, sp.height * escala), Image.NEAREST)
+    out = Image.new('RGBA', (ancho, alto))
+    out.alpha_composite(g.crop((0, 0, min(g.width, ancho), min(g.height, alto))), ((ancho - min(g.width, ancho)) // 2, 0))
+    return out
+
+
+def _heroe(n, cuadro=0):
+    c = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'juego', 'arte', n)).convert('RGBA')
+    return c.crop((18 * cuadro, 0, 18 * cuadro + 18, 28))
+
+
 def hojas():
     g = goyo_quieto()
     y = yogo_quieto()
@@ -1877,15 +2072,15 @@ def hojas():
         **botones_goyo(),
         'goyo-poses.png': tira(goyo_poses()),     # 0-1 apunta, 2 carga Púrpura, 3 cruza los dedos, 4-5 teletransporte
         'yogo.png': tira([yogo_cuadro(p) for p in YOGO_POSES]),
-        'retrato-goyo.png': retrato_goyo(),
+        'retrato-goyo.png': retrato_de(goyo_poses()[3]),     # cruza los dedos (dominio)
         # provisionales, mismo tamaño que el final
         'yogo-insecto.png': tira([insecto(0), insecto(1)]),
         'yogo-bola.png': tira([bola(0), bola(1)]),
         'yogo-meteoro.png': tira([meteoro(0), meteoro(1)]),
         'yogo-roca-fria.png': tira([roca_fria(i) for i in range(3)]),
-        'retrato-sukuna.png': retrato_sukuna(),
-        'retrato-itadori.png': retrato_sukuna(itadori=True),
-        'retrato-yogo.png': retrato_yogo(),
+        'retrato-sukuna.png': retrato_de(heroe_manos().crop((18, 0, 36, 28))),
+        'retrato-itadori.png': retrato_de(_heroe('heroe.png')),
+        'retrato-yogo.png': retrato_de(yogo_cuadro('quieto0'), escala=2),
         'goyo-azul.png': tira([azul(i) for i in range(4)]),
         'goyo-rojo.png': tira([rojo(i) for i in range(4)]),
         'goyo-rojo-estalla.png': tira([rojo_estalla(i) for i in range(4)]),

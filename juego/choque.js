@@ -18,7 +18,8 @@
    y llamar registraArte('retrato-goyo', 1) (el dibujo ya existe). El resto (escena, frontera, vidrios) es igual. */
 
 registraArte('retrato-sukuna', 1);                          // 96x108, mira a la derecha
-registraArte('retrato-yogo', 1);                            // 96x108, mira a la izquierda
+registraArte('retrato-yogo', 1);
+registraArte('retrato-goyo', 1);                            // 96x108 (lado de Goyo)                            // 96x108, mira a la izquierda
 
 (function () {
   const OSC = '#191622', BLA = '#f6f4fb';
@@ -36,15 +37,24 @@ registraArte('retrato-yogo', 1);                            // 96x108, mira a la
   };
 
   // ---------- bandos y fondos (Goyo se agrega aquí) ----------
-  const lados = {
-    jugador: {                                              // Itadori / Sukuna
+  const ladoItadori = {                                     // Itadori / Sukuna
       retrato: 'retrato-sukuna', color: '#d62b33', color2: BLA, fondo: 'santuario', nombre: 'SANTUARIO',
       evolucionado: () => typeof ultiEvo === 'function' && ultiEvo(),
       listo: () => { const F = J && J.forma; return !!F && F.fase === 'forma' && ultiEvo() && !F.santUsado && !F.sant && !J.apRapida; },
       alGanar() { abreSantuario({ completa: true, sinChoque: true }); },          // la apertura COMPLETA, no la rápida
       alPerder() { gastaUlti(); },
       alEmpatar() { gastaUlti(); },
-    },
+    };
+  const ladoGoyo = {                                        // Goyo: sin ventaja con el Dominio de 0.2 s; con el Vacío, la misma ventaja que Sukuna evolucionado
+    retrato: 'retrato-goyo', color: '#7ee8ff', color2: '#f6f4fb', fondo: 'vacio-goyo', nombre: 'VACÍO INFINITO',
+    evolucionado: () => typeof ultiEvo === 'function' && ultiEvo(),
+    listo: () => false,                                     // Goyo elige cuándo: el choque solo arranca cuando él toca la ulti
+    alGanar() { if (typeof goyoChoqueGana === 'function') goyoChoqueGana(); },
+    alPerder() { if (typeof goyoChoquePierde === 'function') goyoChoquePierde(); },
+    alEmpatar() { if (typeof goyoChoquePierde === 'function') goyoChoquePierde(); },
+  };
+  const lados = {
+    get jugador() { return typeof esGoyo === 'function' && esGoyo() ? ladoGoyo : ladoItadori; },
     rival: {                                                // Yogo
       retrato: 'retrato-yogo', color: '#fc6a20', color2: '#fff1a0', fondo: 'volcan', nombre: 'ATAÚD DEL VOLCÁN',
     },
@@ -204,6 +214,21 @@ registraArte('retrato-yogo', 1);                            // 96x108, mira a la
       },
     };
   }
+
+  // Fondo del Vacío de Goyo: mosaico de vacio-estrellas.png (si no carga, el espacio hondo de arriba).
+  fondos['vacio-goyo'] = {
+    gen(W, H, f) {
+      const sp = ARTE['vacio-estrellas'];
+      if (!sp) return fondos.vacio.gen(W, H, f);
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const c = cv.getContext('2d');
+      c.fillStyle = c.createPattern(sp.cuad[0].der, 'repeat');
+      c.translate(f ? 17 : 0, f ? 9 : 0);                  // el segundo cuadro corre un poco: el fondo "respira"
+      c.fillRect(f ? -17 : 0, f ? -9 : 0, W, H);
+      return cv;
+    },
+    anima: (...q) => fondos.vacio.anima(...q),
+  };
 
   // ---------- capas de trabajo ----------
   // LAY: dos capas del tamaño del área (una por bando), la escena armada y la foto para los vidrios. Se rehacen si cambia el tamaño.
@@ -662,12 +687,14 @@ registraArte('retrato-yogo', 1);                            // 96x108, mira a la
     rev();
     if (!J || J.estado !== 'jugando') return false;
     if (typeof sueltaYogo === 'function') sueltaYogo();
-    const F = fz();
     J.ulti = FORMA.ulti;
     while (J.dedos && J.dedos.n < 3) darDedo();
-    if (F.fase === 'no') transformaForma(true);
-    F.fase = 'forma'; F.rest = F.durMax = FORMA.dura; F.santUsado = false; F.sant = null;
-    J.apRapida = null;
+    if (!(typeof esGoyo === 'function' && esGoyo())) {       // la forma Sukuna es solo de Itadori
+      const F = fz();
+      if (F.fase === 'no') transformaForma(true);
+      F.fase = 'forma'; F.rest = F.durMax = FORMA.dura; F.santUsado = false; F.sant = null;
+      J.apRapida = null;
+    }
     CH.usado = false; CH.act = null; CH.pend = false; CH.inmovil = 0;
     return inicia('prueba');
   }

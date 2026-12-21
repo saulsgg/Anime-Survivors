@@ -1043,7 +1043,7 @@ registraArte('yogo-roca-fria', 3);           // 3 cuadros 24x16: firme, hundién
     }
     ctx.drawImage(im, x, y);
     if (e.brillo > 0.05) {                                      // el cráter brilla
-      const cx = x + (sp.w >> 1), cy = y + 3, k = e.brillo;
+      const cx = x + (sp.w >> 1), cy = y + 10, k = e.brillo;
       ctx.fillStyle = trama(L.c1, 2, Math.floor(J.t / 0.06) & 1); elip(cx, cy - 1, 8 + 2 * k, 4 + k);
       ctx.fillStyle = L.c1; ctx.fillRect(cx - 2, cy - 3, 5, 2);
       if (Math.random() < 0.5) brasas(cx, e.py, sp.h, 1, 40);

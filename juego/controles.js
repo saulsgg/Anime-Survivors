@@ -12,9 +12,12 @@ let dedoEst = null;                                     // el dedo que tiene apr
 function botones() {
   const l = [];
   l.push({ k: 'ulti', x: VW - 26, y: VH - 44, r: 20 }, { k: 'esq', x: VW - 64, y: VH - 36, r: 18 });
-  if (!(J && (enForma() || esGoyo()))) l.push({ k: 'est', x: VW - 48, y: VH - 96, r: 20 });   // la estrella (divergente.js)
+  if (!(J && enForma())) l.push({ k: 'est', x: VW - 48, y: VH - 96, r: 20 });   // la estrella (divergente.js)
   return l;
 }
+// La estrella: Itadori = Puño divergente (divergente.js); Goyo = Púrpura (goyo.js).
+const estAbajo = () => (esGoyo() ? goyoPurpuraAbajo() : estrellaAbajo());
+const estArriba = () => { if (esGoyo()) goyoPurpuraArriba(); else estrellaArriba(); };
 // Qué botón tocó este dedo (o null si ninguno).
 function sobreBoton(e) {
   const r = lienzo.getBoundingClientRect();
@@ -33,7 +36,7 @@ lienzo.addEventListener('pointerdown', (e) => {
   const b = sobreBoton(e);
   if (b) {                                              // ese dedo es del botón, no de la palanca
     if (b.k === 'esq') esquiva();
-    else if (b.k === 'est') { if (estrellaAbajo()) { dedoEst = e.pointerId; try { lienzo.setPointerCapture(e.pointerId); } catch (_) { /* sin captura también funciona */ } } }
+    else if (b.k === 'est') { if (estAbajo()) { dedoEst = e.pointerId; try { lienzo.setPointerCapture(e.pointerId); } catch (_) { /* sin captura también funciona */ } } }
     else if (b.k === 'hab') activaHab(b.i);
     else if (b.k === 'ulti') ultiBoton();                 // forma Sukuna / Santuario (forma.js); siempre manual
     return;
@@ -52,7 +55,7 @@ lienzo.addEventListener('pointermove', (e) => {
   if (d > r) { palanca.ox += dx / d * (d - r); palanca.oy += dy / d * (d - r); }
 });
 const suelta = (e) => {
-  if (dedoEst !== null && e.pointerId === dedoEst) { dedoEst = null; estrellaArriba(); }
+  if (dedoEst !== null && e.pointerId === dedoEst) { dedoEst = null; estArriba(); }
   if (palanca && e.pointerId === palanca.id) palanca = null;
 };
 lienzo.addEventListener('pointerup', suelta);
@@ -82,7 +85,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (e.key === 'e' || e.key === 'E') {
-    if (!e.repeat && J && J.estado === 'jugando') estrellaAbajo();
+    if (!e.repeat && J && J.estado === 'jugando') estAbajo();
     return;
   }
   if (e.key === 'q' || e.key === 'Q') {
@@ -93,10 +96,10 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => {
   if (TECLA[e.key]) teclas.delete(TECLA[e.key]);
-  if (e.key === 'e' || e.key === 'E') estrellaArriba();
+  if (e.key === 'e' || e.key === 'E') estArriba();
   if (e.key === ' ' && !panel.hidden) e.preventDefault();   // que el Espacio no vuelva a apretar el botón con foco
 });
-window.addEventListener('blur', () => { teclas.clear(); palanca = null; if (J && J.est) J.est.mano = null; });
+window.addEventListener('blur', () => { teclas.clear(); palanca = null; if (J && J.est) J.est.mano = null; if (J && J.gy) J.gy.carga = null; });
 
 function direccion() {
   let x = 0, y = 0;
@@ -158,8 +161,8 @@ function sondeaMando() {
   if (J && J.estado === 'jugando') {
     if (nuevo(0)) esquiva();
     if (nuevo(2)) ultiBoton();
-    if (nuevo(1)) estrellaAbajo();                        // B: mantener = suerte, tocar = golpe + segundo toque en el impacto
-    else if (!bt(1) && MANDO.prev[1]) estrellaArriba();
+    if (nuevo(1)) estAbajo();                        // B: mantener = suerte, tocar = golpe + segundo toque en el impacto
+    else if (!bt(1) && MANDO.prev[1]) estArriba();
     if (nuevo(9)) pausa();
   } else if (J && !panel.hidden) {
     MANDO.x = MANDO.y = 0;

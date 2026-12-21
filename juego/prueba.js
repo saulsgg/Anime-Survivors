@@ -198,7 +198,22 @@ btnObj('Altar cerca', (h) => {                                   // te lleva jun
 });
 btnObj('Evolución básico', () => { evolucionaBasico(); });
 btnObj('Goyo ya', () => { GANCHOS_PRUEBA.goyoYa(); });                                                         // empieza una partida como Goyo (goyo.js)
+btnObj('Goyo dominio', () => { GANCHOS_PRUEBA.goyoDominio && GANCHOS_PRUEBA.goyoDominio(); });                        // etapa C (goyo-vacio.js)
+btnObj('Goyo fragm.', () => { GANCHOS_PRUEBA.goyoFragmentos && GANCHOS_PRUEBA.goyoFragmentos(((J && J.dedos ? J.dedos.n : 0) + 1) % 4); });
+btnObj('Goyo Vacío', () => { GANCHOS_PRUEBA.goyoVacio && GANCHOS_PRUEBA.goyoVacio(); });
+btnObj('Goyo Vacío ya', () => { GANCHOS_PRUEBA.goyoVacioYa && GANCHOS_PRUEBA.goyoVacioYa(); });
+btnObj('Goyo choque', () => { GANCHOS_PRUEBA.goyoChoque && GANCHOS_PRUEBA.goyoChoque(); });
+btnObj('Goyo movs', () => { GANCHOS_PRUEBA.goyoMovs && GANCHOS_PRUEBA.goyoMovs(); });                                // desbloquea los 4 movimientos de Goyo y da los 2 primeros (goyo-movs.js)
 btnObj('Goyo básico +1', () => { if (esGoyo()) GANCHOS_PRUEBA.goyoBasico(J.gy.niv + 1); });                     // sube el nivel del Azul y Rojo (6 = evolucionado)
+btnObj('Púrpura perfecta', () => { GANCHOS_PRUEBA.goyoPurpura('perfecto'); });                                   // dispara la Púrpura en la dirección de la mira (goyo.js)
+btnObj('Púrpura débil', () => { GANCHOS_PRUEBA.goyoPurpura('debil'); });
+btnObj('Púrpura normal', () => { GANCHOS_PRUEBA.goyoPurpura('normal'); });
+btnObj('Perfectos 5', () => { GANCHOS_PRUEBA.goyoPerfectos(5); });                                              // 5 = evolucionada; 0 = vuelve a la normal
+btnObj('Perfectos 0', () => { GANCHOS_PRUEBA.goyoPerfectos(0); });
+btnObj('Sello ancho', () => { GANCHOS_PRUEBA.goyoSello('ancho'); });
+btnObj('Sello recarga', () => { GANCHOS_PRUEBA.goyoSello('recarga'); });
+btnObj('Sello rebote', () => { GANCHOS_PRUEBA.goyoSello('rebote'); });
+btnObj('Goyo tele', () => { GANCHOS_PRUEBA.goyoTele(); });
 btnObj('Infinito roto', () => { GANCHOS_PRUEBA.goyoInfinito('agrietado'); });
 btnObj('Infinito sano', () => { GANCHOS_PRUEBA.goyoInfinito('sano'); });
 btnObj('Black Flash +1', () => { GANCHOS_PRUEBA.bfMas1(); });

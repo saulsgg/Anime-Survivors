@@ -66,6 +66,7 @@ CAPAS.interfaz.push(() => {
   if (!J || !J.letreros || !J.letreros.length) { if (J) J.letTic = 0; return; }
   const ahora = performance.now(), d = J.letTic ? Math.min(0.1, (ahora - J.letTic) / 1000) : 0;
   J.letTic = ahora;
+  if (window.CHOQUE && (window.CHOQUE.act || window.CHOQUE.pend)) return;   // durante el choque de dominios no se pinta ni avanza: sale después
   for (const l of J.letreros) {
     if (J.estado === 'jugando') l.t += d;                // en pausa o en las cartas no avanzan
     const evo = l.tipo === 'evo', dur = evo ? LETREROS.evoDur : LETREROS.bfCorto + LETREROS.bfDur;
@@ -89,7 +90,11 @@ CAPAS.interfaz.push(() => {
 
 // Sellos de estrella y de ulti (devuelven cartas de tipo 'sello'): entrega B = estrella; la entrega C agrega los de la ulti.
 function cartasSellosExtra() {
-  if (esGoyo()) return [];                               // los sellos de la estrella y la ulti son de Itadori
+  if (esGoyo()) {                                        // Goyo: sellos de la Púrpura (goyo.js) y del Vacío (goyo-vacio.js); los de Itadori no salen
+    const r = [], a = goyoCartaSello(), b = typeof goyoCartasVacio === 'function' ? goyoCartasVacio() : null, c = typeof goyoCartasMovs === 'function' ? goyoCartasMovs() : null;
+    for (const x of [a, b, c]) { if (Array.isArray(x)) r.push(...x); else if (x) r.push(x); }
+    return r;
+  }
   const lista = [], hb = J.habs.find((x) => x.id === 'divergente');
   if (hb && hb.sellos.length < ESPACIOS_SELLO) {
     const hd = HABILIDADES.divergente, libres = Object.keys(hd.sellos).filter((k) => !hb.sellos.includes(k));
@@ -119,6 +124,7 @@ function armaCartas(forzar) {
     }
   }
   hechas.push(...cartasSellosExtra());
+  { const k = hechas.findIndex((c) => c.recoMov); if (k > 0) hechas.unshift(hechas.splice(k, 1)[0]); }   // movimiento de Goyo recién ganado: sale primero
   const conEspacio = J.habs.filter((hb) => hb.id !== 'divergente' && hb.sellos.length < ESPACIOS_SELLO && Object.keys(HABILIDADES[hb.id].sellos).some((k) => !hb.sellos.includes(k)));
   if (conEspacio.length) {
     const hb = conEspacio[Math.floor(Math.random() * conEspacio.length)], hd = HABILIDADES[hb.id];
@@ -186,8 +192,9 @@ function equipoAbajo() {
   t.textContent = 'TU EQUIPO';
   const fila = document.createElement('div');
   fila.className = 'fila';
-  for (let i = 0; i < MAX_HABS; i++) {
-    const hb = J.habs[i], c = document.createElement('div');
+  const lista = esGoyo() ? (J.gm ? J.gm.movs : []) : J.habs, lugares = esGoyo() ? GM.lugares : MAX_HABS;   // Goyo: sus movimientos (goyo-movs.js), 2 lugares
+  for (let i = 0; i < lugares; i++) {
+    const hb = lista[i], c = document.createElement('div');
     c.className = 'hueco';
     c.appendChild(cajaIcono(hb ? 'boton-' + hb.id : 'boton-vacio', !!hb, 1));
     c.appendChild(puntitos(hb ? hb.sellos.length : 0, false, 'chicos'));

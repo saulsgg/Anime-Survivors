@@ -20,9 +20,20 @@ const GY = {
   teleDist: 45, teleInv: 0.15, telePose: 0.08, cargas: 2, teleRec: 1.2, sombraDur: 0.4,
   // Infinito
   frenoN: 5, frenoRadio: 24, frenoVel: 0.15, frenoGolpe: 4, frenoVelRoto: 0.575, frenoGolpeRoto: 2, golpeBase: 0.6,
+  // Púrpura (estrella)
+  cargaJunta: 1.2, ventanaPerfecta: 0.12, ventanaPerfectaEvo: 0.2, cargaMax: 2.5, cargaCancela: 0.2,
+  purManoX: 14, purManoY: 22, purArriba: 12, purPoseSuelta: 0.2,
+  purDano: 400, purDebilDano: 0.5, purDebilTam: 0.7, purPerfDano: 1.5, purPerfTam: 1.3,
+  purAlcance: 220, purVel: 360, purRadio: 16, purSprite: 0.9, purFps: 12,
+  purRecarga: 25, purRecargaPerf: 20, purMira: 220, purMiraPaso: 4,
+  purZanja: 10, purZanjaDur: 4, purZanjaFade: 0.8,
+  purTemblor: 0.8, purTemblorT: 0.25, purTemblorEvo: 2.2, purTemblorEvoT: 0.4,
+  purPerfectos: 5, purEvoTam: 2, purEvoDano: 2, purEvoAlcance: 300, purEvoRecarga: 35, purEvoRecargaPerf: 30,
+  purEvoZanjaDano: 20, purEvoZanjaTic: 0.25,
+  selloAncho: 1.35, selloRecarga: 0.8, selloRebote: 0.5,
   bloqueosSeguidos: 3, agrietaDur: [8, 5, 3], sinGolpeReinicia: 6, fuerteFrac: 0.25, invBloqueo: 0.4, ondaDur: 0.25, destelloDur: 0.3,
 };
-const NOMBRES_GOYO_FUENTE = { azul: 'Azul', rojo: 'Rojo' };
+const NOMBRES_GOYO_FUENTE = { azul: 'Azul', rojo: 'Rojo', purpura: 'Púrpura' };
 Object.assign(NOMBRES_FUENTE, NOMBRES_GOYO_FUENTE);
 
 registraArte('goyo', 10, 1, false);                         // 21x30, mismo orden que heroe.png
@@ -30,6 +41,8 @@ registraArte('goyo-poses', 6, 1, false);                    // 33x30, el cuerpo 
 registraArte('goyo-azul', 4, 1);                            // 18x18
 registraArte('goyo-rojo', 4, 1);                            // 18x18
 registraArte('goyo-rojo-estalla', 4, 1);                    // 32x32
+registraArte('goyo-purpura', 4, 1);                                 // 40x40
+registraArte('boton-purpura', 2, 1);                                // 30x30: 0 lista, 1 gris
 registraArte('goyo-azul-reverso', 4, 1);                    // 32x32
 
 // ---------- personaje elegido ----------
@@ -47,6 +60,7 @@ function nuevoGy() {
     cargas: GY.cargas, rec: 0, tele: null, llega: 0, sombras: [],
     bloq: 0, agriet: 0, sinGolpe: 0, flash: 0, destello: 0, ondas: [], infMas: 0, frenados: [],
     vidaPrev: 0, sacudePrev: 0, nFx: 0,
+    pRec: 0, pRecTot: GY.purRecarga, carga: null, tiros: [], zanjas: [], perfectos: 0, purEvo: false, sellos: [], textos: [], sueltaT: 0, tembT: 0, tembV: 0, tembOn: false, zTic: 0,
   };
 }
 // Se llama al empezar con Goyo, antes de aplicaTienda (la tienda suma sobre 80).
@@ -103,8 +117,8 @@ function nuevoPar(m, P) {
 function goyoBasico(dt) {
   const g = J.gy, h = J.heroe;
   if (g.aim) { g.aim.t += dt; if (g.aim.t >= GY.poseApunta + GY.poseBrillo) g.aim = null; }
-  g.reloj -= dt;
-  if (g.reloj <= 0) {
+  if (!g.carga) g.reloj -= dt;                               // cargando la Púrpura no lanza pares nuevos
+  if (!g.carga && g.reloj <= 0) {
     const P = gyP(), ms = goyoMontones(P.dos ? 2 : 1);
     if (ms.length) {
       g.reloj = P.espera * J.arma.ritmo / J.ritmoHab;      // «Ritmo» de las cartas de números lo acelera
@@ -243,6 +257,7 @@ function goyoTele() {
   const dir = direccion(), m = Math.hypot(dir.x, dir.y);
   let dx = h.ux, dy = h.uy;
   if (m > 0.001) { dx = dir.x / m; dy = dir.y / m; }
+  g.carga = null;                                            // si cargaba la Púrpura, se cancela sin gastar recarga
   g.cargas -= 1;
   if (g.rec <= 0) g.rec = 0.0001;
   g.tele = { t: 0, dx, dy };
@@ -353,6 +368,7 @@ function actualizaGoyo(dt) {
   goyoActualizaTele(dt);
   goyoFreno();
   goyoInfinito(dt);
+  goyoPurpura(dt);
 }
 
 // ---------- cartas ----------
@@ -397,6 +413,7 @@ function goyoSprite(hx, hy) {
   let pose = -1, mira = h.mira;
   if (g.tele) { pose = 4; if (Math.abs(g.tele.dx) >= 0.15) mira = g.tele.dx > 0 ? 1 : -1; }
   else if (g.llega > 0) pose = 5;
+  else if (g.carga || g.sueltaT > 0) { pose = 2; if (g.carga && Math.abs(g.carga.ax) >= 0.25) mira = g.carga.ax > 0 ? 1 : -1; }
   else if (g.aim) { pose = g.aim.t < GY.poseApunta ? 0 : 1; mira = g.aim.mira; }
   if (pose >= 0) {
     const sp = ARTE['goyo-poses'], cu = sp.cuad[pose];
@@ -533,6 +550,308 @@ CAPAS.heroeFrente.push((hx, hy) => {
   }
 });
 
+// ---------- Púrpura (la estrella de Goyo) ----------
+// Mantener el botón: carga (se queda quieto, mueve la mira). Soltar cerca de cargaJunta = perfecto. Deja una zanja en el suelo.
+const SELLOS_PUR = {
+  ancho: { nombre: 'Más ancho', texto: 'La Púrpura y su zanja son 35 % más anchas', icono: 'mejora-alcance' },
+  recarga: { nombre: 'Recarga más corta', texto: 'La Púrpura se recarga 20 % más rápido', icono: 'mejora-rapido' },
+  rebote: { nombre: 'Rebota una vez', texto: 'Al terminar su camino rebota hacia el enemigo más cercano y recorre 50 % más', icono: 'mejora-infinito' },
+};
+const gySello = (id) => !!J.gy && J.gy.sellos.includes(id);
+const gyVentana = () => (J.gy.purEvo ? GY.ventanaPerfectaEvo : GY.ventanaPerfecta);
+const gyAlcancePur = () => (J.gy.purEvo ? GY.purEvoAlcance : GY.purAlcance);
+const gyClase = (t) => (Math.abs(t - GY.cargaJunta) <= gyVentana() + 1e-9 ? 'perfecto' : t < GY.cargaJunta ? 'debil' : 'normal');
+
+// Mira: el joystick / flechas / stick; si no se toca nada, el enemigo más cercano; si no hay, a la derecha.
+function gyApunta(c) {
+  const d = direccion(), m = Math.hypot(d.x, d.y);
+  if (m > 0.15) { c.ax = d.x / m; c.ay = d.y / m; c.manual = true; return; }
+  if (c.manual) return;                                      // ya la movió con el dedo: se queda donde la dejó
+  const e = masCercano(600), o = gyPecho();
+  if (e) {
+    const dx = e.x - o.x, dy = centroY(e) - o.y, mm = Math.hypot(dx, dy);
+    if (mm > 0.001) { c.ax = dx / mm; c.ay = dy / mm; return; }
+  }
+  c.ax = 1; c.ay = 0;
+}
+function goyoPurpuraAbajo() {
+  if (!J || J.estado !== 'jugando' || !J.gy) return false;
+  if (typeof choqueBloquea === 'function' && choqueBloquea()) return false;
+  const g = J.gy;
+  if (g.carga || g.pRec > 0 || g.tele) return false;
+  g.carga = { t: 0, ax: 1, ay: 0, manual: false };
+  g.aim = null;
+  gyApunta(g.carga);
+  return true;
+}
+function goyoPurpuraArriba() {
+  if (!J || !J.gy || !J.gy.carga) return false;
+  const c = J.gy.carga;
+  J.gy.carga = null;
+  if (J.estado !== 'jugando' || c.t < GY.cargaCancela) return false;   // un toque suelto no gasta la recarga
+  gyDisparaPur(c);
+  return true;
+}
+
+function gyTextoFlota(txt, tipo) { J.gy.textos.push({ txt, tipo, t: 0 }); }
+function gyDisparaPur(c, clase) {
+  const g = J.gy, h = J.heroe;
+  clase = clase || gyClase(c.t);
+  const evo = g.purEvo, perf = clase === 'perfecto', debil = clase === 'debil';
+  const tam = (evo ? GY.purEvoTam : 1) * (perf ? GY.purPerfTam : debil ? GY.purDebilTam : 1) * (gySello('ancho') ? GY.selloAncho : 1);
+  const dano = GY.purDano * (evo ? GY.purEvoDano : 1) * (perf ? GY.purPerfDano : debil ? GY.purDebilDano : 1);
+  const alc = gyAlcancePur(), ancho = GY.purZanja * tam;
+  const t = { gx: h.x, gy: h.y, ux: c.ax, uy: c.ay, rec: 0, max: alc, tam, radio: GY.purRadio * tam, dano, golpeados: new Set(), rebota: gySello('rebote'), zanja: gyCreaZanja(h.x, h.y, c.ax, c.ay, alc, ancho) };
+  g.tiros.push(t);
+  g.zanjas.push(t.zanja);
+  let rec = perf ? (evo ? GY.purEvoRecargaPerf : GY.purRecargaPerf) : (evo ? GY.purEvoRecarga : GY.purRecarga);
+  if (gySello('recarga')) rec *= GY.selloRecarga;
+  g.pRec = g.pRecTot = rec;
+  g.sueltaT = GY.purPoseSuelta;
+  if (Math.abs(c.ax) >= 0.25) h.mira = c.ax > 0 ? 1 : -1;
+  if (perf) gyTextoFlota('¡PERFECTO!', 'perfecto'); else if (debil) gyTextoFlota('débil', 'debil');
+  g.tembT = evo ? GY.purTemblorEvoT : GY.purTemblorT;
+  g.tembV = evo ? GY.purTemblorEvo : GY.purTemblor;
+  SONIDO.toca('explosion', { vol: 0.9, tono: 0.6 });
+  vibra(evo ? [30, 20, 50] : 25);
+  chispa(h.x, h.y - PECHO, '#cc84ff', 8);
+  if (perf) {
+    g.perfectos += 1;
+    if (!g.purEvo && g.perfectos >= GY.purPerfectos) gyPurEvoluciona();
+  }
+}
+function gyPurEvoluciona() {
+  const g = J.gy;
+  if (g.purEvo) return false;
+  g.purEvo = true;
+  SONIDO.toca('explosion', { vol: 1 });
+  J.sacude = Math.max(J.sacude, 0.3);
+  vibra([40, 30, 80]);
+  letreroEvolucion(2);                                       // renglón morado
+  return true;
+}
+
+// ----- la zanja: lienzo con pixeles enteros, hecho una vez; se borra con tramado ordenado (Bayer 4x4) -----
+function gyCreaZanja(x0, y0, ux, uy, len, ancho) {
+  const hw = ancho / 2, pad = Math.ceil(hw) + 3, x1 = x0 + ux * len, y1 = y0 + uy * len;
+  const ox = Math.floor(Math.min(x0, x1)) - pad, oy = Math.floor(Math.min(y0, y1)) - pad;
+  const w = Math.ceil(Math.max(x0, x1)) + pad - ox + 1, h = Math.ceil(Math.max(y0, y1)) + pad - oy + 1;
+  const grietas = new Set(), n = Math.max(2, Math.round(len / 12));
+  for (let i = 0; i < n; i++) {                              // grietas: 3 tramos cortos desde un punto de la banda
+    const s0 = Math.random() * len, l0 = (Math.random() * 2 - 1) * Math.max(0, hw - 2);
+    let px = x0 + ux * s0 - uy * l0 - ox, py = y0 + uy * s0 + ux * l0 - oy, a = Math.random() * Math.PI * 2;
+    for (let k = 0; k < 3; k++) {
+      const nx = px + Math.cos(a) * (2 + Math.random() * 2), ny = py + Math.sin(a) * (2 + Math.random() * 2), pasos = Math.max(1, Math.round(Math.max(Math.abs(nx - px), Math.abs(ny - py))));
+      for (let j = 0; j <= pasos; j++) grietas.add(Math.round(py + (ny - py) * j / pasos) * w + Math.round(px + (nx - px) * j / pasos));
+      px = nx; py = ny; a += (Math.random() - 0.5) * 1.6;
+    }
+  }
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const x = c.getContext('2d'), im = x.createImageData(w, h), d = im.data;
+  const poner = (i, r, gg, b) => { d[i] = r; d[i + 1] = gg; d[i + 2] = b; d[i + 3] = 255; };
+  for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+    const rx = ox + px + 0.5 - x0, ry = oy + py + 0.5 - y0, s = rx * ux + ry * uy, l = -rx * uy + ry * ux;
+    if (s < -3 || s > len + 3) continue;
+    const hs = hw * Math.min(1, (s + 3) / 6, (len - s + 3) / 6), al = Math.abs(l);
+    if (al > hs) continue;
+    const i = (py * w + px) * 4;
+    if (al > hs - 1) poner(i, 91, 34, 163);                  // borde #5b22a3
+    else if (grietas.has(py * w + px)) poner(i, 148, 70, 224);   // grieta #9446e0
+    else poner(i, 42, 17, 80);                               // relleno #2a1150
+  }
+  x.putImageData(im, 0, 0);
+  return { x0, y0, ux, uy, len, hw, vivo: 0, listo: false, tf: 0, ox, oy, etapas: [c] };
+}
+function gyZanjaEtapa(z, k) {
+  while (z.etapas.length <= k) {
+    const j = z.etapas.length, b = z.etapas[0], c = document.createElement('canvas');
+    c.width = b.width; c.height = b.height;
+    const x = c.getContext('2d');
+    x.drawImage(b, 0, 0);
+    const im = x.getImageData(0, 0, c.width, c.height), d = im.data;
+    for (let py = 0; py < c.height; py++) for (let px = 0; px < c.width; px++) if (BAYER[(z.oy + py) & 3][(z.ox + px) & 3] < j * 2) d[(py * c.width + px) * 4 + 3] = 0;
+    x.putImageData(im, 0, 0);
+    z.etapas.push(c);
+  }
+  return z.etapas[k];
+}
+function gyEnZanja(z, x, y, margen) {
+  const rx = x - z.x0, ry = y - z.y0, s = rx * z.ux + ry * z.uy, l = -rx * z.uy + ry * z.ux;
+  return s >= -margen && s <= Math.min(z.vivo, z.len) + margen && Math.abs(l) <= z.hw + margen;
+}
+
+// ----- cada cuadro -----
+function gyNuevoRumbo(s) {                                   // rebote: al enemigo más cercano, o en reversa
+  let mejor = null, md = 1e9;
+  for (const e of J.enemigos) {
+    if (e.muerto || e.rompible || e.altar) continue;
+    const d = Math.hypot(e.x - s.gx, centroY(e) - (s.gy - PECHO));
+    if (d < md) { md = d; mejor = e; }
+  }
+  if (mejor && md > 1) return { x: (mejor.x - s.gx) / md, y: (centroY(mejor) - (s.gy - PECHO)) / md };
+  return { x: -s.ux, y: -s.uy };
+}
+function goyoPurpura(dt) {
+  const g = J.gy;
+  if (g.pRec > 0) g.pRec = Math.max(0, g.pRec - dt * J.ritmoHab);
+  if (g.sueltaT > 0) g.sueltaT -= dt;
+  if (g.carga) {
+    g.carga.t += dt;
+    gyApunta(g.carga);
+    if (g.carga.t >= GY.cargaMax) { const c = g.carga; g.carga = null; gyDisparaPur(c, 'normal'); }
+  }
+  for (const s of g.tiros) {
+    const paso = Math.min(GY.purVel * dt, s.max - s.rec);
+    s.gx += s.ux * paso; s.gy += s.uy * paso; s.rec += paso;
+    s.zanja.vivo = s.zanja.vivo + paso;
+    const cx = s.gx, cy = s.gy - PECHO;
+    for (const e of J.enemigos) {
+      if (e.muerto || e.altar || s.golpeados.has(e)) continue;
+      if (Math.hypot(e.x - cx, centroY(e) - cy) > s.radio + e.radio * 0.5) continue;
+      s.golpeados.add(e);
+      chispa(e.x, centroY(e), '#cc84ff', 4);
+      lastima(e, s.dano, 'purpura');
+    }
+    if (s.rec >= s.max - 0.001) {
+      s.zanja.listo = true;
+      if (s.rebota) {
+        s.rebota = false;
+        const r = gyNuevoRumbo(s), largo = gyAlcancePur() * GY.selloRebote;
+        s.ux = r.x; s.uy = r.y; s.rec = 0; s.max = largo; s.golpeados = new Set();
+        s.zanja = gyCreaZanja(s.gx, s.gy, s.ux, s.uy, largo, GY.purZanja * s.tam);
+        s.zanja.vivo = 0;
+        g.zanjas.push(s.zanja);
+        chispa(s.gx, s.gy - PECHO, '#cc84ff', 6);
+      } else s.fin = true;
+    }
+  }
+  g.tiros = g.tiros.filter((s) => !s.fin);
+  for (const z of g.zanjas) if (z.listo) z.tf += dt;
+  g.zanjas = g.zanjas.filter((z) => z.tf < GY.purZanjaDur);
+  if (g.purEvo && g.zanjas.length) {                         // evolucionada: la zanja lastima a quien la pisa
+    g.zTic -= dt;
+    if (g.zTic <= 0) {
+      g.zTic = GY.purEvoZanjaTic;
+      for (const e of J.enemigos) {
+        if (e.muerto || e.altar || e.rompible) continue;
+        for (const z of g.zanjas) if (gyEnZanja(z, e.x, e.y, e.radio * 0.5)) { lastima(e, GY.purEvoZanjaDano * GY.purEvoZanjaTic, 'purpura'); break; }
+      }
+    }
+  } else g.zTic = 0;
+  for (const t of g.textos) t.t += dt;
+  g.textos = g.textos.filter((t) => t.t < 1);
+  if (g.tembT > 0) { g.tembT -= dt; J.temblor = Math.max(J.temblor || 0, g.tembV); g.tembOn = true; }
+  else if (g.tembOn) { g.tembOn = false; if (J.temblor === g.tembV) J.temblor = 0; }
+}
+
+// ----- botón y dibujo -----
+function pintaBotonPurpura() {
+  const g = J.gy;
+  if (!g) return;
+  const frac = g.pRec > 0 ? Math.max(0, 1 - g.pRec / (g.pRecTot || GY.purRecarga)) : 1;
+  pintaBoton(ARTE['boton-purpura'], VW - 48 - 15, VH - 96 - 15, frac);
+}
+CAPAS.suelo.push(() => {
+  if (!esGoyo() || !J.gy) return;
+  for (const z of J.gy.zanjas) {
+    let etapa = 0;
+    const ini = GY.purZanjaDur - GY.purZanjaFade;
+    if (z.tf > ini) etapa = Math.min(7, Math.floor((z.tf - ini) / GY.purZanjaFade * 8));
+    const im = gyZanjaEtapa(z, etapa);
+    if (z.vivo >= z.len) { ctx.drawImage(im, z.ox, z.oy); continue; }
+    const hw = z.hw + 4, e = z.vivo + 6, px = -z.uy * hw, py = z.ux * hw;   // aún avanzando: solo se ve hasta donde llegó
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(z.x0 - z.ux * 4 + px, z.y0 - z.uy * 4 + py);
+    ctx.lineTo(z.x0 + z.ux * e + px, z.y0 + z.uy * e + py);
+    ctx.lineTo(z.x0 + z.ux * e - px, z.y0 + z.uy * e - py);
+    ctx.lineTo(z.x0 - z.ux * 4 - px, z.y0 - z.uy * 4 - py);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(im, z.ox, z.oy);
+    ctx.restore();
+  }
+});
+function gyTexto(txt, x, y, relleno, borde) {
+  ctx.font = '8px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = borde;
+  for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) ctx.fillText(txt, x + ox, y + oy);
+  ctx.fillStyle = relleno;
+  ctx.fillText(txt, x, y);
+}
+CAPAS.encima.push(() => {
+  if (!esGoyo() || !J.gy) return;
+  const g = J.gy, h = J.heroe, hx = Math.round(h.x), hy = Math.round(h.y);
+  const c = g.carga;
+  if (c) {
+    const largo = gyAlcancePur(), ox = h.x, oy = h.y - PECHO;     // mira: puntitos morados cada 4 px
+    for (let d = 8, i = 0; d <= largo; d += GY.purMiraPaso, i++) {
+      ctx.fillStyle = i & 1 ? '#5b22a3' : '#cc84ff';
+      ctx.fillRect(Math.round(ox + c.ax * d), Math.round(oy + c.ay * d), 1, 1);
+    }
+    const k = Math.min(1, c.t / GY.cargaJunta), tx = hx, ty = hy - 29 - GY.purArriba;
+    const lx = hx - GY.purManoX, rx = hx + GY.purManoX, my = hy - GY.purManoY;
+    if (k < 1) {
+      const az = ARTE['goyo-azul'], ro = ARTE['goyo-rojo'];
+      gyEscala(az, az.cuad[Math.floor(J.t * GY.azulFps) % az.n].der, lx + (tx - lx) * k, my + (ty - my) * k, 1);
+      gyEscala(ro, ro.cuad[Math.floor(J.t / 0.06) % ro.n].der, rx + (tx - rx) * k, my + (ty - my) * k, 1);
+    } else {
+      const pu = ARTE['goyo-purpura'];
+      gyEscala(pu, pu.cuad[Math.floor(J.t * GY.purFps) % pu.n].der, tx, ty, 0.5 + 0.1 * Math.min(1, (c.t - GY.cargaJunta) * 2));
+    }
+    if (Math.abs(c.t - GY.cargaJunta) <= gyVentana() && Math.floor(J.t / 0.06) % 2) {   // ventana del perfecto: destellos
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.fillRect(Math.round(tx + Math.cos(a) * 14), Math.round(ty + Math.sin(a) * 14), 1, 1); }
+    }
+  }
+  const pu = ARTE['goyo-purpura'];
+  for (const s of g.tiros) gyEscala(pu, pu.cuad[Math.floor(J.t * GY.purFps) % pu.n].der, s.gx, s.gy - PECHO, GY.purSprite * s.tam);
+  for (const t of g.textos) {
+    if (t.t > 0.8 && Math.floor(t.t / 0.04) % 2) continue;       // parpadeo final, sin transparencias
+    const y = hy - 52 - Math.round(t.t * 14);
+    if (t.tipo === 'perfecto') gyTexto(t.txt, hx, y, Math.floor(t.t / 0.08) % 2 ? '#cc84ff' : '#ffffff', '#5b22a3');
+    else gyTexto(t.txt, hx, y, '#a6a2b4', COLOR.oscuro);
+  }
+});
+
+// ----- sellos de la Púrpura (cartas.js los pide en cartasSellosExtra) -----
+function goyoCartaSello() {
+  const g = J && J.gy;
+  if (!g || g.sellos.length >= ESPACIOS_SELLO) return [];
+  const libres = Object.keys(SELLOS_PUR).filter((k) => !g.sellos.includes(k));
+  if (!libres.length) return [];
+  const id = libres[Math.floor(Math.random() * libres.length)], sd = SELLOS_PUR[id];
+  return [{ tipo: 'sello', nombre: sd.nombre, texto: sd.texto, etiqueta: 'SELLO · PÚRPURA', icono: sd.icono, tira: false,
+    llenos: g.sellos.length, aplica: (j) => { if (!j.gy.sellos.includes(id)) j.gy.sellos.push(id); } }];
+}
+
+// ----- ganchos de prueba -----
+function goyoPurpuraTest(tipo) {
+  if (!esGoyo() || !J.gy || J.estado !== 'jugando') return false;
+  const c = { t: tipo === 'perfecto' ? GY.cargaJunta : tipo === 'debil' ? GY.cargaJunta * 0.5 : GY.cargaJunta + 0.4, ax: 1, ay: 0, manual: false };
+  gyApunta(c);
+  J.gy.carga = null;
+  gyDisparaPur(c, tipo === 'perfecto' || tipo === 'debil' ? tipo : 'normal');
+  return true;
+}
+function goyoPerfectosTest(n) {
+  if (!esGoyo() || !J.gy) return false;
+  const g = J.gy;
+  g.perfectos = n;
+  if (n >= GY.purPerfectos) gyPurEvoluciona(); else g.purEvo = false;
+  return true;
+}
+function goyoSelloTest(nombre) {
+  if (!esGoyo() || !J.gy) return false;
+  const id = Object.keys(SELLOS_PUR).find((k) => k === nombre || SELLOS_PUR[k].nombre === nombre);
+  if (!id || J.gy.sellos.includes(id) || J.gy.sellos.length >= ESPACIOS_SELLO) return false;
+  J.gy.sellos.push(id);
+  return true;
+}
+
 // ---------- ganchos de prueba ----------
 Object.assign(GANCHOS_PRUEBA, {
   goyoYa() { eligePersonaje('goyo'); panel.hidden = true; empieza(); },
@@ -543,5 +862,9 @@ Object.assign(GANCHOS_PRUEBA, {
     if (estado === 'agrietado') { g.agriet = GY.agrietaDur[Math.min(g.infMas, 2)]; g.bloq = 0; } else { g.agriet = 0; g.bloq = 0; }
     return true;
   },
+  goyoTele() { return goyoTele(); },
+  goyoPurpura(tipo) { return goyoPurpuraTest(tipo); },
+  goyoPerfectos(n) { return goyoPerfectosTest(n); },
+  goyoSello(nombre) { return goyoSelloTest(nombre); },
   GY,
 });

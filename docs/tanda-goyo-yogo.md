@@ -104,3 +104,9 @@ está ocupado a ratos durante el día y revisa al final de cada tanda.
 ## Notas de la tanda
 - Vigías puestos (borrar los que sobren al final): trig_01YXAP1nLpHYPHSypBU139zq, trig_01HzZ1UYGQ36vhr2iAYVtun3, trig_01KFQUQ2J4XKoAuETXxEjxYd, trig_01NWUZ8rRJCtSqXaevGr3vX4, trig_01Hn9SbDHdddRM1ApYKQea4V.
 - Arte nuevo en `herramientas/goyo_yogo_arte.py` (entra por `arte_juego.py`). Muestra en `assets/demos/goyo-yogo/0-muestra-*.png`.
+- **Cambio de arte pedido por el dueño a media tanda:** las fotos (retratos) ahora son el mismo muñeco del juego
+  agrandado (Itadori, Sukuna y Goyo ×4; Yogo ×2), sin redibujar. Goyo rehecho delgado, venda gruesa y pelo en picos;
+  Yogo rehecho calcando `assets/referencia/yogo-boceto.png` (agrandado ×2 con orillas suavizadas, ojo, dientes y lava
+  afinados a mano). Las funciones viejas `retrato_*` y `_yogo_cuadro_viejo` quedan en el archivo sin usarse.
+- Regla nueva del dueño: todo dibujo suyo se adapta muy pegado a su boceto y al anime, con el estilo de su dibujo.
+- Sellos del Vacío conectados en `cartas.js`; el letrero de evolución espera a que acabe el choque.
