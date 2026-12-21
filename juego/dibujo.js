@@ -125,9 +125,11 @@ function pinta() {
   const hx = Math.round(h.x), hy = Math.round(h.y);
   let cx = hx + Math.round(J.cdx) - (VW >> 1), cy = hy + Math.round(J.cdy) - Math.round(VH * 0.55);
   if (J.sacude > 0) { cx += Math.random() < 0.5 ? -1 : 1; cy += Math.random() < 0.5 ? -1 : 1; }
+  if (J.temblor > 0) { cx += Math.round((Math.random() * 2 - 1) * J.temblor); cy += Math.round((Math.random() * 2 - 1) * J.temblor); }   // temblor fuerte (Yogo)
 
   pintaSuelo(cx, cy);
   ctx.setTransform(1, 0, 0, 1, -cx, -cy);
+  for (const f of CAPAS.fondo) f(cx, cy);
 
   // quiénes están a la vista, ordenados de arriba a abajo
   const vista = [];
@@ -223,6 +225,7 @@ function pinta() {
   for (const e of vista) {
     if (e === h) {
       for (const f of CAPAS.heroeAtras) f(hx, hy);
+      if (esGoyo()) { pintaGoyo(hx, hy); for (const f of CAPAS.heroeFrente) f(hx, hy); continue; }   // Goyo: su dibujo propio (goyo.js)
       const blanco = h.inv > 0 && (h.inv > 0.6 - GOLPE_FX.blanco || Math.floor(h.inv / 0.07) % 2 === 1);   // primero blanco fijo, luego parpadeo
       const empuja = h.inv > 0.6 - GOLPE_FX.empuje;                     // empuje solo de dibujo: la posición real no cambia
       const ar = J.arma;
@@ -233,6 +236,10 @@ function pinta() {
         cu = sp.cuad[gancho.cuadro];
         mira = gancho.mira;
         oy = gancho.oy || 0;                            // la habilidad puede subir al héroe del suelo (Patada)
+      } else if (J.apRapida) {                          // apertura rápida de dominio: la pose de la seña (forma.js)
+        const po = J.apRapida.pose;
+        sp = hojaH(po.hoja);
+        cu = sp.cuad[(po.fila || 0) * sp.n + (po.col || 0)];
       } else if (h.esqT > 0) {
         sp = hojaH('heroe-esquivar');
         cu = sp.cuad[0];
@@ -274,6 +281,8 @@ function pinta() {
       for (const f of CAPAS.heroeFrente) f(hx, hy);
     } else if (e.altar) {
       pintaAltar(e);
+    } else if (e.pinta) {
+      e.pinta(e);                                       // dibujo propio (Yogo)
     } else if (e.rompible || e.roto) {
       pintaRompible(e);
     } else {
@@ -371,8 +380,9 @@ function pinta() {
     const manual = false;                               // el modo manual y los botones de habilidad se quitaron (noche v3)
     const ult = ARTE['boton-ulti'];
     pintaBotonUlti();                                   // medidor de la forma / Santuario (forma.js)
-    const frac = J.heroe.esqEspera > 0 ? Math.max(0, 1 - J.heroe.esqEspera / ESQ.espera) : 1;
+    const frac = esGoyo() ? goyoFracBoton() : J.heroe.esqEspera > 0 ? Math.max(0, 1 - J.heroe.esqEspera / ESQ.espera) : 1;
     pintaBoton(ARTE['boton-esquivar'], VW - 64 - 14, VH - 36 - 14, frac);
+    if (esGoyo()) pintaGoyoBoton(VW - 64 - 14, VH - 36 - 14);   // 2 puntitos: cargas del teletransporte
     if (!enForma()) pintaBotonEstrella();               // la estrella con su contador (divergente.js)
   }
   if (J.estado === 'titulo' && ARTE['titulo-logo']) {   // logo del título: 1 pixel del dibujo = 1 pixel del juego

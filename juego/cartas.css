@@ -95,3 +95,6 @@
   font-size: calc(var(--px) * 18); color: #8fd3ff; text-shadow: calc(var(--px) * 2) calc(var(--px) * 2) 0 #191622, calc(var(--px) * -2) calc(var(--px) * 2) 0 #191622, 0 calc(var(--px) * -2) 0 #fcfbf9; }
 #evo-letras.va { animation: evo-letras 1.8s steps(12) both; }
 @keyframes evo-letras { 0% { opacity: 0; scale: 3; } 10% { opacity: 1; scale: 1.2; } 20% { scale: 1; } 80% { opacity: 1; } 100% { opacity: 0; scale: 1; } }
+
+/* Los avisos de la forma/dedos no se pintan encima de las cartas ni de ningún otro panel abierto. */
+body:has(#panel:not([hidden])) #aviso-forma { visibility: hidden; }

@@ -53,7 +53,7 @@ function creaEnemigo(nombre, elite) {
 function apareceEnemigos(dt) {
   J.aparece -= dt;
   if (J.aparece > 0 || J.enemigos.length - J.rompibles.length >= 220) return;
-  J.aparece = Math.max(0.25, 0.9 - J.t * 0.0011);
+  J.aparece = Math.max(0.25, 0.9 - J.t * 0.0011) * (typeof yogoFactorAparece === 'function' ? yogoFactorAparece() : 1);   // con Yogo, la mitad de monstruos
   const lote = 1 + Math.floor(J.t / 150);
   for (let i = 0; i < lote; i++) creaEnemigo();
 }
@@ -97,6 +97,7 @@ function numeroDano(e, dano) {
 // Solo daño (sin empuje): quita vida, destello blanco y, si muere, suelta energía.
 function lastima(e, dano, fuente) {
   if (e.rompible) { rompe(e); return; }               // cosa de la calle: se rompe y nada más (objetos.js)
+  if (e.yogo) { dano = yogoDano(e, dano); if (dano <= 0) return; }   // Yogo: inmune al entrar, +daño si está aturdido (yogo.js)
   if (fuente !== 'talisman') dano *= J.fuerza;        // carta «Fuerza»: +20 % a todo (cada vez)
   const util = Math.max(0, Math.min(dano, e.vida));      // no cuenta daño de más sobre monstruos muertos
   if (util > 0) { const k = fuente || 'otro'; J.danoPor[k] = (J.danoPor[k] || 0) + util; }
@@ -108,7 +109,7 @@ function lastima(e, dano, fuente) {
     e.muerto = true;
     J.bajas += 1;
     J.gemas.push({ x: e.x, y: e.y - 3, v: e.xp });
-    creaFantasma(e);                                   // muerte visual: blanco, aplastado con tramado y chispas (abajo)
+    if (!e.sinFantasma) creaFantasma(e);               // muerte visual: blanco, aplastado con tramado y chispas (abajo)
     for (const f of AL_MORIR) f(e);
   }
 }
@@ -319,6 +320,7 @@ function cuadroManji() {
 }
 
 function combo(dt) {
+  if (esGoyo()) return;                                  // Goyo ataca con Azul y Rojo (goyo.js)
   const h = J.heroe, a = J.arma;
   if (a.manji) { avanzaManji(dt); return; }            // en el aire: el combo espera
   if (J.hab) {                                          // habilidad en curso: el combo se detiene
@@ -355,7 +357,9 @@ function combo(dt) {
 const ESQ = { dist: 56, dur: 0.16, despues: 0.08, espera: 2.5 };
 function esquiva() {
   if (!J || J.estado !== 'jugando') return false;
+  if (esGoyo()) return goyoTele();                       // Goyo: teletransporte (goyo.js)
   const h = J.heroe;
+  if (typeof choqueBloquea === 'function' && choqueBloquea()) return false;   // sin esquivar en el choque ni inmóvil por el empate
   if (h.esqT > 0 || h.esqEspera > 0 || J.hab || J.arma.manji) return false;
   const dir = direccion(), m = Math.hypot(dir.x, dir.y);
   if (m > 0.001) { h.esqDx = dir.x / m; h.esqDy = dir.y / m; } else { h.esqDx = h.ux; h.esqDy = h.uy; }
@@ -388,6 +392,7 @@ function daSello(id, i) {
 // Activa la habilidad del espacio i (si se puede ahora).
 function activaHab(i) {
   if (!J || J.estado !== 'jugando') return false;
+  if (typeof choqueBloquea === 'function' && choqueBloquea()) return false;
   if (enForma()) return activaHabForma(i);              // en la forma los botones son los de la forma
   const hb = J.habs[i], h = J.heroe;
   if (!hb || hb.espera > 0 || h.esqT > 0 || J.hab) return false;
@@ -442,6 +447,7 @@ function golpeVisual(e, h) {
 
 function paso(dt) {
   if (J.pausa > 0) { J.pausa -= dt; return; }         // pausa de impacto: el mundo se detiene un instante
+  if (typeof pasoChoque === 'function' && pasoChoque(dt)) return;   // choque de dominios: todo congelado (choque.js)
   if (pasoEntradaForma(dt)) return;                   // entrada de la forma: todo congelado (forma.js)
   const h = J.heroe;
   J.t += dt;
@@ -509,7 +515,7 @@ function paso(dt) {
   apareceEnemigos(dt);
   const lejos = radioAparicion() * 1.7;
   for (const e of J.enemigos) {
-    if (e.rompible) continue;                         // quietos, sin daño (objetos.js)
+    if (e.rompible || e.propio) continue;             // quietos, sin daño (objetos.js) / Yogo y sus insectos se mueven solos (yogo.js)
     let dx = h.x - e.x, dy = h.y - e.y, d = Math.hypot(dx, dy) || 1;
     const dReal = d;                                   // distancia de verdad al héroe (para el daño)
     if (e.guardia) {                                   // guardián de un altar: no persigue lejos; si el héroe se va, vuelve al altar (altares.js)
@@ -538,7 +544,7 @@ function paso(dt) {
       const tope = 4 * dt;
       e.ang += giro > tope ? tope : giro < -tope ? -tope : giro;
       if (d > e.radio + 3) {                                    // pegado al héroe: se queda quieto
-        const v = e.vel * (e.tipo === 'masa' ? (e.cuadro === 0 ? 1.5 : 0.5) : 1) * (e.lento > 0 ? 1 - SELLOS_EMB.estela.lento : 1) * dt;
+        const v = e.vel * (e.tipo === 'masa' ? (e.cuadro === 0 ? 1.5 : 0.5) : 1) * (e.lento > 0 ? 1 - SELLOS_EMB.estela.lento : 1) * (e.frenoV || 1) * dt;   // frenoV: el Infinito de Goyo
         e.x += Math.cos(e.ang) * v;
         e.y += Math.sin(e.ang) * v;
       }
@@ -548,7 +554,7 @@ function paso(dt) {
     if (e.marca > 0) e.marca -= dt;
     if (e.atur > 0) e.atur -= dt;
     if (e.lento > 0) e.lento -= dt;
-    if (!helado && e.atur <= 0 && dReal < e.radio + 5 && h.inv <= 0 && h.intocable <= 0) {
+    if (!helado && e.atur <= 0 && dReal < e.radio + 5 && goyoPuedeGolpear(e, dt) && h.inv <= 0 && h.intocable <= 0) {
       h.vida -= e.dano * producto(MULT_DANO_RECIBIDO);
       h.inv = 0.6;
       golpeVisual(e, h);
@@ -583,6 +589,8 @@ function paso(dt) {
   actualizaObjetos(dt);
   actualizaBotin(dt);                                   // monedas, bolsas y movimientos del suelo (tienda.js)
   actualizaAltares(dt);                                 // altares, guardianes y dedos (altares.js)
+  if (typeof actualizaYogo === 'function') actualizaYogo(dt);   // jefe Yogo (yogo.js)
+  actualizaGoyo(dt);                                    // Goyo: Azul y Rojo, teletransporte, Infinito (goyo.js)
   for (const f of J.efectos) f.t += dt;
   J.efectos = J.efectos.filter((f) => f.t < f.total);
   J.enemigos = en.filter((e) => !e.muerto);

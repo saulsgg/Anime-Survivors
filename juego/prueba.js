@@ -176,6 +176,16 @@ for (const [txt, id] of [['Onigiri', 'onigiri'], ['Bento', 'bento'], ['Ramen', '
   btnObj(txt, (h) => { const a = Math.random() * Math.PI * 2; sueltaObjeto(id, h.x, h.y - 6, h.x + Math.cos(a) * 20, h.y + Math.sin(a) * 20); });
 }
 btnObj('Élite', (h) => { ponElite(); });
+btnObj('Yogo', () => { if (typeof sueltaYogo === 'function') sueltaYogo(); });                              // jefe del minuto 10 (yogo.js)
+btnObj('Yogo 65%', () => { if (typeof yogoVida === 'function') yogoVida(0.65); });                          // dispara su Meteorito
+btnObj('Yogo 49%', () => { if (typeof yogoVida === 'function') yogoVida(0.49); });                          // dispara el Ataúd del Volcán
+btnObj('Yogo 30%', () => { if (typeof yogoVida === 'function') yogoVida(0.3); });                           // furia y 2.º Meteorito
+btnObj('Yogo ataque', () => { const n = ['insectos', 'chorro', 'erupciones', 'llamarada']; if (typeof yogoAtaque === 'function') yogoAtaque(n[(Math.random() * 4) | 0]); });
+btnObj('Choque ya', () => { if (GANCHOS_PRUEBA.choqueYa) GANCHOS_PRUEBA.choqueYa(); });                       // lanza el choque de dominios (choque.js)
+btnObj('Choque: ganar', () => { if (GANCHOS_PRUEBA.choqueForzar) GANCHOS_PRUEBA.choqueForzar('gana'); });          // fija el resultado del choque
+btnObj('Choque: perder', () => { if (GANCHOS_PRUEBA.choqueForzar) GANCHOS_PRUEBA.choqueForzar('pierde'); });
+btnObj('Choque: empate', () => { if (GANCHOS_PRUEBA.choqueForzar) GANCHOS_PRUEBA.choqueForzar('empate'); });
+btnObj('Choque: libre', () => { if (GANCHOS_PRUEBA.choqueForzar) GANCHOS_PRUEBA.choqueForzar(null); });
 btnObj('Dedo +1', () => { darDedo(); });
 btnObj('Ganar Sangre', () => { ganaMovimiento('sangre'); avisaForma('Ganaste: SANGRE PERFORANTE', undefined, 2); });   // entrega D
 btnObj('Ganar Agarre', () => { ganaMovimiento('agarre'); avisaForma('Ganaste: AGARRE', undefined, 2); });
@@ -187,6 +197,10 @@ btnObj('Altar cerca', (h) => {                                   // te lleva jun
   if (a) { h.x = a.x; h.y = a.y + 70; }
 });
 btnObj('Evolución básico', () => { evolucionaBasico(); });
+btnObj('Goyo ya', () => { GANCHOS_PRUEBA.goyoYa(); });                                                         // empieza una partida como Goyo (goyo.js)
+btnObj('Goyo básico +1', () => { if (esGoyo()) GANCHOS_PRUEBA.goyoBasico(J.gy.niv + 1); });                     // sube el nivel del Azul y Rojo (6 = evolucionado)
+btnObj('Infinito roto', () => { GANCHOS_PRUEBA.goyoInfinito('agrietado'); });
+btnObj('Infinito sano', () => { GANCHOS_PRUEBA.goyoInfinito('sano'); });
 btnObj('Black Flash +1', () => { GANCHOS_PRUEBA.bfMas1(); });
 btnObj('Dominar estrella', () => { GANCHOS_PRUEBA.dominaEstrella(); });
 btnObj('Poner rompible', (h) => { const a = Math.random() * Math.PI * 2; ponRompible(null, Math.round(h.x + Math.cos(a) * 40), Math.round(h.y + Math.sin(a) * 40)); });

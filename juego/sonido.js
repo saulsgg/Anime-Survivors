@@ -22,6 +22,7 @@ const SONIDO = (() => {
   const PISTAS = {                                   // base: volumen propio de cada pista (la de partida es de fondo)
     partida: { archivo: 'musica-partida', loopStart: 0, base: 0.25 },
     dominio: { archivo: 'musica-dominio', loopStart: 2.04, base: 1 },
+    choque: { archivo: 'choque-dominios', loopStart: 0, base: 1 },   // canción del choque de dominios (la pone el dueño; sin archivo, la escena va en silencio)
   };
   const pistas = {};
   let musicaGain = null, atenGain = null, sonando = null;    // sonando: { nombre, src, g }
@@ -140,7 +141,14 @@ const SONIDO = (() => {
       src.connect(g); g.connect(maestro);
       voces++; activas[nombre] = (activas[nombre] || 0) + 1;
       src.onended = () => { voces--; activas[nombre]--; try { g.disconnect(); } catch (_) { /* nada */ } };
-      src.start(0);
+      const desde = Math.max(0, o.desde || 0);           // saltar el silencio del principio (s)
+      if (o.corta) {                                     // cortar el sonido a los `corta` s del archivo, con un fundido corto
+        const fin = Math.max(0.05, o.corta - desde), f = Math.min(0.1, fin / 2);
+        g.gain.setValueAtTime(g.gain.value, ahora + fin - f);
+        g.gain.linearRampToValueAtTime(0, ahora + fin);
+        src.stop(ahora + fin + 0.02);
+      }
+      src.start(0, desde);
       return true;
     } catch (_) { /* sin sonido */ return false; }
   };

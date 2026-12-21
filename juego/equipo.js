@@ -44,15 +44,26 @@ function eqBoton(clase, etiqueta, alTocar) {
 
 // ---------- Elegir personaje ----------
 function panelPersonaje() {
-  const heroe = eqEl('div', 'eq-grande');
-  heroe.appendChild(eqHeroe());
   const aviso = eqEl('p', 'eq-aviso', '');
   let reloj = 0;
+  const DESC = { itadori: 'Pelea a puño limpio. Forma: Sukuna', goyo: 'Azul y Rojo. El Infinito lo protege' };
+  const desc = eqEl('p', '', DESC[PJ_ELEGIDO]);
   const fichas = eqEl('div', 'eq-fichas');
-  const itadori = eqBoton('eq-ficha sel', 'Itadori', () => {});
-  itadori.appendChild(eqEl('i', 'cara'));
-  fichas.appendChild(itadori);
-  for (let k = 0; k < 3; k++) {
+  const botonesPj = {};
+  for (const [id, nombre] of [['itadori', 'Itadori'], ['goyo', 'Goyo']]) {
+    const f = eqBoton('eq-ficha eq-pj' + (PJ_ELEGIDO === id ? ' sel' : ''), nombre, () => {
+      eligePersonaje(id);
+      for (const k in botonesPj) botonesPj[k].classList.toggle('sel', k === id);
+      ponTexto(desc, DESC[id]);
+    });
+    const ret = eqEl('i', 'retrato');
+    ret.style.backgroundImage = 'url(juego/arte/retrato-' + id + '.png)';
+    f.append(ret, eqEl('b', 'nom', nombre));
+    botonesPj[id] = f;
+    fichas.appendChild(f);
+  }
+  const pronto = eqEl('div', 'eq-fichas');
+  for (let k = 0; k < 2; k++) {
     const f = eqBoton('eq-ficha oculta', 'Personaje bloqueado', () => {
       ponTexto(aviso, 'Pronto');
       clearTimeout(reloj);
@@ -60,11 +71,11 @@ function panelPersonaje() {
     });
     f.appendChild(eqEl('i', 'cara'));
     f.appendChild(eqEl('b', 'duda', '?'));
-    fichas.appendChild(f);
+    pronto.appendChild(f);
   }
   const elegir = boton('Elegir', '', 'principal', () => { pantallaCompleta(); empieza(); });
   const volver = boton('Volver', '', 'chico', panelTitulo);
-  muestra('ELIGE PERSONAJE', [], [heroe, eqEl('p', 'eq-nombre', 'ITADORI'), eqEl('p', '', 'Pelea a puño limpio. Forma: Sukuna'), fichas, aviso, elegir, volver], 'compacto eq');
+  muestra('ELIGE PERSONAJE', [], [fichas, desc, pronto, aviso, elegir, volver], 'compacto eq');
   ATRAS = panelTitulo;
 }
 

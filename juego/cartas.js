@@ -89,6 +89,7 @@ CAPAS.interfaz.push(() => {
 
 // Sellos de estrella y de ulti (devuelven cartas de tipo 'sello'): entrega B = estrella; la entrega C agrega los de la ulti.
 function cartasSellosExtra() {
+  if (esGoyo()) return [];                               // los sellos de la estrella y la ulti son de Itadori
   const lista = [], hb = J.habs.find((x) => x.id === 'divergente');
   if (hb && hb.sellos.length < ESPACIOS_SELLO) {
     const hd = HABILIDADES.divergente, libres = Object.keys(hd.sellos).filter((k) => !hb.sellos.includes(k));
@@ -104,7 +105,10 @@ function cartasSellosExtra() {
 
 function armaCartas(forzar) {
   const hechas = [];                                     // por prioridad: básico > sellos > habilidad nueva > números
-  if (J.nivelBasico <= 5 && (forzar || Math.random() < PROB_BASICO)) {
+  if (esGoyo()) {                                        // Goyo: sus propias cartas del básico (goyo.js)
+    const cg = goyoCartaBasico(forzar);
+    if (cg) hechas.push(cg);
+  } else if (J.nivelBasico <= 5 && (forzar || Math.random() < PROB_BASICO)) {
     if (J.nivelBasico === 5) {
       hechas.push({ tipo: 'evo', nombre: '¡EVOLUCIÓN!', texto: 'Puños de energía maldita: fuego azul, +50 % de daño, quema y onda en la Patada', etiqueta: 'EVOLUCIÓN',
         icono: 'fuego-azul', tira: false, aplica: () => { evolucionaBasico(); } });
@@ -123,7 +127,7 @@ function armaCartas(forzar) {
     hechas.push({ tipo: 'sello', nombre: sd.nombre, texto: sd.texto, etiqueta: 'SELLO · ' + hd.nombre.toUpperCase(), icono: 'boton-' + hb.id, tira: true,
       llenos: hb.sellos.length, aplica: () => { daSello(id); } });
   }
-  const pool = Array.isArray(J.equipo) && J.equipo.length ? J.equipo.filter((k) => HABILIDADES[k] && HABS_ACTIVAS.includes(k) && movGanado(k)) : HABS_ACTIVAS.filter((k) => HABILIDADES[k] && movGanado(k));
+  const pool = esGoyo() ? [] : Array.isArray(J.equipo) && J.equipo.length ? J.equipo.filter((k) => HABILIDADES[k] && HABS_ACTIVAS.includes(k) && movGanado(k)) : HABS_ACTIVAS.filter((k) => HABILIDADES[k] && movGanado(k));
   const faltan = pool.filter((k) => !J.habs.some((x) => x.id === k));
   if (faltan.length && J.habs.length < MAX_HABS) {
     const id = faltan[Math.floor(Math.random() * faltan.length)], hd = HABILIDADES[id];
@@ -137,6 +141,7 @@ function armaCartas(forzar) {
   const nums = MEJORAS.filter((m) => (J.nums[m.id] || 0) < MAX_NUM).sort(() => Math.random() - 0.5).map((m) => ({
     tipo: 'mejora', nombre: m.nombre, texto: m.texto, etiqueta: 'NÚMEROS', icono: m.icono, tira: false, cuenta: ((J.nums[m.id] || 0) + 1) + '/' + MAX_NUM,
     aplica: (j) => { j.nums[m.id] = (j.nums[m.id] || 0) + 1; m.aplica(j); } }));
+  if (esGoyo()) { const ci = goyoCartaInfinito(); if (ci) nums.push(ci); }   // «Infinito más fuerte» entra con los números
   const todas = hechas.concat(nums);
   if (!todas.length) return [{ tipo: 'onigiri', nombre: 'Onigiri', texto: 'Te cura 30 % de la vida', etiqueta: 'COMIDA', icono: 'objeto-onigiri', tira: false,
     aplica: (j) => { j.heroe.vida = Math.min(j.heroe.vidaMax, j.heroe.vida + j.heroe.vidaMax * 0.3); } }];

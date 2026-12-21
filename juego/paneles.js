@@ -60,9 +60,11 @@ function pantallaCompleta() {
 
 function empieza() {
   nueva();
+  J.pj = PJ_ELEGIDO;                                     // personaje elegido (goyo.js)
+  if (esGoyo()) goyoInicia();                            // Goyo: 80 de vida antes de la tienda
   J.equipo = cargaEquipo();
   aplicaTienda();                                        // mejoras de la tienda (tienda.js)
-  daHabilidad('divergente');                             // la estrella: Itadori la tiene desde el inicio (botón, divergente.js)
+  if (!esGoyo()) daHabilidad('divergente');              // la estrella: Itadori la tiene desde el inicio (botón, divergente.js)
   J.estado = 'jugando';
   iniciaCaza();                                          // altares y dedos (altares.js)
   panel.hidden = true;

@@ -12,7 +12,7 @@ let dedoEst = null;                                     // el dedo que tiene apr
 function botones() {
   const l = [];
   l.push({ k: 'ulti', x: VW - 26, y: VH - 44, r: 20 }, { k: 'esq', x: VW - 64, y: VH - 36, r: 18 });
-  if (!(J && enForma())) l.push({ k: 'est', x: VW - 48, y: VH - 96, r: 20 });   // la estrella (divergente.js)
+  if (!(J && (enForma() || esGoyo()))) l.push({ k: 'est', x: VW - 48, y: VH - 96, r: 20 });   // la estrella (divergente.js)
   return l;
 }
 // Qué botón tocó este dedo (o null si ninguno).
@@ -25,6 +25,8 @@ function sobreBoton(e) {
   }
   return null;
 }
+// La ulti: Goyo no entra a la forma Sukuna (su ulti llega en la etapa C: goyo.js).
+function ultiBoton() { if (esGoyo()) goyoUlti(); else usaUlti(); }
 function ponModo() { MODO = 'auto'; if (J) J.modo = 'auto'; }   // el modo manual ya no existe; se deja por las pruebas viejas
 lienzo.addEventListener('pointerdown', (e) => {
   if (!J || J.estado !== 'jugando') return;
@@ -33,7 +35,7 @@ lienzo.addEventListener('pointerdown', (e) => {
     if (b.k === 'esq') esquiva();
     else if (b.k === 'est') { if (estrellaAbajo()) { dedoEst = e.pointerId; try { lienzo.setPointerCapture(e.pointerId); } catch (_) { /* sin captura también funciona */ } } }
     else if (b.k === 'hab') activaHab(b.i);
-    else if (b.k === 'ulti') usaUlti();                 // forma Sukuna / Santuario (forma.js); siempre manual
+    else if (b.k === 'ulti') ultiBoton();                 // forma Sukuna / Santuario (forma.js); siempre manual
     return;
   }
   if (palanca) return;
@@ -84,7 +86,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (e.key === 'q' || e.key === 'Q') {
-    if (!e.repeat && J && J.estado === 'jugando') usaUlti();
+    if (!e.repeat && J && J.estado === 'jugando') ultiBoton();
     return;
   }
   if (TECLA[e.key]) { teclas.add(TECLA[e.key]); e.preventDefault(); }
@@ -155,7 +157,7 @@ function sondeaMando() {
   const dirs = { arr: cy < 0 || ay < -0.5, aba: cy > 0 || ay > 0.5, izq: cx < 0 || ax < -0.5, der: cx > 0 || ax > 0.5 };
   if (J && J.estado === 'jugando') {
     if (nuevo(0)) esquiva();
-    if (nuevo(2)) usaUlti();
+    if (nuevo(2)) ultiBoton();
     if (nuevo(1)) estrellaAbajo();                        // B: mantener = suerte, tocar = golpe + segundo toque en el impacto
     else if (!bt(1) && MANDO.prev[1]) estrellaArriba();
     if (nuevo(9)) pausa();

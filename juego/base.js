@@ -89,6 +89,7 @@ function registraArte(nombre, cuadros = 1, renglones = 1, sinEspejo = true) {
   if (sinEspejo) SIN_ESPEJO.add(nombre);
 }
 // Ganchos para los módulos: listas de funciones que el juego llama en su momento.
+//   CAPAS.fondo(cx, cy)   justo sobre el suelo de la calle, debajo de la energía y los efectos de suelo (mundo)
 //   CAPAS.suelo(cx, cy)   encima del suelo y debajo de los personajes (coordenadas del mundo)
 //   CAPAS.heroeAtras(hx, hy) / CAPAS.heroeFrente(hx, hy)   justo antes / después de pintar al héroe
 //   CAPAS.encima(cx, cy)  encima de personajes y efectos (mundo)
@@ -96,7 +97,7 @@ function registraArte(nombre, cuadros = 1, renglones = 1, sinEspejo = true) {
 //   AL_MORIR(e)           cada monstruo que muere
 //   MULT_VEL()            factores de velocidad del héroe (se multiplican)
 //   MULT_DANO_RECIBIDO()  factores del daño que recibe el héroe (se multiplican)
-const CAPAS = { suelo: [], heroeAtras: [], heroeFrente: [], encima: [], interfaz: [] };
+const CAPAS = { fondo: [], suelo: [], heroeAtras: [], heroeFrente: [], encima: [], interfaz: [] };
 const AL_MORIR = [], MULT_VEL = [], MULT_DANO_RECIBIDO = [];
 // Funciones extra para las pruebas automáticas: cada módulo agrega las suyas con Object.assign(GANCHOS_PRUEBA, {...}).
 const GANCHOS_PRUEBA = {};

@@ -358,6 +358,16 @@ CAPAS.interfaz.push(() => {
   textoPx('¡EN LA ZONA!', VW >> 1, 80, COLOR.rojo, true);
 });
 
+// Rectángulo [x, y, ancho, alto] de la ayuda corta mientras se ve (o null). Lo usa la flecha del altar para no pintarse encima.
+function ayudaEstRect() {
+  const S = J && J.est, hb = S && hbEst();
+  if (!S || !hb || !(S.ayudaT > 0)) return null;
+  const sp = ARTE[S.domina ? 'boton-blackflash' : 'boton-divergente'];
+  if (!sp) return null;
+  const yb = VH - 96 - sp.h / 2 - 28;
+  return [VW - 4 - 28 * 8 - 5, yb - 5, 28 * 8 + 9, 28];
+}
+
 // Botón de la estrella (se llena como recarga), debajo el contador «rayo 2/5» y arriba la ayuda corta.
 function pintaBotonEstrella() {
   const hb = hbEst();

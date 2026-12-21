@@ -82,7 +82,7 @@ function guardiaRumbo(e, h) {
 }
 
 AL_MORIR.push((e) => {
-  if (e.jefe && J.dedos) {                                 // el jefe del minuto 10 siempre suelta un dedo (o una Esfera si ya hay 3)
+  if (e.jefe && J.dedos && !e.yogo) {                                 // el jefe del minuto 10 siempre suelta un dedo (o una Esfera si ya hay 3)
     sueltaObjeto(J.dedos.n >= 3 ? 'esfera' : 'dedo', e.x, e.y - 6);
   }
 });
@@ -148,14 +148,15 @@ CAPAS.interfaz.push(() => {
   if (!J || !J.altares || J.estado !== 'jugando' || J.dedos.n >= 3) return;
   const sp = ARTE['flecha-borde'];
   if (!sp) return;
-  const cx = VW / 2, cy = VH / 2, mg = CAZA.margen;
+  const cx = VW / 2, cy = VH / 2, mg = CAZA.margen, ayuda = typeof ayudaEstRect === 'function' ? ayudaEstRect() : null;
   for (const a of J.altares) {
     if (!a.tiene) continue;
     const sx = a.x - CAM.x, sy = a.y - 14 - CAM.y;          // el centro del altar en pantalla
     if (sx > -16 && sx < VW + 16 && sy > -16 && sy < VH + 16) continue;   // el altar se ve: sin flecha
     const dx = sx - cx, dy = sy - cy;
     const k = Math.min((cx - mg) / Math.abs(dx || 1e-6), (cy - mg) / Math.abs(dy || 1e-6));
-    const fx = Math.round(cx + dx * k), fy = Math.round(cy + dy * k);
+    const fx = Math.round(cx + dx * k), fy = Math.max(Math.round(cy + dy * k), typeof jefeVivo === 'function' && jefeVivo() ? 56 : -999);   // con jefe, la flecha y su «55m» quedan debajo del nombre y la barra del jefe
+    if (ayuda && fx + 20 > ayuda[0] && fx - 20 < ayuda[0] + ayuda[2] && fy + 20 > ayuda[1] && fy - 20 < ayuda[1] + ayuda[3]) continue;   // no encima de la ayuda del Black Flash
     ctx.drawImage(sp.cuad[renglonDireccion(dx, dy)].der, fx - 6, fy - 6);
     const m = Math.round(Math.hypot(a.x - J.heroe.x, a.y - J.heroe.y) / CAZA.metro) + 'm';
     ctx.font = '8px "Press Start 2P", monospace';

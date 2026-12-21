@@ -104,7 +104,9 @@ function fz() {
 const enForma = () => !!J && !!J.forma && J.forma.fase === 'forma';
 // Aspecto de la forma (los tatuajes salen a media entrada).
 const aspectoForma = () => !!J && !!J.forma && (J.forma.fase === 'forma' || (J.forma.fase === 'entrada' && J.forma.entT >= FORMA.entrada / 2));
-const HOJA_FORMA = { heroe: 'heroe-forma', 'heroe-golpes': 'heroe-forma-golpes', 'heroe-esquivar': 'heroe-forma-esquivar' };
+registraArte('heroe-manos', 1, 1, false);                // 18x28, manos juntas al pecho (seña del Santuario)
+registraArte('heroe-forma-manos', 1, 1, false);
+const HOJA_FORMA = { heroe: 'heroe-forma', 'heroe-golpes': 'heroe-forma-golpes', 'heroe-esquivar': 'heroe-forma-esquivar', 'heroe-manos': 'heroe-forma-manos' };
 // Hoja del héroe que toca pintar (dibujo.js la usa en vez de ARTE.heroe, etc.).
 function hojaH(nombre) { return (aspectoForma() && ARTE[HOJA_FORMA[nombre]]) || ARTE[nombre]; }
 
@@ -138,6 +140,7 @@ AL_MORIR.push((e) => {
 // ---------- activar ----------
 function usaUlti() {
   if (!J || J.estado !== 'jugando') return false;
+  if (typeof choqueToque === 'function' && choqueToque()) return true;   // en el choque de dominios cada toque empuja la frontera (choque.js)
   const F = fz();
   if (F.fase === 'forma') return ultiEvo() ? abreSantuario() : false;   // sin los 3 dedos no hay Santuario
   if (F.fase === 'no') return transformaForma();
@@ -185,6 +188,7 @@ function transformaForma(forzar) {
 // Entrada: el juego se congela (no avanza nada salvo este contador). Devuelve true mientras dura.
 function pasoEntradaForma(dt) {
   const F = J.forma;
+  if (J.apRapida) { pasoAperturaRapida(dt); return true; }       // apertura rápida de dominio
   if (F && F.sant && F.sant.fase === 'abre') { pasoCineSantuario(dt); return true; }
   if (!F || F.fase !== 'entrada') return false;
   F.entT += dt;
@@ -467,22 +471,60 @@ function generaHuesos(S) {
   return lista.sort((a, b) => a.y - b.y);
 }
 
-function abreSantuario() {
+// ---------- apertura rápida de dominio (2.ª vez en adelante) ----------
+// Sin bandas, cintas, letreros ni tinta: el mundo se congela, el héroe hace su seña y suena solo la voz; al terminar, alTerminar()
+// abre el dominio y su música. Genérica: la reutiliza también el Vacío infinito de Goyo.
+//   voz: nombre del sonido; pose: { hoja, fila, col } cuadro del héroe (hoja = 'heroe-golpes' o la que sea; se usa la versión de forma si existe);
+//   dur: segundos que dura (lo que dura la voz); corta/desde: recorte del sonido (s del archivo).
+// Mientras dura, pasoEntradaForma() congela todo y dibujo.js pinta la pose del héroe (J.apRapida.pose).
+const APERTURA = { voz: 1.5, desde: 0.15, corta: 1.65 };         // la voz «Ryōiki Tenkai» dura ~1.5 s (entre 0.15 y 1.65 s del archivo)
+// Pose de la seña del Santuario: manos juntas al pecho (heroe-manos / heroe-forma-manos).
+const POSE_SANTUARIO = { hoja: 'heroe-manos', fila: 0, col: 0 };
+function aperturaRapida(o) {
+  const R = { t: 0, dur: o.dur === undefined ? APERTURA.voz : o.dur, pose: o.pose || POSE_SANTUARIO, alTerminar: o.alTerminar, t0audio: null, tReal: performance.now() / 1000 };
+  J.apRapida = R;
+  const ok = o.voz && SONIDO.toca(o.voz, { varia: 0, vol: o.vol, desde: o.desde === undefined ? APERTURA.desde : o.desde, corta: o.corta === undefined ? APERTURA.corta : o.corta });
+  const a0 = ok ? SONIDO.ahora() : null;
+  if (a0 !== null) R.t0audio = a0 + SONIDO.retraso();            // la seña arranca cuando la voz se OYE (no cuando se programa)
+  SONIDO.musica(null);
+  vibra(30);
+  return R;
+}
+function pasoAperturaRapida(dt) {
+  const R = J.apRapida;
+  const ahoraR = performance.now() / 1000;
+  const aa = R.t0audio !== null ? SONIDO.ahora() : null;
+  if (aa !== null) R.t = Math.max(R.t, aa - R.t0audio);          // reloj del audio: seña y voz siempre juntas
+  else R.t += window.__pruebaCine ? dt : Math.min(0.25, Math.max(0, ahoraR - R.tReal));
+  R.tReal = ahoraR;
+  domoAdelanta();                                                 // va preparando las hojas del domo para que salga sin tirón
+  if (R.t >= R.dur) { J.apRapida = null; if (R.alTerminar) R.alTerminar(); }
+}
+
+// op.completa: fuerza la apertura completa (no la rápida); op.sinChoque: no lanza el choque de dominios (choque.js).
+function abreSantuario(op) {
   const F = J.forma, h = J.heroe, C0 = FORMA.santuario;
   if (!F || F.fase !== 'forma' || F.santUsado || F.sant) return false;
+  if (!(op && op.sinChoque) && typeof choqueIntercepta === 'function' && choqueIntercepta()) return true;   // con el Ataúd encendido, primero el choque
   F.santUsado = true;
   C0.rx = C0.ry = Math.round(ULTI_BASE * (tieneSelloUlti('grande') ? 1.25 : 1));   // sello «Santuario más grande»
-  const corta = !!J.santVisto;                                   // la primera vez, cinemática completa; después, la corta (~2 s)
+  const corta = !!J.santVisto && !(op && op.completa);                                   // la primera vez, cinemática completa; después, la corta (~2 s)
   J.santVisto = true;
-  F.sant = { evo: ultiEvo(), corta, x: Math.round(h.x), y: Math.round(h.y - 6), fase: 'abre', ta: 0, fx: [], fxT: 0, polvoT: 0, sono: false, t0audio: null, ta0: 0, tReal: null, campanaHecha: false, campanaT: -1, musicaHecha: false,
+  if (!corta) F.sant = { evo: ultiEvo(), corta, x: Math.round(h.x), y: Math.round(h.y - 6), fase: 'abre', ta: 0, fx: [], fxT: 0, polvoT: 0, sono: false, t0audio: null, ta0: 0, tReal: null, campanaHecha: false, campanaT: -1, musicaHecha: false,
     t: 0, tick: 0, cortes: 0, tajos: 0, grande: C0.tajoGrandeCada, cruz: C0.cruzadoCada,
     cortesFx: [], cruzados: [], cicatrices: [], huesos: [], tr: 0, dentroRompe: true };
-  F.sant.huesos = generaHuesos(F.sant);
-  if (corta) {                                                   // versión corta: salta lo largo y deja el cierre del domo y el primer corte
-    const S = F.sant;
-    S.ta = FORMA.cine.cinta[1]; S.sono = true; S.campanaHecha = true;
-    SONIDO.musica(null);
-    SONIDO.toca('explosion', { vol: 0.8 });
+  if (!corta) F.sant.huesos = generaHuesos(F.sant);
+  if (corta) {                                                   // desde la 2.ª vez: apertura rápida (solo voz + seña), luego el domo
+    aperturaRapida({ voz: 'expansion', pose: POSE_SANTUARIO, dur: APERTURA.voz, alTerminar: () => {
+      const S = { evo: ultiEvo(), corta: true, x: Math.round(h.x), y: Math.round(h.y - 6), fase: 'normal', ta: 0, fx: [], fxT: 0, polvoT: 0, sono: true, t0audio: null, ta0: 0, tReal: null, campanaHecha: true, campanaT: -1, musicaHecha: true,
+        t: 0, tick: 0, cortes: 0, tajos: 0, grande: C0.tajoGrandeCada, cruz: C0.cruzadoCada, cortesFx: [], cruzados: [], cicatrices: [], huesos: [], tr: 0, dentroRompe: true };
+      S.huesos = generaHuesos(S);
+      F.sant = S;
+      SONIDO.musica('dominio', { entra: 0.05, desde: 0.4 });     // la música del dominio, de inmediato
+      cortePropio(S, 'santuario-tajo-grande', azar(4), 4, [0.03, 0.06, 0.06, 0.09], S.x, S.y - 10);
+      J.sacude = 0.35;
+      vibra([30, 20, 60]);
+    } });
   }
   F.carga = null;
   return true;
@@ -1191,6 +1233,16 @@ CAPAS.interfaz.push(() => {
 // ---------- pruebas ----------
 Object.assign(GANCHOS_PRUEBA, {
   llenaUlti: () => { fz(); J.ulti = FORMA.ulti; },
+  // Prueba del Santuario: llena la ulti, da 3 dedos, entra a la forma y abre el Santuario. vecesVisto > 0 = ya vio la cinemática (versión rápida).
+  santuarioYa: (vecesVisto) => {
+    fz();
+    J.ulti = FORMA.ulti;
+    while (J.dedos && J.dedos.n < 3) darDedo();
+    J.santVisto = vecesVisto > 0;
+    if (J.forma.fase === 'no') transformaForma(true);
+    J.forma.fase = 'forma'; J.forma.rest = J.forma.durMax = FORMA.dura; J.forma.santUsado = false; J.forma.sant = null;
+    return abreSantuario();
+  },
   transforma: () => { fz(); return transformaForma(true); },
   santuario: () => { fz(); return abreSantuario(); },
   estadoForma: () => {

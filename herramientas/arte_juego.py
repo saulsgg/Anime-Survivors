@@ -33,6 +33,7 @@ import pulido_e3_arte             # noqa: E402
 import pulido_e4_arte             # noqa: E402
 import pulido_e5_arte             # noqa: E402
 import punos_fuego_arte           # noqa: E402
+import goyo_yogo_arte             # noqa: E402
 
 ARTE = os.path.join(C.RAIZ, 'juego', 'arte')
 FONDO = (25, 22, 34)
@@ -92,6 +93,8 @@ def todo():
     for archivo, hoja in pulido_e5_arte.hojas().items():     # pulido E5: altar, barrera, dedos y esquiva (reemplaza)
         hoja.save(os.path.join(ARTE, archivo))
     for archivo, hoja in punos_fuego_arte.hojas().items():   # ajuste C: puños de fuego azul (lee las hojas del héroe ya guardadas: va al final)
+        hoja.save(os.path.join(ARTE, archivo))
+    for archivo, hoja in goyo_yogo_arte.hojas().items():    # tanda Goyo y Yogo: Goyo, Yogo, choque de dominios
         hoja.save(os.path.join(ARTE, archivo))
     mapa_piezas.guarda()                                 # suelo redibujado en piezas (ciudad sin fin)
     for lado in (192, 512):

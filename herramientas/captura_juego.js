@@ -54,6 +54,10 @@ function servidor() {
   if (!fs.existsSync(path.join(__dirname, '..', 'sonidos', 'expansion.mp3'))) {
     await pagina.route('**/sonidos/expansion.mp3', (r) => r.fulfill({ status: 200, contentType: 'audio/mpeg', body: '' }));
   }
+  // La canción del choque de dominios la pone el dueño; mientras no exista, se responde vacío para que no cuente como falla.
+  if (!fs.existsSync(path.join(__dirname, '..', 'sonidos', 'choque-dominios.mp3'))) {
+    await pagina.route('**/sonidos/choque-dominios.mp3', (r) => r.fulfill({ status: 200, contentType: 'audio/mpeg', body: '' }));
+  }
   const fallas = [];
   pagina.on('pageerror', (e) => fallas.push('error: ' + e.message));
   pagina.on('console', (m) => { if (m.type() === 'error') fallas.push('consola: ' + m.text()); });

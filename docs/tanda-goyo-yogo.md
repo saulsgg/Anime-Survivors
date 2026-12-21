@@ -102,4 +102,5 @@ está ocupado a ratos durante el día y revisa al final de cada tanda.
 - [ ] **Publicar la tanda 2**, cerrar en `docs/progreso.md` y avisar al dueño.
 
 ## Notas de la tanda
-(vacío)
+- Vigías puestos (borrar los que sobren al final): trig_01YXAP1nLpHYPHSypBU139zq, trig_01HzZ1UYGQ36vhr2iAYVtun3, trig_01KFQUQ2J4XKoAuETXxEjxYd, trig_01NWUZ8rRJCtSqXaevGr3vX4, trig_01Hn9SbDHdddRM1ApYKQea4V.
+- Arte nuevo en `herramientas/goyo_yogo_arte.py` (entra por `arte_juego.py`). Muestra en `assets/demos/goyo-yogo/0-muestra-*.png`.
