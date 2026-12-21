@@ -1023,3 +1023,8 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
   - canción del choque (`sonidos/choque-dominios.mp3`, la da el dueño);
   - sin probar en celular real ni en Fold;
   - el revisor dejó 3 efectos en «puede mejorar» (meteoro, Azul reverso, muerte de Yogo).
+
+## Correcciones del dueño a Goyo (tras jugar v52)
+- No le gustó Goyo: muñeco, básico, evoluciones, Púrpura, teletransporte y dominios. Todo anotado con el diseño v3
+  propuesto en `docs/rehacer-goyo.md`; lo hace la sesión nueva con el modelo nuevo.
+- Yogo y el choque aún sin probar por el dueño.
