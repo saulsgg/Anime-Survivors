@@ -4,7 +4,7 @@ registraArte('sangre-punta', 3, 1);
 registraArte('boton-sangre', 2, 1);
 
 const SAN = { espera: 4.0, prepara: 0.08, pose: 0.20, alcance: 120, busca: 160, largo: 160, dano: 55, fuerza: 40, tEmp: 0.06,
-  costo: 4, minVida: 10, dura: 0.26, ancho: 3, tPunta: 0.04, salida: 8,
+  costo: 4, minVida: 10, dura: 0.26, ancho: 3, tPunta: 0.07, salida: 8,
   lienzos: 6, tLienzo: 0.045,                           // el rayo se prepara en 6 lienzos y se muestra uno cada 0.045 s (sale, lleno x2, se seca x3)
   gotasRayo: 6, gotasGolpe: 2, gotasMaxMonstruos: 3, gotaCuadro: 0.08, gotaVel: [60, 110], gotaGrav: 300 };
 const COLOR_SANGRE = { borde: '#5c1030', medio: '#b0203a', brillo: '#f04848', centro: '#fcfbf9' };

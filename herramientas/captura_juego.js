@@ -90,7 +90,7 @@ function servidor() {
     return;
   }
   if (process.env.TIRA !== '1' && process.env.VIDEO !== '1' && process.env.GOLPES !== '1' && !conHab) await foto('1-inicio');
-  await pagina.tap('#panel button');
+  await pagina.evaluate(() => { const g = window.__juego; if (g.J.estado !== 'jugando') g.empieza(); });   // arranca directo (el título ahora pasa por Jugar > personaje)
 
   // Dedo de verdad: tocar y arrastrar, sosteniendo.
   const dedo = await contexto.newCDPSession(pagina);

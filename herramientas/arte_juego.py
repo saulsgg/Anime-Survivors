@@ -30,6 +30,7 @@ import noche_v3_domo             # noqa: E402
 import pulido_e1_arte             # noqa: E402
 import pulido_e2_arte             # noqa: E402
 import pulido_e3_arte             # noqa: E402
+import pulido_e4_arte             # noqa: E402
 
 ARTE = os.path.join(C.RAIZ, 'juego', 'arte')
 FONDO = (25, 22, 34)
@@ -83,6 +84,8 @@ def todo():
     for archivo, hoja in pulido_e2_arte.hojas().items():     # pulido E2: Puño divergente y Black Flash (reemplaza)
         hoja.save(os.path.join(ARTE, archivo))
     for archivo, hoja in pulido_e3_arte.hojas().items():     # pulido E3: ataques de la Forma Sukuna (reemplaza)
+        hoja.save(os.path.join(ARTE, archivo))
+    for archivo, hoja in pulido_e4_arte.hojas().items():     # pulido E4: Sangre perforante y Agarre (reemplaza)
         hoja.save(os.path.join(ARTE, archivo))
     mapa_piezas.guarda()                                 # suelo redibujado en piezas (ciudad sin fin)
     for lado in (192, 512):
