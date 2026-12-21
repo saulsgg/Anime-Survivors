@@ -75,6 +75,51 @@ function pintaArco(a, hx, hy, arriba) {
   ctx.drawImage(im, 0, arriba ? 0 : mitad, sp.w, mitad, hx - (sp.w >> 1), hy - 6 - mitad + (arriba ? 0 : mitad), sp.w, mitad);
 }
 
+// Muerte de monstruos: 0-70 ms silueta blanca; 70-220 ms aplastado y borrado con tramado (sin transparencia a medias); chispas con contorno.
+function pintaFantasmas() {
+  for (const g of J.fantasmas) {
+    if (g.t < FANT.blanco) {
+      ctx.drawImage(g.sil, g.px - (g.w >> 1), g.py - g.h + 1 - g.brinco);
+    } else if (g.t < FANT.blanco + FANT.aplasta) {
+      const w = Math.round(g.w * 1.3), h = Math.max(1, Math.round(g.h * 0.7));
+      if (!g.lienzo) {
+        g.lienzo = document.createElement('canvas');
+        g.lienzo.width = w; g.lienzo.height = h;
+        const x = g.lienzo.getContext('2d');
+        x.imageSmoothingEnabled = false;
+        x.drawImage(g.im, 0, 0, g.w, g.h, 0, 0, w, h);
+      }
+      const tt = g.t - FANT.blanco, etapa = tt < 0.05 ? 0 : tt < 0.09 ? 1 : tt < 0.12 ? 2 : 3;
+      while (g.etapa < etapa) {                          // cada etapa quita más pixeles, siempre enteros
+        g.etapa++;
+        const x = g.lienzo.getContext('2d');
+        x.globalCompositeOperation = 'destination-out';
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+          const quita = g.etapa === 1 ? !(i & 1) && !(j & 1) : g.etapa === 2 ? !((i + j) & 1) : !(i & 1) && ((i + j) & 1) === 1;
+          if (quita) x.fillRect(i, j, 1, 1);
+        }
+        x.globalCompositeOperation = 'source-over';
+      }
+      ctx.drawImage(g.lienzo, g.px - (w >> 1), g.py + 1 - h);
+    }
+    ctx.fillStyle = COLOR.oscuro;
+    for (const c of g.chis) { const x = Math.round(c.x), y = Math.round(c.y); ctx.fillRect(x - 1, y - 1, 4, 4); }
+    for (const c of g.chis) { ctx.fillStyle = c.c; ctx.fillRect(Math.round(c.x), Math.round(c.y), 2, 2); }
+  }
+  // chispa roja del golpe recibido: estallido irregular de 3 cuadros
+  for (const f of J.golpesFx) {
+    const lista = GOLPE_CUADROS[Math.min(2, Math.floor(f.t / (GOLPE_FX.dur / 3)))], cx = Math.round(f.x), cy = Math.round(f.y);
+    ctx.fillStyle = '#140f1d';
+    for (const [dx, dy] of lista) { const x = cx + dx * f.v, y = cy + dy; ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); }
+    for (const [dx, dy, c] of lista) { ctx.fillStyle = c === 3 ? '#f04848' : '#b0203a'; ctx.fillRect(cx + dx * f.v, cy + dy, 1, 1); }
+  }
+}
+const GOLPE_CUADROS = [
+  [[0, 0, 3], [1, 0, 3], [-1, 1, 2], [0, -1, 2]],
+  [[0, 0, 3], [1, 0, 3], [-1, 0, 3], [2, -1, 2], [-2, 1, 2], [0, 1, 2], [1, -2, 2], [-1, -1, 2], [1, 2, 2]],
+  [[2, -1, 2], [-2, 1, 2], [1, -3, 2], [-1, 2, 2], [3, 1, 2]],
+];
+
 function pinta() {
   const h = J.heroe;
   const hx = Math.round(h.x), hy = Math.round(h.y);
@@ -115,7 +160,7 @@ function pinta() {
 
   // estelas del esquivar (debajo del héroe)
   for (const st of h.estelas) {
-    const cu = ARTE['heroe-esquivar'].cuad[st.t < 0.06 ? 1 : 2];
+    const cu = hojaH('heroe-esquivar').cuad[st.t < 0.06 ? 1 : 2];
     ctx.drawImage(st.mira > 0 ? cu.der : cu.izq, Math.round(st.x) - 13, Math.round(st.y) - 27);
   }
 
@@ -178,7 +223,8 @@ function pinta() {
   for (const e of vista) {
     if (e === h) {
       for (const f of CAPAS.heroeAtras) f(hx, hy);
-      const blanco = h.inv > 0 && Math.floor(h.inv / 0.07) % 2 === 1;
+      const blanco = h.inv > 0 && (h.inv > 0.6 - GOLPE_FX.blanco || Math.floor(h.inv / 0.07) % 2 === 1);   // primero blanco fijo, luego parpadeo
+      const empuja = h.inv > 0.6 - GOLPE_FX.empuje;                     // empuje solo de dibujo: la posición real no cambia
       const ar = J.arma;
       let sp, cu, mira = h.mira, ox = 0, oy = 0, col = h.cuadro;
       const defHab = J.hab && HABILIDADES[J.hab.id], gancho = (defHab && defHab.cuadroHeroe ? defHab.cuadroHeroe(J.hab) : null) || cuadroManji();
@@ -206,7 +252,8 @@ function pinta() {
         cu = sp.cuad[h.cuadro];
       }
       const im = mira > 0 ? (blanco ? cu.derB : cu.der) : (blanco ? cu.izqB : cu.izq);
-      const sx = hx - (sp.w >> 1) + ox, sy = hy - sp.h + 1 + oy;
+      let sx = hx - (sp.w >> 1) + ox, sy = hy - sp.h + 1 + oy;
+      if (empuja) { sx += Math.round((h.golpeUx || 0) * GOLPE_FX.px); sy += Math.round((h.golpeUy || 0) * GOLPE_FX.px); }
       ctx.drawImage(im, sx, sy);
       if (ar.evo && h.esqT <= 0 && !aspectoForma()) {     // evolución del básico: fuego azul en las dos manos (puño que golpea: uno en el pecho)
         const fa = ARTE['fuego-azul'], golpe = !gancho && ar.pose >= 0 && ar.pose <= 3, k = Math.floor(J.t / 0.08);
@@ -235,6 +282,8 @@ function pinta() {
       pintaMonstruo(e, im, e.px - (sp.w >> 1), e.py - sp.h + 1 - brinco);
     }
   }
+
+  pintaFantasmas();
 
   // marcas sobre la cabeza de los monstruos (por encima de todos)
   for (const e of vista) {

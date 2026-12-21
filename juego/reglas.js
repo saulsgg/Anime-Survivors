@@ -102,9 +102,53 @@ function lastima(e, dano, fuente) {
     e.muerto = true;
     J.bajas += 1;
     J.gemas.push({ x: e.x, y: e.y - 3, v: e.xp });
-    chispa(e.x, e.y - e.sp.h * 0.45, '#9a8ad6', 6);
+    creaFantasma(e);                                   // muerte visual: blanco, aplastado con tramado y chispas (abajo)
     for (const f of AL_MORIR) f(e);
   }
+}
+
+// ---------- muerte visual: «fantasma» de dibujo (no choca ni recibe daño; el monstruo ya está muerto para el juego) ----------
+const FANT = { blanco: 0.07, aplasta: 0.15, dur: 0.3, maxVivos: 40, maxLigero: 20, gravedad: 220 };
+const COLORES_MONSTRUO = new WeakMap();
+// Los dos colores más usados del dibujo (sin los oscuros); si no hay, morado de la paleta.
+function coloresDe(im) {
+  let r = COLORES_MONSTRUO.get(im);
+  if (r) return r;
+  r = ['#9a8ad6', '#6a58a8'];
+  try {
+    const d = im.getContext('2d').getImageData(0, 0, im.width, im.height).data, cuenta = {};
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 200 || d[i] + d[i + 1] + d[i + 2] < 180) continue;
+      const k = '#' + ((1 << 24) | (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]).toString(16).slice(1);
+      cuenta[k] = (cuenta[k] || 0) + 1;
+    }
+    const orden = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a]);
+    if (orden.length >= 2) r = [orden[0], orden[1]]; else if (orden.length === 1) r = [orden[0], '#9a8ad6'];
+  } catch (err) { /* sin lectura de pixeles: se queda el morado */ }
+  COLORES_MONSTRUO.set(im, r);
+  return r;
+}
+function creaFantasma(e) {
+  const sp = e.sp, cu = sp.cuad[e.cuadro] || sp.cuad[0];
+  const im = e.mira > 0 ? cu.der : cu.izq;
+  const px = e.px === undefined ? Math.round(e.x) : e.px, py = e.py === undefined ? Math.round(e.y) : e.py;
+  const brinco = sp.n > 1 ? 0 : Math.floor((J.t + e.fase) / 0.26) % 2;
+  const col = coloresDe(cu.der), n = e.jefe ? 10 : OPC.ligero ? 3 : 5, esc = e.jefe ? 2 : 1;
+  const chis = [];
+  for (let i = 0; i < n; i++) {
+    chis.push({ x: px + (Math.random() - 0.5) * sp.w * 0.6, y: py - sp.h * (0.2 + Math.random() * 0.5),
+      vx: (Math.random() - 0.5) * 60 * esc, vy: -(25 + Math.random() * 35) * esc, c: col[i & 1] });
+  }
+  const lim = OPC.ligero ? FANT.maxLigero : FANT.maxVivos;
+  while (J.fantasmas.length >= lim) J.fantasmas.shift();        // el más viejo
+  J.fantasmas.push({ im, sil: silueta(im, COLOR.crema), px, py, w: sp.w, h: sp.h, brinco, t: 0, etapa: 0, lienzo: null, chis });
+}
+function actualizaFantasmas(dt) {
+  for (const g of J.fantasmas) {
+    g.t += dt;
+    for (const c of g.chis) { c.x += c.vx * dt; c.y += c.vy * dt; c.vy += FANT.gravedad * dt; }
+  }
+  J.fantasmas = J.fantasmas.filter((g) => g.t < FANT.dur);
 }
 
 // Daño y empuje a un enemigo. (dx, dy): dirección del golpe; fuerza en px/s durante `tEmp` s.
@@ -382,6 +426,14 @@ function habilidades(dt) {
   for (const id in HABILIDADES) if (HABILIDADES[id].actualiza) HABILIDADES[id].actualiza(dt);   // ecos, ondas, escombros, grietas, rocas...
 }
 
+// ---------- golpe recibido: solo dibujo (blanco fijo, empuje de 2 px y chispa roja) ----------
+const GOLPE_FX = { blanco: 0.08, empuje: 0.08, dur: 0.12, px: 2 };
+function golpeVisual(e, h) {
+  const dx = h.x - e.x, dy = h.y - e.y, m = Math.hypot(dx, dy);
+  if (m > 0.001) { h.golpeUx = dx / m; h.golpeUy = dy / m; } else { h.golpeUx = 0; h.golpeUy = 0; }   // lado contrario al enemigo
+  J.golpesFx.push({ x: (h.x + e.x) / 2, y: (h.y - PECHO + centroY(e)) / 2, t: 0, v: Math.random() < 0.5 ? 1 : -1 });
+}
+
 function paso(dt) {
   if (J.pausa > 0) { J.pausa -= dt; return; }         // pausa de impacto: el mundo se detiene un instante
   if (pasoEntradaForma(dt)) return;                   // entrada de la forma: todo congelado (forma.js)
@@ -493,6 +545,7 @@ function paso(dt) {
     if (!helado && e.atur <= 0 && dReal < e.radio + 5 && h.inv <= 0 && h.intocable <= 0) {
       h.vida -= e.dano * producto(MULT_DANO_RECIBIDO);
       h.inv = 0.6;
+      golpeVisual(e, h);
       J.sacude = 0.15;
       vibra(30);
     }
@@ -537,6 +590,9 @@ function paso(dt) {
   J.gemas = J.gemas.filter((g) => g.v > 0);
   if (J.gemas.length > 400) J.gemas.splice(0, J.gemas.length - 400);
 
+  actualizaFantasmas(dt);
+  for (const g of J.golpesFx) g.t += dt;
+  J.golpesFx = J.golpesFx.filter((g) => g.t < GOLPE_FX.dur);
   for (const c of J.chispas) { c.x += c.vx * dt; c.y += c.vy * dt; c.vida -= dt; }
   J.chispas = J.chispas.filter((c) => c.vida > 0);
   for (const n of J.numeros) { n.t += dt; }
