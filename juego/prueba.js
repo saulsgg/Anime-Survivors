@@ -177,6 +177,8 @@ for (const [txt, id] of [['Onigiri', 'onigiri'], ['Bento', 'bento'], ['Ramen', '
 }
 btnObj('Élite', (h) => { ponElite(); });
 btnObj('Evolución básico', () => { evolucionaBasico(); });
+btnObj('Black Flash +1', () => { GANCHOS_PRUEBA.bfMas1(); });
+btnObj('Dominar estrella', () => { GANCHOS_PRUEBA.dominaEstrella(); });
 btnObj('Poner rompible', (h) => { const a = Math.random() * Math.PI * 2; ponRompible(null, Math.round(h.x + Math.cos(a) * 40), Math.round(h.y + Math.sin(a) * 40)); });
 let btnVisible = false;
 

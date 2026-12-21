@@ -13,6 +13,7 @@ function botones() {
   const l = [];
   if (J && enForma()) ESPACIOS.forEach((p, i) => { if (J.forma.habs[i]) l.push({ k: 'hab', i, x: VW - p[0], y: VH - p[1], r: 14 }); });
   l.push({ k: 'ulti', x: VW - 26, y: VH - 44, r: 20 }, { k: 'esq', x: VW - 64, y: VH - 36, r: 18 });
+  if (!(J && enForma())) l.push({ k: 'est', x: VW - 48, y: VH - 96, r: 16 });   // la estrella (divergente.js)
   return l;
 }
 // Qué botón tocó este dedo (o null si ninguno).
@@ -31,6 +32,7 @@ lienzo.addEventListener('pointerdown', (e) => {
   const b = sobreBoton(e);
   if (b) {                                              // ese dedo es del botón, no de la palanca
     if (b.k === 'esq') esquiva();
+    else if (b.k === 'est') pulsaEstrella();
     else if (b.k === 'hab') activaHab(b.i);
     else if (b.k === 'ulti') usaUlti();                 // forma Sukuna / Santuario (forma.js); siempre manual
     return;
@@ -73,6 +75,10 @@ window.addEventListener('keydown', (e) => {
   if (e.key === ' ' || e.key === 'Shift') {
     e.preventDefault();
     if (!e.repeat && J && J.estado === 'jugando') esquiva();
+    return;
+  }
+  if (e.key === 'e' || e.key === 'E') {
+    if (!e.repeat && J && J.estado === 'jugando') pulsaEstrella();
     return;
   }
   if (e.key === 'q' || e.key === 'Q') {
@@ -147,6 +153,7 @@ function sondeaMando() {
   if (J && J.estado === 'jugando') {
     if (nuevo(0)) esquiva();
     if (nuevo(2)) usaUlti();
+    if (nuevo(1)) pulsaEstrella();                        // B
     if (nuevo(9)) pausa();
   } else if (J && !panel.hidden) {
     MANDO.x = MANDO.y = 0;

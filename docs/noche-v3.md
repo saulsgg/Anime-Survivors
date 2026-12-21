@@ -32,7 +32,7 @@ viene la fase E, de pulido de animaciones con el ayudante **animador**. El dueñ
 ## Lista
 - [x] **A. Básico y cartas:** combo con Patada Manji, niveles y fuego azul; cartas con «Recomendada», «Elegir solo»
   y cartas de números.
-- [ ] **B. Estrella:** Puño divergente con golpe a tiempo, Black Flash de suerte, contador, Black Flash dominado,
+- [x] **B. Estrella:** Puño divergente con golpe a tiempo, Black Flash de suerte, contador, Black Flash dominado,
   sellos y arte nuevo.
 - [ ] **C. Ulti y dedos:**
   - Forma con todos los ataques rotando y Dedos malditos como pasiva.
@@ -218,3 +218,83 @@ objetos y élites: `juego/objetos.js`. Medidas de las hojas nuevas: agrégalas a
    `assets/demos/noche-v3/`: `C-flechas.png` (inicio con aviso y 3 flechas), `C-barrera.png` (altar con barrera y
    guardianes y el contador), `C-dedo.png` (barrera cayendo o «DEDO 1/3»), `C-forma.png` (forma con los ataques),
    `C-santuario.png` (Santuario evolucionado). No hagas commit.
+
+10. **Domo del Santuario (ya hecho por el director):** `santuario-domo` ahora mide 269×324 a tamaño real, con ancla
+    (134, 187), y `dibujaDomo` en `forma.js` lo escala con `FORMA.santuario.rx / 130`. Si el sello «Santuario más
+    grande» cambia el radio, que cambie `FORMA.santuario.rx` y `ry` (o que `domoEsc` lea el radio con el sello).
+
+## Encargo D para el ejecutor (movimientos, tienda y botín)
+Lee §6, §8 y §9 de `docs/diseno-itadori-v3.md`. Dibujos nuevos ya hechos en `juego/arte/`: `moneda` (4×8×8),
+`bolsa-monedas` (16×16), `icono-moneda` (10×10), `sangre-gota` (4×6×6), `mejora-vida`, `mejora-ulti`,
+`mejora-suerte`, `mejora-revivir` (24×24, mismo aro que `mejora-fuerza`, `mejora-velocidad` y `mejora-iman`, que ya
+existen). Anota medidas y anclas en la tabla «Entrega D» de `docs/noche-medidas.md`. No hagas commit ni push.
+
+1. **Movimientos como desbloqueos:**
+   - Guardado `as-desbloqueos` = `{ sangre: false, agarre: false }`. Al empezar no tienes ninguno.
+   - Solo los movimientos ganados salen como carta «NUEVO». Máximo 2 movimientos por partida (con el Puño
+     divergente, 3 habilidades).
+   - Botones de prueba: «Ganar Sangre», «Ganar Agarre» y «Olvidar movimientos».
+2. **Sangre perforante** (`juego/habilidades/sangre.js`):
+   - Daño 55.
+   - Sello «Más fino y rápido»: sale cada 3 s, largo 200, daño 45, ancho 2.
+   - Sello «Cura al matar»: 1 de vida por cada 5 bajas hechas con la sangre, como máximo 2 por disparo (cuenta
+     guardada entre disparos).
+   - **Rayo redibujado** (sigue dibujado en código con rectángulos de 1 px, colores de `COLOR_SANGRE` más el rojo
+     claro `#f04848`). Dura 0.26 s en 3 etapas; prepara al disparar 6 lienzos (uno cada 0.045 s) y muéstralos en
+     orden:
+     - **Sale** (0–0.05 s): el rayo crece desde la mano hasta la punta.
+     - **Lleno** (0.05–0.14 s), en capas: borde `#5c1030` de 5 px, medio `#b0203a` de 3 px, brillo `#f04848` de 1 px
+       pegado al lado de arriba del centro, y centro blanco de 1 px cortado a rayas (6 px sí, 3 px no) que avanzan
+       hacia la punta de un lienzo a otro. Bultos que viajan: donde `sin(k·π·6 − cuadro·1.4) > 0.6` (k de 0 a 1 a lo
+       largo), el borde mide 7 y el medio 5.
+     - **Se seca** (0.14–0.26 s): sin blanco ni brillo; borde 3 y luego 1; el rayo se rompe en trozos (de cada 8 px
+       solo se dibujan 5) empezando por la mano.
+     - Con «Más fino», todo 2 px más delgado (mínimo 1).
+   - **Gotas:** al disparar salen 6 gotas en puntos al azar del rayo y 2 más por cada monstruo golpeado (hasta 3
+     monstruos). Cada gota usa `sangre-gota` (cuadros 0→3, 0.08 s cada uno), sale de lado al rayo (±90°) a 60–110
+     px/s con un poco de caída (gravedad 300) y desaparece al terminar.
+3. **Agarre y lanzamiento:** comprueba que coincide con §6 (40 al lanzado, 35 al caer en radio 28, aturdimiento
+   1 s, cada 6 s; a élites y jefes un golpe de 50; sellos Lanza más lejos, Explota al caer, Agarra 2 con +30 % de
+   daño). Ajusta solo lo que no coincida.
+4. **Monedas:**
+   - Monstruo normal: 3 % de soltar 1 moneda.
+   - Caja: 30 % de soltar un montón de 5 a 10 monedas que salen regadas.
+   - Jefe: una bolsa (`bolsa-monedas`) que vale 100 (jefe del minuto 10 y jefe de prueba) o 200 (minuto 20).
+   - `moneda` en el piso: anima en bucle 0.1 s, ancla abajo al centro; la bolsa da un saltito al caer.
+   - Se recogen con el imán como la energía, con sonido corto (reusa uno que exista).
+   - Contador arriba con `icono-moneda` y el número de la partida.
+   - Al terminar la partida: + 1 moneda por cada 10 s aguantados y + 1 por cada 20 bajas. En la pantalla final
+     sale «Monedas: +N» (desglose: recogidas, tiempo, bajas).
+   - Total guardado para siempre en `as-monedas`, el mismo para todos los personajes.
+5. **Tienda** (en lugar de la pantalla de equipo; donde decía «Equipo» ahora dice «Tienda»):
+   - No borres archivos: el equipo y los objetos con rareza quedan apagados (que los jefes ya no suelten objetos de
+     equipo).
+   - Arriba, el total de monedas con `icono-moneda`. Debajo, 7 tarjetas en cuadrícula que quepan en el celular sin
+     salirse (Fold cerrado incluido):
+     ícono 24×24 dibujado al doble, nombre, «Nivel n/máx», qué da, precio con `icono-moneda` y botón «Comprar»
+     (apagado si no alcanza o ya está al máximo).
+   - Mejoras (íconos `mejora-…`): Fuerza +5 % de daño (5 niveles, `mejora-fuerza`), Vida +10 de vida máxima (5,
+     `mejora-vida`), Velocidad +3 % (3, `mejora-velocidad`), Imán +10 % de alcance (3, `mejora-iman`), Ulti más
+     rápida: el medidor se llena 5 % más rápido (3, `mejora-ulti`), Suerte (3, `mejora-suerte`): +2 % de Black
+     Flash de suerte por nivel dentro de `probBF` y +5 % por nivel a que un jefe suelte movimiento, y Revivir (1,
+     `mejora-revivir`).
+   - Precios: 100, y cada nivel siguiente el doble. Revivir cuesta 1500.
+   - Botón «Devolver monedas»: pregunta «¿Seguro?» y devuelve todo lo gastado, con los niveles en 0.
+   - Guardado en `as-tienda`. Los efectos se aplican al empezar la partida y se multiplican con las cartas.
+   - **Revivir:** una vez por partida, al llegar a 0 de vida te levantas con media vida, 1.5 s invulnerable, un
+     destello blanco y el texto «¡DE PIE!» en las letras de pixel que ya hay (si no cabe, texto normal grande).
+6. **Botín de jefes** (§9), probado con el jefe de prueba, que cuenta como jefe del minuto 10:
+   - Siempre: bolsa de monedas (y el dedo, que ya hace C).
+   - Con suerte: 20 % (35 % en el jefe del minuto 20), más Suerte de la tienda, de soltar un movimiento que no
+     tengas. Cae al piso como su botón (`boton-sangre` o `boton-agarre`, cuadro 0, flotando arriba y abajo).
+   - Al tocarlo se gana para siempre, con el texto «MOVIMIENTO NUEVO: SANGRE PERFORANTE» (o AGARRE) y sonido. En
+     esa partida sale como carta recomendada en la siguiente subida de nivel.
+   - Seguro de mala suerte: guardado `as-seguro` cuenta los jefes vencidos sin movimiento; al llegar a 4, el
+     siguiente lo suelta seguro y vuelve a 0. Si ya tienes los 2 movimientos, no suelta nada extra.
+   - Botones de prueba: «Monedas +500» y «Botín seguro» (cambia a 100 % mientras esté encendido).
+7. **Versión:** sube `sw.js` y Opciones a 43 (solo el número).
+8. **Pruebas:**
+   - `node --check` en todo y Playwright con Pixel 7: partida de 60 s sin errores; comprar y devolver en la
+     tienda; vencer al jefe de prueba con «Botín seguro» y recoger bolsa y movimiento.
+   - Capturas en `assets/demos/noche-v3/`: `D-sangre.png` (rayo lleno con gotas), `D-tienda.png`, `D-botin.png`
+     (bolsa y movimiento en el piso) y `D-monedas.png` (contador y monedas en el piso).

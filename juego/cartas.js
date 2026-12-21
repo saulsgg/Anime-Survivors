@@ -51,17 +51,55 @@ function evolucionaBasico() {
   letreroEvolucion();
   return true;
 }
-function letreroEvolucion() {
-  let el = document.getElementById('evo-letras');
-  if (!el) { el = document.createElement('div'); el.id = 'evo-letras'; document.body.appendChild(el); }
-  el.textContent = '¡EVOLUCIÓN!';
-  el.classList.remove('va');
-  void el.offsetWidth;                                   // reinicia la animación
-  el.classList.add('va');
+// ---------- letreros de pixel (noche v3) ----------
+// evo-letras: 144x28, 3 renglones (0 azul = básico, 1 rojo = Black Flash dominado, 2 morado = ulti). bf-letras: 2 cuadros de 156x24.
+registraArte('evo-letras', 1, 3);
+registraArte('bf-letras', 2, 1);
+const LETREROS = { evoDur: 1.2, evoPop: [0.04, 0.10], bfCorto: 0.06, bfDur: 1.0, bfPop: 0.08, parpadeo: 0.2, bfY: 48 };
+// tipo 'evo' (renglon 0, 1 o 2) o 'bf'. Se pintan en CAPAS.interfaz a 1 pixel del dibujo = 1 pixel del juego.
+function letrero(tipo, renglon) {
+  if (!J) return;
+  (J.letreros = J.letreros || []).push({ tipo, renglon: renglon || 0, t: 0 });
 }
+function letreroEvolucion(renglon) { letrero('evo', renglon || 0); }
+CAPAS.interfaz.push(() => {
+  if (!J || !J.letreros || !J.letreros.length) { if (J) J.letTic = 0; return; }
+  const ahora = performance.now(), d = J.letTic ? Math.min(0.1, (ahora - J.letTic) / 1000) : 0;
+  J.letTic = ahora;
+  for (const l of J.letreros) {
+    if (J.estado === 'jugando') l.t += d;                // en pausa o en las cartas no avanzan
+    const evo = l.tipo === 'evo', dur = evo ? LETREROS.evoDur : LETREROS.bfCorto + LETREROS.bfDur;
+    if (l.t >= dur) continue;
+    if (l.t > dur - LETREROS.parpadeo && Math.floor(l.t / 0.04) % 2) continue;   // parpadeo final, sin transparencias
+    let sp, cu, y, pop = 0;
+    if (evo) {
+      if (l.t < LETREROS.evoPop[0]) continue;            // aparece de golpe y cae a su lugar
+      sp = ARTE['evo-letras']; cu = sp.cuad[l.renglon];
+      y = Math.round(VH * 0.32 - sp.h / 2);
+      pop = l.t < LETREROS.evoPop[1] ? -6 : 0;
+    } else {
+      sp = ARTE['bf-letras']; cu = sp.cuad[l.t < LETREROS.bfCorto ? 0 : 1];
+      y = LETREROS.bfY;
+      pop = l.t >= LETREROS.bfCorto && l.t < LETREROS.bfCorto + LETREROS.bfPop ? -3 : 0;   // el «salto» de tamaño, en pixeles enteros
+    }
+    ctx.drawImage(cu.der, (VW - sp.w) >> 1, y + pop);
+  }
+  J.letreros = J.letreros.filter((l) => l.t < (l.tipo === 'evo' ? LETREROS.evoDur : LETREROS.bfCorto + LETREROS.bfDur));
+});
 
-// Sellos de estrella y de ulti: la entrega B y C los agregan aquí (devuelven cartas de tipo 'sello').
-function cartasSellosExtra() { return []; }
+// Sellos de estrella y de ulti (devuelven cartas de tipo 'sello'): entrega B = estrella; la entrega C agrega los de la ulti.
+function cartasSellosExtra() {
+  const lista = [], hb = J.habs.find((x) => x.id === 'divergente');
+  if (hb && hb.sellos.length < ESPACIOS_SELLO) {
+    const hd = HABILIDADES.divergente, libres = Object.keys(hd.sellos).filter((k) => !hb.sellos.includes(k));
+    if (libres.length) {
+      const id = libres[Math.floor(Math.random() * libres.length)], sd = hd.sellos[id], i = J.habs.indexOf(hb);
+      lista.push({ tipo: 'sello', nombre: sd.nombre, texto: sd.texto, etiqueta: 'SELLO · ESTRELLA', icono: 'boton-divergente', tira: true,
+        llenos: hb.sellos.length, aplica: () => { daSello(id, i); } });
+    }
+  }
+  return lista;
+}
 
 function armaCartas(forzar) {
   const hechas = [];                                     // por prioridad: básico > sellos > habilidad nueva > números
@@ -76,7 +114,7 @@ function armaCartas(forzar) {
     }
   }
   hechas.push(...cartasSellosExtra());
-  const conEspacio = J.habs.filter((hb) => hb.sellos.length < ESPACIOS_SELLO && Object.keys(HABILIDADES[hb.id].sellos).some((k) => !hb.sellos.includes(k)));
+  const conEspacio = J.habs.filter((hb) => hb.id !== 'divergente' && hb.sellos.length < ESPACIOS_SELLO && Object.keys(HABILIDADES[hb.id].sellos).some((k) => !hb.sellos.includes(k)));
   if (conEspacio.length) {
     const hb = conEspacio[Math.floor(Math.random() * conEspacio.length)], hd = HABILIDADES[hb.id];
     const libres = Object.keys(hd.sellos).filter((k) => !hb.sellos.includes(k));

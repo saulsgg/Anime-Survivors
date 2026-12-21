@@ -61,6 +61,7 @@ function pantallaCompleta() {
 function empieza() {
   nueva();
   J.equipo = cargaEquipo();
+  daHabilidad('divergente');                             // la estrella: Itadori la tiene desde el inicio (botón, divergente.js)
   J.estado = 'jugando';
   panel.hidden = true;
   marcador.hidden = false;
@@ -168,12 +169,13 @@ function panelOpciones(volver) {
   nota.textContent = 'Elegir solo: al subir de nivel el juego toma la carta recomendada';
   const version = document.createElement('p');
   version.className = 'nota';
-  version.textContent = 'Versión 40';   // igual que el número de sw.js
+  version.textContent = 'Versión 41';   // igual que el número de sw.js
   muestra('OPCIONES', [], [
     opcBarra('Música', SONIDO.volMusica, (v) => { SONIDO.volMusica = v; }),
     opcBarra('Efectos', SONIDO.volEfectos, (v) => { SONIDO.volEfectos = v; SONIDO.toca('boton', { vol: 0.8 }); }),
     opcAlterna('Vibración', () => sino(OPC.vibra), () => { OPC.vibra = !OPC.vibra; guardaOpciones(); if (OPC.vibra) vibra(30); }),
     opcAlterna('Elegir solo', () => sino(OPC.solo), () => { OPC.solo = !OPC.solo; guardaOpciones(); }),
+    opcAlterna('Black Flash fácil', () => sino(OPC.facil), () => { OPC.facil = !OPC.facil; guardaOpciones(); }),
     opcAlterna('Números de daño', () => sino(OPC.numeros), () => { OPC.numeros = !OPC.numeros; guardaOpciones(); }),
     ligero, nota, version,
     boton('Volver', '', 'principal', volver)], 'compacto');

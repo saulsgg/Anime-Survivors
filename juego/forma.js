@@ -54,11 +54,11 @@ registraArte('santuario-templo', 8);
 registraArte('santuario-charco', 4);                      // mosaico 128x128 que se repite
 registraArte('santuario-huesos', 8);                      // 8 montones de 56x40 (pie en x, y)
 registraArte('santuario-cicatriz', 4, 8);                 // 8 renglones como el tajo, 4 cuadros de 96x96
-registraArte('santuario-domo', 1);                        // domo cerrado 448x1081
-const DOMO_CX = 224, DOMO_CY = 633;                       // centro del dominio dentro del domo cerrado
-// El dibujo del domo es un óvalo de 220 x 440; se encoge para que quede un círculo perfecto de radio FORMA.santuario.rx.
-const DOMO_SX = 130 / 220, DOMO_SY = 130 / 440;
-const dibujaDomo = (img, S) => ctx.drawImage(img, Math.round(S.x - DOMO_CX * DOMO_SX), Math.round(S.y - DOMO_CY * DOMO_SY), Math.round(img.width * DOMO_SX), Math.round(img.height * DOMO_SY));
+registraArte('santuario-domo', 1);                        // domo cerrado a tamaño real, 269x324 (herramientas/noche_v3_domo.py)
+const DOMO_CX = 134, DOMO_CY = 187;                       // centro del dominio dentro del domo cerrado
+// El dibujo ya es un círculo de radio 130 visto de frente: escala 1 (solo crece si el Santuario es más grande).
+const domoEsc = () => FORMA.santuario.rx / 130;
+const dibujaDomo = (img, S) => { const k = domoEsc(); ctx.drawImage(img, Math.round(S.x - DOMO_CX * k), Math.round(S.y - DOMO_CY * k), Math.round(img.width * k), Math.round(img.height * k)); };
 registraArte('santuario-letrero', 1);
 registraArte('forma-nombre', 1);
 registraArte('santuario-tajo', 4, 8);

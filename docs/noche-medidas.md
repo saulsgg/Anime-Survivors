@@ -66,3 +66,15 @@ Hojas del fuego azul de la evolución del básico (ya dibujadas en `herramientas
 | `golpe-azul` | 4 × 20×20 | Reemplaza al impacto normal cuando está evolucionado | 0.04 s | Centro |
 | `quema-azul` | 3 × 8×8 | Sobre la cabeza del monstruo que se quema | 0.1 s | — |
 | `onda-azul` | 5 × 96×64 | Onda de la Manji; capa del suelo | 0.06 s | (48, 36) |
+
+## Entrega B (noche v3)
+
+Hojas ya dibujadas (todas `sinEspejo = true`). Las registra `juego/habilidades/divergente.js` (eco, anillo, rayo) y `juego/cartas.js` (letras).
+
+| Hoja | Cuadros y celda | Uso | Tiempo por cuadro | Ancla |
+|---|---|---|---|---|
+| `divergente-eco-oscuro` | 5 × 48×48 (240×48) | Golpe retrasado del Puño divergente (reemplaza a `divergente-eco`) | 0.06 s | Centro, sobre el monstruo |
+| `bf-letras` | 2 × 156×24 (312×24) | «BLACK FLASH» arriba al centro: cuadro 0 por 0.06 s, luego cuadro 1 por 1 s | — | Arriba al centro (y = 48), a 1 pixel del juego |
+| `anillo-dominado` | 8 × 64×64 (512×64) | Anillo que se cierra (estrella dominada); el cuadro 7 es la ventana de acierto | 0.075 s (cuadro 7: 0.12 s, 0.25 s en fácil) | Centro = pecho del héroe |
+| `rayo-bf` | 1 × 10×12 | Icono del contador «2/5» junto al botón de la estrella | — | Esquina superior izquierda del contador |
+| `evo-letras` | 1 × 3 renglones de 144×28 (144×84) | «¡EVOLUCIÓN!»: 0 azul (básico), 1 rojo (Black Flash dominado), 2 morado (ulti) | — | Centro, a 32 % de la altura |

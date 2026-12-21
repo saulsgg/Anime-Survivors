@@ -317,7 +317,7 @@ function pinta() {
     const frac = J.heroe.esqEspera > 0 ? Math.max(0, 1 - J.heroe.esqEspera / ESQ.espera) : 1;
     pintaBoton(ARTE['boton-esquivar'], VW - 64 - 14, VH - 36 - 14, frac);
     if (enForma()) pintaBotonesForma(manual);           // en la forma: las 3 habilidades de la forma (forma.js)
-    // hueco para el botón «estrella» (entrega B): VW - 26 - 48, VH - 44 aprox.
+    if (!enForma()) pintaBotonEstrella();               // la estrella con su contador (divergente.js)
   }
   if (J.estado === 'titulo' && ARTE['titulo-logo']) {   // logo del título: 1 pixel del dibujo = 1 pixel del juego
     const lg = ARTE['titulo-logo'];

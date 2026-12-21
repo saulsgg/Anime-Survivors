@@ -375,6 +375,7 @@ function habilidades(dt) {
     }
   } else if (J.modo === 'auto' && h.esqT <= 0 && !enForma()) {          // cada habilidad lista sale sola si hay monstruo en SU alcance
     for (let i = 0; i < J.habs.length; i++) {
+      if (HABILIDADES[J.habs[i].id].estrella) continue;   // la estrella es un botón (divergente.js: actualizaEstrella)
       if (J.habs[i].espera <= 0 && masCercano(HABILIDADES[J.habs[i].id].alcance)) { activaHab(i); break; }
     }
   }

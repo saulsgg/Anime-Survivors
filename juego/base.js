@@ -13,7 +13,7 @@ const COLOR = {
 let MODO = 'auto';                                      // noche v3: el modo manual se quitó; todo sale solo
 // Opciones del jugador (pantalla Opciones). Se guardan en el celular. vibra: vibración; numeros: números de daño;
 // ligero: menos partículas para celulares lentos. El modo al empezar es MODO (arriba) y los volúmenes viven en SONIDO.
-const OPC = { vibra: true, numeros: true, ligero: false, solo: false };   // solo = «Elegir solo» (cartas)
+const OPC = { vibra: true, numeros: true, ligero: false, solo: false, facil: false };   // solo = «Elegir solo» (cartas); facil = «Black Flash fácil» (ventana de 0.25 s)
 try { Object.assign(OPC, JSON.parse(localStorage.getItem('as-opciones') || '{}')); } catch (_) { /* sin guardado */ }
 function guardaOpciones() { try { localStorage.setItem('as-opciones', JSON.stringify(OPC)); } catch (_) { /* nada */ } }
 // Vibración: todo el juego vibra por aquí, así la opción la apaga de una vez.
@@ -40,7 +40,7 @@ const MEJORAS = [
   { id: 'iman', icono: 'mejora-iman', nombre: 'Imán', texto: 'Recoges la energía desde 50 % más lejos', aplica: (j) => { j.iman += 15; } },   // 15 = 50 % del radio base (30)
 ];
 // Habilidades que siguen en juego (noche v3). Las demás están archivadas: sus módulos se cargan pero no salen en cartas ni en la partida.
-const HABS_ACTIVAS = ['divergente', 'sangre', 'agarre'];
+const HABS_ACTIVAS = ['sangre', 'agarre'];   // la estrella (divergente) ya no sale en cartas: Itadori la tiene desde el inicio (empieza())
 const MAX_HABS = 3;
 
 // ---------- pantalla: escala entera, un solo tamaño de pixel ----------
