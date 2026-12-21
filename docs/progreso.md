@@ -848,3 +848,4 @@ Diseño completo en `docs/diseno-etapa-juego.md` sección 7 (aprobado). Capturas
 - Sonido elegir carta: A «Starry UI Click 62» (tin con brillo) en el juego, B «flipCard» (carta volteándose) en
   `sonidos/alt/`. El dueño elige en la página de sonidos.
 - v32: el dueño eligió el sonido B (carta que se voltea) para elegir carta; pasa al juego y el «tin» queda como alternativa.
+- v33: al dueño no le gustó la carta que se voltea (suena a hoja de papel). Dos opciones nuevas: A «8-Bit Powerup» (en el juego) y B «UI Toast Notification»; espera que elija.
