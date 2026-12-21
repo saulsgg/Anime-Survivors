@@ -18,7 +18,7 @@ const SONIDO = (() => {
   let ctx = null, maestro = null, voces = 0;
   const buffers = {}, ultimo = {};
   const PISTAS = {                                   // base: volumen propio de cada pista (la de partida es de fondo)
-    partida: { archivo: 'musica-partida', loopStart: 0, base: 0.45 },
+    partida: { archivo: 'musica-partida', loopStart: 0, base: 0.25 },
     dominio: { archivo: 'musica-dominio', loopStart: 2.04, base: 1 },
   };
   const pistas = {};
@@ -84,7 +84,7 @@ const SONIDO = (() => {
       g.gain.setValueAtTime(0, t);
       g.gain.linearRampToValueAtTime(def.base, t + Math.max(0.01, entra));
       src.connect(g); g.connect(musicaGain);
-      src.start(0);
+      src.start(0, Math.min(ped.desde || 0, b.duration - 0.05));   // desde: salta el arranque callado de la pista
       sonando = { nombre: ped.nombre, src, g };
       S.pistaPedida = null;
     } catch (_) { /* sin música */ }
@@ -99,7 +99,7 @@ const SONIDO = (() => {
         return;
       }
       if (sonando && sonando.nombre === nombre) { S.pistaPedida = null; return; }
-      S.pistaPedida = { nombre, entra: op && op.entra };
+      S.pistaPedida = { nombre, entra: op && op.entra, desde: (op && op.desde) || 0 };
       arrancaPedida();
     } catch (_) { /* sin música */ }
   };

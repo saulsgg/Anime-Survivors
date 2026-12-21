@@ -819,3 +819,7 @@ Pedido: la cinta se queda; cúpula totalmente negra; más cortes; suelo de sangr
   tema del dominio igual). El dominio se arma mientras se dice la frase: la tinta cierra a 3.7 s (cuando empieza la
   frase), negro y tema del dominio a 4.4 s, suelo 4.54–5.2, templo 4.8–5.8, fin 5.8 s (antes 7.5). Al dueño le
   gustaron los botones de Itadori.
+- v29 (pedido del dueño): dominio aprobado «a perfección»; solo la música del dominio entra ya con el negro (salta
+  los 0.4 s callados del arranque del tema, sin fundido) para no llegar después del domo. Música de partida más baja
+  aún (volumen propio 0.25). Gema nueva más natural (A «Pop 9», B pop de recoger; mismo volumen, que sí le gusta).
+  Subir de nivel sin el aviso «de aeropuerto»: A carga de energía, B golpe de energía metálico.

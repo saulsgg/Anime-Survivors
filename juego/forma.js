@@ -479,7 +479,7 @@ function pasoCineSantuario(dt) {
     if (ok && a0 !== null) { S.t0audio = a0 + SONIDO.retraso(); S.ta0 = Math.max(ta, K.sonido); }
   }
   if (!S.campanaHecha && ta >= K.campana) { S.campanaHecha = true; S.campanaT = ta; }
-  if (!S.musicaHecha && ta >= K.musica) { S.musicaHecha = true; SONIDO.musica('dominio', { entra: 0.3 }); }
+  if (!S.musicaHecha && ta >= K.musica) { S.musicaHecha = true; SONIDO.musica('dominio', { entra: 0.05, desde: 0.4 }); }  // sin el arranque callado: suena ya con el negro, antes del domo
   let sacude = ta >= K.cierre[0] + 0.5 && ta < K.negro[1];
   if (ta >= K.suelo[0] && ta < K.fin) {                    // adentro: tajos en el frente de la elipse que crece
     const e = easeOut((ta - K.suelo[0]) / (K.suelo[1] - K.suelo[0]));
