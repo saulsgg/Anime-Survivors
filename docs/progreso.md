@@ -970,3 +970,25 @@ Trabajo de una noche sin esperar «sí» entre entregas (autorizado en `docs/noc
   pasó de azul a roja; las monedas se suman solo al terminar la partida; sonido de moneda = gema aguda.
 - **Sin probar a fondo:** Fold cerrado; la cinemática larga a tiempo real; sellos de Suerte y Sangre en partida.
 - **Costo de la noche:** unas 5 h y unos 3.1 millones de tokens (dentro de lo autorizado: 8 h y 5.3 millones).
+
+## Ajustes tras jugar la noche v3 — v46 y v47
+Correcciones del dueño en un solo mensaje. Capturas en `assets/demos/noche-v3-ajustes/`.
+- **v46:**
+  - La Flecha de fuego vuelve a los colores de fuego (naranja y amarillo), con las formas nuevas.
+  - La Red de cortes vuelve a la cuadrícula tipo «mosquitero».
+  - El domo del Santuario es un círculo perfecto y grande (radio 250, más con el sello), dibujado por código. Además
+    hay más cortes y tajos adentro.
+  - Los puños evolucionados son de fuego azul pegado a las manos, una hoja por cada animación
+    (`herramientas/punos_fuego_arte.py`).
+  - El aviso «¡EVOLUCIÓN!» se anima: salta, le pasa un brillo, la etiqueta parpadea y el icono de fuego se mueve.
+- **v47, Black Flash nuevo:**
+  - Nunca se dispara solo y el botón es más grande (30 px).
+  - Al tocar sale un círculo sobre el héroe: un aro rojo se cierra sobre el aro fijo. Si vuelves a tocar justo
+    cuando coinciden, sale un Black Flash seguro; si no, es un golpe normal.
+  - Al mantener 0.3 s, prueba suerte (1/8).
+  - Dominado: el círculo es más lento, la ventana el doble y el Black Flash pega ×1.25.
+  - El contador «0/5» siempre se ve. La ayuda «Toca / Mantén» sale las 2 primeras veces.
+- **Pendiente posible:**
+  - Al empezar la partida, el aviso «Hay 3 dedos de Sukuna» tapa las cartas.
+  - La flecha de distancia a los altares puede quedar encima de la ayuda del Black Flash.
+  - Sin probar: Fold, control y tecla E con el Black Flash nuevo.
