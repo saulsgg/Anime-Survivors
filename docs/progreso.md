@@ -1035,8 +1035,13 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
   `herramientas/dibujo_dueno/`. Falta su «sí», el caminado y las poses hechos a partir de su dibujo, y publicarlo.
 - **Lo que sigue:** el caminado de Goyo desde el dibujo del dueño. Acuerdo y pasos en la sección 0 de `docs/rehacer-goyo.md`.
 
-## Goyo con diseño libre (siguiente paso)
+## Goyo con diseño libre: muestra lista, falta que el dueño elija
 - El dueño quitó el ancla de Itadori: diseño nuevo de Goyo, sin atarse al estilo actual. Si gusta, se cambia todo el juego poco a poco.
-- Empieza con una muestra: 2 diseños (mediano y grande), parados y caminando sobre el mapa. Se para hasta que elija.
-- Plan completo en la sección 0 de `docs/rehacer-goyo.md`. Nada dibujado todavía; el juego sigue en v52.
-- Arranca con: «empieza la muestra de Goyo». Opus, esfuerzo alto.
+- Muestra en `assets/demos/goyo-nuevo/`: `comparacion.png`, `tamanos.png`, `caminando.gif` y las escenas completas.
+  - **A, mediano (38 px):** contorno negro firme, dos tonos planos de azul, pelo de pocos picos gordos. Junto a un Azul de 132 px.
+  - **B, grande (50 px):** más alto, tonos morados, filo de luz de un lado, pelo con más detalle. Junto a un Púrpura de 150 px.
+- Revisor: una ronda, las 4 piezas en «puede mejorar»; se corrigieron piernas, brazos, manos, contornos y los dos poderes. No hubo segunda ronda.
+- Programas en `herramientas/goyo_nuevo/`. Para rehacer las imágenes, dentro de esa carpeta:
+  `python3 escenas.py fondo-cel.png fondo-ancho.png`.
+- El juego no se tocó: sigue en v52.
+- **Lo que sigue:** el dueño elige A o B (o mezcla). Después, el Goyo elegido entra al juego con su caminado en todas las direcciones y sus poses.
