@@ -29,36 +29,85 @@ function puntitos(llenos, nuevo, clase) {
   return d;
 }
 
+// ---------- niveles del básico (noche v3) ----------
+const PROB_BASICO = 0.4;   // probabilidad de que en una subida de nivel salga la carta del básico (ajustable: sube = evoluciona antes)
+// nivelBasico actual -> carta que toca. La de nivel 5 pasa a ser la evolución.
+const NIVELES_BASICO = {
+  1: { nombre: 'Básico nivel 2', texto: '+25 % de daño', icono: 'mejora-fuerza', aplica: (j) => { j.arma.dano *= 1.25; } },
+  2: { nombre: 'Básico nivel 3', texto: 'Golpeas 15 % más seguido', icono: 'mejora-rapido', aplica: (j) => { j.arma.ritmo *= 0.85; } },
+  3: { nombre: 'Básico nivel 4', texto: '+20 % de alcance y la Patada Manji más grande', icono: 'mejora-alcance', aplica: (j) => { j.arma.alcance *= 1.2; j.arma.manjiRadio = 44; } },
+  4: { nombre: 'Básico nivel 5', texto: '+25 % de daño y remate +40 %', icono: 'mejora-remate', aplica: (j) => { j.arma.dano *= 1.25; j.arma.remate *= 1.4; } },
+};
+
+// La evolución: fuego azul para toda la partida. También la llama el modo prueba.
+function evolucionaBasico() {
+  if (!J || J.arma.evo) return false;
+  J.arma.evo = true;
+  J.nivelBasico = 6;
+  J.arma.dano *= COMBO.evoMas;
+  SONIDO.toca('explosion', { vol: 1 });
+  J.sacude = Math.max(J.sacude, 0.3);
+  vibra([40, 30, 80]);
+  letreroEvolucion();
+  return true;
+}
+function letreroEvolucion() {
+  let el = document.getElementById('evo-letras');
+  if (!el) { el = document.createElement('div'); el.id = 'evo-letras'; document.body.appendChild(el); }
+  el.textContent = '¡EVOLUCIÓN!';
+  el.classList.remove('va');
+  void el.offsetWidth;                                   // reinicia la animación
+  el.classList.add('va');
+}
+
+// Sellos de estrella y de ulti: la entrega B y C los agregan aquí (devuelven cartas de tipo 'sello').
+function cartasSellosExtra() { return []; }
+
 function armaCartas(forzar) {
-  const cartas = [];
-  const pool = Array.isArray(J.equipo) && J.equipo.length ? J.equipo.filter((k) => HABILIDADES[k]) : Object.keys(HABILIDADES);
-  const faltan = pool.filter((k) => !J.habs.some((x) => x.id === k));
-  if (faltan.length && J.habs.length < 4) {
-    const id = faltan[Math.floor(Math.random() * faltan.length)], hd = HABILIDADES[id];
-    cartas.push({ tipo: 'nueva', nombre: hd.nombre, texto: hd.texto, etiqueta: 'NUEVA', icono: 'boton-' + id, tira: true, aplica: () => { daHabilidad(id); } });
+  const hechas = [];                                     // por prioridad: básico > sellos > habilidad nueva > números
+  if (J.nivelBasico <= 5 && (forzar || Math.random() < PROB_BASICO)) {
+    if (J.nivelBasico === 5) {
+      hechas.push({ tipo: 'evo', nombre: '¡EVOLUCIÓN!', texto: 'Puños de energía maldita: fuego azul, +50 % de daño, quema y onda en la Patada', etiqueta: 'EVOLUCIÓN',
+        icono: 'fuego-azul', tira: false, aplica: () => { evolucionaBasico(); } });
+    } else {
+      const n = NIVELES_BASICO[J.nivelBasico];
+      hechas.push({ tipo: 'basico', nombre: n.nombre, texto: n.texto, etiqueta: 'BÁSICO', icono: n.icono, tira: false,
+        aplica: (j) => { n.aplica(j); j.nivelBasico += 1; } });
+    }
   }
+  hechas.push(...cartasSellosExtra());
   const conEspacio = J.habs.filter((hb) => hb.sellos.length < ESPACIOS_SELLO && Object.keys(HABILIDADES[hb.id].sellos).some((k) => !hb.sellos.includes(k)));
   if (conEspacio.length) {
     const hb = conEspacio[Math.floor(Math.random() * conEspacio.length)], hd = HABILIDADES[hb.id];
     const libres = Object.keys(hd.sellos).filter((k) => !hb.sellos.includes(k));
     const id = libres[Math.floor(Math.random() * libres.length)], sd = hd.sellos[id];
-    cartas.push({ tipo: 'sello', nombre: sd.nombre, texto: sd.texto, etiqueta: 'SELLO · ' + hd.nombre.toUpperCase(), icono: 'boton-' + hb.id, tira: true,
+    hechas.push({ tipo: 'sello', nombre: sd.nombre, texto: sd.texto, etiqueta: 'SELLO · ' + hd.nombre.toUpperCase(), icono: 'boton-' + hb.id, tira: true,
       llenos: hb.sellos.length, aplica: () => { daSello(id); } });
   }
-  const mejoras = MEJORAS.slice().sort(() => Math.random() - 0.5);
-  const hechas = cartas.map((c) => ({ tipo: c.tipo, nombre: c.nombre, texto: c.texto, etiqueta: c.etiqueta, icono: c.icono, tira: c.tira, llenos: c.llenos, aplica: c.aplica }));
-  const mej = (m) => ({ tipo: 'mejora', nombre: m.nombre, texto: m.texto, etiqueta: 'MEJORA', icono: m.icono, tira: false, aplica: (j) => m.aplica(j) });
-  const todas = hechas.concat(mejoras.map(mej));
-  if (forzar) {                                    // para pruebas: una de cada tipo si se puede
-    const sal = ['nueva', 'sello', 'mejora'].map((t) => todas.find((c) => c.tipo === t)).filter(Boolean);
-    return sal.concat(todas.filter((c) => !sal.includes(c))).slice(0, 3);
+  const pool = Array.isArray(J.equipo) && J.equipo.length ? J.equipo.filter((k) => HABILIDADES[k] && HABS_ACTIVAS.includes(k)) : HABS_ACTIVAS.filter((k) => HABILIDADES[k]);
+  const faltan = pool.filter((k) => !J.habs.some((x) => x.id === k));
+  if (faltan.length && J.habs.length < MAX_HABS) {
+    const id = faltan[Math.floor(Math.random() * faltan.length)], hd = HABILIDADES[id];
+    hechas.push({ tipo: 'nueva', nombre: hd.nombre, texto: hd.texto, etiqueta: 'NUEVA', icono: 'boton-' + id, tira: true, aplica: () => { daHabilidad(id); } });
   }
-  return todas.slice(0, 3);
+  const nums = MEJORAS.filter((m) => (J.nums[m.id] || 0) < MAX_NUM).sort(() => Math.random() - 0.5).map((m) => ({
+    tipo: 'mejora', nombre: m.nombre, texto: m.texto, etiqueta: 'NÚMEROS', icono: m.icono, tira: false, cuenta: ((J.nums[m.id] || 0) + 1) + '/' + MAX_NUM,
+    aplica: (j) => { j.nums[m.id] = (j.nums[m.id] || 0) + 1; m.aplica(j); } }));
+  const todas = hechas.concat(nums);
+  if (!todas.length) return [{ tipo: 'onigiri', nombre: 'Onigiri', texto: 'Te cura 30 % de la vida', etiqueta: 'COMIDA', icono: 'objeto-onigiri', tira: false,
+    aplica: (j) => { j.heroe.vida = Math.min(j.heroe.vidaMax, j.heroe.vida + j.heroe.vidaMax * 0.3); } }];
+  // La primera es la recomendada (la de más prioridad); las otras dos al azar entre el resto, y si no alcanza, Onigiri.
+  const reco = todas[0], resto = todas.slice(1).sort(() => Math.random() - 0.5);
+  const sal = [reco].concat(resto.slice(0, 2));
+  if (sal.length < 3 && !todas.some((c) => c.tipo === 'onigiri')) sal.push({ tipo: 'onigiri', nombre: 'Onigiri', texto: 'Te cura 30 % de la vida', etiqueta: 'COMIDA', icono: 'objeto-onigiri', tira: false,
+    aplica: (j) => { j.heroe.vida = Math.min(j.heroe.vidaMax, j.heroe.vida + j.heroe.vidaMax * 0.3); } });
+  sal[0].reco = true;
+  return sal;
 }
 
 function creaCarta(m, i, cartas) {
   const b = document.createElement('button');
-  b.className = 'carta ' + m.tipo;
+  b.className = 'carta ' + m.tipo + (m.reco ? ' reco' : '');
   b.style.setProperty('--ret', (0.1 * i + 0.1).toFixed(1) + 's');
   const ico = cajaIcono(m.icono, m.tira, 2);
   if (m.tipo === 'sello') { const s = document.createElement('i'); s.className = 'sellito'; ico.appendChild(s); }
@@ -68,8 +117,10 @@ function creaCarta(m, i, cartas) {
   et.className = 'et'; no.className = 'no'; te.className = 'te';
   et.textContent = m.etiqueta; no.textContent = m.nombre; te.textContent = m.texto;
   tx.append(et, no);
+  if (m.cuenta) { const cu = document.createElement('span'); cu.className = 'cuenta'; cu.textContent = m.cuenta; tx.appendChild(cu); }
   if (m.tipo === 'sello') tx.appendChild(puntitos(m.llenos, true));
   tx.appendChild(te);
+  if (m.reco) { const r = document.createElement('span'); r.className = 'recomendada'; ponTexto(r, 'Recomendada'); b.appendChild(r); }
   b.append(ico, tx);
   b.addEventListener('click', () => {
     if (!panel.classList.contains('cartas') || panel.classList.contains('bloqueada') || panel.classList.contains('elegida') || !J || J.estado !== 'nivel') return;
@@ -86,7 +137,7 @@ function equipoAbajo() {
   t.textContent = 'TU EQUIPO';
   const fila = document.createElement('div');
   fila.className = 'fila';
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < MAX_HABS; i++) {
     const hb = J.habs[i], c = document.createElement('div');
     c.className = 'hueco';
     c.appendChild(cajaIcono(hb ? 'boton-' + hb.id : 'boton-vacio', !!hb, 1));
@@ -109,6 +160,14 @@ function subeNivel(forzar) {
   muestra('¡NIVEL ' + J.nivel + '!', [], botones, 'compacto cartas bloqueada');
   panel.appendChild(equipoAbajo());
   setTimeout(() => panel.classList.remove('bloqueada'), CARTAS.bloqueo * 1000);
+  if (OPC.solo) {                                         // «Elegir solo»: se resalta la recomendada 1 s y se elige sola
+    panel.classList.add('solo');
+    cartasReloj = setTimeout(() => {
+      cartasReloj = null;
+      if (!J || J.estado !== 'nivel' || !panel.classList.contains('cartas')) return;
+      eligeCarta(panel.querySelector('button.carta.reco') || panel.querySelector('button.carta'), datos[0], datos);
+    }, 1000);
+  }
 }
 
 // La carta elegida destella, las otras se apagan; a los 0.25 s se aplica y vuelve el juego (en pausa mientras tanto).
@@ -127,5 +186,5 @@ function elige(mejora) {
   mejora.aplica(J);
   J.estado = 'jugando';
   panel.hidden = true;
-  panel.classList.remove('cartas', 'elegida', 'bloqueada');
+  panel.classList.remove('cartas', 'elegida', 'bloqueada', 'solo');
 }

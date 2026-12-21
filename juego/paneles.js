@@ -165,15 +165,15 @@ function panelOpciones(volver) {
   const ligero = opcAlterna('Efectos ligeros', () => sino(OPC.ligero), () => { OPC.ligero = !OPC.ligero; guardaOpciones(); });
   const nota = document.createElement('p');
   nota.className = 'nota';
-  nota.textContent = 'Menos partículas para celulares lentos';
+  nota.textContent = 'Elegir solo: al subir de nivel el juego toma la carta recomendada';
   const version = document.createElement('p');
   version.className = 'nota';
-  version.textContent = 'Versión 39';   // igual que el número de sw.js
+  version.textContent = 'Versión 40';   // igual que el número de sw.js
   muestra('OPCIONES', [], [
     opcBarra('Música', SONIDO.volMusica, (v) => { SONIDO.volMusica = v; }),
     opcBarra('Efectos', SONIDO.volEfectos, (v) => { SONIDO.volEfectos = v; SONIDO.toca('boton', { vol: 0.8 }); }),
     opcAlterna('Vibración', () => sino(OPC.vibra), () => { OPC.vibra = !OPC.vibra; guardaOpciones(); if (OPC.vibra) vibra(30); }),
-    opcAlterna('Al empezar', () => (MODO === 'manual' ? 'Manual' : 'Automático'), () => ponModo(MODO === 'manual' ? 'auto' : 'manual')),
+    opcAlterna('Elegir solo', () => sino(OPC.solo), () => { OPC.solo = !OPC.solo; guardaOpciones(); }),
     opcAlterna('Números de daño', () => sino(OPC.numeros), () => { OPC.numeros = !OPC.numeros; guardaOpciones(); }),
     ligero, nota, version,
     boton('Volver', '', 'principal', volver)], 'compacto');

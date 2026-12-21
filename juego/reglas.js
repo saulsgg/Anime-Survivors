@@ -3,6 +3,15 @@
 // Cada habilidad vive en juego/habilidades/*.js y se registra en HABILIDADES (ver base.js). Máximo 2 sellos por habilidad.
 const ESPACIOS_SELLO = 2;
 
+// Noche v3: fuego azul de la evolución del básico (Puños de energía maldita). Medidas en docs/noche-medidas.md.
+registraArte('fuego-azul', 4, 1);
+registraArte('golpe-azul', 4, 1);
+registraArte('quema-azul', 3, 1);
+registraArte('onda-azul', 5, 1);
+// Combo de 4 golpes: puño, puño, remate y Patada Manji (saltito + caída con golpe en círculo).
+const COMBO = { manjiAire: 0.25, manjiRecupera: 0.08, manjiAltura: 10, manjiAvance: 12, manjiVeces: 2.5, manjiEmpuje: 170, manjiTEmp: 0.16,
+  evoMas: 1.5, quemaDano: 3, quemaCada: 0.5, quemaDur: 1.5, ondaRadio: 44, ondaDano: 20 };
+
 // ---------- reglas ----------
 function elegirTipo() {
   let total = 0;
@@ -62,7 +71,7 @@ function polvo(h, cuantas) {
 }
 
 // Nombre para mostrar de cada fuente de daño (pantalla de fin).
-const NOMBRES_FUENTE = { basico: 'Combo básico', otro: 'Otros', zarpazo: 'Zarpazos', desmantelar: 'Desmantelar', partir: 'Partir', red: 'Red de cortes', flecha: 'Flecha de fuego', santuario: 'Santuario', entrada: 'Entrada de la forma', talisman: 'Talismán' };
+const NOMBRES_FUENTE = { basico: 'Combo básico', manji: 'Patada Manji', quema: 'Fuego azul', otro: 'Otros', zarpazo: 'Zarpazos', desmantelar: 'Desmantelar', partir: 'Partir', red: 'Red de cortes', flecha: 'Flecha de fuego', santuario: 'Santuario', entrada: 'Entrada de la forma', talisman: 'Talismán' };
 function nombreFuente(id) {
   if (HABILIDADES[id]) return HABILIDADES[id].nombre;
   return NOMBRES_FUENTE[id] || id;
@@ -82,6 +91,7 @@ function numeroDano(e, dano) {
 // Solo daño (sin empuje): quita vida, destello blanco y, si muere, suelta energía.
 function lastima(e, dano, fuente) {
   if (e.rompible) { rompe(e); return; }               // cosa de la calle: se rompe y nada más (objetos.js)
+  if (fuente !== 'talisman') dano *= J.fuerza;        // carta «Fuerza»: +20 % a todo (cada vez)
   const util = Math.max(0, Math.min(dano, e.vida));      // no cuenta daño de más sobre monstruos muertos
   if (util > 0) { const k = fuente || 'otro'; J.danoPor[k] = (J.danoPor[k] || 0) + util; }
   if (OPC.numeros && dano >= 1) numeroDano(e, dano);
@@ -162,7 +172,8 @@ function pega(fase) {
     if (e.muerto) continue;
     if (Math.hypot(e.x - cx, centroY(e) - cy) > rad + e.radio) continue;
     golpea(e, dx, dy, dano, fuerza, tEmp, 'basico');
-    if (++dados <= maxFx) efecto('golpe-impacto', 0, 3, 0.04, e.x, centroY(e));
+    if (a.evo) quema(e);
+    if (++dados <= maxFx) { if (a.evo) efecto('golpe-azul', 0, 4, 0.04, e.x, centroY(e)); else efecto('golpe-impacto', 0, 3, 0.04, e.x, centroY(e)); }
   }
   SONIDO.toca('puno', { vol: remate ? 1 : 0.7 });
   const fila = renglonDireccion(dx, dy);
@@ -181,8 +192,85 @@ function pega(fase) {
   a.durPose = a.tPose = remate ? 0.18 : 0.12;
 }
 
+// ---------- evolución: quemadura azul ----------
+function quema(e) {
+  if (e.rompible || e.muerto) return;
+  if (!(e.quemaT > 0)) e.quemaTic = COMBO.quemaCada;
+  e.quemaT = COMBO.quemaDur;
+}
+function actualizaQuema(dt) {
+  for (const e of J.enemigos) {
+    if (!(e.quemaT > 0)) continue;
+    if (e.muerto) { e.quemaT = 0; continue; }
+    e.quemaT -= dt;
+    e.quemaTic -= dt;
+    while (e.quemaTic <= 0 && !e.muerto) { e.quemaTic += COMBO.quemaCada; lastima(e, COMBO.quemaDano, 'quema'); }
+  }
+}
+
+// ---------- Patada Manji (cuarto golpe) ----------
+function empiezaManji() {
+  const h = J.heroe, a = J.arma, b = blancoCerca(true);
+  let x1 = h.x, y1 = h.y;
+  if (b) {                                              // un saltito hacia el monstruo
+    const vx = b.x - h.x, vy = b.y - h.y, m = Math.hypot(vx, vy);
+    if (m > 0.001) { const d = Math.min(COMBO.manjiAvance, Math.max(0, m - b.radio)); x1 = h.x + vx / m * d; y1 = h.y + vy / m * d; }
+  }
+  a.manji = { t: 0, x0: h.x, y0: h.y, x1, y1, alt: 0, cae: false, mira: Math.abs(a.dx) >= 0.15 ? (a.dx > 0 ? 1 : -1) : h.mira };
+  h.intocable = Math.max(h.intocable, COMBO.manjiAire + COMBO.manjiRecupera + 0.05);
+  polvo(h, 2);
+}
+function aterrizaManji(x, y) {
+  const a = J.arma, dano = a.dano * COMBO.manjiVeces, R = a.manjiRadio;
+  SONIDO.toca('patada');
+  for (const e of J.enemigos) {
+    if (e.muerto) continue;
+    const dx = e.x - x, dy = centroY(e) - y;
+    if (Math.hypot(dx, dy) > R + e.radio) continue;
+    const m = Math.hypot(dx, dy), ang = Math.random() * Math.PI * 2;
+    golpea(e, m > 0.001 ? dx / m : Math.cos(ang), m > 0.001 ? dy / m : Math.sin(ang), dano, COMBO.manjiEmpuje * a.empuje, COMBO.manjiTEmp, 'manji');
+    if (a.evo) quema(e);
+  }
+  efecto('patada-impacto', 0, 5, 0.06, x, y, { suelo: true, ax: 48, ay: 36 });
+  if (a.evo) {                                          // onda azul de la evolución
+    for (const e of J.enemigos) {
+      if (e.muerto) continue;
+      if (Math.hypot(e.x - x, centroY(e) - y) > COMBO.ondaRadio + e.radio) continue;
+      lastima(e, COMBO.ondaDano, 'quema');
+      quema(e);
+    }
+    efecto('onda-azul', 0, 5, 0.06, x, y, { suelo: true, ax: 48, ay: 36 });
+  }
+  polvo({ vx: 0, vy: 1, x, y }, 3);
+  J.sacude = Math.max(J.sacude, 0.14);
+  vibra(20);
+}
+function avanzaManji(dt) {
+  const a = J.arma, h = J.heroe, m = a.manji;
+  m.t += dt;
+  const T = COMBO.manjiAire;
+  if (m.t < T) {
+    const k = m.t / T;
+    h.x = m.x0 + (m.x1 - m.x0) * k; h.y = m.y0 + (m.y1 - m.y0) * k;
+    m.alt = Math.sin(Math.PI * k) * COMBO.manjiAltura;
+    h.vx = h.vy = 0; h.moviendo = false;
+    return;
+  }
+  if (!m.cae) { m.cae = true; h.x = m.x1; h.y = m.y1; m.alt = 0; aterrizaManji(h.x, h.y); }
+  if (m.t >= T + COMBO.manjiRecupera) { a.manji = null; a.fase = 0; a.reloj = 0.45 * a.ritmo; a.pose = -1; a.tPose = 0; }
+}
+// Qué dibujo del héroe toca durante el salto (dibujo.js).
+function cuadroManji() {
+  const m = J.arma.manji;
+  if (!m) return null;
+  let cuadro = 2;
+  if (m.t < COMBO.manjiAire) { const k = m.t / COMBO.manjiAire; cuadro = k < 0.2 ? 0 : k < 0.7 ? 1 : 2; }
+  return { hoja: 'heroe-patada', cuadro, mira: m.mira, oy: -Math.round(m.alt) };
+}
+
 function combo(dt) {
   const h = J.heroe, a = J.arma;
+  if (a.manji) { avanzaManji(dt); return; }            // en el aire: el combo espera
   if (J.hab) {                                          // habilidad en curso: el combo se detiene
     if (a.prepara > 0) a.prepara = 0;
     return;
@@ -196,7 +284,7 @@ function combo(dt) {
   if (a.prepara > 0) {                                  // preparación del remate
     a.prepara -= dt;
     a.tPose = 1;
-    if (a.prepara <= 0) { a.prepara = 0; blancoCerca(true); pega(2); a.fase = 0; a.reloj = 0.45 * a.ritmo; }
+    if (a.prepara <= 0) { a.prepara = 0; blancoCerca(true); pega(2); a.fase = 3; a.reloj = 0.28 * a.ritmo; }
     return;
   }
   a.reloj -= dt;
@@ -208,6 +296,7 @@ function combo(dt) {
   a.sinBlanco = 0;
   if (a.reloj > 0) return;
   blancoCerca(true);                                    // apunta justo al soltar el golpe
+  if (a.fase === 3) { empiezaManji(); return; }          // cuarto golpe: Patada Manji
   if (a.fase < 2) { pega(a.fase); a.fase += 1; a.reloj = 0.20 * a.ritmo; }
   else { a.prepara = 0.14 * a.ritmo; a.pose = 2; a.tPose = 1; a.durPose = 1; }
 }
@@ -217,7 +306,7 @@ const ESQ = { dist: 56, dur: 0.16, despues: 0.08, espera: 2.5 };
 function esquiva() {
   if (!J || J.estado !== 'jugando') return false;
   const h = J.heroe;
-  if (h.esqT > 0 || h.esqEspera > 0 || J.hab) return false;
+  if (h.esqT > 0 || h.esqEspera > 0 || J.hab || J.arma.manji) return false;
   const dir = direccion(), m = Math.hypot(dir.x, dir.y);
   if (m > 0.001) { h.esqDx = dir.x / m; h.esqDy = dir.y / m; } else { h.esqDx = h.ux; h.esqDy = h.uy; }
   h.esqMira = Math.abs(h.esqDx) >= 0.15 ? (h.esqDx > 0 ? 1 : -1) : h.mira;
@@ -232,7 +321,7 @@ function esquiva() {
 
 // ---------- habilidades ----------
 function daHabilidad(id) {
-  if (!J || !HABILIDADES[id] || J.habs.some((x) => x.id === id) || J.habs.length >= 4) return false;
+  if (!J || !HABILIDADES[id] || J.habs.some((x) => x.id === id) || J.habs.length >= MAX_HABS) return false;
   J.habs.push({ id, espera: 0, sellos: [] });
   return true;
 }
@@ -266,7 +355,7 @@ function activaHab(i) {
 
 function habilidades(dt) {
   const h = J.heroe, a = J.arma;
-  for (const hb of J.habs) if (hb.espera > 0) hb.espera -= dt;
+  for (const hb of J.habs) if (hb.espera > 0) hb.espera -= dt * J.ritmoHab;   // carta «Ritmo»
   const hab = J.hab;
   if (hab) {
     const def = HABILIDADES[hab.id];
@@ -312,7 +401,7 @@ function paso(dt) {
     h.moviendo = true;
     if (h.esqT <= 0) { h.esqT = 0; h.vx = h.esqDx * h.vel; h.vy = h.esqDy * h.vel; }
   }
-  else if (J.hab && HABILIDADES[J.hab.id].fijaHeroe) {   // la habilidad mueve al héroe (Embestida): la palanca no cuenta
+  else if ((J.arma.manji && !enForma()) || (J.hab && HABILIDADES[J.hab.id].fijaHeroe)) {   // la habilidad mueve al héroe (Embestida): la palanca no cuenta
     h.vx = 0; h.vy = 0; h.moviendo = false;
   }
   else {
@@ -422,8 +511,9 @@ function paso(dt) {
   }
 
   // ataque automático: combo de 3 golpes
-  if (!enForma()) combo(dt);                          // en la forma el básico son los zarpazos (forma.js)
+  if (!enForma()) combo(dt); else J.arma.manji = null;                          // en la forma el básico son los zarpazos (forma.js)
   habilidades(dt);
+  actualizaQuema(dt);
   actualizaForma(dt);
   actualizaObjetos(dt);
   for (const f of J.efectos) f.t += dt;

@@ -55,3 +55,14 @@ Botón grande de la ulti (36×36 por celda, 2 celdas: 0 = lleno, 1 = vacío/gris
 Botones (24×24, 2 celdas): `boton-blackflash`, `boton-rafaga`, `boton-agarre`, `boton-patada`, `boton-sangre`.
 
 `marca` se redibuja más grande para que se vea mejor: pasa a 2 cuadros de 11×11. Se pinta igual que hoy (encima de la cabeza).
+
+## Entrega A (noche v3)
+
+Hojas del fuego azul de la evolución del básico (ya dibujadas en `herramientas/noche_v3_arte.py`; todas `sinEspejo = true`; registradas en `juego/reglas.js`).
+
+| Hoja | Cuadros y celda | Uso | Tiempo por cuadro | Ancla |
+|---|---|---|---|---|
+| `fuego-azul` | 4 × 12×12 | En las dos manos todo el tiempo: quieto o caminando en (x−5, y−11) y (x+5, y−11) desde los pies, ajustado a ojo; al golpear, una en pecho + dirección × 10 | 0.08 s | Centro abajo (6, 11) |
+| `golpe-azul` | 4 × 20×20 | Reemplaza al impacto normal cuando está evolucionado | 0.04 s | Centro |
+| `quema-azul` | 3 × 8×8 | Sobre la cabeza del monstruo que se quema | 0.1 s | — |
+| `onda-azul` | 5 × 96×64 | Onda de la Manji; capa del suelo | 0.06 s | (48, 36) |

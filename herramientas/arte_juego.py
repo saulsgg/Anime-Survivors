@@ -22,6 +22,10 @@ import forma_arte                # noqa: E402
 import titulo_arte               # noqa: E402
 import cartas_arte               # noqa: E402
 import objetos_arte              # noqa: E402
+import noche_v3_arte             # noqa: E402
+import noche_v3_estrella         # noqa: E402
+import noche_v3_ulti             # noqa: E402
+import noche_v3_botin            # noqa: E402
 
 ARTE = os.path.join(C.RAIZ, 'juego', 'arte')
 FONDO = (25, 22, 34)
@@ -59,6 +63,14 @@ def todo():
     for archivo, hoja in cartas_arte.hojas().items():       # cartas de subir nivel: iconos de mejora, sellito y candado
         hoja.save(os.path.join(ARTE, archivo))
     for archivo, hoja in objetos_arte.hojas().items():      # entrega 3: cosas que se rompen y objetos
+        hoja.save(os.path.join(ARTE, archivo))
+    for archivo, hoja in noche_v3_arte.hojas().items():     # noche v3: fuego azul de la evolución del básico
+        hoja.save(os.path.join(ARTE, archivo))
+    for archivo, hoja in noche_v3_estrella.hojas().items():  # noche v3: estrella (Black Flash)
+        hoja.save(os.path.join(ARTE, archivo))
+    for archivo, hoja in noche_v3_ulti.hojas().items():      # noche v3: altares, barrera, flechas, esfera
+        hoja.save(os.path.join(ARTE, archivo))
+    for archivo, hoja in noche_v3_botin.hojas().items():     # noche v3: monedas, gotas de sangre, íconos de la tienda
         hoja.save(os.path.join(ARTE, archivo))
     mapa_piezas.guarda()                                 # suelo redibujado en piezas (ciudad sin fin)
     for lado in (192, 512):

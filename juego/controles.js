@@ -6,16 +6,13 @@ let palanca = null;
 
 // Botones en pantalla (posiciones en px de juego, ver docs). Cada uno: k = qué es, centro (x, y) y radio r,
 // o un rectángulo (x, y, w, h) con `marg` px de margen de toque.
-const modoY = () => VH - 134;                           // el letrero va encima del arco de botones de habilidad
+// Noche v3: sin botones de habilidad ni modo manual. Los botones son esquivar y ulti; el hueco de la «estrella» queda para la entrega B.
+// En la forma Sukuna (que sigue como antes hasta la entrega C) se conservan sus 3 botones de ataque.
 const ESPACIOS = [[86, 61], [72, 86], [49, 102], [22, 106]];
 function botones() {
   const l = [];
-  // Los botones de habilidad van primero para ganarle el toque al margen del letrero.
-  ESPACIOS.forEach((p, i) => {
-    if (J && (J.modo === 'manual' || J.habs[i] || (enForma() && J.forma.habs[i]))) l.push({ k: 'hab', i, x: VW - p[0], y: VH - p[1], r: 14 });
-  });
-  l.push({ k: 'ulti', x: VW - 26, y: VH - 44, r: 20 }, { k: 'esq', x: VW - 64, y: VH - 36, r: 18 },
-    { k: 'modo', rx: VW - 35, ry: modoY(), w: 31, h: 11, marg: 8 });
+  if (J && enForma()) ESPACIOS.forEach((p, i) => { if (J.forma.habs[i]) l.push({ k: 'hab', i, x: VW - p[0], y: VH - p[1], r: 14 }); });
+  l.push({ k: 'ulti', x: VW - 26, y: VH - 44, r: 20 }, { k: 'esq', x: VW - 64, y: VH - 36, r: 18 });
   return l;
 }
 // Qué botón tocó este dedo (o null si ninguno).
@@ -28,17 +25,12 @@ function sobreBoton(e) {
   }
   return null;
 }
-function ponModo(m) {
-  MODO = m === 'manual' ? 'manual' : 'auto';
-  if (J) J.modo = MODO;
-  try { localStorage.setItem('as-modo', MODO); } catch (_) { /* sin guardado */ }
-}
+function ponModo() { MODO = 'auto'; if (J) J.modo = 'auto'; }   // el modo manual ya no existe; se deja por las pruebas viejas
 lienzo.addEventListener('pointerdown', (e) => {
   if (!J || J.estado !== 'jugando') return;
   const b = sobreBoton(e);
   if (b) {                                              // ese dedo es del botón, no de la palanca
     if (b.k === 'esq') esquiva();
-    else if (b.k === 'modo') ponModo(J.modo === 'auto' ? 'manual' : 'auto');
     else if (b.k === 'hab') activaHab(b.i);
     else if (b.k === 'ulti') usaUlti();                 // forma Sukuna / Santuario (forma.js); siempre manual
     return;
@@ -83,16 +75,8 @@ window.addEventListener('keydown', (e) => {
     if (!e.repeat && J && J.estado === 'jugando') esquiva();
     return;
   }
-  if (e.key === 'm' || e.key === 'M') {
-    if (!e.repeat && J && J.estado === 'jugando') ponModo(J.modo === 'auto' ? 'manual' : 'auto');
-    return;
-  }
   if (e.key === 'q' || e.key === 'Q') {
     if (!e.repeat && J && J.estado === 'jugando') usaUlti();
-    return;
-  }
-  if (e.key >= '1' && e.key <= '4') {
-    if (!e.repeat && J && J.estado === 'jugando') activaHab(Number(e.key) - 1);
     return;
   }
   if (TECLA[e.key]) { teclas.add(TECLA[e.key]); e.preventDefault(); }
@@ -163,8 +147,6 @@ function sondeaMando() {
   if (J && J.estado === 'jugando') {
     if (nuevo(0)) esquiva();
     if (nuevo(2)) usaUlti();
-    for (let k = 4; k <= 7; k++) if (nuevo(k)) activaHab(k - 4);
-    if (nuevo(3)) ponModo(J.modo === 'auto' ? 'manual' : 'auto');
     if (nuevo(9)) pausa();
   } else if (J && !panel.hidden) {
     MANDO.x = MANDO.y = 0;

@@ -55,3 +55,27 @@
 .equipo .hueco { display: flex; flex-direction: column; align-items: center; gap: calc(var(--px) * 2); }
 .equipo .ico { position: relative; display: block; width: calc(var(--px) * 24); height: calc(var(--px) * 24); }
 .equipo .puntos { display: flex; gap: calc(var(--px) * 2); height: calc(var(--px) * 3); }
+
+/* Noche v3: carta recomendada, de números, de básico y evolución */
+#panel button.carta { position: relative; }
+#panel button.carta.basico { border-color: #8fd3ff; }
+.carta.basico .et { color: #8fd3ff; }
+#panel button.carta.reco { border-color: #fff1b8; animation: carta-entra .2s steps(4) var(--ret, .1s) both, carta-brilla 1s steps(1) .4s infinite; }
+@keyframes carta-brilla { 0% { box-shadow: 0 calc(var(--px) * 2) 0 #0d0b14, 0 0 0 calc(var(--px) * 2) #fcc03a; } 50% { box-shadow: 0 calc(var(--px) * 2) 0 #0d0b14, 0 0 0 calc(var(--px) * 2) #fff1b8; } }
+#panel.solo button.carta.reco { filter: brightness(1.4); }
+.carta .recomendada { position: absolute; right: calc(var(--px) * 3); top: calc(var(--px) * -4); background: #fcc03a; color: #191622;
+  font-size: calc(var(--px) * 7); line-height: calc(var(--px) * 9); padding: calc(var(--px) * 1) calc(var(--px) * 3); }
+.carta.mejora .cuenta, .carta .tx span.cuenta { color: #fcc03a; }
+#panel button.carta.onigiri { border-color: #7fc66b; }
+.carta.onigiri .et { color: #7fc66b; }
+#panel button.carta.evo { border: calc(var(--px) * 2) solid #8fd3ff; background: #1a2a4a; animation: carta-entra .2s steps(4) var(--ret, .1s) both, evo-marco .5s steps(1) .4s infinite; }
+@keyframes evo-marco { 0% { border-color: #8fd3ff; } 50% { border-color: #fcfbf9; } }
+.carta.evo .et { color: #8fd3ff; }
+.carta.evo .no { color: #fcfbf9; }
+.carta.evo .ico i { background-size: 400% 100%; }
+
+/* Letras de la evolución */
+#evo-letras { position: fixed; z-index: 20; left: 0; right: 0; top: 32%; text-align: center; pointer-events: none; opacity: 0;
+  font-size: calc(var(--px) * 18); color: #8fd3ff; text-shadow: calc(var(--px) * 2) calc(var(--px) * 2) 0 #191622, calc(var(--px) * -2) calc(var(--px) * 2) 0 #191622, 0 calc(var(--px) * -2) 0 #fcfbf9; }
+#evo-letras.va { animation: evo-letras 1.8s steps(12) both; }
+@keyframes evo-letras { 0% { opacity: 0; scale: 3; } 10% { opacity: 1; scale: 1.2; } 20% { scale: 1; } 80% { opacity: 1; } 100% { opacity: 0; scale: 1; } }

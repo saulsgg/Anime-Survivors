@@ -178,7 +178,7 @@ function pinta() {
       const blanco = h.inv > 0 && Math.floor(h.inv / 0.07) % 2 === 1;
       const ar = J.arma;
       let sp, cu, mira = h.mira, ox = 0, oy = 0, col = h.cuadro;
-      const defHab = J.hab && HABILIDADES[J.hab.id], gancho = defHab && defHab.cuadroHeroe ? defHab.cuadroHeroe(J.hab) : null;
+      const defHab = J.hab && HABILIDADES[J.hab.id], gancho = (defHab && defHab.cuadroHeroe ? defHab.cuadroHeroe(J.hab) : null) || cuadroManji();
       if (gancho) {                                     // la habilidad en curso dice qué dibujo del héroe toca
         sp = ARTE[gancho.hoja];
         cu = sp.cuad[gancho.cuadro];
@@ -205,7 +205,14 @@ function pinta() {
       const im = mira > 0 ? (blanco ? cu.derB : cu.der) : (blanco ? cu.izqB : cu.izq);
       const sx = hx - (sp.w >> 1) + ox, sy = hy - sp.h + 1 + oy;
       ctx.drawImage(im, sx, sy);
-      if (!gancho && h.esqT <= 0 && !aspectoForma() && (ar.pose === 2 || ar.pose === 3)) {   // llama azul en el puño
+      if (ar.evo && h.esqT <= 0 && !aspectoForma()) {     // evolución del básico: fuego azul en las dos manos (puño que golpea: uno en el pecho)
+        const fa = ARTE['fuego-azul'], golpe = !gancho && ar.pose >= 0 && ar.pose <= 3, k = Math.floor(J.t / 0.08);
+        const pinta1 = (x, y, c) => ctx.drawImage(fa.cuad[((k + c) & 3)].der, Math.round(x) - 6, Math.round(y) - 11);
+        const piso = hy + (gancho ? gancho.oy || 0 : 0);
+        if (golpe) pinta1(hx + ar.dx * 10, hy - PECHO + ar.dy * 10, 0);
+        else { pinta1(hx - 5, piso - 11, 0); pinta1(hx + 5, piso - 11, 2); }
+      }
+      if (!ar.evo && !gancho && h.esqT <= 0 && !aspectoForma() && (ar.pose === 2 || ar.pose === 3)) {   // llama azul en el puño
         let px = ar.pose === 2 ? 16 : 19, py = ar.pose === 2 ? 10 : 12;
         if (mira < 0) px = sp.w - px - 10;
         if (col === 1 || col === 2 || col === 4 || col === 6 || col === 8) py += 1;
@@ -230,6 +237,13 @@ function pinta() {
     const brinco = e.sp.n > 1 ? 0 : Math.floor((J.t + e.fase) / 0.26) % 2;
     const mc = ARTE.marca;
     ctx.drawImage(mc.cuad[Math.floor(J.t / 0.2) % 2].der, e.px - (mc.w >> 1), e.py - e.sp.h + 1 - brinco - 2 - mc.h);
+  }
+
+  // fuego azul de los monstruos que se queman (evolución del básico)
+  for (const e of vista) {
+    if (e === h || !(e.quemaT > 0) || e.muerto) continue;
+    const brinco = e.sp.n > 1 ? 0 : Math.floor((J.t + e.fase) / 0.26) % 2, qa = ARTE['quema-azul'];
+    ctx.drawImage(qa.cuad[Math.floor(J.t / 0.1) % qa.n].der, e.px - (qa.w >> 1), e.py - e.sp.h + 1 - brinco - 1 - qa.h);
   }
 
   // estrellitas de los aturdidos: sobre la cabeza (y sobre la marca si la tiene)
@@ -297,24 +311,13 @@ function pinta() {
     ctx.globalAlpha = 1;
   }
   if (J.estado === 'jugando') {
-    const manual = J.modo === 'manual';
+    const manual = false;                               // el modo manual y los botones de habilidad se quitaron (noche v3)
     const ult = ARTE['boton-ulti'];
     pintaBotonUlti();                                   // medidor de la forma / Santuario (forma.js)
     const frac = J.heroe.esqEspera > 0 ? Math.max(0, 1 - J.heroe.esqEspera / ESQ.espera) : 1;
     pintaBoton(ARTE['boton-esquivar'], VW - 64 - 14, VH - 36 - 14, frac);
-    ctx.drawImage(ARTE['boton-modo'].cuad[manual ? 1 : 0].der, VW - 35, modoY());
     if (enForma()) pintaBotonesForma(manual);           // en la forma: las 3 habilidades de la forma (forma.js)
-    else ESPACIOS.forEach((p, i) => {
-      const hb = J.habs[i], bx = VW - p[0] - 12, by = VH - p[1] - 12;
-      if (!hb) { if (manual) ctx.drawImage(ARTE['boton-vacio'].cuad[0].der, bx, by); }
-      else {
-        const sp = ARTE['boton-' + hb.id];
-        pintaBoton(sp, bx, by, hb.espera > 0 ? Math.max(0, 1 - hb.espera / HABILIDADES[hb.id].espera) : 1);
-        const ss = ARTE.sello, sw = ss.w, tot = ESPACIOS_SELLO * sw + (ESPACIOS_SELLO - 1) * 2;
-        const sx = bx + ((sp.w - tot) >> 1), sy = by + sp.h + 1;          // rombitos de sello bajo el botón
-        for (let k = 0; k < ESPACIOS_SELLO; k++) ctx.drawImage(ss.cuad[k < hb.sellos.length ? 1 : 0].der, sx + k * (sw + 2), sy);
-      }
-    });
+    // hueco para el botón «estrella» (entrega B): VW - 26 - 48, VH - 44 aprox.
   }
   if (J.estado === 'titulo' && ARTE['titulo-logo']) {   // logo del título: 1 pixel del dibujo = 1 pixel del juego
     const lg = ARTE['titulo-logo'];

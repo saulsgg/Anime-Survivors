@@ -1,6 +1,8 @@
 'use strict';
 /* Pantallas «Elegir personaje» y «Equipamiento», y el guardado del equipo (6 habilidades). */
-const EQUIPO_FABRICA = ['divergente', 'sismico', 'escombros', 'barrido', 'embestida', 'blackflash'];
+// Noche v3: Barrido, Embestida, Sísmico, Escombros, Ráfaga, Black Flash y Patada Manji están archivados (sus módulos siguen cargados,
+// pero no se ofrecen). La pantalla de equipo (panelEquipo) queda sin usar hasta la entrega D, donde se vuelve tienda.
+const EQUIPO_FABRICA = HABS_ACTIVAS.slice();
 const EQUIPO_ORDEN = ['divergente', 'sismico', 'escombros', 'barrido', 'embestida', 'blackflash', 'rafaga', 'agarre', 'patada', 'sangre'];
 const EQUIPO_JEFE = ['blackflash', 'rafaga', 'agarre', 'patada', 'sangre'];   // las que en el futuro soltará un jefe
 const EQUIPO_OBJETOS = [['CABEZA', 'cabeza'], ['CUERPO', 'cuerpo'], ['MANOS', 'manos'], ['AMULETO', 'amuleto']];
@@ -9,6 +11,7 @@ function equipoValido(lista) {
   return Array.isArray(lista) && lista.length === 6 && new Set(lista).size === 6 && lista.every((id) => typeof id === 'string' && !!HABILIDADES[id]);
 }
 function cargaEquipo() {
+  return EQUIPO_FABRICA.slice();
   try {
     const lista = JSON.parse(localStorage.getItem('as-equipo'));
     if (equipoValido(lista)) return lista.slice();
@@ -59,7 +62,7 @@ function panelPersonaje() {
     f.appendChild(eqEl('b', 'duda', '?'));
     fichas.appendChild(f);
   }
-  const elegir = boton('Elegir', '', 'principal', panelEquipo);
+  const elegir = boton('Elegir', '', 'principal', () => { pantallaCompleta(); empieza(); });
   const volver = boton('Volver', '', 'chico', panelTitulo);
   muestra('ELIGE PERSONAJE', [], [heroe, eqEl('p', 'eq-nombre', 'ITADORI'), eqEl('p', '', 'Pelea a puño limpio. Forma: Sukuna'), fichas, aviso, elegir, volver], 'compacto eq');
   ATRAS = panelTitulo;

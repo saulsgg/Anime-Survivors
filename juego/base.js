@@ -10,11 +10,10 @@ const COLOR = {
   rojo: '#d62b33',
 };
 
-let MODO = 'auto';                                      // 'auto' o 'manual'; se recuerda entre partidas
-try { if (localStorage.getItem('as-modo') === 'manual') MODO = 'manual'; } catch (_) { /* sin guardado */ }
+let MODO = 'auto';                                      // noche v3: el modo manual se quitó; todo sale solo
 // Opciones del jugador (pantalla Opciones). Se guardan en el celular. vibra: vibración; numeros: números de daño;
 // ligero: menos partículas para celulares lentos. El modo al empezar es MODO (arriba) y los volúmenes viven en SONIDO.
-const OPC = { vibra: true, numeros: true, ligero: false };
+const OPC = { vibra: true, numeros: true, ligero: false, solo: false };   // solo = «Elegir solo» (cartas)
 try { Object.assign(OPC, JSON.parse(localStorage.getItem('as-opciones') || '{}')); } catch (_) { /* sin guardado */ }
 function guardaOpciones() { try { localStorage.setItem('as-opciones', JSON.stringify(OPC)); } catch (_) { /* nada */ } }
 // Vibración: todo el juego vibra por aquí, así la opción la apaga de una vez.
@@ -31,15 +30,18 @@ const TIPOS = {
   bestia: { vida: 80, vel: 17, dano: 14, radio: 11, xp: 5, desde: 90, peso: 1 },
 };
 
+// Cartas de números (noche v3): cada una se puede tomar hasta MAX_NUM veces. `n` = veces que ya la tomaste (J.nums[id]).
+const MAX_NUM = 5;
 const MEJORAS = [
-  { icono: 'mejora-fuerza', nombre: 'Golpe más fuerte', texto: '+30 % de daño',                    aplica: (j) => { j.arma.dano *= 1.3; } },
-  { icono: 'mejora-rapido', nombre: 'Más rápido',       texto: 'Golpeas 15 % más seguido',         aplica: (j) => { j.arma.ritmo *= 0.85; } },
-  { icono: 'mejora-alcance', nombre: 'Brazos largos',    texto: '+15 % de alcance en tus golpes',   aplica: (j) => { j.arma.alcance *= 1.15; } },
-  { icono: 'mejora-remate', nombre: 'Remate brutal',    texto: 'El tercer golpe pega y empuja 30 % más', aplica: (j) => { j.arma.remate *= 1.3; j.arma.empuje *= 1.3; } },
-  { icono: 'mejora-velocidad', nombre: 'Piernas ligeras',  texto: '+12 % de velocidad',               aplica: (j) => { j.heroe.vel *= 1.12; } },
-  { icono: 'mejora-aguante', nombre: 'Aguante',          texto: '+25 de vida y te cura 25',         aplica: (j) => { j.heroe.vidaMax += 25; j.heroe.vida = Math.min(j.heroe.vidaMax, j.heroe.vida + 25); } },
-  { icono: 'mejora-iman', nombre: 'Imán',             texto: 'Recoges energía desde más lejos',  aplica: (j) => { j.iman *= 1.4; } },
+  { id: 'fuerza', icono: 'mejora-fuerza', nombre: 'Fuerza', texto: '+20 % de daño a todo', aplica: (j) => { j.fuerza *= 1.2; } },
+  { id: 'piernas', icono: 'mejora-velocidad', nombre: 'Piernas ligeras', texto: '+12 % de velocidad', aplica: (j) => { j.heroe.vel *= 1.12; } },
+  { id: 'aguante', icono: 'mejora-aguante', nombre: 'Aguante', texto: '+40 de vida máxima y te cura 40', aplica: (j) => { j.heroe.vidaMax += 40; j.heroe.vida = Math.min(j.heroe.vidaMax, j.heroe.vida + 40); } },
+  { id: 'ritmo', icono: 'mejora-rapido', nombre: 'Ritmo', texto: 'Tus habilidades se recargan 12 % más rápido', aplica: (j) => { j.ritmoHab *= 1.12; } },
+  { id: 'iman', icono: 'mejora-iman', nombre: 'Imán', texto: 'Recoges la energía desde 50 % más lejos', aplica: (j) => { j.iman += 15; } },   // 15 = 50 % del radio base (30)
 ];
+// Habilidades que siguen en juego (noche v3). Las demás están archivadas: sus módulos se cargan pero no salen en cartas ni en la partida.
+const HABS_ACTIVAS = ['divergente', 'sangre', 'agarre'];
+const MAX_HABS = 3;
 
 // ---------- pantalla: escala entera, un solo tamaño de pixel ----------
 const lienzo = document.getElementById('lienzo');
@@ -178,13 +180,14 @@ let J = null;
 function nueva() {
   J = {
     estado: 'inicio', t: 0, bajas: 0, nivel: 1, xp: 0, xpMeta: 3,
+    nivelBasico: 1, fuerza: 1, ritmoHab: 1, nums: {},   // noche v3: nivel del combo (1 a 5), multiplicadores de las cartas de números
     heroe: { x: INICIO.x, y: INICIO.y, vida: 100, vidaMax: 100, vel: 52, velBase: 52, mira: 1, inv: 0, moviendo: false,
       vx: 0, vy: 0, dist: 0, paso: 1, reposo: 0, cuadro: 0, giro: false, lado: true,
       ux: 1, uy: 0,                                     // última dirección en que se movió
       esqT: 0, esqEspera: 0, intocable: 0, esqDx: 1, esqDy: 0, esqMira: 1, estelas: [], estelaReloj: 0 },
     // Combo cuerpo a cuerpo. ritmo/alcance/remate/empuje: 1 = base; las mejoras los cambian.
-    arma: { dano: 10, ritmo: 1, alcance: 1, remate: 2, empuje: 1, fase: 0, reloj: 0.4, pose: -1, tPose: 0, durPose: 0.12,
-      prepara: 0, dx: 1, dy: 0, sinBlanco: 0 },
+    arma: { dano: 12, ritmo: 1, alcance: 1, remate: 2, empuje: 1, fase: 0, reloj: 0.4, pose: -1, tPose: 0, durPose: 0.12,
+      prepara: 0, dx: 1, dy: 0, sinBlanco: 0, manji: null, manjiRadio: 34, evo: false },
     efectos: [], pausa: 0, danoPor: {}, numeros: [],
     habs: [], hab: null, escombros: [], ecos: [], ecosNuevos: [], ondas: [], replicas: [], zonas: [], rocas: [], barridos: [], arcos: [], rastros: [], estelasE: [], modo: MODO,
     iman: 30, enemigos: [], rompibles: [], rotos: [], pedazos: [], objetos: [], romp: { sig: 25 }, gemas: [], chispas: [], polvo: [], aparece: 0.5, sacude: 0, cdx: 0, cdy: 0,

@@ -30,7 +30,7 @@ viene la fase E, de pulido de animaciones con el ayudante **animador**. El dueñ
   más. Todo eso ya está autorizado por el dueño.
 
 ## Lista
-- [ ] **A. Básico y cartas:** combo con Patada Manji, niveles y fuego azul; cartas con «Recomendada», «Elegir solo»
+- [x] **A. Básico y cartas:** combo con Patada Manji, niveles y fuego azul; cartas con «Recomendada», «Elegir solo»
   y cartas de números.
 - [ ] **B. Estrella:** Puño divergente con golpe a tiempo, Black Flash de suerte, contador, Black Flash dominado,
   sellos y arte nuevo.
@@ -123,3 +123,98 @@ Lee §1, §2 y §7 de `docs/diseno-itadori-v3.md` y las medidas de `docs/noche-m
      `A-manji.png` y `A-fuego-azul.png`.
 
 ## Notas de la noche
+
+## Encargo B para el ejecutor (estrella)
+Lee §3 y §7 de `docs/diseno-itadori-v3.md`, `docs/noche-medidas.md` y lo que dejó la entrega A (hueco del botón
+«estrella», cartas con «Recomendada»). Base: `juego/habilidades/divergente.js` y `juego/habilidades/blackflash.js`.
+No hagas commit ni push.
+
+1. **La estrella es un botón** (E · control B · botón en pantalla en el hueco que dejó A). Ya no es una habilidad
+   automática ni sale en las cartas como habilidad: Itadori la tiene desde el inicio.
+   - Dibujo del botón: `boton-divergente` (normal) y `boton-blackflash` (cuando ya es Black Flash dominado). Se llena
+     como recarga. Junto al botón, el contador: `rayo-bf` + «2/5» (letra del juego, blanca con orilla oscura).
+2. **Puño divergente:** primer impacto de 25 (como hoy) y 0.25 s después el retrasado de 40, con la hoja nueva
+   `divergente-eco-oscuro` (en lugar de `divergente-eco`). Recarga 4 s. Si no se presiona, sale solo 1 s después de
+   cargarse, contra el más cercano.
+3. **Golpe a tiempo:** justo cuando cae el retrasado, destello blanco en el puño (`blackflash-normal`, 3 cuadros,
+   0.04 s, sobre el monstruo). Si se presiona en esa ventana (0.12 s; 0.25 s con la opción «Black Flash fácil» en
+   Opciones, apagada al inicio y guardada) es golpe a tiempo. Ponle un sonidito propio (reusa uno corto de `sonidos/`).
+4. **Probabilidad de Black Flash:** solo o sin atinar 1/25; a tiempo 1/8. Constantes arriba del archivo, comentadas.
+   La mejora de tienda «Suerte» de D sumará aquí: deja una función `probBF(aTiempo)`.
+5. **Black Flash:** congela 0.12 s, sacude, hoja `blackflash` (6 × 64×64, 0.05 s) sobre el golpeado, 180 de daño al
+   golpeado y 50 alrededor (radio 32). Letras `bf-letras` (2 cuadros de 156×24) arriba al centro de la pantalla: cuadro
+   0 durante 0.06 s, luego cuadro 1 con un pequeño salto de tamaño (×1.3 → ×1, en enteros: escala 3 → 2 del pixel
+   del juego si así se pinta la interfaz; si no, lo más cercano sin estirar a medias) durante 1 s y se va. Sonido fuerte
+   (el más contundente de `sonidos/` que no sea el de la evolución del básico). Suma al contador.
+6. **Sellos** (cartas de sello de la estrella, máximo 2, entran al orden de «Recomendada» de A como sellos): Más daño
+   (+35 % Puño y Black Flash), Destello mayor (+40 % de área), Recarga rápida (−25 %), Concentración (1/17 solo, 1/5
+   a tiempo). Icono de carta: `boton-divergente` con `sellito` como ya se hace con los sellos. Quita los sellos viejos
+   del divergente de las cartas (Onda, Impacto retardado, etc.), sin borrar su código.
+7. **Black Flash dominado** (con 5 Black Flash):
+   - Letras «¡EVOLUCIÓN!» como en A, sonido grande, el botón cambia a `boton-blackflash`.
+   - Al presionar: anillo `anillo-dominado` (8 × 64×64, centrado en el pecho del héroe) que se cierra en 0.6 s
+     (0.075 s por cuadro). El cuadro 7 se queda 0.12 s (0.25 s en fácil): esa es la ventana. Si presiona ahí, Black
+     Flash seguro contra el más cercano y recarga 2 s. Si falla o se pasa: golpe débil retrasado (15 + 10) y recarga 5 s.
+   - Si no presiona nada, sigue saliendo solo como Puño divergente con su probabilidad normal.
+8. **Ritmo** (carta de números de A) y el sello Recarga rápida bajan la recarga de la estrella.
+9. **Modo prueba:** botones «Black Flash +1» y «Dominar estrella»; ganchos en `window.__juego`.
+10. **Versión** 40 → 41 en `paneles.js` y caché de `sw.js`; precarga de las hojas nuevas (`divergente-eco-oscuro`,
+    `bf-letras`, `anillo-dominado`, `rayo-bf`). Anota las 4 hojas en `docs/noche-medidas.md`, sección «Entrega B».
+11. **Pruebas:** `node --check`, partida con Playwright sin errores en consola (forzar un Black Flash y el dominado
+    con los ganchos), y capturas Pixel 7 ×2 en `assets/demos/noche-v3/`: `B-boton.png` (botón con contador),
+    `B-blackflash.png` (letras en pantalla) y `B-anillo.png` (anillo cerrándose).
+
+12. **Letras «¡EVOLUCIÓN!» en pixel art.** Cambia las letras de HTML de la evolución del básico (entrega A) por la
+    hoja `evo-letras` (144×28, 3 renglones: 0 azul = básico, 1 rojo = Black Flash dominado, 2 morado = ulti). Ancla
+    centro; se pinta a escala del juego, con el mismo aparecer/pop que ya tiene y ~1.2 s. Black Flash dominado usa el
+    renglón 1.
+13. Nota: `sw.js` no tiene lista de precarga (guarda al pedir), así que solo sube la versión del caché.
+
+## Encargo C para el ejecutor (ulti y caza de dedos)
+Diseño completo: `docs/diseno-itadori-v3.md` secciones 4 y 5. Código de la forma y el Santuario: `juego/forma.js`;
+objetos y élites: `juego/objetos.js`. Medidas de las hojas nuevas: agrégalas a `docs/noche-medidas.md` («Entrega C»).
+1. **Forma Sukuna sin elegir ataques.** Al entrar en la forma van **los 4 ataques rotando solos** (Desmantelar,
+   Partir, Flecha de fuego, Red de cortes) más los zarpazos. Quita la elección de ataques y sus 3 botones; en la forma
+   solo queda el botón de ulti (o de Santuario, punto 4). Deja una constante `FORMA_DANO = 1` arriba de `forma.js`
+   que multiplique todo el daño de la forma (para bajarlo si se siente muy fuerte).
+2. **Dedos malditos pasiva.** Cada baja en forma alarga la forma 0.05 s, hasta 5 s más (usa lo que ya existe de
+   «dedos», ahora siempre encendido; deja el contador de segundos que ya se pinta).
+3. **Caza de dedos.**
+   - Al empezar: aviso «Hay 3 dedos de Sukuna en la ciudad» (como los otros avisos de texto del juego).
+   - 3 altares a ~2, ~4 y ~6 pantallas del inicio, en direcciones al azar distintas (lugar nuevo cada partida).
+     Hoja `altar` 2 cuadros 32×32 (0 con dedo, 1 vacío), ancla centro abajo (16,31). Son sólidos como las cajas.
+   - Guardianes: 12 / 20 + 1 élite / 30 + 2 élites. Aparecen en anillo cuando el héroe entra a ~1 pantalla del
+     altar, se hacen fuertes con el minuto como todos y **no persiguen lejos**: si se alejan más de ~180 del altar
+     regresan a él (si el héroe está dentro de ese radio sí lo atacan).
+   - Barrera: hoja `barrera` 4 cuadros 64×56 en bucle 0.12 s, ancla (32,53), encima del altar. Contador
+     «Guardianes 7/12» arriba de la cúpula (texto pixel del juego). Mientras haya barrera el dedo no se puede tomar
+     y la barrera empuja al héroe hacia fuera (círculo radio 30).
+   - Muere el último guardián → `barrera-cae` 6 cuadros a 0.08 s, una vez, misma ancla. Luego tocar el altar toma
+     el dedo: sonido de recoger fuerte, texto «DEDO 2/3», el altar pasa al cuadro 1 y su flecha desaparece.
+   - Flechas: hoja `flecha-borde` 1×8 renglones 12×12 (renglón = dirección, igual que `renglonDireccion`). Una por
+     altar con dedo todavía, pegada al borde de la pantalla (margen 18) apuntando al altar, con la distancia en metros
+     abajo en letra chica (1 metro = 16 px). Se ocultan cuando el altar está dentro de la pantalla.
+   - El jefe del minuto 10 siempre suelta un dedo (objeto `objeto-dedo`, que ya existe) que cuenta igual; si ya hay
+     3, suelta una Esfera.
+4. **Santuario evolucionado (con 3 dedos).**
+   - Al juntar el 3.er dedo: letras de pixel art `evo-letras` renglón 2 (morado) más un renglón de texto pixel
+     «LA ULTI EVOLUCIONA» debajo, sonido grande (`explosion`), y el botón de ulti cambia a `boton-santuario`.
+   - En la forma, el botón de ulti se vuelve el del Santuario: tú decides cuándo abrirlo, una vez por forma.
+   - Primera vez de la partida: la cinemática completa que ya existe. Siguientes: versión corta de ~2 s (sáltate la
+     parte larga, deja el cierre del domo y el primer corte).
+   - Daño de ~12 a **20 por segundo** a cada monstruo dentro (respeta la regla existente de élites/jefes 35 %).
+     Dura 12 s, radio 130.
+5. **Esfera de energía maldita.** La caja/objeto «dedo» que llena la ulti se cambia por la Esfera: hoja `esfera`
+   4 cuadros 12×12, bucle 0.12 s, ancla centro; mismo efecto que hoy. Texto de recogida «Esfera maldita».
+   El dibujo `objeto-dedo` queda solo para los dedos de verdad.
+6. **Sellos de la ulti** (máximo 2, por `cartasSellosExtra()`): Forma más larga (+4 s), Ulti más rápida (medidor
+   25 % más rápido), Santuario más grande (+25 % radio) y Santuario más fuerte (+30 % daño). Los 2 del Santuario solo
+   salen ya evolucionado. Íconos: usa los `mejora-*` que ya existen (alcance para más grande, fuerza para más fuerte,
+   rapido para ulti más rápida, aguante para forma más larga).
+7. **Modo prueba y ganchos:** botones «Dedo +1» (da un dedo como si lo tomaras), «Altar cerca» (lleva al héroe junto
+   al altar cercano), «Llenar ulti». En `window.__juego`: `dedos`, `altares`, `darDedo()`.
+8. Versión 41 → 42 en `paneles.js` y el caché de `sw.js`.
+9. Pruebas: `node --check`; Playwright Pixel 7 (deviceScaleFactor 2) sin errores de consola ni 404. Capturas en
+   `assets/demos/noche-v3/`: `C-flechas.png` (inicio con aviso y 3 flechas), `C-barrera.png` (altar con barrera y
+   guardianes y el contador), `C-dedo.png` (barrera cayendo o «DEDO 1/3»), `C-forma.png` (forma con los ataques),
+   `C-santuario.png` (Santuario evolucionado). No hagas commit.

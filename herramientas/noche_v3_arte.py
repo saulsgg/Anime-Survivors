@@ -113,32 +113,32 @@ QUEMA = [
     [
         "........",
         "...1....",
-        "...21...",
-        "..1231..",
-        "..1331..",
+        "..141...",
+        "..1431..",
         ".12431..",
-        "..1441..",
-        "...11...",
+        ".134421.",
+        ".144441.",
+        "..1111..",
     ],
     [
-        "........",
         "....1...",
-        "...121..",
-        "...131..",
-        "..1231..",
-        "..13431.",
-        "..1441..",
-        "...11...",
+        "....41..",
+        "...1431.",
+        "..12431.",
+        ".124431.",
+        ".134441.",
+        ".144441.",
+        "..1111..",
     ],
     [
-        "...1....",
-        "...1.1..",
-        "..1121..",
-        "..1231..",
-        "..1331..",
+        ".1......",
+        "..1.....",
+        "..141...",
+        ".1431...",
         ".12431..",
-        "..1441..",
-        "...11...",
+        ".134421.",
+        ".144441.",
+        "..1111..",
     ],
 ]
 
@@ -152,8 +152,8 @@ def _golpe(i, semilla=7):
     # 7 lenguas con largos distintos (siempre las mismas en los 4 cuadros, crecen y se apagan)
     lenguas = [(a + rnd.uniform(-0.25, 0.25), rnd.uniform(0.6, 1.0)) for a in
                [k * 2 * math.pi / 7 + 0.3 for k in range(7)]]
-    largo = [4.5, 8.0, 9.5, 9.5][i]
-    ancho = [2.2, 2.6, 2.0, 1.4][i]
+    largo = [6.5, 8.5, 9.5, 9.5][i]
+    ancho = [1.3, 1.7, 1.4, 1.0][i]
     for y in range(20):
         for x in range(20):
             dx, dy = x + 0.5 - c, y + 0.5 - c
@@ -170,7 +170,7 @@ def _golpe(i, semilla=7):
                 lado = abs(da) * d
                 if lado <= w:
                     mejor = max(mejor, 1 - d / (L + 0.01))
-            if d < [3.0, 3.5, 2.5, 0][i]:
+            if d < [1.6, 2.4, 2.5, 0][i]:
                 mejor = max(mejor, 0.9)
             if mejor <= 0:
                 continue
@@ -198,7 +198,7 @@ def _onda(i):
     cx, cy = 48, 36
     r = [12, 24, 34, 41, 44][i]
     ry = r * 0.55
-    grueso = [3.0, 3.0, 2.6, 2.2, 1.8][i]
+    grueso = [3.0, 3.0, 2.6, 2.2, 2.2][i]
     rnd = random.Random(31)
     picos = [rnd.uniform(0.4, 1.0) for _ in range(40)]
     for y in range(64):
@@ -221,14 +221,16 @@ def _onda(i):
                 # llamas: pixeles por encima del anillo en la misma x
                 for yy in range(1, int(alto) + 1):
                     ddy = (y + yy + 0.5 - cy) / 0.55
-                    if abs(math.hypot(dx, ddy) - r) <= grueso * 0.5 and sobre > -ry - 2:
+                    if abs(math.hypot(dx, ddy) - r) <= grueso * 0.5 and y + yy + 0.5 <= cy + ry * 0.35:
                         f = yy / (alto + 0.01)
                         col = '1' if f > 0.75 else '2' if f > 0.4 else '3'
                         break
             if col is None:
                 continue
-            if i == 4 and (x + y) % 2:           # se apaga tramado
-                continue
+            if i == 4:                            # se apaga: tramado denso (3 de cada 4) en azul medio
+                if x % 2 and y % 2:
+                    continue
+                col = '2' if col in '34' else '1'
             if i == 3 and col == '1' and (x + y) % 2:
                 continue
             im.putpixel((x, y), COL[col])
