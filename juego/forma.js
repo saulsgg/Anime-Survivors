@@ -15,7 +15,7 @@ const FORMA = {
   dedos: { porBaja: 0.05, tope: 5 },
   flecha: { carga: 2.2, vel: 340, rango: 210, minimo: 90, ancho: 6, radio: 72, danoCentro: 70, danoBorde: 40, fuerza: 200, tEmp: 0.25, usos: 2,
     fuegos: 14, fuegoVida: 2.5, fuegoCada: 0.4, fuegoDano: 6 },
-  santuario: { rx: 220, ry: 440, dura: 12, tick: 0.15, danoTick: 1.8, maxFuerte: 0.35, cortesPorSeg: 96, tajosPorSeg: 40, tajoGrandeCada: 0.3,
+  santuario: { rx: 130, ry: 130, dura: 12, tick: 0.15, danoTick: 1.8, maxFuerte: 0.35, minFuerte: 0.35, cortesPorSeg: 96, tajosPorSeg: 40, tajoGrandeCada: 0.3,
     cruzadoCada: 0.35, chd: 187, rompe: 0.45 },
   // Cinemática de apertura (segundos del reloj ta): todo el mundo congelado.
   cine: { blanco: 0.08, tramado: [0.08, 0.5], sonido: 0.3, campana: 2.17, cinta: [0.5, 3.7], cierre: [3.7, 4.4], negro: [4.4, 4.54], onda: 0.3, suelo: [4.54, 5.2], templo: [4.8, 5.8], musica: 4.4, fin: 5.8, cintaAlto: 150, cintaInc: 0.22 },
@@ -56,6 +56,9 @@ registraArte('santuario-huesos', 8);                      // 8 montones de 56x40
 registraArte('santuario-cicatriz', 4, 8);                 // 8 renglones como el tajo, 4 cuadros de 96x96
 registraArte('santuario-domo', 1);                        // domo cerrado 448x1081
 const DOMO_CX = 224, DOMO_CY = 633;                       // centro del dominio dentro del domo cerrado
+// El dibujo del domo es un óvalo de 220 x 440; se encoge para que quede un círculo perfecto de radio FORMA.santuario.rx.
+const DOMO_SX = 130 / 220, DOMO_SY = 130 / 440;
+const dibujaDomo = (img, S) => ctx.drawImage(img, Math.round(S.x - DOMO_CX * DOMO_SX), Math.round(S.y - DOMO_CY * DOMO_SY), Math.round(img.width * DOMO_SX), Math.round(img.height * DOMO_SY));
 registraArte('santuario-letrero', 1);
 registraArte('forma-nombre', 1);
 registraArte('santuario-tajo', 4, 8);
@@ -220,7 +223,7 @@ function zarpazos(dt) {
   if (a.tPose > 0) { a.tPose -= dt; if (a.tPose <= 0) a.pose = -1; }
   if (h.esqT > 0) { a.pose = -1; a.tPose = 0; return; }
   F.zr -= dt;
-  const b = masCercano(Z.alcance);
+  const b = masCercano(Z.alcance, true);
   if (!b) { F.zSin += dt; if (F.zSin >= 0.8) F.zf = 0; return; }
   F.zSin = 0;
   if (F.zr > 0) return;
@@ -573,9 +576,10 @@ function actualizaSantuario(dt) {
     const base = C.danoTick * (1 + J.t / 150);
     for (const e of J.enemigos) {
       if (e.muerto || dentroDomo(S, e.x, e.y) > 1) continue;
+      // Todo monstruo dentro recibe cada corte. Los fuertes tienen tope (35 % de su vida): al llegar a él ya no se les
+      // acaba el daño (antes quedaban sin recibir nada, "inmortales"); siguen recibiendo un corte chico.
       let d = base;
-      if (esFuerteSantuario(e)) d = Math.min(d, C.maxFuerte * e.vidaMax - (e.sdano || 0));
-      if (d <= 0) continue;
+      if (esFuerteSantuario(e)) d = Math.max(base * C.minFuerte, Math.min(d, C.maxFuerte * e.vidaMax - (e.sdano || 0)));
       e.sdano = (e.sdano || 0) + d;
       lastima(e, d, 'santuario');
     }
@@ -776,13 +780,13 @@ function pintaDomoRompe(S) {
   g.fillStyle = tramado(S.tr < 0.15 ? 25 : S.tr < 0.3 ? 50 : 75);
   g.fillRect(0, 0, ci.w, ci.h);
   g.globalCompositeOperation = 'source-over';
-  ctx.drawImage(LIENZO_DOMO, S.x - DOMO_CX, S.y - DOMO_CY);
+  dibujaDomo(LIENZO_DOMO, S);
 }
 // Cierre de tinta del Santuario: se pinta en vivo, pixel por pixel, en cada cuadro (sin dibujo pegado). La tinta entra por
 // abajo y los lados con dedos que se adelantan, borde con brillo, espesor tramado y sombra sobre el suelo; se cierra justo
 // sobre el héroe. Después, una onda sale del héroe sobre el negro.
 const TINTA = { lz: null, g: null, img: null, u32: null, ang: null, rho: null, w: 0, h: 0, cx: -999, cy: -999, ini: null, R: new Float32Array(721), luz: new Uint8Array(721) };
-const TINTA_ASP = 1.5, TINTA_M = 4, TINTA_B = 720;
+const TINTA_ASP = 1, TINTA_M = 4, TINTA_B = 720;
 const TC = { N: 0xff1b1113, K: 0xff221619, G1: 0xff33292c, G2: 0xff473a3e, G3: 0xff857c77 };
 const DEDOS = [[1.57, 1.0], [0.95, 0.85], [2.25, 0.9], [0.35, 0.6], [2.8, 0.65], [1.25, 0.5], [1.95, 0.55], [-0.2, 0.45], [3.35, 0.45], [-0.9, 0.3], [4.1, 0.3]];
 function preparaTinta(cx, cy) {                              // tabla de ángulo y distancia por pixel (una vez por apertura)
@@ -900,7 +904,7 @@ CAPAS.encima.push((cx, cy) => {
   }
   if (visible && !dentro) {                                  // desde afuera: la cúpula negra parada en la calle
     if (S.fase === 'rompe') pintaDomoRompe(S);
-    else ctx.drawImage(ARTE['santuario-domo'].cuad[0].der, S.x - DOMO_CX, S.y - DOMO_CY);
+    else dibujaDomo(ARTE['santuario-domo'].cuad[0].der, S);
   }
   if (S.fase === 'abre') {
     const dens = densidadCine(S.ta);

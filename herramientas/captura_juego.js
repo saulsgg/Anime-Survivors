@@ -473,6 +473,7 @@ function servidor() {
     await avanza('J.enemigos.length > 45', 60);
     await pagina.evaluate(() => window.__juego.llenaUlti());
     await saca('1-ulti-lleno');
+    await pagina.evaluate(() => { const g = window.__juego; if (g.J.estado !== 'jugando') g.empieza(); g.llenaUlti(); });   // desde el título: arrancar la partida
     await pagina.evaluate(() => window.__juego.transforma());
     if (process.env.HABS_FORMA) await pagina.evaluate((l) => { window.__juego.J.forma.habs = l.split(',').map((id) => ({ id, espera: 0.3 })); }, process.env.HABS_FORMA);   // HABS_FORMA=flecha,red,dedos
     if (!(await avanza('J.forma.fase === "entrada" && J.forma.entT > 0.4', 2))) console.log('no se logró 2-entrada');

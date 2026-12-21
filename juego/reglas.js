@@ -112,11 +112,12 @@ const PECHO = 12;                                       // el pecho del héroe: 
 const centroY = (e) => e.y - e.sp.h * 0.45;
 
 // Enemigo vivo más cercano (distancia del pecho al centro menos su radio); null si ninguno está a tiro.
-function masCercano(tiro) {
+// conRomp = true: los rompibles (cajas, bote...) también cuentan; solo lo usan los ataques básicos, no las habilidades.
+function masCercano(tiro, conRomp) {
   const h = J.heroe, ox = h.x, oy = h.y - PECHO;
   let mejor = null, mejorD = tiro;
   for (const e of J.enemigos) {
-    if (e.muerto || e.rompible) continue;
+    if (e.muerto || (e.rompible && !conRomp)) continue;
     const d = Math.hypot(e.x - ox, centroY(e) - oy) - e.radio;
     if (d <= mejorD) { mejorD = d; mejor = e; }
   }
@@ -124,7 +125,7 @@ function masCercano(tiro) {
 }
 function blancoCerca(apunta) {
   const h = J.heroe, ox = h.x, oy = h.y - PECHO;
-  const mejor = masCercano(24 * J.arma.alcance);
+  const mejor = masCercano(24 * J.arma.alcance, true);
   if (!mejor) return null;
   const dx = mejor.x - ox, dy = centroY(mejor) - oy, m = Math.hypot(dx, dy);
   if (apunta && m > 0.001) { J.arma.dx = dx / m; J.arma.dy = dy / m; }
