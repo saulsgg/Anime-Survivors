@@ -36,7 +36,8 @@ Reglas:
 
 ## 2. Referencias del anime
 **Internet desde aquí:**
-- La red de la sesión **bloquea** las wikis (fandom); en los resultados de búsqueda casi no hay descripción visual.
+- La red ya **permite la wiki de Jujutsu Kaisen y sus imágenes** (el dueño lo aprobó). Se entra por su API, porque la página normal da 403: `api.php?action=parse&page=...&prop=wikitext`, y las imágenes con `prop=images` y `imageinfo`.
+- Hojas de cuadros del anime ya bajadas en **`assets/referencia/goyo-anime/`**, 12 cuadros por animación de la wiki. **Míralas antes de dibujar.**
 - No se pueden ver videos.
 - **Lo mejor:** el dueño manda capturas del anime al chat. Se guardan en `assets/referencia/vacio-01.png`, `vacio-02.png`, etc. Hay que dibujar viéndolas.
 
@@ -108,6 +109,47 @@ Desde aquí no se pueden abrir las wikis ni los análisis: la red los bloquea, s
   - *Idea:* el tiempo de parálisis es una ventana para matar.
 - **Teletransporte:** aparece de golpe detrás del enemigo, sin estela larga.
 
+## 2c. Lo que se ve en las imágenes del anime (`assets/referencia/goyo-anime/`)
+Visto por el director. **Esto manda sobre lo de memoria.**
+
+- **Vacío infinito, contra Jogo** (`Unlimited_Void.jpg`, temporada 1, episodio 7):
+  1. **Gesto:** una mano a la altura de la cara con índice y medio cruzados; con la otra mano se baja la banda y se le ve un ojo celeste.
+  2. **Manchas de tinta negra** que revientan alrededor de él sobre fondo blanco, como salpicadura de brocha. Esto es «la brocha de pintura».
+  3. **Túnel de rayos:** líneas largas **moradas, magenta, rosas y blancas** que pasan rapidísimo hacia un punto, como viajar a la velocidad de la luz. El enemigo cae por el túnel.
+  4. **Primer plano del ojo del enemigo**, con las líneas de fondo.
+  5. **Interior:** fondo negro y un **agujero negro con un aro de luz brillante** (blanco con borde dorado y celeste), con nubes de polvo celeste. El enemigo, quieto frente al aro.
+  6. **Cierre:** el interior se llena de **manchas blancas** que se comen la imagen.
+- **0.2 s en Shibuya** (`fotos.jpg`, 1 y 6):
+  - la gente en la estación;
+  - una **esfera de luz blanca** revienta en el centro y todos quedan quietos;
+  - foto 2: Goyo con el ojo descubierto y **manchas blancas de tinta** alrededor.
+- **Azul máximo, contra Toji** (`..._Maximum_..._Blue_(Anime).jpg`):
+  - Goyo **barre con el brazo en un arco grande**;
+  - una estela azul enorme sigue a su mano y arrastra escombros hacia el centro;
+  - deja un **cráter circular** con todo amontonado.
+- **Azul contra los clones** (`Satoru_using_Blue_on_the_clones`):
+  - sacude la mano;
+  - los enemigos **salen volando por el aire hacia un mismo punto** y chocan entre ellos.
+- **Rojo, contra Toji** (`Reversal_Red_(Anime).jpg`):
+  - un **punto rojo brillante en la punta del dedo**, con líneas rojas cruzadas como mira;
+  - al soltarlo, el enemigo sale **volando lejos**;
+  - una nube de **explosión** enorme.
+- **Púrpura, contra Hanami** (`Hollow_Purple_(Anime).jpg`):
+  - gesto frente al pecho y la mano abierta hacia adelante;
+  - energía morada con burbujas;
+  - una **esfera morada** que avanza en línea recta por el bosque, dejando un **camino recto borrado** con el borde morado;
+  - destello blanco.
+- **Púrpura, contra Toji** (`Hollow_Technique_Purple_(Anime).jpg`):
+  - una bolita azul y una roja **giran una alrededor de la otra** y se juntan;
+  - un punto de luz morada en la punta de sus dedos, con un aro morado;
+  - destello blanco y túnel morado.
+- **Aspecto** (`fotos.jpg` 5, arte oficial):
+  - delgado y alto;
+  - pelo blanco en picos hacia arriba;
+  - **banda negra gruesa**;
+  - uniforme negro-azulado con brillos morados y cuello alto;
+  - una mano en el bolsillo, la otra con dos dedos levantados.
+
 ## 3. Diseño v3 de Goyo (propuesta; necesita el «sí» del dueño)
 ### 3.1 Muñeco: hecho sobre el de Itadori
 **Hoy:**
@@ -141,7 +183,7 @@ Desde aquí no se pueden abrir las wikis ni los análisis: la red los bloquea, s
 ### 3.3 Evolución del básico (5 mejoras): Azul máximo y Rojo máximo
 Se **quitan** el «Azul reverso que viaja en línea» y el **rayo** del Rojo reverso.
 - **Azul máximo:**
-  - Una bola azul grande **gira alrededor de Goyo** (radio ~40 px, una vuelta cada ~1.6 s), y él la guía con la mano (pose).
+  - Una bola azul grande **gira alrededor de Goyo** (radio ~40 px, una vuelta cada ~1.6 s), y él la guía con la mano (pose de barrer con el brazo, como contra Toji). Deja una estela azul en arco detrás de la bola.
   - **Jala** hacia la bola a los enemigos cercanos (~60 px) y les hace daño bajo constante.
   - Funciona como «aspiradora» alrededor del héroe.
 - **Rojo máximo:**
@@ -167,30 +209,25 @@ Se **quitan** el «Azul reverso que viaja en línea» y el **rayo** del Rojo rev
 - Distancia **50 px**, intocable durante el salto. Desaparece en rayitas y aparece.
 
 ### 3.6 Dominio de 0.2 s (ulti sin evolucionar)
-Hoy dura medio segundo y se ve forzado. Nuevo, **unos 1.5 s** con el juego pausado:
-1. Dedos cruzados, en primer plano del muñeco.
-2. **Rayos de colores:** muchas franjas de colores pasan rapidísimo por toda la pantalla, como túnel (morado, rosa, celeste, verde, amarillo).
-3. 3–4 **imágenes en destello**, de 2 cuadros cada una (agua, galaxia, ciudad de noche), pixeladas.
-4. Un parpadeo negro con estrellas y el ojo.
-5. Vuelve el juego con los enemigos paralizados y las letras saliéndoles de la cabeza.
+Hoy dura medio segundo y se ve forzado. Nuevo, **unos 1.5 s** con el juego pausado, copiando el anime:
+1. Goyo cruza los dedos y se le ve el ojo celeste (primer plano corto).
+2. **Túnel de rayos** morados, magenta, rosas y blancos hacia el centro (~0.5 s).
+3. **Esfera de luz blanca** que revienta desde Goyo y cubre la pantalla.
+4. **Manchas blancas de tinta** que se van y dejan ver el juego: los enemigos quedan paralizados con las letras saliéndoles de la cabeza.
 
 ### 3.7 Vacío infinito (evolución de la ulti)
-La apertura completa dura **unos 4 s**:
-1. Dedos cruzados y la cinta «EXPANSIÓN DE DOMINIO».
-2. Los **rayos de colores** de 3.6, más largos.
-3. Las **escenas en destello**.
-4. **Se arma la cúpula como la del Santuario de Sukuna:** el mismo círculo perfecto y grande dibujado por código, que **crece** desde Goyo hasta cubrir la pantalla. Se reutiliza la forma de crecer del domo del Santuario.
-5. **La brocha de pintura:** trazos blancos **gruesos como pinceladas** se pintan sobre la cúpula uno tras otro, con chorreados que bajan, hasta dejarla manchada de blanco.
-6. Se abre **el ojo** enorme, celeste con brillo, y se queda el interior.
+La apertura completa dura **unos 4 s** (la primera vez de cada partida), igual que contra Jogo:
+1. **Gesto:** dedos cruzados y la banda baja, con el ojo celeste, en un cuadro grande. Cinta «EXPANSIÓN DE DOMINIO».
+2. **Salpicaduras de tinta negra** que revientan alrededor de Goyo, como brochazos, y van tapando la pantalla. Esto es «la brocha».
+3. **Túnel de rayos** morados, magenta, rosas y blancos, más largo.
+4. **Se arma la cúpula como la del Santuario de Sukuna:**
+   - el mismo círculo perfecto y grande que crece desde Goyo, reutilizando cómo crece el domo del Santuario;
+   - por fuera es negro, por dentro el espacio.
+5. **Interior:** fondo negro con estrellas y un **agujero negro con un aro de luz** (blanco, borde dorado y celeste) en el centro de la cúpula, con polvo celeste. Cinta «VACÍO INFINITO».
+   - **Todo fijo en el mundo**, pegado a la cúpula; **nunca pegado a la cámara ni al héroe**. Hoy las líneas blancas siguen al jugador: hay que arreglarlo.
+6. **Al terminar el dominio:** la cúpula se llena de **manchas blancas** y desaparece.
 
-**El interior:**
-- Espacio negro, estrellas, el aro de luz y ríos de luz.
-- **Todo fijo en el mundo** (pegado a la cúpula), **nunca pegado a la cámara ni al héroe**.
-- Hoy las líneas blancas siguen al jugador: hay que arreglarlo.
-
-**Después:**
-- La primera vez de cada partida sale la apertura completa.
-- Las siguientes veces sale una versión de ~1.5 s: rayos de colores, cúpula que crece y ojo.
+Las siguientes veces de la misma partida, versión de ~1.5 s: salpicadura de tinta, rayos, cúpula que crece y aro.
 
 ## 4. Orden de trabajo, en entregas
 Entregas que el dueño revisa:
