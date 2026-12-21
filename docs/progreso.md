@@ -889,3 +889,13 @@ Sigue el lote 3b «Sorpresas»: reloj, talismán, dedo de Sukuna y monstruos él
 **Entrega 3 cerrada y con ella la etapa «El juego en sí»** (título, opciones, pausa, fin, elegir personaje,
 equipamiento, cartas, rompibles, 7 objetos y élites). Pendientes: música del menú y del jefe (las da el dueño),
 choque de dominios y la propuesta de equilibrio de dificultad. La siguiente etapa la elige el dueño.
+
+## Decisiones nuevas del dueño (plan de la etapa «Jefes»)
+- Nada está cerrado al 100 %: lo aprobado puede cambiar cuando el dueño juegue más. Sus notas de juego se anotan y
+  se juntan en entregas de ajustes.
+- **Fuera las sinergias**: el juego es para el dueño y su sobrino de 10–11 años, que no va a leer combos. Cada
+  habilidad funciona sola, con sus sellos. (Quitar marca → Black Flash, aturdir → Ráfaga, escombros del suelo, etc.)
+- **2 jefes del mundo de Jujutsu**: minuto 10 y minuto 20, con sus ataques; quizá con dominio propio. El dueño manda
+  un modelo del primer jefe y el director lo redibuja y lo adapta al juego.
+- Los jefes sueltan una de las habilidades bloqueadas, con su probabilidad, y objetos para los 4 espacios del equipo.
+- Después de los jefes (mundo de Jujutsu casi completo): 2 o 3 personajes jugables más.
