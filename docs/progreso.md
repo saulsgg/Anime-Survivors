@@ -870,3 +870,22 @@ llegan los sonidos de romper, comer, reloj y explosión. Aún faltan la música 
   música igual. En Opciones sale «Versión N» (subirlo junto con `sw.js`).
 
 Sigue el lote 3b «Sorpresas»: reloj, talismán, dedo de Sukuna y monstruos élite (~50 min, ~350 mil tokens).
+
+### Lote 3b «Sorpresas» (v37–v38, APROBADO por el dueño)
+- Arte nuevo en `herramientas/objetos_arte.py`: reloj de bolsillo, talismán (tira de papel con sello rojo) y dedo de
+  Sukuna (uña, nudillos y corte rojo). Revisor: reloj PASS; talismán y dedo en HOLD, redibujados.
+- Reloj: congela a los monstruos 6 s (jefes 3 s), teñidos azul grisáceo, sin moverse ni hacer daño; cuenta atrás
+  bajo el reloj de la partida; otro reloj la reinicia.
+- Talismán: aro dorado con papelitos que se expande en 0.6 s (radio visual aparte del de daño). Mata comunes y
+  fuertes, élites −40 %, jefes −10 %, rompe los rompibles.
+- Dedo: llena la ulti, aura roja y «¡ULTI LISTA!» (fuente 3×5 de pixel en `objetos.js`). No sale con la ulti llena
+  ni en la forma.
+- Élites desde el minuto 2, uno cada 60 s, del tipo con más vida: vida ×10, empuje ×0.3, borde dorado que late,
+  barrita de vida, sueltan objeto y gema grande (×3), dan 24 de ulti.
+- Modo prueba: botones Reloj, Talismán, Dedo y Élite. Capturas en `assets/demos/entrega3/3b-*` (guion
+  `herramientas/captura_objetos3b.js`).
+- Detalle menor anotado: con jefe en pantalla la cuenta atrás del reloj queda pegada a su nombre.
+
+**Entrega 3 cerrada y con ella la etapa «El juego en sí»** (título, opciones, pausa, fin, elegir personaje,
+equipamiento, cartas, rompibles, 7 objetos y élites). Pendientes: música del menú y del jefe (las da el dueño),
+choque de dominios y la propuesta de equilibrio de dificultad. La siguiente etapa la elige el dueño.
