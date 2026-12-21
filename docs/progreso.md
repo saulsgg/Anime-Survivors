@@ -814,3 +814,8 @@ Pedido: la cinta se queda; cúpula totalmente negra; más cortes; suelo de sangr
 - Teclado (flechas, Enter, Esc) y control: A esquiva, X ulti, LB/RB/LT/RT habilidades, Y modo, Start pausa,
   B volver. El control no se probó con uno real.
 - Pendiente: música del menú y del jefe; rediseño de elegir cartas (sección 6 de `docs/diseno-etapa-juego.md`).
+- v27: arreglado el modo prueba (faltaba el botón Jugar por un nombre viejo) y separados los botones Jefe / Llenar ulti.
+- v28 (pedido del dueño): música de partida más baja, de fondo (volumen propio 0.45 de la pista en `sonido.js`; el
+  tema del dominio igual). El dominio se arma mientras se dice la frase: la tinta cierra a 3.7 s (cuando empieza la
+  frase), negro y tema del dominio a 4.4 s, suelo 4.54–5.2, templo 4.8–5.8, fin 5.8 s (antes 7.5). Al dueño le
+  gustaron los botones de Itadori.

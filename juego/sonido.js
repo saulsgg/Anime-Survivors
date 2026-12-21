@@ -17,7 +17,10 @@ const SONIDO = (() => {
   try { const v = parseFloat(localStorage.getItem('as-vol-efectos')); if (v >= 0 && v <= 1) S.volEfectos = v; } catch (_) { /* sin guardado */ }
   let ctx = null, maestro = null, voces = 0;
   const buffers = {}, ultimo = {};
-  const PISTAS = { partida: { archivo: 'musica-partida', loopStart: 0 }, dominio: { archivo: 'musica-dominio', loopStart: 2.04 } };
+  const PISTAS = {                                   // base: volumen propio de cada pista (la de partida es de fondo)
+    partida: { archivo: 'musica-partida', loopStart: 0, base: 0.45 },
+    dominio: { archivo: 'musica-dominio', loopStart: 2.04, base: 1 },
+  };
   const pistas = {};
   let musicaGain = null, atenGain = null, sonando = null;    // sonando: { nombre, src, g }
 
@@ -79,7 +82,7 @@ const SONIDO = (() => {
       const g = ctx.createGain();
       const entra = ped.entra === undefined ? 0.6 : ped.entra, t = ctx.currentTime;
       g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(1, t + Math.max(0.01, entra));
+      g.gain.linearRampToValueAtTime(def.base, t + Math.max(0.01, entra));
       src.connect(g); g.connect(musicaGain);
       src.start(0);
       sonando = { nombre: ped.nombre, src, g };
