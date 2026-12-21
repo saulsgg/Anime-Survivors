@@ -936,6 +936,8 @@ choque de dominios y la propuesta de equilibrio de dificultad. La siguiente etap
     - Opción «Elegir solo».
     - Cartas de números fuertes.
     - Sellos para la estrella, la ulti y los movimientos.
-  - **Equipo:** solo 4 espacios con rareza y 8 objetos. Los jefes sueltan objetos.
+  - **Objetos de equipo quitados:** se cambian por monedas y una tienda de mejoras para siempre (como Vampire
+    Survivors), con «Revivir». Los jefes sueltan bolsas de monedas. Los trajes quedan para después.
 - Se archivan Barrido, Embestida, Sísmico, Escombros y Ráfaga.
-- Entregas A–D: unas 6 h y unos 3.8 millones de tokens en total. Esperan el «sí» del dueño.
+- **Diseño aprobado por el dueño.** Entregas A–D: unas 6 h y unos 3.8 millones de tokens en total. Sigue la
+  entrega A (básico y cartas).

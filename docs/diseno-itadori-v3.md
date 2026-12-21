@@ -1,4 +1,4 @@
-# Itadori v3 — evoluciones, estrella, ulti con dedos, cartas sencillas (DISEÑO, espera el «sí» del dueño)
+# Itadori v3 — evoluciones, estrella, ulti con dedos, cartas sencillas (DISEÑO APROBADO por el dueño)
 
 Reemplaza a `docs/diseno-habilidades-v2.md` (queda obsoleto) y a las partes de habilidades de
 `docs/diseno-itadori-habilidades.md` y `docs/diseno-itadori-por-conseguir.md`.
@@ -19,7 +19,7 @@ Reemplaza a `docs/diseno-habilidades-v2.md` (queda obsoleto) y a las partes de h
 | Estrella (botón) | Puño divergente (a veces sale Black Flash) | 5 Black Flash → **Black Flash dominado** |
 | Ulti (botón) | Forma Sukuna con todos sus ataques | 3 dedos de Sukuna → **Santuario** |
 | Movimientos (solos, hasta 2) | Sangre perforante y Agarre (se ganan de los jefes) | — (idea para después, ver §6) |
-| Equipo (antes de jugar) | 4 objetos con rareza | — |
+| Tienda (entre partidas) | Mejoras para siempre compradas con monedas | — |
 
 Lo que se **archiva** (se guarda apagado por si se usa en otro personaje): Barrido, Embestida, Sísmico, Escombros,
 Ráfaga de puños, Black Flash como habilidad suelta (ahora vive en la estrella) y Patada Manji como habilidad suelta
@@ -177,31 +177,37 @@ con los dedos de verdad.
   del básico.
 - Cuando ya no queda nada que mejorar sale **Onigiri** (cura 30 %).
 
-## 8. Equipo: 4 objetos con rareza
-- La pantalla de equipo queda **solo con los 4 espacios**: cabeza, cuerpo, manos y amuleto. Los movimientos ganados
-  se ven ahí como logros.
-- Rareza: **común, rara, épica y legendaria**. Cada rareza multiplica el efecto (×1, ×1.6, ×2.4, ×3.5) y tiene su
-  color de marco.
-- Primeros 8 objetos (2 por espacio; el número es el de rareza común):
-  | Espacio | Objeto | Efecto (común) |
+## 8. Monedas y tienda de mejoras para siempre (en lugar de objetos de equipo)
+Decisión del dueño: los objetos con rareza se quitan (números chiquitos y mucho que administrar). En su lugar, como
+en Vampire Survivors, **mejoras permanentes** compradas con monedas.
+
+- **Monedas:**
+  - Algunos monstruos sueltan una moneda (poco seguido).
+  - Las cajas pueden soltar un montón de monedas.
+  - Los jefes sueltan una **bolsa grande**.
+  - Al final de la partida te dan más según el tiempo que aguantaste y las bajas.
+  - Se guardan para siempre y son las mismas para todos los personajes.
+- La pantalla de equipo se vuelve la **Tienda**. Cada mejora tiene niveles y cada nivel cuesta más:
+  | Mejora | Por nivel | Niveles |
   |---|---|---|
-  | Cabeza | Cinta de la escuela | +5 % de daño |
-  | Cabeza | Gafas de sol | +8 % de alcance del imán y +4 % de alcance del básico |
-  | Cuerpo | Uniforme de Jujutsu | +15 de vida máxima |
-  | Cuerpo | Sudadera ligera | +4 % de velocidad |
-  | Manos | Vendas | +6 % de daño del básico |
-  | Manos | Guantes de pelea | La estrella se recarga 5 % más rápido |
-  | Amuleto | Talismán protector | −4 % de daño recibido |
-  | Amuleto | Sello de Sukuna | La ulti se llena 6 % más rápido |
+  | Fuerza | +5 % de daño | 5 |
+  | Vida | +10 de vida máxima | 5 |
+  | Velocidad | +3 % de velocidad | 3 |
+  | Imán | +10 % de alcance del imán | 3 |
+  | Ulti más rápida | El medidor se llena 5 % más rápido | 3 |
+  | Suerte | Un poco más de Black Flash y más cartas buenas | 3 |
+  | **Revivir** | Te levantas una vez por partida con media vida | 1 |
+- Precios de partida (se ajustan jugando): el primer nivel cuesta 100 monedas y cada nivel siguiente cuesta el
+  doble. Revivir cuesta 1500.
+- Botón **«Devolver monedas»** para reiniciar las compras y repartir otra vez.
+- **Para después:** trajes de los personajes como premio de jefes, cuando haya más personajes.
 
 ## 9. Qué sueltan los jefes
 | Jefe | Siempre | Con suerte |
 |---|---|---|
-| Minuto 10 | 1 dedo de Sukuna y 1 objeto (común 55 %, rara 35 %, épica 10 %) | 20 %: un movimiento que no tengas |
-| Minuto 20 | 1 objeto (rara 55 %, épica 35 %, legendaria 10 %) | 35 %: un movimiento que no tengas |
+| Minuto 10 | 1 dedo de Sukuna y una bolsa grande de monedas | 20 %: un movimiento que no tengas |
+| Minuto 20 | Una bolsa de monedas más grande | 35 %: un movimiento que no tengas |
 - Más el seguro de mala suerte (§6).
-- Los objetos se guardan para siempre en la colección; si sale uno repetido de menor rareza, se cambia por uno nuevo
-  del mismo espacio.
 - Mientras no existan los jefes de verdad, todo esto se prueba con el jefe de prueba.
 
 ## 10. Arte y sonido nuevos
@@ -212,7 +218,7 @@ con los dedos de verdad.
   - Itadori con puños de fuego azul.
   - Altar, barrera maldita (con su caída en tinta), dedo, flecha del borde y Esfera.
   - Sangre perforante redibujada.
-  - Íconos de cartas, de los 8 objetos y de los botones evolucionados.
+  - Íconos de cartas, de la moneda, de las mejoras de la tienda y de los botones evolucionados.
 - **Sonidos (los da el dueño, o se buscan como los anteriores):** golpe a tiempo, Black Flash, evolución, dedo
   tomado, barrera que se cae y Santuario corto.
 
@@ -222,7 +228,7 @@ con los dedos de verdad.
 | **A. Básico y cartas** | Combo con Manji, niveles y evolución de fuego azul, cartas nuevas, «Recomendada», «Elegir solo», quitar lo archivado y los botones de habilidades | ~1 h | ~700 mil |
 | **B. Estrella** | Puño divergente con golpe a tiempo, Black Flash de suerte, contador, Black Flash dominado, sellos, arte nuevo | ~1.5 h | ~1 millón |
 | **C. Ulti y dedos** | Forma con todo rotando, Dedos pasiva, altares con barrera y guardianes, flechas, Santuario evolucionado con cinemática corta, Esfera, sellos de ulti | ~2 h | ~1.2 millones |
-| **D. Movimientos, equipo y botín** | Sangre (redibujada) y Agarre como desbloqueos, 4 espacios con rareza, 8 objetos, botín de jefes con el jefe de prueba | ~1.5 h | ~900 mil |
+| **D. Movimientos, tienda y botín** | Sangre (redibujada) y Agarre como desbloqueos, monedas, tienda de mejoras para siempre, botín de jefes con el jefe de prueba | ~1.5 h | ~900 mil |
 
 - Total: unas 6 h y unos 3.8 millones de tokens.
 - Las entregas B, C y D pasan de 1 hora o de 1 millón de tokens: antes de cada una aviso y espero tu «sí».
