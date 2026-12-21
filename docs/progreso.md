@@ -852,5 +852,6 @@ Diseño completo en `docs/diseno-etapa-juego.md` sección 7 (aprobado). Capturas
 - El dueño eligió la A («8-Bit Powerup», campanita de 8 bits); ya estaba en el juego desde v33. El resto de la
   entrega 2 «quedó bien».
 
-**Entrega 2 cerrada.** Sigue la entrega 3 (docs/diseno-etapa-juego.md): objetos que se rompen, comida, reloj y
-talismán, con sus sonidos (romper, comer, reloj, explosión). Aún faltan la música del menú y la del jefe.
+**Entrega 2 cerrada.** Sigue la entrega 3 (docs/diseno-etapa-juego.md, sección 3): objetos rompibles de la calle y
+los 7 objetos (~1 h 30 min, ~700 mil tokens; primero su diseño completo por escrito y el «sí» del dueño). Con ella
+llegan los sonidos de romper, comer, reloj y explosión. Aún faltan la música del menú y la del jefe.
