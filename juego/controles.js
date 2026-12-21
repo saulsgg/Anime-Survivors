@@ -156,7 +156,7 @@ function sondeaMando() {
   if (J && J.estado === 'jugando') {
     if (nuevo(0)) esquiva();
     if (nuevo(2)) usaUlti();
-    if (nuevo(1)) estrellaAbajo();                        // B: mantener = suerte, tocar = círculo
+    if (nuevo(1)) estrellaAbajo();                        // B: mantener = suerte, tocar = golpe + segundo toque en el impacto
     else if (!bt(1) && MANDO.prev[1]) estrellaArriba();
     if (nuevo(9)) pausa();
   } else if (J && !panel.hidden) {

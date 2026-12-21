@@ -8,7 +8,7 @@ const COLOR = {
   azul: '#8fd3ff', azulFuerte: '#4f8fe0',       // ataques del héroe: blanco y azul claro
   oro: '#fcc03a', oroClaro: '#fff1b8',          // recompensas: oro
   rojo: '#d62b33',
-  contorno: '#140f1d', rojoClaro: '#f04848', gris: '#8a9cac',   // círculo de tiempo de la estrella (paleta.json)
+  contorno: '#140f1d', rojoClaro: '#f04848', gris: '#8a9cac',   // (paleta.json)
 };
 
 let MODO = 'auto';                                      // noche v3: el modo manual se quitó; todo sale solo
