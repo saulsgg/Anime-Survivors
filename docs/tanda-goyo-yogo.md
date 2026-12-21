@@ -73,6 +73,13 @@ está ocupado a ratos durante el día y revisa al final de cada tanda.
   - El aviso de los dedos tapa las cartas.
   - La flecha del altar queda encima de la ayuda del Black Flash.
   - Probar el Black Flash en Fold, con control y con la tecla E.
+  - **Santuario rápido de Itadori** (pedido del dueño). De la segunda vez en adelante, después de la primera
+    cinemática:
+    - Sin bandas negras, sin cintas y sin letreros.
+    - Solo se oye la **voz «Ryōiki Tenkai»**, **a tiempo con la animación** de juntar las manos, sin desfase.
+    - Enseguida sale el dominio con su música.
+    - Revisa cómo está hoy en `juego/forma.js`.
+    - **Lo mismo para el Vacío infinito de Goyo**: la apertura completa solo la primera vez; luego, voz y dominio.
 - [ ] **Publicar la tanda 1** y avisar al dueño.
 - [ ] **4. Base para dos personajes:**
   - Pantalla de elegir personaje, con retratos de Itadori y Goyo.
