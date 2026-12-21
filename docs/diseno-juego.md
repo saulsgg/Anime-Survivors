@@ -78,7 +78,7 @@ eliges) y **Halls of Torment** (equipas objetos a tu personaje). Tú controlas a
 ### Por conseguir
 | Habilidad | Cómo | Qué hace | Sellos posibles |
 |---|---|---|---|
-| Black Flash | Reto: 500 bajas con Puño divergente | Chance de destello negro (daño enorme); **seguro contra marcados**. | Cadena (salta a otro marcado), Destello mayor, Recarga al acertar |
+| Black Flash | Reto: 500 bajas con Puño divergente | Chance de destello negro (daño enorme); **seguro contra marcados**. **Estrella (botón): nunca sale sola.** Mantener 0.3 s = golpe con suerte de Black Flash (1/8; dominada 1/5; Concentración 1/6 y 1/4). Tocar = círculo de tiempo sobre el héroe (0.7 s; dominada 0.9 s): volver a tocar justo cuando queda encima (ventana 0.10 s; dominada 0.20 s; «fácil» el doble) = Black Flash seguro y recarga corta; si no, golpe normal. Con 5 Black Flash se domina: ventana y suerte mayores y +25 % de daño del Black Flash. | Cadena (salta a otro marcado), Destello mayor, Recarga al acertar |
 | Ráfaga de puños | Reto: 20 min sin ulti | Muchos golpes rápidos al frente; más daño a **aturdidos**. | Más golpes, Remate final, Más ancha |
 | Agarre y lanzamiento | Jefe | Agarra y avienta un enemigo contra otros; **aturde** donde cae. | Lanza más lejos, Explota al caer, Agarra 2 |
 | Patada Manji | Jefe | Salta y cae con patada en área. | Caída doble, Más alto (más área), Aturde |

@@ -97,39 +97,40 @@ function actualizaDivergente(dt) {
 }
 
 // ====================== Estrella (noche v3, entrega B): Puño divergente -> Black Flash ======================
-// Hojas nuevas (medidas en docs/noche-medidas.md, «Entrega B»).
+// Nunca sale sola. Mantener el botón 0.3 s = golpe con suerte de Black Flash; tocar = círculo de tiempo sobre el héroe
+// (volver a tocar justo cuando se cierra = Black Flash seguro; si no, golpe normal).
 registraArte('divergente-eco-oscuro', 5, 1);
-registraArte('anillo-dominado', 8, 1);
 registraArte('rayo-bf', 1, 1);
 
 const EST = {
   dano1: 25, dano2: 40,              // Puño: primer impacto y golpe retrasado
   retraso: 0.25,                     // s entre los dos
-  solo: 1.0,                         // s después de cargarse para que salga solo
-  ventana: 0.12, ventanaFacil: 0.25, // ventana de «golpe a tiempo» (centrada en la caída del retrasado) y del anillo; la 2.ª con «Black Flash fácil»
-  bfDano: 180, bfAlrededor: 50, bfRadio: 32, congela: 0.12,
-  debil1: 15, debil2: 10,            // golpe débil si falla el anillo
-  anilloCuadro: 0.075, anilloCuadros: 7,   // cuadros 0-6 a 0.075 s; el cuadro 7 se queda la ventana
-  recargaAcierta: 2, recargaFalla: 5, conteo: 5,
+  mantener: 0.3,                     // s apretado para que cuente como «mantener» (modo suerte)
+  circ: 0.7, circDomina: 0.9,        // s que tarda el círculo en quedar encima del fijo
+  ventana: 0.10, ventanaDomina: 0.20, facilMul: 2,   // ventana total para atinar (centrada en el cierre); con «Black Flash fácil», el doble
+  radioFijo: 13, radioIni: 44,       // radios (px de juego) del círculo fijo y del que se cierra (el fijo rodea al héroe sin taparle la cara)
+  bfDano: 180, bfAlrededor: 50, bfRadio: 32, congela: 0.12, dominaDano: 1.25,
+  recargaAcierta: 2, conteo: 5,
   masDano: 1.35, masArea: 1.4, menosRecarga: 0.75,   // sellos
+  ayudas: 2, ayudaT: 3,              // la ayuda corta sale las 2 primeras veces que la estrella está lista; dura 3 s
 };
-// Probabilidad de Black Flash. `solo`: sale solo o presionado sin atinar; `tiempo`: golpe a tiempo. Con el sello Concentración, la segunda tabla.
-const BF_PROB = { solo: 1 / 25, tiempo: 1 / 8 };
-const BF_PROB_CONC = { solo: 1 / 17, tiempo: 1 / 5 };
-// La mejora de tienda «Suerte» (entrega D) sumará aquí.
-function probBF(aTiempo) {
-  return probBFBase(aTiempo) + suerteBF();
+// Probabilidad de Black Flash al mantener: antes de dominar / ya dominada. Con el sello Concentración, la segunda tabla.
+const BF_PROB = { base: 1 / 8, domina: 1 / 5 };
+const BF_PROB_CONC = { base: 1 / 6, domina: 1 / 4 };
+// La mejora de tienda «Suerte» suma aquí (suerteBF, tienda.js).
+function probBF() {
+  return probBFBase() + suerteBF();
 }
-function probBFBase(aTiempo) {
+function probBFBase() {
   const t = selloEst('est-concentra') ? BF_PROB_CONC : BF_PROB;
-  return aTiempo ? t.tiempo : t.solo;
+  return est().domina ? t.domina : t.base;
 }
 
 const SELLOS_EST = {
   'est-dano': { nombre: 'Más daño', texto: '+35 % de daño del Puño y del Black Flash.' },
   'est-area': { nombre: 'Destello mayor', texto: '+40 % de área del golpe y del Black Flash.' },
   'est-recarga': { nombre: 'Recarga rápida', texto: 'La estrella se recarga 25 % más rápido.' },
-  'est-concentra': { nombre: 'Concentración', texto: 'El Black Flash sale más seguido: 1/17 solo y 1/5 a tiempo.' },
+  'est-concentra': { nombre: 'Concentración', texto: 'Al mantener, el Black Flash sale más seguido: 1/6 (1/4 ya dominada).' },
 };
 
 const hbEst = () => (J ? J.habs.find((x) => x.id === 'divergente') : null);
@@ -137,50 +138,72 @@ const selloEst = (id) => { const hb = hbEst(); return !!hb && hb.sellos.includes
 const mulDanoEst = () => (selloEst('est-dano') ? EST.masDano : 1);
 const mulAreaEst = () => (selloEst('est-area') ? EST.masArea : 1);
 const esperaEst = (base) => base * (selloEst('est-recarga') ? EST.menosRecarga : 1);
-const ventanaEst = () => (OPC.facil ? EST.ventanaFacil : EST.ventana);
 // Estado de la estrella en la partida (se crea la primera vez).
-function est() { return J.est || (J.est = { bf: 0, domina: false, listoT: 0, ecos: [], anillo: null }); }
+// mano: botón apretado (cuenta el tiempo); circ: círculo de tiempo; fx: destello o círculo roto; pend: golpe esperando poder salir.
+function est() { return J.est || (J.est = { bf: 0, domina: false, ecos: [], mano: null, circ: null, fx: null, pend: null, listoPrev: false, ayudaN: 0, ayudaT: 0 }); }
+const durCirc = () => (est().domina ? EST.circDomina : EST.circ);
+const ventanaEst = () => (est().domina ? EST.ventanaDomina : EST.ventana) * (OPC.facil ? EST.facilMul : 1);
+const puedeEst = () => { const hb = hbEst(); return !!hb && hb.espera <= 0 && !J.hab && J.heroe.esqT <= 0; };
 
-// Pone la estrella en marcha: el héroe da el golpe (J.hab). modo: 'normal', 'seguro' (Black Flash seguro) o 'debil' (anillo fallido).
-function lanzaEstrella(solo, modo) {
+// Pone la estrella en marcha: el héroe da el golpe (J.hab). modo: 'normal' o 'seguro' (Black Flash).
+function lanzaEstrella(modo) {
   const i = J.habs.findIndex((x) => x.id === 'divergente'), hb = J.habs[i], S = est();
-  const espera = esperaEst(modo === 'seguro' ? EST.recargaAcierta : modo === 'debil' ? EST.recargaFalla : DIV.espera);
-  S.listoT = 0;
+  const espera = esperaEst(modo === 'seguro' ? EST.recargaAcierta : DIV.espera);
+  S.pend = null;
   const ok = activaHab(i);
-  if (ok) { J.hab.solo = solo; J.hab.modo = modo; }
+  if (ok) J.hab.modo = modo;
   hb.espera = espera;                                    // aunque no pudiera golpear, la recarga corre
   hb.esperaTotal = espera;
   return ok;
 }
-
-// El botón de la estrella (E, B del control, botón en pantalla).
-function pulsaEstrella() {
-  if (!J || J.estado !== 'jugando' || enForma()) return false;
-  const hb = hbEst(), S = est();
-  if (!hb) return false;
-  const v = ventanaEst() / 2;
-  let dentro = false;
-  for (const c of S.ecos) if (!c.debil && !c.resuelto && !c.pulsa && Math.abs(c.t) <= v) { c.pulsa = true; dentro = true; }
-  if (dentro) { SONIDO.toca('boton', { vol: 1 }); return true; }          // golpe a tiempo
-  if (S.anillo) { resuelveAnillo(); return true; }                       // estrella dominada: presiona en el cuadro final
-  if (hb.espera > 0 || J.hab || J.heroe.esqT > 0) return false;
-  if (S.domina) { S.anillo = { t: 0 }; S.listoT = 0; return true; }
-  return lanzaEstrella(false, 'normal');
+// Pide el golpe: sale ya si puede; si el héroe está esquivando o en otro golpe, sale en cuanto pueda.
+function pideGolpe(modo) {
+  const S = est();
+  if (modo === 'suerte') modo = Math.random() < probBF() ? 'seguro' : 'normal';   // mantener: se tira la suerte
+  S.pend = modo;
+  if (puedeEst()) lanzaEstrella(modo);
 }
 
-function resuelveAnillo() {
-  const S = est(), t = S.anillo.t, ini = EST.anilloCuadro * EST.anilloCuadros;
-  const bien = t >= ini && t <= ini + ventanaEst();
-  S.anillo = null;
-  lanzaEstrella(false, bien ? 'seguro' : 'debil');
+// Botón apretado (E, B del control, botón en pantalla).
+function estrellaAbajo() {
+  if (!J || J.estado !== 'jugando' || enForma()) return false;
+  const S = est();
+  if (!hbEst()) return false;
+  if (S.circ) { resuelveCirculo(true); return true; }     // segundo toque: ¿justo cuando se cierra?
+  if (S.pend || !puedeEst()) return false;
+  S.mano = { t: 0 };
+  return true;
+}
+// Botón soltado: antes de 0.3 s es un toque y aparece el círculo.
+function estrellaArriba() {
+  if (!J) return;
+  const S = est();
+  if (!S.mano) return;
+  S.mano = null;
+  if (J.estado !== 'jugando' || enForma() || !puedeEst()) return;
+  S.circ = { t: 0 };
+  S.fx = null;
+}
+// Toque suelto con las dos cosas juntas (teclas, pruebas viejas): toca y suelta.
+function pulsaEstrella() { const r = estrellaAbajo(); if (r) estrellaArriba(); return r; }
+
+// Cierra el círculo: tocó = acierta solo si está en la ventana; no tocó = pasó y sale normal.
+function resuelveCirculo(toco) {
+  const S = est(), c = S.circ, dur = durCirc();
+  S.circ = null;
+  const bien = toco && Math.abs(c.t - dur) <= ventanaEst() / 2;
+  S.fx = { t: 0, bien, rotos: bien ? null : [0, 1, 2, 3, 4, 5].map((k) => ({ a: k / 6 * Math.PI * 2 + 0.3, v: 14 + (k % 2) * 8 })) };
+  if (bien) { SONIDO.toca('boton', { vol: 1 }); vibra(10); }
+  pideGolpe(bien ? 'seguro' : 'normal');
 }
 
 // Un golpe del héroe: primer impacto en línea y, 0.25 s después, el retrasado (sale de aquí la lista S.ecos).
 function golpeEstrella(hab) {
   const h = J.heroe, S = est(), dx = hab.dx, dy = hab.dy, ox = h.x, oy = h.y - PECHO;
-  const modo = hab.modo || 'normal', debil = modo === 'debil', k = mulDanoEst(), ar = mulAreaEst();
+  const k = mulDanoEst(), ar = mulAreaEst();
   const rd = renglonDireccion(dx, dy), ra = rd * Math.PI / 4, lejos = 18 + DIV.avance;
   efecto('divergente-puno', rd, 3, 0.05, ox + Math.cos(ra) * lejos, oy + Math.sin(ra) * lejos);
+  const modo = hab.modo || 'normal';
   if (modo === 'seguro') {                               // Black Flash seguro contra el más cercano
     const e = masCercano(DIV.busca);
     if (e) disparaBF(e.x, centroY(e), e);
@@ -193,12 +216,11 @@ function golpeEstrella(hab) {
     const rx = e.x - ox, ry = centroY(e) - oy;
     const p = rx * dx + ry * dy, lado = Math.abs(rx * -dy + ry * dx);
     if (p < -4 || p > DIV.largo * ar + e.radio || lado > DIV.medio * ar + e.radio) continue;
-    golpea(e, dx, dy, (debil ? EST.debil1 : EST.dano1) * k, DIV.fuerza, DIV.tEmp, 'divergente');
+    golpea(e, dx, dy, EST.dano1 * k, DIV.fuerza, DIV.tEmp, 'divergente');
     if (dados === 0) SONIDO.toca('golpe', { vol: 0.8 });
     efecto('golpe-impacto', 0, 3, 0.04, e.x, centroY(e));
     if (!e.rompible) {
-      S.ecos.push({ e, x: e.x, y: centroY(e), t: EST.retraso, dx, dy, debil, dano: (debil ? EST.debil2 : EST.dano2) * k,
-        radio: DIV.ecoRadio * ar, cae: false, resuelto: debil, pulsa: false });
+      S.ecos.push({ e, x: e.x, y: centroY(e), t: EST.retraso, dx, dy, dano: EST.dano2 * k, radio: DIV.ecoRadio * ar, cae: false });
     }
     dados++;
   }
@@ -207,7 +229,7 @@ function golpeEstrella(hab) {
 
 // Black Flash: congela, sacude, destello, 180 al golpeado y 50 alrededor. e puede ser null o estar muerto (se usa x, y).
 function disparaBF(x, y, e) {
-  const S = est(), k = mulDanoEst(), ar = mulAreaEst();
+  const S = est(), k = mulDanoEst() * (S.domina ? EST.dominaDano : 1), ar = mulAreaEst();
   SONIDO.toca('blackflash', { vol: 1 });                 // el más contundente que hay (con el sísmico encima)
   SONIDO.toca('sismico', { vol: 1 });
   if (e && !e.muerto) golpea(e, J.heroe.x < x ? 1 : -1, 0, EST.bfDano * k, 40, 0.08, 'blackflash');
@@ -230,7 +252,7 @@ function sumaBF() {
   S.bf += 1;
   if (S.bf >= EST.conteo && !S.domina) dominaEstrella();
 }
-// Con 5 Black Flash: la estrella se domina (botón nuevo, anillo).
+// Con 5 Black Flash: la estrella se domina (ventana más ancha, más suerte, +25 % de daño del Black Flash).
 function dominaEstrella() {
   if (!J) return;
   const S = est();
@@ -243,11 +265,11 @@ function dominaEstrella() {
   letreroEvolucion(1);
 }
 
-// Cada cuadro: caída del golpe retrasado, ventana de golpe a tiempo, anillo y salida sola.
+// Cada cuadro: caída del golpe retrasado, botón apretado, círculo de tiempo y ayuda.
 function actualizaEstrella(dt) {
   const hb = hbEst();
   if (!hb) return;
-  const S = est(), v = ventanaEst() / 2;
+  const S = est();
   for (const c of S.ecos) {
     if (!c.e.muerto) { c.x = c.e.x; c.y = centroY(c.e); }
     c.t -= dt;
@@ -255,7 +277,7 @@ function actualizaEstrella(dt) {
       c.cae = true;
       SONIDO.toca('divergente');
       efecto('divergente-eco-oscuro', 0, 5, 0.06, c.x, c.y);
-      if (!c.debil) efecto('blackflash-normal', 0, 3, 0.04, c.x, c.y);
+      efecto('blackflash-normal', 0, 3, 0.04, c.x, c.y);
       for (const e2 of J.enemigos) {
         if (e2.muerto) continue;
         const vx = e2.x - c.x, vy = centroY(e2) - c.y, d = Math.hypot(vx, vy);
@@ -265,46 +287,112 @@ function actualizaEstrella(dt) {
       J.sacude = Math.max(J.sacude, 0.10);
       vibra(15);
     }
-    if (c.cae && !c.resuelto && (c.pulsa || -c.t >= v)) {   // se decide al presionar (a tiempo) o al cerrarse la ventana (sin atinar)
-      c.resuelto = true;
-      if (Math.random() < probBF(c.pulsa)) disparaBF(c.x, c.y, c.e);
-    }
   }
-  S.ecos = S.ecos.filter((c) => !(c.cae && c.resuelto));
-  if (S.anillo) {
-    S.anillo.t += dt;
-    if (S.anillo.t > EST.anilloCuadro * EST.anilloCuadros + ventanaEst()) resuelveAnillo();   // se pasó: golpe débil
-  } else if (hb.espera <= 0 && !J.hab && J.heroe.esqT <= 0 && !enForma()) {   // lista: si no la presionas, sale sola
-    S.listoT += dt;
-    if (S.listoT >= EST.solo && masCercano(DIV.alcance)) lanzaEstrella(true, 'normal');
-  } else if (hb.espera > 0) S.listoT = 0;
+  S.ecos = S.ecos.filter((c) => !c.cae);
+  if (S.fx) { S.fx.t += dt; if (S.fx.t > 0.3) S.fx = null; }
+  if (enForma()) { S.mano = null; S.circ = null; S.pend = null; return; }
+  if (S.pend && puedeEst()) lanzaEstrella(S.pend);        // el golpe esperaba a que el héroe terminara de esquivar o de golpear
+  if (S.mano) {
+    S.mano.t += dt;
+    if (!puedeEst()) S.mano = null;
+    else if (S.mano.t >= EST.mantener) { S.mano = null; pideGolpe('suerte'); }   // mantenido: sale ya, con suerte de Black Flash
+  }
+  if (S.circ) {
+    S.circ.t += dt;
+    if (S.circ.t > durCirc() + ventanaEst() / 2) resuelveCirculo(false);          // nadie tocó: sale normal
+  }
+  // ayuda corta: las 2 primeras veces que la estrella queda lista
+  const lista = hb.espera <= 0;
+  if (lista && !S.listoPrev && S.ayudaN < EST.ayudas) { S.ayudaN++; S.ayudaT = EST.ayudaT; }
+  S.listoPrev = lista;
+  if (S.ayudaT > 0) S.ayudaT -= dt;
 }
 
-// Chispas de espera del golpe retrasado y anillo de la estrella dominada (encima de todo, en el mundo).
+// Aro de pixel limpio: cada pixel va al anillo por su distancia redondeada al centro (simetría de 8, sin escalones
+// dobles ni huecos). `grueso` px de color desde r hacia afuera, con contorno oscuro de 1 px por dentro y por fuera.
+// Se dibuja una sola vez por medida y color, y luego se reusa.
+const AROS = new Map();
+function aroLimpio(cx, cy, r, grueso, color) {
+  const k = r + '|' + grueso + '|' + color;
+  let cv = AROS.get(k);
+  if (!cv) {
+    const R = r + grueso;
+    cv = document.createElement('canvas');
+    cv.width = cv.height = 2 * R + 1;
+    const c2 = cv.getContext('2d');
+    for (let y = -R; y <= R; y++) {
+      for (let x = -R; x <= R; x++) {
+        const d = Math.round(Math.hypot(x, y));
+        if (d === r - 1 || d === r + grueso) c2.fillStyle = COLOR.contorno;
+        else if (d >= r && d < r + grueso) c2.fillStyle = color;
+        else continue;
+        c2.fillRect(x + R, y + R, 1, 1);
+      }
+    }
+    AROS.set(k, cv);
+  }
+  ctx.drawImage(cv, cx - (cv.width >> 1), cy - (cv.height >> 1));
+}
+// Puntas del destello de acierto: 8 direcciones pegadas al aro, largos desparejos (estallido, no mira).
+const RAYOS_BF = [[1, 0, 3], [1, 1, 5], [0, 1, 2], [-1, 1, 4], [-1, 0, 2], [-1, -1, 5], [0, -1, 3], [1, -1, 2]];
+function rayosBF(cx, cy, desde, largo, color) {
+  ctx.fillStyle = color;
+  for (const [ux, uy, l] of RAYOS_BF) {
+    const n = Math.max(1, Math.round(l * largo)), d0 = ux && uy ? Math.round(desde * 0.71) : desde;
+    for (let i = 0; i < n; i++) ctx.fillRect(cx + ux * (d0 + i), cy + uy * (d0 + i), 1, 1);
+  }
+}
+
+// Círculo de tiempo sobre el héroe (encima de todo, en el mundo) y chispas de espera del golpe retrasado.
+// El círculo va centrado 1 px arriba del pecho: así rodea parejo del pelo a los pies.
 CAPAS.encima.push(() => {
   if (!J || !J.est) return;
-  const S = J.est;
+  const S = J.est, h = J.heroe, cx = Math.round(h.x), cy = Math.round(h.y - PECHO) - 1;
   for (const c of S.ecos) {
-    if (c.cae || c.debil) continue;
+    if (c.cae) continue;
     const sp = ARTE['divergente-espera'], k = Math.max(0, Math.min(2, Math.floor((1 - c.t / EST.retraso) * 3)));
     ctx.drawImage(sp.cuad[k].der, Math.round(c.x) - (sp.w >> 1), Math.round(c.y) - (sp.h >> 1));
   }
-  if (S.anillo) {
-    const sp = ARTE['anillo-dominado'], h = J.heroe, k = Math.min(EST.anilloCuadros, Math.floor(S.anillo.t / EST.anilloCuadro));
-    ctx.drawImage(sp.cuad[k].der, Math.round(h.x) - (sp.w >> 1), Math.round(h.y) - PECHO - (sp.h >> 1));
+  if (S.circ) {
+    const dur = durCirc(), dentro = Math.abs(S.circ.t - dur) <= ventanaEst() / 2;
+    const r = Math.max(EST.radioFijo, Math.round(EST.radioFijo + (EST.radioIni - EST.radioFijo) * Math.max(0, 1 - S.circ.t / dur)));
+    if (dentro) {                                        // ventana: el fijo se enciende (2 px, oro claro) encima del rojo
+      aroLimpio(cx, cy, r, 2, COLOR.rojoClaro);
+      aroLimpio(cx, cy, EST.radioFijo, 2, COLOR.oroClaro);
+    } else {                                             // fuera de la ventana: el fijo es fino y apagado, el rojo pasa por encima
+      aroLimpio(cx, cy, EST.radioFijo, 1, COLOR.gris);
+      aroLimpio(cx, cy, r, 2, COLOR.rojoClaro);
+    }
+  } else if (S.fx) {
+    const f = S.fx, u = f.t / 0.3;
+    if (f.bien) {                                        // acierto: aro blanco grueso que se abre con rayos, luego oro claro que se afina
+      const r = EST.radioFijo + Math.round(u * 8);
+      if (u < 0.35) { aroLimpio(cx, cy, r, 3, COLOR.blanco); rayosBF(cx, cy, r + 3, 1, COLOR.blanco); }
+      else if (u < 0.7) { aroLimpio(cx, cy, r, 2, COLOR.oroClaro); rayosBF(cx, cy, r + 4, 0.5, COLOR.oroClaro); }
+      else aroLimpio(cx, cy, r, 1, COLOR.oroClaro);
+    } else {                                             // se rompe en gris: trozos de aro que se separan
+      ctx.fillStyle = COLOR.gris;
+      for (const p of f.rotos) {
+        const d = EST.radioFijo + u * p.v;
+        for (let q = -2; q <= 2; q++) {
+          const a = p.a + q * 0.16;
+          ctx.fillRect(Math.round(cx + Math.cos(a) * d), Math.round(cy + Math.sin(a) * d), 2, 2);
+        }
+      }
+    }
   }
 });
 
-// Botón de la estrella (se llena como recarga) y debajo el contador «rayo 2/5».
+// Botón de la estrella (se llena como recarga), debajo el contador «rayo 2/5» y arriba la ayuda corta.
 function pintaBotonEstrella() {
   const hb = hbEst();
   if (!hb) return;
   const S = est(), cx = VW - 48, cy = VH - 96;
   const sp = ARTE[S.domina ? 'boton-blackflash' : 'boton-divergente'];
-  const frac = S.anillo || !(hb.espera > 0) ? 1 : Math.max(0, 1 - hb.espera / (hb.esperaTotal || DIV.espera));
+  const frac = !(hb.espera > 0) ? 1 : Math.max(0, 1 - hb.espera / (hb.esperaTotal || DIV.espera));
   pintaBoton(sp, cx - (sp.w >> 1), cy - (sp.h >> 1), frac);
   const txt = Math.min(S.bf, EST.conteo) + '/' + EST.conteo, ry = ARTE['rayo-bf'], ancho = ry.w + 2 + txt.length * 8;
-  const x0 = Math.round(cx - ancho / 2), y0 = cy + 14;
+  const x0 = Math.round(cx - ancho / 2), y0 = cy + 18;
   ctx.drawImage(ry.cuad[0].der, x0, y0 - 1);
   ctx.font = '8px "Press Start 2P", monospace';
   ctx.textAlign = 'left';
@@ -314,11 +402,24 @@ function pintaBotonEstrella() {
   for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) ctx.fillText(txt, tx + ox, ty + oy);
   ctx.fillStyle = COLOR.blanco;
   ctx.fillText(txt, tx, ty);
+  if (S.ayudaT > 0 && !(S.ayudaT < 0.4 && Math.floor(S.ayudaT / 0.04) % 2)) {   // ayuda: 2 renglones a la izquierda del botón, parpadea al irse
+    const xr = VW - 4, yb = cy - sp.h / 2 - 28;
+    // banda oscura escalonada detrás de los dos renglones, con orilla azul apagada: se lee sobre el paso de cebra
+    const cajas = [[xr - 22 * 8 - 3, yb - 3, 22 * 8 + 5, 13], [xr - 14 * 8 - 3, yb + 8, 14 * 8 + 5, 13]];
+    ctx.fillStyle = '#46507a';
+    for (const [x, y, w, hh] of cajas) ctx.fillRect(x - 1, y - 1, w + 2, hh + 2);
+    ctx.fillStyle = COLOR.oscuro;
+    for (const [x, y, w, hh] of cajas) ctx.fillRect(x, y, w, hh);
+    textoPx('Toca: atina al círculo', xr - 22 * 8, yb, COLOR.crema, false);
+    textoPx('Mantén: suerte', xr - 14 * 8, yb + 11, COLOR.crema, false);
+  }
 }
 
 // Ganchos para las pruebas automáticas.
 Object.assign(GANCHOS_PRUEBA, {
   pulsaEstrella,
+  estrellaAbajo,
+  estrellaArriba,
   dominaEstrella,
   estrella: () => (J ? est() : null),
   // Black Flash +1: uno de verdad sobre el monstruo más cercano (o delante del héroe si no hay).
@@ -331,7 +432,7 @@ Object.assign(GANCHOS_PRUEBA, {
 });
 
 HABILIDADES.divergente = {
-  nombre: 'Puño divergente', texto: 'Golpe fuerte y un segundo impacto que llega tarde. Con 5 Black Flash se domina.',
+  nombre: 'Puño divergente', texto: 'Toca y atina al círculo para un Black Flash seguro; mantén para probar suerte. Con 5 Black Flash se domina.',
   estrella: true,                                        // botón propio: no sale en el ciclo automático de habilidades
   espera: DIV.espera, alcance: DIV.alcance, busca: DIV.busca, prepara: DIV.prepara, pose: DIV.pose, poses: [2, 3],
   sellos: SELLOS_EST,

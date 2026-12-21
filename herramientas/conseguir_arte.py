@@ -499,6 +499,53 @@ def marca():
     return sal
 
 
+def boton_blackflash():
+    """Botón de la estrella dominada, 30×30 (un 25 % más grande que los de 24): aro azul con luz arriba, rayo blanco
+    centrado, un arco de energía limpio (2 px que afinan a 1 px en las puntas, separado 1 px del rayo y del aro)
+    y dos chispas rojas de 2 px. Celda 2 = apagado (recarga), los mismos trazos en gris."""
+    texto = ICONOS['blackflash'].strip('\n').split('\n')
+    alto, ancho = len(texto), max(len(f) for f in texto)
+    x0, y0 = 15 - ancho // 2, 15 - alto // 2
+    ini, fin, punta = 200.0, 410.0, 28.0           # el arco va de 200° (izquierda) a 50° (abajo a la derecha), pasando por arriba
+    celdas = []
+    for apagado in (False, True):
+        K = (0x19, 0x16, 0x22)
+        aro, luz, fondo = ((0x77, 0x7c, 0x85), (0x8a, 0x9c, 0xac), (0x3e, 0x3a, 0x47)) if apagado else \
+            ((0x2e, 0x6a, 0xd8), (0x5a, 0xc8, 0xf0), (0x1c, 0x3a, 0x78))
+        arco = (0x77, 0x7c, 0x85) if apagado else (0x5a, 0xc8, 0xf0)
+        im = Image.new('RGBA', (30, 30), (0, 0, 0, 0))
+        for y in range(30):
+            for x in range(30):
+                px, py = x + 0.5 - 15, y + 0.5 - 15
+                d = math.hypot(px, py)
+                if d > 15:
+                    continue
+                if d > 13.8:
+                    col = K
+                elif d > 12.5:
+                    col = luz if py < -0.75 * d else aro     # luz de arriba en el aro
+                else:
+                    col = fondo
+                    a = math.degrees(math.atan2(py, px)) % 360
+                    a = a + 360 if a < ini - 1e-6 else a
+                    if ini <= a <= fin:
+                        borde = min(a - ini, fin - a)       # cerca de una punta, el trazo afina a 1 px
+                        if (9.0 <= d < 11.0) if borde >= punta else (9.5 <= d < 10.5):
+                            col = arco
+                im.putpixel((x, y), col + (255,))
+        col = {'w': (0x77, 0x7c, 0x85) if apagado else (0xfc, 0xfb, 0xf9), 'k': K}
+        for y, f in enumerate(texto):
+            for x, ch in enumerate(f):
+                if ch in col:
+                    im.putpixel((x0 + x, y0 + y), col[ch] + (255,))
+        if not apagado:                                  # dos chispas rojas a propósito: cabeza clara, cola oscura
+            for (cx, cy), (hx, hy) in (((9, 17), (8, 18)), ((17, 21), (18, 22))):
+                im.putpixel((cx, cy), (0xd6, 0x2b, 0x33, 255))
+                im.putpixel((hx, hy), (0xf0, 0x48, 0x48, 255))
+        celdas.append(im)
+    return tira(celdas)
+
+
 def hojas():
     h = {
         'blackflash.png': tira(blackflash()),
@@ -512,6 +559,7 @@ def hojas():
     }
     for n in ICONOS:
         h['boton-' + n + '.png'] = boton(n)
+    h['boton-blackflash.png'] = boton_blackflash()
     return h
 
 

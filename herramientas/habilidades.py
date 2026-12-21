@@ -545,12 +545,19 @@ def _aro(tam, grueso, color, dentro=None, guiones=0):
     return im
 
 
-def _boton_puno(aro, fondo, colores):
-    im = _aro(24, 1.3, aro, dentro=fondo)
+def _boton_puno(aro, fondo, colores, tam=24, luz=None):
+    im = _aro(tam, 1.3, aro, dentro=fondo)
+    if luz:                                              # luz de arriba: el aro se aclara 1 tono en su parte alta
+        for y in range(tam):
+            for x in range(tam):
+                px, py = x + 0.5 - tam / 2, y + 0.5 - tam / 2
+                if im.getpixel((x, y)) == _rgba(aro) and py < -0.75 * math.hypot(px, py):
+                    im.putpixel((x, y), luz if isinstance(luz, tuple) else _rgba(luz))
+    o = (tam - 13) // 2
     for y, fila in enumerate(PUNO.strip().split('\n')):
         for x, ch in enumerate(fila):
             if ch != '.':
-                im.putpixel((5 + x, 5 + y), _rgba(colores[ch]))
+                im.putpixel((o + x, o + y), _rgba(colores[ch]))
     return im
 
 
@@ -586,8 +593,9 @@ def _letrero(texto, fondo, orilla, letra, w=31, h=11):
 
 
 def boton_divergente():
-    listo = _boton_puno('2', '1', dict(w='w', s='4', r='2', a='3'))
-    espera = _boton_puno('h', 'g', dict(w='h', s='h', r='g', a='k'))
+    # 30 px (un 25 % más grande que los 24 de antes): aro nuevo y el mismo puño centrado
+    listo = _boton_puno('2', '1', dict(w='w', s='4', r='2', a='3'), 30, luz='3')
+    espera = _boton_puno('h', 'g', dict(w='h', s='h', r='g', a='k'), 30, luz=(0x8a, 0x9c, 0xac, 255))
     return A.tira([listo, espera])
 
 
