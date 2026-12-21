@@ -57,7 +57,7 @@
 - Falta decidir: héroe A o B (y su nombre), si los enemigos van por buen camino, y la idea de la ulti original.
 
 ### Héroe aportado por el dueño (mostrado, falta elegir color)
-- El dueño dibujó su propio héroe: `assets/aportes/heroe-original.png`. El director **no redibuja** personajes de un anime existente; lo que el dueño trae se mete al juego y se ajusta (tamaño, colores, acomodo).
+- El dueño dibujó su propio héroe: `assets/aportes/heroe-original.png`. El director **no redibuja** personajes de un anime existente; lo que el dueño trae se mete al juego y se ajusta (tamaño, colores, acomodo). *(Regla vieja, ya no vale: el director sí redibuja a partir de los dibujos del dueño.)*
 - `herramientas/heroe_aporte.py` lo reduce a su tamaño real (**18×26**) y hace dos versiones: `assets/aportes/heroe-real.png` (sus colores) y `assets/aportes/heroe-paleta.png` (colores de la paleta del juego). Lámina: `assets/demos/e0-heroe-aporte.png`.
 - Falta decidir: versión A (sus colores) o B (paleta). Si se queda, el cuadro del héroe pasa de 16×24 a 18×26 en la biblia.
 - Para animarlo (caminar, golpe) hacen falta más cuadros del dueño, o mover partes de su mismo dibujo.
@@ -1028,3 +1028,8 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 - No le gustó Goyo: muñeco, básico, evoluciones, Púrpura, teletransporte y dominios. Todo anotado con el diseño v3
   propuesto en `docs/rehacer-goyo.md`; lo hace la sesión nueva con el modelo nuevo.
 - Yogo y el choque aún sin probar por el dueño.
+
+## Documento de traspaso (21 dic)
+- `docs/traspaso-del-juego.md` y su PDF: el proyecto completo explicado para otra persona. Capturas en `docs/traspaso/`.
+- Dibujo del dueño con banda: hojas de prueba `lista-goyo*.png` en `assets/demos/dibujo-adaptado/`, programas en
+  `herramientas/dibujo_dueno/`. Falta su «sí», el caminado y las poses hechos a partir de su dibujo, y publicarlo.
