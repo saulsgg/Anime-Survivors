@@ -830,7 +830,7 @@ Pedido: la cinta se queda; cúpula totalmente negra; más cortes; suelo de sangr
 faltan (los da o aprueba el dueño): música del menú y del jefe; romper objeto, comer, reloj y explosión del talismán
 llegan con la entrega 3.
 
-## Entrega 2: personaje, equipamiento y cartas nuevas (v31, espera revisión del dueño)
+## Entrega 2: personaje, equipamiento y cartas nuevas (v31–v33, APROBADA por el dueño)
 
 Diseño completo en `docs/diseno-etapa-juego.md` sección 7 (aprobado). Capturas en `assets/demos/entrega2/`.
 - Recorrido: Título → Jugar → «Elige personaje» → «Equipo» → partida. «Otra vez» empieza directo.
@@ -849,3 +849,8 @@ Diseño completo en `docs/diseno-etapa-juego.md` sección 7 (aprobado). Capturas
   `sonidos/alt/`. El dueño elige en la página de sonidos.
 - v32: el dueño eligió el sonido B (carta que se voltea) para elegir carta; pasa al juego y el «tin» queda como alternativa.
 - v33: al dueño no le gustó la carta que se voltea (suena a hoja de papel). Dos opciones nuevas: A «8-Bit Powerup» (en el juego) y B «UI Toast Notification»; espera que elija.
+- El dueño eligió la A («8-Bit Powerup», campanita de 8 bits); ya estaba en el juego desde v33. El resto de la
+  entrega 2 «quedó bien».
+
+**Entrega 2 cerrada.** Sigue la entrega 3 (docs/diseno-etapa-juego.md): objetos que se rompen, comida, reloj y
+talismán, con sus sonidos (romper, comer, reloj, explosión). Aún faltan la música del menú y la del jefe.
