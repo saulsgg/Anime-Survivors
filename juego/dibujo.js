@@ -220,7 +220,7 @@ function pinta() {
       const cu = sp.cuad[e.cuadro];
       const blanco = e.golpe > 0;
       const im = e.mira > 0 ? (blanco ? cu.derB : cu.der) : (blanco ? cu.izqB : cu.izq);
-      ctx.drawImage(im, e.px - (sp.w >> 1), e.py - sp.h + 1 - brinco);
+      pintaMonstruo(e, im, e.px - (sp.w >> 1), e.py - sp.h + 1 - brinco);
     }
   }
 

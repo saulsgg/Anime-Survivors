@@ -6,7 +6,8 @@ Cosas que se rompen (tira de 2 cuadros: 0 = entera, 1 = rota; ancla al centro de
   rompible-cajas.png    16×14  dos cajas de cartón
   rompible-farol.png    10×16  farol de papel (chōchin)
 Objetos (12×12, un cuadro):
-  objeto-onigiri.png, objeto-bento.png, objeto-ramen.png, objeto-iman.png
+  objeto-onigiri.png, objeto-bento.png, objeto-ramen.png, objeto-iman.png,
+  objeto-reloj.png, objeto-talisman.png, objeto-dedo.png (lote 3b)
 
 Contorno oscuro de 1 px, luz de arriba a la izquierda, 2–3 tonos por parte. Cada letra es un color (COL).
 
@@ -314,12 +315,62 @@ kDDkDDDDDk
 """
 
 
+# Lote 3b: reloj de bolsillo (esfera azul hielo = congela), talismán de papel (ofuda) y dedo de Sukuna.
+RELOJ = """
+....kkkk....
+....kyok....
+...kkyokk...
+..kyoooonk..
+.kyolWllonk.
+.kolWkllnnk.
+.kollkllcnk.
+.kollkkkcnk.
+.kollllccnk.
+.konlcccnOk.
+..knnnnnOk..
+...kkkkkk...
+"""
+
+TALISMAN = """
+.....kkk....
+....kWwvk...
+...kwwwwvk..
+...kRRRRDk..
+...kwRRRvk..
+...kwwRwvk..
+...kwRRRvk..
+...kwRwRvk..
+...kwwwwvk..
+...kwwwwvk..
+...kvvvvxk..
+...kkkkkkk..
+"""
+
+DEDO = """
+.....kkkk...
+....kWggk...
+....kgggjk..
+....kimmjk..
+....kjDDjk..
+...kimmjk...
+...kimmjk...
+...kimmjk...
+...kjDDjk...
+..kimmjk....
+..kRRRDk....
+...kkkk.....
+"""
+
+
 def hojas():
     return {
         'objeto-onigiri.png': dibujo(ONIGIRI, 12, 12),
         'objeto-bento.png': dibujo(BENTO, 12, 12),
         'objeto-ramen.png': dibujo(RAMEN, 12, 12),
         'objeto-iman.png': dibujo(IMAN, 12, 12),
+        'objeto-reloj.png': dibujo(RELOJ, 12, 12),
+        'objeto-talisman.png': dibujo(TALISMAN, 12, 12),
+        'objeto-dedo.png': dibujo(DEDO, 12, 12),
         'rompible-maquina.png': tira([dibujo(MAQUINA, 16, 26), dibujo(MAQUINA_ROTA, 16, 26)]),
         'rompible-bote.png': tira([dibujo(BOTE, 12, 16), dibujo(BOTE_ROTO, 12, 16)]),
         'rompible-cajas.png': tira([dibujo(CAJAS, 16, 14), dibujo(CAJAS_ROTA, 16, 14)]),

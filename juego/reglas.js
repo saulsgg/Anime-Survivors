@@ -18,16 +18,21 @@ function elegirTipo() {
 
 function radioAparicion() { return Math.hypot(VW, VH) / 2 + 26; }
 
-function creaEnemigo() {
-  const nombre = elegirTipo(), tp = TIPOS[nombre], a = Math.random() * Math.PI * 2, r = radioAparicion();
+function creaEnemigo(nombre, elite) {
+  nombre = nombre || elegirTipo();
+  const tp = TIPOS[nombre], a = Math.random() * Math.PI * 2, r = radioAparicion();
   const x = J.heroe.x + Math.cos(a) * r, y = J.heroe.y - 14 + Math.sin(a) * r;
-  J.enemigos.push({
+  const vida = tp.vida * (1 + J.t / 200) * (elite ? 10 : 1);
+  const e = {
     tipo: nombre, sp: ARTE['enemigo-' + nombre],
     x, y,
-    vida: tp.vida * (1 + J.t / 200), vidaMax: tp.vida * (1 + J.t / 200), vel: tp.vel * (0.88 + Math.random() * 0.24), dano: tp.dano, radio: tp.radio, xp: tp.xp,
+    vida, vidaMax: vida, vel: tp.vel * (0.88 + Math.random() * 0.24), dano: tp.dano, radio: tp.radio, xp: elite ? tp.xp * 3 : tp.xp,
     mira: 1, golpe: 0, empuje: 0, ex: 0, ey: 0, fase: Math.random(), muerto: false, marca: 0, atur: 0,
     ang: Math.atan2(J.heroe.y - y, J.heroe.x - x), cuadro: 0,
-  });
+  };
+  if (elite) e.elite = true;
+  J.enemigos.push(e);
+  return e;
 }
 
 function apareceEnemigos(dt) {
@@ -57,7 +62,7 @@ function polvo(h, cuantas) {
 }
 
 // Nombre para mostrar de cada fuente de daño (pantalla de fin).
-const NOMBRES_FUENTE = { basico: 'Combo básico', otro: 'Otros', zarpazo: 'Zarpazos', desmantelar: 'Desmantelar', partir: 'Partir', red: 'Red de cortes', flecha: 'Flecha de fuego', santuario: 'Santuario', entrada: 'Entrada de la forma' };
+const NOMBRES_FUENTE = { basico: 'Combo básico', otro: 'Otros', zarpazo: 'Zarpazos', desmantelar: 'Desmantelar', partir: 'Partir', red: 'Red de cortes', flecha: 'Flecha de fuego', santuario: 'Santuario', entrada: 'Entrada de la forma', talisman: 'Talismán' };
 function nombreFuente(id) {
   if (HABILIDADES[id]) return HABILIDADES[id].nombre;
   return NOMBRES_FUENTE[id] || id;
@@ -96,8 +101,9 @@ function lastima(e, dano, fuente) {
 function golpea(e, dx, dy, dano, fuerza, tEmp, fuente) {
   lastima(e, dano, fuente);
   if (e.rompible) return;
-  e.ex = dx * fuerza;
-  e.ey = dy * fuerza;
+  const k = e.elite ? 0.3 : 1;                          // los élites casi no se mueven
+  e.ex = dx * fuerza * k;
+  e.ey = dy * fuerza * k;
   e.empuje = tEmp;
 }
 
@@ -363,7 +369,10 @@ function paso(dt) {
       e.ang = Math.atan2(h.y - e.y, h.x - e.x);
       continue;
     }
-    if (e.empuje > 0) { e.empuje -= dt; e.x += e.ex * dt; e.y += e.ey * dt; }
+    if (!e.congInit) iniciaCongelado(e);               // nace congelado si hay un reloj activo (objetos.js)
+    const helado = e.congHasta > J.t;
+    if (helado) { if (e.empuje > 0) e.empuje -= dt; }   // congelado: ni se mueve ni empujado
+    else if (e.empuje > 0) { e.empuje -= dt; e.x += e.ex * dt; e.y += e.ey * dt; }
     else if (e.atur > 0) { /* aturdido: no camina */ }
     else {
       // giro suave: hacia el héroe con un vaivén, como mucho 4 rad/s
@@ -385,7 +394,7 @@ function paso(dt) {
     if (e.marca > 0) e.marca -= dt;
     if (e.atur > 0) e.atur -= dt;
     if (e.lento > 0) e.lento -= dt;
-    if (e.atur <= 0 && d < e.radio + 5 && h.inv <= 0 && h.intocable <= 0) {
+    if (!helado && e.atur <= 0 && d < e.radio + 5 && h.inv <= 0 && h.intocable <= 0) {
       h.vida -= e.dano * producto(MULT_DANO_RECIBIDO);
       h.inv = 0.6;
       J.sacude = 0.15;
@@ -400,6 +409,7 @@ function paso(dt) {
     for (let k = i + 1; k < en.length; k++) {
       const b = en[k];
       if (b.rompible) continue;
+      if (a.congHasta > J.t || b.congHasta > J.t) continue;
       const dx = b.x - a.x, dy = b.y - a.y, r = (a.radio + b.radio) * 0.75;
       if (dx > r || dx < -r || dy > r || dy < -r) continue;
       const d2 = dx * dx + dy * dy;

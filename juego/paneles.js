@@ -168,7 +168,7 @@ function panelOpciones(volver) {
   nota.textContent = 'Menos partículas para celulares lentos';
   const version = document.createElement('p');
   version.className = 'nota';
-  version.textContent = 'Versión 36';   // igual que el número de sw.js
+  version.textContent = 'Versión 38';   // igual que el número de sw.js
   muestra('OPCIONES', [], [
     opcBarra('Música', SONIDO.volMusica, (v) => { SONIDO.volMusica = v; }),
     opcBarra('Efectos', SONIDO.volEfectos, (v) => { SONIDO.volEfectos = v; SONIDO.toca('boton', { vol: 0.8 }); }),
