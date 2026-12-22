@@ -1165,5 +1165,8 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 ### Después
 
 1. Hoja aprobada: `docs/rework-grande.md` (decisiones al final). Entrega 1, botón «Prueba»: hecha en la v55.
-2. Entrega 2, la muestra fija: en proceso; se le enseña y se espera su «sí».
+2. Entrega 2, la muestra fija: **hecha, falta su «sí»**. Imágenes en `assets/demos/rework-muestra/`; dibujo en `herramientas/personajes/` (`itadori.py`, `maldiciones.py`, `muestra.py`) y `herramientas/mapa_nuevo.py`. Nada de esto está en el juego todavía.
+   - Revisor: flaco 78, bestia 68, mapa 80 (en espera). Se corrigió después: bestia rehecha como la original (tres ojos, boca redonda, brazos largos), flaco más apagado, pasos de cebra con menos grietas, hoyos sin rojo, turquesa más chico. No se volvió a calificar.
+   - A Itadori y Sukuna el revisor no los quiso calificar (personajes con dueño): solo los miró el director.
+   - Punto medio para el dueño: el revisor quería flaco y bestia más chicos; se dejaron grandes, como se aprobó.
 3. Del dueño: `sonidos/choque-dominios.mp3`, y su opinión del Santuario y del Morado 200 %.
