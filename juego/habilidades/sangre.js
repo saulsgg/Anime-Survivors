@@ -89,6 +89,13 @@ function sueltaGotas(ox, oy, a, x1, y1, golpeados) {
   for (const e of golpeados.slice(0, SAN.gotasMaxMonstruos)) reparte(e.x, centroY(e), SAN.gotasGolpe);
 }
 
+// Punta de las manos de Itadori en el cuadro del disparo.
+function manoSan(ox, oy) {
+  const h = J.heroe, p = ITA_MOVS.sangre.mlejos[2];
+  if (!esItadoriNuevo() || !J.hab) return [ox, oy];
+  return [h.x + itaMira(J.hab.dx, h.mira) * (p[0] + 2), h.y + p[1]];
+}
+
 function disparaRayo(ox, oy, a, dano, fino) {
   const largo = fino ? SELLOS_SAN.fino.largo : SAN.largo;
   const dx = Math.cos(a), dy = Math.sin(a), x1 = ox + dx * largo, y1 = oy + dy * largo;
@@ -104,10 +111,11 @@ function disparaRayo(ox, oy, a, dano, fino) {
   }
   sangreMata = false;
   if (!J.rayos) J.rayos = [];
-  J.rayos.push({ ...dibujoRayo(ox, oy, x1, y1, fino), t: 0 });
+  const [mx, my] = manoSan(ox, oy);                      // solo dibujo: el rayo nace en las manos
+  J.rayos.push({ ...dibujoRayo(mx, my, x1, y1, fino), t: 0 });
   if (!J.gotas) J.gotas = [];
-  sueltaGotas(ox, oy, a, x1, y1, golpeados);
-  efecto('sangre-punta', 0, 3, SAN.tPunta, ox, oy);
+  sueltaGotas(mx, my, a, x1, y1, golpeados);
+  efecto('sangre-punta', 0, 3, SAN.tPunta, mx, my);
   efecto('sangre-punta', 0, 3, SAN.tPunta, x1, y1);
   return golpeados.length;
 }

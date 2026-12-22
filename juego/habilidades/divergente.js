@@ -269,7 +269,7 @@ function disparaBF(x, y, e) {
     if (o === e || o.muerto || Math.hypot(o.x - x, centroY(o) - y) > EST.bfRadio * ar + o.radio) continue;
     golpea(o, o.x < x ? -1 : 1, 0, EST.bfAlrededor * k, 80, 0.08, 'blackflash');
   }
-  efecto('blackflash', 0, 6, 0.05, x, y);
+  rayosBF(x, y);
   chispa(x, y, COLOR.rojo, 10);
   chispa(x, y, COLOR.oscuro, 6);
   J.pausa = Math.max(J.pausa, EST.congela);

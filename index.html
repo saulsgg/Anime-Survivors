@@ -68,6 +68,8 @@
   }
   #panel > * { flex-shrink: 0; max-width: 100%; }
   #panel[hidden] { display: none; }
+  #panel.ita-caida { animation: ita-caida .65s; }
+  @keyframes ita-caida { from, to { visibility: hidden; } }
   #panel.compacto { padding-top: max(calc(env(safe-area-inset-top) + var(--px) * 12), 4vh); padding-bottom: calc(env(safe-area-inset-bottom) + var(--px) * 12); gap: calc(var(--px) * 4); }
   #panel h1 + button, #panel p + button { margin-top: auto; }  /* botones abajo, al alcance del pulgar */
   #panel.compacto h1 + button, #panel.compacto p + button { margin-top: 0; }
@@ -166,6 +168,8 @@
 <script src="juego/goyo.js"></script>
 <script src="juego/goyo-vacio.js"></script>
 <script src="juego/goyo-movs.js"></script>
+<script src="juego/itadori-hojas.js"></script>
+<script src="juego/itadori.js"></script>
 <script src="juego/paneles.js"></script>
 <script src="juego/equipo.js"></script>
 <script src="juego/cartas.js"></script>

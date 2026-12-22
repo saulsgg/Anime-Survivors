@@ -657,7 +657,7 @@ function servidor() {
     const e = await estado();
     if (e.estado === 'fin' || e.t >= hasta) break;
     if (e.estado === 'nivel') {
-      if (!fotoNivel) { await pagina.waitForTimeout(100); await foto('3-nivel'); fotoNivel = true; }
+      if (!fotoNivel) { await pagina.waitForTimeout(1200); await foto('3-nivel'); fotoNivel = true; }
       await eligeCarta(pagina);
       continue;
     }
@@ -701,7 +701,7 @@ function servidor() {
       if (e.estado === 'nivel') { await eligeCarta(pagina); continue; }
       await pagina.evaluate(() => { const g = window.__juego; for (let i = 0; i < 60 && g.J.estado === 'jugando'; i++) g.paso(1 / 30); });
     }
-    await pagina.waitForTimeout(100);
+    await pagina.waitForTimeout(900);                    // la caída de Itadori se ve antes del resumen
     await foto('4-fin');
     await eligeCarta(pagina);
     console.log('otra vez:', JSON.stringify(await estado()));

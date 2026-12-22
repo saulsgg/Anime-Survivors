@@ -113,7 +113,7 @@ function avanzaEmbestida(dt, hab) {
   if (corre) {
     barreEmbestida(e, e.px, e.py, x, y, ux, uy, e.fase === 'vuelta');
     e.est -= dt;
-    while (e.est <= 0) { e.est += EMB.estelaCada; J.estelasE.push({ x, y, t: 0, mira: e.miraLeg }); }
+    while (e.est <= 0) { e.est += EMB.estelaCada; J.estelasE.push({ x, y, t: 0, mira: e.miraLeg }); efecto('ita-polvo', 0, 4, 0.07, x - ux * 6, y - 7); }
   }
   h.x = x; h.y = y; e.px = x; e.py = y;
 }

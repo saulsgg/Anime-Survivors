@@ -291,12 +291,16 @@ function termina(gano) {
 
   const aviso = document.getElementById('aviso-forma');   // que ningún aviso quede encima de la pantalla final
   if (aviso) { clearTimeout(avisaForma.t); aviso.style.transition = 'none'; aviso.style.opacity = '0'; aviso.offsetWidth; aviso.style.transition = 'opacity .5s'; }
-  muestra(gano ? '¡SOBREVIVISTE!' : 'CAÍSTE', [], [], 'compacto');
+  const cae = !gano && J.heroe.vida <= 0 && esItadoriNuevo();   // que la caída de Itadori se vea antes del resumen
+  muestra(gano ? '¡SOBREVIVISTE!' : 'CAÍSTE', [], [], cae ? 'compacto ita-caida' : 'compacto');
   if (gano) panel.querySelector('h1').classList.add('oro');
   for (const el of partes) panel.appendChild(el);
   const b1 = boton('Otra vez', '', 'principal', empieza), b2 = boton('Menú', '', '', titulo);
   b1.style.marginTop = 'calc(var(--px) * 4)';
   panel.append(b1, b2);
-  if (typeof ENTRADA_TECLADO !== 'undefined' && ENTRADA_TECLADO) b1.focus({ preventScroll: true });
+  if (typeof ENTRADA_TECLADO !== 'undefined' && ENTRADA_TECLADO) {
+    if (cae) setTimeout(() => b1.focus({ preventScroll: true }), 700);   // mientras está oculto no se puede enfocar
+    else b1.focus({ preventScroll: true });
+  }
   ATRAS = null;
 }

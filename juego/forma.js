@@ -815,7 +815,8 @@ const densidadCine = (ta) => {
 function pintaHeroeCine() {                                  // el héroe encima del tramado: él solo queda visible
   const h = J.heroe, hx = Math.round(h.x), hy = Math.round(h.y), sp = hojaH('heroe'), cu = sp.cuad[h.cuadro];
   if (ARTE['forma-aura-atras']) ctx.drawImage(ARTE['forma-aura-atras'].cuad[Math.floor(J.t / 0.1) % 4].der, hx - 16, hy - 38);
-  ctx.drawImage(h.mira > 0 ? cu.der : cu.izq, hx - (sp.w >> 1), hy - sp.h + 1);
+  if (esItadoriNuevo()) itaDibuja('ita-m-quieto', 0, h.mira, hx, hy);   // antes de que salgan los tatuajes: Itadori nuevo
+  else ctx.drawImage(h.mira > 0 ? cu.der : cu.izq, hx - (sp.w >> 1), hy - sp.h + 1);
   if (ARTE['forma-aura-frente']) ctx.drawImage(ARTE['forma-aura-frente'].cuad[Math.floor(J.t / 0.1) % 4].der, hx - 16, hy - 38);
 }
 // Corte cruzado: línea de 1 px por tramos (los colores y el tramado de desvanecer son por código).

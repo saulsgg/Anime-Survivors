@@ -147,7 +147,7 @@ function pinta() {
 
   ctx.fillStyle = COLOR.sombra;
   for (const e of vista) {
-    if (e === h) { sombra(hx, hy + (esGoyo() ? 1 : 0), ARTE.heroe.w + 2); continue; }
+    if (e === h) { sombra(hx, hy + (esGoyo() || esItadoriNuevo() ? 1 : 0), ARTE.heroe.w + 2); continue; }
     // Posición dibujada: solo cambia si se movió más de un pixel; los empujones de medio pixel no la hacen temblar.
     if (e.px === undefined || Math.abs(e.x - e.px) >= 1.5) e.px = Math.round(e.x);
     if (e.py === undefined || Math.abs(e.y - e.py) >= 1.5) e.py = Math.round(e.y);
@@ -162,12 +162,14 @@ function pinta() {
 
   // estelas del esquivar (debajo del héroe)
   for (const st of h.estelas) {
+    if (esItadoriNuevo()) { itaDibuja('ita-estela-esq', st.t < 0.06 ? 0 : 1, st.mira, Math.round(st.x), Math.round(st.y)); continue; }
     const cu = hojaH('heroe-esquivar').cuad[st.t < 0.06 ? 1 : 2];
     ctx.drawImage(st.mira > 0 ? cu.der : cu.izq, Math.round(st.x) - 13, Math.round(st.y) - 27);
   }
 
   // estelas de la Embestida (debajo del héroe): cuadro recién dejado y cuadro ralo
   for (const st of J.estelasE) {
+    if (esItadoriNuevo()) { itaDibuja('ita-estela-emb', st.t < 0.06 ? 0 : 1, st.mira, Math.round(st.x), Math.round(st.y)); continue; }
     const sp = ARTE['heroe-embestida'], cu = sp.cuad[st.t < 0.06 ? 3 : 4];
     ctx.drawImage(st.mira > 0 ? cu.der : cu.izq, Math.round(st.x) - (sp.w >> 1), Math.round(st.y) - sp.h + 1);
   }
@@ -226,6 +228,7 @@ function pinta() {
     if (e === h) {
       for (const f of CAPAS.heroeAtras) f(hx, hy);
       if (esGoyo()) { pintaGoyo(hx, hy); for (const f of CAPAS.heroeFrente) f(hx, hy); continue; }   // Goyo: su dibujo propio (goyo.js)
+      if (!aspectoForma()) { pintaItadori(hx, hy); for (const f of CAPAS.heroeFrente) f(hx, hy); continue; }   // Itadori: itadori.js; aquí abajo, la forma
       const blanco = h.inv > 0 && (h.inv > 0.6 - GOLPE_FX.blanco || Math.floor(h.inv / 0.07) % 2 === 1);   // primero blanco fijo, luego parpadeo
       const empuja = h.inv > 0.6 - GOLPE_FX.empuje;                     // empuje solo de dibujo: la posición real no cambia
       const ar = J.arma;
@@ -347,11 +350,14 @@ function pinta() {
   }
 
   // efectos de los golpes (encima de los personajes)
-  for (const f of J.efectos) {
-    if (f.suelo) continue;
+  const pintaEfecto = (f) => {
     const sp = ARTE[f.hoja], k = cuadroEfecto(f);
     ctx.drawImage(sp.cuad[f.renglon * sp.n + k].der, Math.round(f.x) - (sp.w >> 1), Math.round(f.y) - (sp.h >> 1));
-  }
+  };
+  const tras = J.efectos.filter((f) => f.tras);               // rayos del Black Flash: Itadori se vuelve a pintar encima para que se vea quién pega
+  tras.forEach(pintaEfecto);
+  if (tras.length && esItadoriNuevo()) pintaItadori(hx, hy);
+  for (const f of J.efectos) if (!f.suelo && !f.tras) pintaEfecto(f);
   for (const c of J.ecos) {                                   // chispas juntándose donde va a caer el eco
     if (!c.espera) continue;
     const sp = ARTE['divergente-espera'], k = Math.max(0, Math.min(2, Math.floor((1 - c.t / c.dur) * 3)));
