@@ -1124,31 +1124,19 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 
 **Punto de regreso: versión 53, commit `7b16d15`** (antes de rehacer los dominios).
 
-### Rehacer por completo los dos dominios (en curso; diseño en `docs/rehacer-dominios.md`)
+### Los dos dominios rehechos, ya en el juego (versión 54)
 
-**Encargo del dueño, textual:** «voy a estar ocupado entonces haz rework completo de ambos dominios y efectos, si quieres cambiar de banner y todo, tienes permisos, tu dale solo dame chance de hacer clear».
-
-**Qué autoriza:** hacer todo de corrido, sin esperar su «sí» en el diseño ni en muestras intermedias. Incluye dibujar, programar, subir a la rama de trabajo y publicar la versión nueva. No autoriza habilidades nuevas ni rehacer otras cosas.
-
-**Cómo lo entendió el director (se le dijo; si corrige, manda lo que diga):**
-- «Ambos dominios» = los de los héroes: **Vacío Infinito** (Goyo) y **Santuario Malévolo** (Sukuna, la ulti de Itadori). El Ataúd del Volcán de Yogo no se rehace; en el choque de dominios solo se cambia lo que use dibujos de estos dos, para que combine.
-- «Banner» = el letrero con el nombre y el retrato que salen al abrir el dominio.
-- Es un cambio de cómo se ve: apertura, letrero, fondo, efectos mientras dura y cierre. Daño, radio, duración, recarga y sellos se quedan igual. Si un número pide cambio, se le propone, no se cambia.
-
-**Dónde está:**
-- Vacío Infinito: `juego/goyo-vacio.js` (rápido de 0.2 s y completo). Arte `vacio-escenas`, `vacio-estrellas`, `vacio-garabatos`, `vacio-ojo`, `retrato-goyo-dominio`, `goyo-m-dominio`. Diseño: B6 de `docs/diseno-goyo-yogo.md` y 3.6 de `docs/rehacer-goyo.md` (esa sección 3 sigue sin su «sí»: sirve de idea, no de permiso para mecánicas).
-- Santuario: `juego/forma.js`. Arte `santuario-*` (domo, templo, huesos, charco, tajos, cicatriz, letrero, retrato). Diseño: sección 5 de `docs/diseno-forma.md` y 4 de `docs/diseno-itadori-v3.md`. Leer también lo que el dueño ya pidió o rechazó en «Forma Sukuna y Santuario» de este archivo.
-- Choque: fondos y retratos en `juego/choque.js`.
-
-**Orden:**
-1. Investigar los dos dominios (regla del dueño): wiki y sus imágenes, hojas en `assets/referencia/`.
-2. Diseño corto por escrito en `docs/rehacer-dominios.md` y seguir sin esperar.
-3. Vacío Infinito completo, luego Santuario completo. El director dibuja; un ejecutor programa.
-4. Revisor (1 ronda por pieza) y verificador: Pixel, Fold y PC, con 80 monstruos, partida de más de 6 minutos con Goyo y con Itadori, choque ganado y perdido, velocidad igual que antes.
-5. Publicar, comprobar que salió la versión nueva y dejarle un solo mensaje: enlace, capturas en `assets/demos/dominios/`, qué cambió y qué decidió el director.
-- Guardar y subir al terminar cada dominio, para no perder trabajo. Antes de empezar, marcar la versión 53 como punto de regreso en este archivo (commit `7b16d15`).
+- **Encargo:** «rework completo de ambos dominios y efectos», con permiso para hacerlo de corrido. Diseño en `docs/rehacer-dominios.md`. **Falta que el dueño lo juegue y opine.**
+- **Vacío Infinito** (`juego/goyo-vacio.js`, arte en `herramientas/dominios_vacio.py`): letrero con Goyo sin venda y mancha negra sobre blanco, túnel de rayos, agujero negro fijo en el mundo, información sobre los paralizados y cierre en manchas blancas. El Dominio de 0.2 s también es nuevo.
+- **Santuario** (`juego/forma.js`, arte en `herramientas/dominios_santuario.py` y `dominios_sukuna.py`): cinta con Sukuna que la parte un corte, templo grande con dientes, cráneos y cuernos, suelo de sangre, cortes finos blancos con filo rojo y cierre en manchas de sangre. Tiempos, sonido y cúpula negra, sin tocar (aprobados).
+- **Choque** (`juego/choque.js`): fondos y retratos nuevos de los dos; la frontera los recorta y al perder se rompen en pedazos grandes.
+- **Piezas comunes** en `juego/dominios-fx.js`: manchas, letreros y el filo que marca al héroe dentro de un dominio (celeste Goyo, dorado Sukuna, rojo si lo golpean; no se pone blanco como los monstruos).
+- **Decidió el director:** el Vacío no lleva cúpula (atrapa toda la pantalla); no se tocaron las gotas redondas del cierre ni los dientes del templo, aunque el revisor los señaló.
+- **Revisor:** 1 ronda; se arregló lo demás que pidió, sin segunda ronda.
+- **Pruebas:** partidas simuladas de más de 6 minutos con Itadori y con Goyo (también con el Vacío completo) sin fallas; Pixel, Fold y PC bien; choque ganado, perdido y empatado bien; con 80 monstruos, unas 2 milésimas de segundo por cuadro (sobra). Ningún número de juego cambió. Sigue faltando `sonidos/choque-dominios.mp3` (canción del choque, la da el dueño): sin ella el choque va en silencio.
+- **Capturas:** `node herramientas/captura_dominios.js <caso> <carpeta> <tiempos>`; láminas en `assets/demos/dominios/`.
 
 ### Después
 
-1. El dueño juega con Goyo nuevo y junta sus correcciones en un mensaje.
+1. El dueño juega con Goyo nuevo y los dominios nuevos, y junta sus correcciones en un mensaje.
 2. Habilidades nuevas del diseño v3 (sección 3 de `docs/rehacer-goyo.md`): necesitan su «sí» antes de programar.
