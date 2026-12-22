@@ -4,7 +4,6 @@
 - divergente-eco-oscuro.png  5 de 48x48: el segundo impacto revienta y deja un hueco de tinta.
 - blackflash.png             6 de 96x96: rayos negros con orilla roja que envuelven al enemigo.
 - blackflash-normal.png      3 de 24x24: chispazo corto.
-- bf-manga.png               1 de 640x640: rayones de tinta para la imagen en blanco y negro.
 - sismico-golpe(-grande)     7 cuadros: placas del suelo que se levantan y vuelven a caer.
 """
 import math
@@ -246,22 +245,6 @@ def bf_normal(i):
     return L.imagen()
 
 
-def manga(i):
-    """Rayones de tinta que apuntan al golpe: dejan libre el centro. Van sobre la pantalla en blanco y negro."""
-    W, C = 640, 320
-    L, c = Lienzo(W, W, {'k': '#0b0a18', 'b': '#ffffff'}), Capa(W, W, {'k': '#0b0a18', 'b': '#ffffff'})
-    rnd = random.Random(40 + i)
-    a = 0
-    while a < math.pi * 2 - .03:
-        g = rnd.uniform(.02, .075)
-        r = rnd.uniform(64, 118)
-        k = 'b' if rnd.random() < .22 else 'k'
-        c.poli([_p(C, C, a, 318), _p(C, C, a + g / 2, r), _p(C, C, a + g, 318)], k)
-        a += g + rnd.uniform(.05, .17)
-    L.pega_capa(c)
-    return L.imagen()
-
-
 # ---------------------------------------------------------------- golpe sismico
 def placas(i, esc=1.0, w=96, h=60, cx=48, cy=36):
     """El suelo se parte en placas que se levantan hacia afuera, y vuelven a caer dejando el craterito."""
@@ -396,7 +379,6 @@ def hojas():
         'divergente-eco-oscuro.png': tira([eco(i) for i in range(5)]),
         'blackflash.png': tira([blackflash(i) for i in range(6)]),
         'blackflash-normal.png': tira([bf_normal(i) for i in range(3)]),
-        'bf-manga.png': manga(0),
         'sismico-polvo.png': tira([polvo_sismico(i) for i in range(7)]),
         'sismico-polvo-grande.png': tira([polvo_sismico(i, 1.42, 136, 84) for i in range(7)]),
         'embestida-golpe.png': tira([choque(i) for i in range(4)]),
@@ -410,8 +392,6 @@ if __name__ == '__main__':
     hs = hojas()
     y, o = 4, Image.new('RGB', (1010, 1330), (86, 90, 100))
     for n, im in hs.items():
-        if n == 'bf-manga.png':
-            continue
         if n == 'divergente-puno.png':
             im = tira([im.crop((0, 0, 96, 32)), im.crop((0, 32, 96, 64)), im.crop((0, 192, 96, 224))])
         z = 2 if im.width < 480 else 1

@@ -1177,11 +1177,11 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
    - Partidas automáticas de 10 min, bajas por minuto (3 semillas). Sin estrella: Goyo 12/35/31, antes 135/152/122, Itadori 18/19/18. Con estrella: Goyo 86/92/75, antes 177/168/156, Itadori 58/35/30; la Púrpura hace 70–88 % de ese daño. El jugador automático nunca llegó a la evolución, así que esa parte no está medida. (Medido antes de cambiar la vuelta a 2.1 s, que solo afecta a la evolución.)
    - Sin probar: control físico.
    - **Caras, tercera vuelta (22 dic):** al dueño no le convenció Itadori y prefirió el Sukuna de antes, sin dientes. Itadori: cara corta, ojo blanco con pupila oscura y pelo con menos rayas; opciones A (decidido) y B (tranquilo), `VERSION` en `herramientas/personajes/itadori.py`. Sukuna: cara anterior con boca cerrada. Revisor antes de los arreglos: A 76, B 70, Sukuna 74, en espera; se aplicó todo menos quitar el rojo de las mejillas de Sukuna. Imagen: `assets/demos/rework-muestra/5-caras-nuevas.png`. **Eligió Itadori B.**
-4. Entrega 4, Itadori completo (cara B): **hecha en la v57, falta que la juegue y diga «sí»**. Capturas en `assets/demos/entrega4-itadori/`.
+4. Entrega 4, Itadori completo (cara B): **hecha en la v57 y RECHAZADA por el dueño (22 dic); se rehace. Ver «Rework, segunda vuelta» en `docs/rework-grande.md`.** Capturas en `assets/demos/entrega4-itadori/`.
    - Dibujo: `herramientas/personajes/itadori*.py` (poses en `itadori_movs.py`); hojas del juego en `herramientas/itadori_juego_arte.py`, que corre dentro de `arte_juego.py`. En el juego: `juego/itadori.js` y `juego/itadori-hojas.js` (este se genera solo). No cambió daño, alcance ni velocidad.
    - Nuevo: de frente y de espalda, 20 movimientos, retrato, icono del juego, imagen de manga del Black Flash y caída de rodillas antes del resumen final.
    - Revisor: 78/100, en espera, sin fallas graves; se aplicaron sus 8 arreglos (no hubo segunda ronda). Los rayos del Black Flash ya no tapan a Itadori (`rayosBF`).
    - Pruebas: `node herramientas/prueba_itadori.js` (46) y `prueba_goyo.js` (71). Fotos: `node herramientas/captura_itadori.js salida.png`.
    - Pendiente menor, de antes: `FORMA=1` en `captura_juego.js` no logra la foto del Santuario; en el juego sí abre bien.
-   Sigue: entrega 5, Sukuna completo (50 min, 500 mil), con la cara de antes sin dientes.
+   Sigue: que el dueño elija A o B para el Itadori nuevo (`assets/demos/itadori-nuevo/`). Black Flash en blanco y negro solo alrededor del puño: hecho en la v58.
 5. Del dueño: `sonidos/choque-dominios.mp3`, y su opinión del Santuario y del Morado 200 %.

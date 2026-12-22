@@ -3,7 +3,6 @@
 registraArte('blackflash', 6, 1);
 registraArte('blackflash-normal', 3, 1);
 registraArte('boton-blackflash', 2, 1);
-registraArte('bf-manga', 1, 1, true);          // rayas de manga de 640x640, una sola imagen sin espejo
 
 const BF = { espera: 6.0, prepara: 0.10, pose: 0.25, alcance: 50, busca: 60, paso: 30, tPaso: 0.08, pegado: 8,
   dano: 30, danoDestello: 150, probabilidad: 0.25, pausa: 0.08, sacude: 0.22, tNormal: 0.04, tDestello: 0.05,
@@ -135,18 +134,88 @@ function actualizaBF(dt) {
   J.bfPend = J.bfPend.filter((p) => p.t > 0);
 }
 
-// Imagen de manga: toda la pantalla en blanco y negro duro, con rayas que apuntan al golpe, mientras el juego está congelado.
-CAPAS.encima.push((cx, cy) => {
+// Estallido de manga: blanco y negro duro SOLO alrededor del puño, mientras el juego está congelado.
+// La forma (16 puntas alternadas, radio 19 a 34) sale de la posición del golpe y se calcula una vez por golpe.
+function estallidoBF(px, py) {
+  let sem = (Math.imul(px, 73856093) ^ Math.imul(py, 19349663)) >>> 0;
+  const azar = () => { sem = (Math.imul(sem, 1664525) + 1013904223) >>> 0; return sem / 4294967296; };
+  const R = 34, L = R * 2 + 1, giro = azar() * Math.PI * 2, puntas = [];
+  for (let i = 0; i < 16; i++) {
+    const a = giro + (i + (azar() - 0.5) * 0.5) * Math.PI / 8;
+    const r = i % 2 ? 20 + azar() * 3 : 28 + azar() * 6;          // el valle no baja de 19
+    puntas.push([Math.cos(a) * r, Math.sin(a) * r]);
+  }
+  // relleno por renglones (centro de cada pixel): bordes duros
+  const dentro = new Uint8Array(L * L), tramos = [];
+  for (let y = -R; y <= R; y++) {
+    const xs = [];
+    for (let i = 0; i < 16; i++) {
+      const [ax, ay] = puntas[i], [bx, by] = puntas[(i + 1) % 16];
+      if ((ay <= y) !== (by <= y)) xs.push(ax + (y - ay) * (bx - ax) / (by - ay));
+    }
+    xs.sort((m, n) => m - n);
+    for (let i = 0; i + 1 < xs.length; i += 2) {
+      const x0 = Math.ceil(xs[i]), x1 = Math.floor(xs[i + 1]);
+      if (x1 < x0) continue;
+      tramos.push([x0, y, x1 - x0 + 1]);
+      dentro.fill(1, (y + R) * L + x0 + R, (y + R) * L + x1 + R + 1);
+    }
+  }
+  // lado del cuerpo del héroe: ahí no van rayas
+  const cuerpo = Math.atan2(J.heroe.y - PECHO - py, J.heroe.x - px);
+  const c = document.createElement('canvas');
+  c.width = c.height = L;
+  const g = c.getContext('2d');
+  const punto = (x, y, color) => {
+    x = Math.round(x) + R; y = Math.round(y) + R;
+    if (x < 0 || y < 0 || x >= L || y >= L || !dentro[y * L + x]) return;
+    g.fillStyle = color; g.fillRect(x, y, 1, 1);
+  };
+  for (let i = 0; i < 26; i++) {                           // rayas de tinta que salen del puño hasta la orilla
+    const a = (i + azar() * 0.7) * Math.PI / 13;
+    const ini = 11 + azar() * 10, color = i % 2 ? COLOR.blanco : COLOR.oscuro;
+    if (Math.cos(a - cuerpo) > 0.35) continue;
+    const ux = Math.cos(a), uy = Math.sin(a);
+    for (let r = ini; r <= R; r++) {
+      punto(ux * r, uy * r, color);
+      if (r > ini + 8) punto(ux * r - uy, uy * r + ux, color);       // más gruesa hacia fuera
+    }
+  }
+  // orilla: 1 px rojo por fuera y 1 px negro por dentro
+  const es = (m, x, y) => x >= 0 && y >= 0 && x < L && y < L && m[y * L + x];
+  const borde = (m, color) => {
+    const queda = m.slice();
+    g.fillStyle = color;
+    for (let y = 0; y < L; y++) {
+      for (let x = 0; x < L; x++) {
+        if (!m[y * L + x] || (es(m, x - 1, y) && es(m, x + 1, y) && es(m, x, y - 1) && es(m, x, y + 1))) continue;
+        g.fillRect(x, y, 1, 1);
+        queda[y * L + x] = 0;
+      }
+    }
+    return queda;
+  };
+  borde(borde(dentro, COLOR.rojo), COLOR.oscuro);
+  return { R, tramos, tinta: c };
+}
+
+CAPAS.encima.push(() => {
   const f = J && J.bfFlash;
   if (!f || !(J.pausa > 0)) return;
-  const x0 = Math.floor(cx) - 24, y0 = Math.floor(cy) - 24, an = VW + 48, al = VH + 48;
-  const capa = (modo, color) => { ctx.globalCompositeOperation = modo; ctx.fillStyle = color; ctx.fillRect(x0, y0, an, al); };
+  const px = Math.round(f.x), py = Math.round(f.y);
+  const e = f.forma || (f.forma = estallidoBF(px, py)), lado = e.R * 2 + 1;
+  ctx.save();
+  ctx.beginPath();
+  for (const [x, y, an] of e.tramos) ctx.rect(px + x, py + y, an, 1);
+  ctx.clip();
+  const capa = (modo, color) => { ctx.globalCompositeOperation = modo; ctx.fillStyle = color; ctx.fillRect(px - e.R, py - e.R, lado, lado); };
   capa('saturation', '#808080');                         // sin color
   capa('color-dodge', '#8c8c8c');                        // lo claro se va a blanco
   capa('color-burn', '#6e6e6e');                         // lo oscuro se va a negro
-  ctx.globalCompositeOperation = 'source-over';
-  const sp = ARTE['bf-manga'];
-  if (sp) ctx.drawImage(sp.cuad[0].der, Math.round(f.x) - 320, Math.round(f.y) - 320);
+  ctx.restore();                                         // vuelve el modo normal y se quita el recorte
+  ctx.drawImage(e.tinta, px - e.R, py - e.R);
+  // Itadori se vuelve a pintar a color encima: que el estallido no lo tape
+  if (esItadoriNuevo()) pintaItadori(Math.round(J.heroe.x), Math.round(J.heroe.y));
 });
 
 HABILIDADES.blackflash = {

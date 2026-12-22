@@ -178,3 +178,26 @@ Cálculos con lo que costaron las entregas anteriores. Entre cada una se para y 
 3. Suelo del Santuario: **agua negra con reflejos rojos y turquesa**.
 4. Puntos del revisor: se hace la tabla y el dueño decide al verlo.
 5. Orden y costo: aprobados.
+
+## Rework, segunda vuelta (22 dic)
+
+### Lo que dijo el dueño al jugar la v57
+- **Itadori no pasó:** proporción, postura, cara y movimiento. «Su cabeza parece un trompo, parece que no está unida a su cuerpo.» Rehacer por completo el modelo de juego.
+- Permiso para arriesgarse, salirse de lo escrito y proponer un cambio muy grande de diseño en todo el juego.
+- **Black Flash:** los cuadros en blanco y negro de toda la pantalla molestan en racha; solo alrededor del puño. Hecho en la v58 (`estallidoBF`, radio 19 a 34).
+- **Sukuna:** falta su modelo; rehacer todas sus animaciones y ataques a más calidad.
+- **Santuario:** banner nuevo (horizontal o pantalla completa, creativo; mismos textos «Ryoiki Tenkai» y «Santuario Malévolo»). Domo como el del anime, que abarque toda la pantalla y se vea bien desde fuera. Los monstruos entran y no salen; el héroe entra y sale.
+
+### Propuesta: doble definición en todo el juego (falta su «sí»)
+- Lienzo al doble (540 × 960 de base), mismo tamaño en pantalla: cada dibujo tiene 4 veces más pixeles. Lo viejo se suaviza solo con Scale2x (sin colores nuevos, un solo tamaño de pixel) y se va redibujando pieza por pieza.
+- Muestra: `assets/demos/itadori-nuevo/` (hoy, A = tamaño de hoy, B = doble definición). Solo quieto, correr y golpe. Código en `herramientas/muestra_hd/`; no está en el juego.
+- Itadori nuevo: cuadro 144 × 124, pies en (68, 113), capucha que abraza la barba, puños abajo al estar quieto, carrera inclinada, piernas largas. Revisor 76, en espera; se aplicaron sus 6 arreglos (sin segunda ronda).
+- Medido con 60 enemigos en la computadora de trabajo: 0.8 ms por cuadro hoy y 2.2 ms al doble (hay 16.7). Falta medirlo en el celular del dueño.
+- Por resolver: Fold cerrado (904 px de ancho: escala par), lienzos intermedios (cinta, domo, choque, vacío) y efectos hechos con rectángulos.
+
+### Orden propuesto si es B
+1. Base al doble + Itadori completo (1 h 15, 800 mil). 2. Sukuna, modelo y ataques (1 h, 650 mil). 3. Santuario: banner y domo (1 h, 600 mil). 4. Maldiciones, las tres (45 min, 400 mil). 5. Mapa (40 min, 350 mil). 6. Goyo al doble y Vacío (1 h 15, 750 mil). Total 5 h 55, 3.55 millones.
+
+### Ideas para el Santuario (falta su «sí»)
+- **Banner a pantalla completa, página de manga:** la tinta negra cae desde arriba y deja el templo con bocas y cráneos; Sukuna al centro con las manos juntas; un corte diagonal parte la página en dos y por la herida entra el rojo. Los dos textos, uno en cada mitad.
+- **Domo por fuera:** esfera negra que se cierra de abajo hacia arriba, con brillo curvo, venas rojas que laten y ondas donde entra un monstruo. **Por dentro:** cielo rojo con nubes de sangre y el templo reflejado en el agua.
