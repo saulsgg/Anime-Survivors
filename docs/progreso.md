@@ -1185,3 +1185,6 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
    - Pendiente menor, de antes: `FORMA=1` en `captura_juego.js` no logra la foto del Santuario; en el juego sí abre bien.
    Sigue: que el dueño elija A o B para el Itadori nuevo (`assets/demos/itadori-nuevo/`). Black Flash en blanco y negro solo alrededor del puño: hecho en la v58.
 5. Del dueño: `sonidos/choque-dominios.mp3`, y su opinión del Santuario y del Morado 200 %.
+
+### Itadori nuevo: cara rehecha (falta su «sí»)
+- El dueño rechazó la cara de la primera muestra. Rehecha y con PASS del revisor (84, cara 82). Sigue siendo muestra, no está en el juego. Detalle en `docs/rework-grande.md`, «Rework, segunda vuelta».

@@ -192,6 +192,9 @@ Cálculos con lo que costaron las entregas anteriores. Entre cada una se para y 
 - Lienzo al doble (540 × 960 de base), mismo tamaño en pantalla: cada dibujo tiene 4 veces más pixeles. Lo viejo se suaviza solo con Scale2x (sin colores nuevos, un solo tamaño de pixel) y se va redibujando pieza por pieza.
 - Muestra: `assets/demos/itadori-nuevo/` (hoy, A = tamaño de hoy, B = doble definición). Solo quieto, correr y golpe. Código en `herramientas/muestra_hd/`; no está en el juego.
 - Itadori nuevo: cuadro 144 × 124, pies en (68, 113), capucha que abraza la barba, puños abajo al estar quieto, carrera inclinada, piernas largas. Revisor 76, en espera; se aplicaron sus 6 arreglos (sin segunda ronda).
+- **El dueño rechazó esa cara** («está muy fea y se ve bug, ¿no le haces caso al revisor?»): se le enseñó con el revisor en espera. Regla desde aquí: **nada se le enseña sin el PASS del revisor**.
+- **Cara rehecha** (`itadori_cara.py` y `itadori_cuerpo.py`; `itadori_hd.py` es la vieja): ceja gruesa inclinada, mirada al frente, boca de una línea, oreja y nuca limpias, brazos y piernas sin cortes al correr. Notas de la cara: 50, 72, 72, 70 y al final **82 (PASS, 84 en total)**. Después del PASS solo se quitó un puntito negro del pelo, una mota azul junto a la capucha en el golpe y se separó la oreja, sin otra ronda. Imágenes 4, 5 y 6 de `assets/demos/itadori-nuevo/`. Falta el «sí» del dueño a la cara y a la doble definición.
+- Para pulir al hacer todos los movimientos: en correr 5 a 7 se ve un solo puño; línea negra de la cintura un poco salida.
 - Medido con 60 enemigos en la computadora de trabajo: 0.8 ms por cuadro hoy y 2.2 ms al doble (hay 16.7). Falta medirlo en el celular del dueño.
 - Por resolver: Fold cerrado (904 px de ancho: escala par), lienzos intermedios (cinta, domo, choque, vacío) y efectos hechos con rectángulos.
 
