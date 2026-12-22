@@ -188,7 +188,7 @@ Cálculos con lo que costaron las entregas anteriores. Entre cada una se para y 
 - **Sukuna:** falta su modelo; rehacer todas sus animaciones y ataques a más calidad.
 - **Santuario:** banner nuevo (horizontal o pantalla completa, creativo; mismos textos «Ryoiki Tenkai» y «Santuario Malévolo»). Domo como el del anime, que abarque toda la pantalla y se vea bien desde fuera. Los monstruos entran y no salen; el héroe entra y sale.
 
-- **Cambio de rumbo (22 dic):** tras rechazar todas las caras de Itadori pidió «no intentes hacerla igual». El arte nuevo de personajes es original; ver «Peleador original» en `docs/progreso.md`. Lo de abajo sobre Itadori y Sukuna queda como historia.
+- **22 dic:** «no intentes hacerla igual» quería decir Itadori sin copiar la cara exacta, no un héroe nuevo. Estilo del dibujo en plática; ver «Peleador original» en `docs/progreso.md`.
 
 ### Propuesta: doble definición en todo el juego (falta su «sí»)
 - Lienzo al doble (540 × 960 de base), mismo tamaño en pantalla: cada dibujo tiene 4 veces más pixeles. Lo viejo se suaviza solo con Scale2x (sin colores nuevos, un solo tamaño de pixel) y se va redibujando pieza por pieza.

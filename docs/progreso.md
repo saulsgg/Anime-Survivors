@@ -1192,7 +1192,9 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 - **Después dijo:** «cámbiale las caras, sí mejoró pero no me gusta aún» (ninguna de las dos). Rehechas con el anime enfrente: cuatro expresiones (quieto, corriendo, prepara el golpe, al pegar) en vez de dos, mirada hacia donde va, cejas en diagonal, dientes y grito. Revisor: PASS 80, justo, tras cinco rondas (62, 64, 74, 78, 80). Imágenes `8-caras-nuevas.png` y `9-caras-en-el-juego.png`; dibujo en `herramientas/muestra_hd/itadori_cara.py` (`R` = expresiones, `ROSTRO` = cuál lleva cada cuadro). **Falta su «sí»** a las caras y a pasar todo el juego a doble definición. Detalles menores que quedan: boca del grito angosta abajo, cejas de quieto pegadas al pelo, ver el golpe en movimiento.
 - **El dueño las rechazó:** «bastante feas las caras». Quedan descartadas las cuatro.
 
-### Peleador original (Kaji, nombre provisional): falta su «sí»
+### Peleador original (Kaji): RECHAZADO, fue un malentendido
+- **Lo que quiso decir el dueño:** sigue siendo Itadori, pero sin buscar que la cara sea idéntica a la del anime. No pidió un héroe nuevo y Kaji no le gustó. Se sigue con los personajes de siempre, en versión propia inspirada en ellos (sin calcar). Esto anula lo que dice abajo sobre dibujar solo personajes propios.
+- **En plática (sin decidir):** 1) pixel art más grande, 2) dejar el pixel art por dibujo liso, 3) propuesta del director. No dibujar nada hasta su «sí».
 - El dueño pidió: «no, resuelve lo de la cara, no intentes hacerla igual». Desde aquí el dibujo nuevo de personajes es propio, sin copiar a los del anime. Lo que ya está en el juego se queda como está.
 - Diseño: pelo verde azulado con mechón crema, ojos ámbar, chamarra corta color arena, faja ámbar, vendas en las muñecas y botas. Mismos golpes, alcance y daño que hoy.
 - Dibujo: `herramientas/muestra_hd/peleador.py` (`G` = gestos, `ROSTRO` = cuál lleva cada cuadro); usa las poses de `itadori_cuerpo.py` solo como esqueleto. Imágenes en `assets/demos/peleador-original/`. Es muestra a doble definición; no está en el juego.
