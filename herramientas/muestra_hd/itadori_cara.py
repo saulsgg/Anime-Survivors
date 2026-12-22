@@ -76,7 +76,7 @@ def limpia(D,x,y):
                 v=[g[j+b][i+a] for a in(-1,0,1) for b in(-1,0,1) if a or b]
                 if k in v: continue
                 w=[q for q in v if q not in(None,'k')]
-                if w: g[j][i]=max(set(w),key=w.count)
+                if w: g[j][i]=max(sorted(set(w)),key=w.count)
 _dib=Y.dibuja
 def dibuja(p,K=1):
     if K==1:
