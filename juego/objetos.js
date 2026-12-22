@@ -194,7 +194,7 @@ function pintaMonstruo(e, im, x, y) {
     const oro = silueta(im, Math.floor(J.t / 0.25) % 2 ? '#ffe9a0' : '#fcc03a');
     ctx.drawImage(oro, x - 1, y); ctx.drawImage(oro, x + 1, y); ctx.drawImage(oro, x, y - 1); ctx.drawImage(oro, x, y + 1);
   }
-  if (e.congHasta > J.t && e.golpe <= 0) im = silueta(im, '#8fa8c8', 'frio');
+  if (e.congHasta > J.t && e.golpe <= 0) im = e.gvPara > J.t ? silueta(im, '#6a7cf0', 'vacio') : silueta(im, '#8fa8c8', 'frio');
   ctx.drawImage(im, x, y);
 }
 CAPAS.encima.push(() => {

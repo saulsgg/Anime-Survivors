@@ -1122,7 +1122,9 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 - **Pruebas:** 3 partidas simuladas de más de 6 minutos sin fallas; captura con 80 monstruos; Pixel, Fold y PC bien; misma velocidad que antes.
 - **Listos sin uso:** la patada y el golpe. Entran con las habilidades nuevas.
 
-### SIGUIENTE PASO: rehacer por completo los dos dominios (arranca con «rehaz los dominios»)
+**Punto de regreso: versión 53, commit `7b16d15`** (antes de rehacer los dominios).
+
+### Rehacer por completo los dos dominios (en curso; diseño en `docs/rehacer-dominios.md`)
 
 **Encargo del dueño, textual:** «voy a estar ocupado entonces haz rework completo de ambos dominios y efectos, si quieres cambiar de banner y todo, tienes permisos, tu dale solo dame chance de hacer clear».
 

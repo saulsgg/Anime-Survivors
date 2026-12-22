@@ -7,20 +7,18 @@
 
 registraArte('boton-dominio-goyo', 2);                      // 36x36: 0 lista, 1 gris
 registraArte('boton-vacio-infinito', 2);
-registraArte('vacio-estrellas', 1);                         // 96x96, mosaico
-registraArte('vacio-ojo', 4);                               // OJO: el PNG real (480x64) trae 4 cuadros de 120x64, no 6 de 80: 0 cerrado, 1 medio, 2 abierto, 3 abierto con brillo
 registraArte('vacio-garabatos', 6);                         // 6 dibujos de 9x9
-registraArte('vacio-escenas', 5);                           // 5 escenas de 270x480
 registraArte('goyo-fragmento', 2);                          // 2 cuadros 12x14
 registraArte('goyo-altar', 2);                              // 2 cuadros 28x30: 0 con fragmento, 1 vacío
 
 // ---------- números (se ajustan jugando) ----------
 const GV = {
   // Dominio de 0.2 s
-  pose: 0.35, parpadeo: 0.6, pNegro: 0.1, pEstrellas: 0.15,   // el ojo ocupa el resto (0.35 s)
+  pose: 0.35, parpadeo: 0.6, pOjos: 0.22, pRayos: 0.36, pLuz: 0.44,   // ojos, rayos, luz; el resto son las manchas que se van
   paraliza: 5, parJefe: 2, masDano: 1.5, velMas: 1.25, velDur: 5,
   // Vacío infinito
-  apertura: { cinta: 0.5, tunel: [0.5, 1.1], escenas: [1.1, 1.9], pintura: [1.9, 2.4], ojo: [2.4, 3.0], fin: 3.0, escena: 0.16 },
+  apertura: { blanco: 0.14, tunel: [1.15, 1.95], luz: 2.05, fin: 3.0 },   // letrero sobre blanco, túnel, destello y el agujero negro que asoma
+  salida: 0.5, entrada: 0.4,                                // manchas blancas al terminar / al abrir rápido (solo dibujo)
   dura: 10, cintaDentro: 1.2, jefeQuieto: 5, jefeVel: 0.3, dps: 6, tic: 0.25, ritmoBasico: 2, selloDura: 3, selloDano: 0.5, selloCura: 2,
   garabatoSube: 6, garabatoCiclo: 0.5,
 };
@@ -35,7 +33,7 @@ const SELLOS_VACIO = {
 
 // ---------- estado ----------
 function gvEstado() {
-  if (!J.gv) J.gv = { pose: 0, parp: null, velHasta: 0, ap: null, vac: null, sellos: [], flash: 0, ch: null };
+  if (!J.gv) J.gv = { pose: 0, parp: null, velHasta: 0, ap: null, vac: null, sellos: [], salida: 0, hoyo: null, ch: null };
   return J.gv;
 }
 const gvActivo = () => !!J && !!J.gv && !!(J.gv.ap || J.gv.vac);                // ya en la apertura o dentro del Vacío
@@ -102,7 +100,8 @@ lastima = function (e, dano, fuente) {
 // ---------- Vacío infinito ----------
 function gvAbreVacio(rapida) {
   const v = gvEstado();
-  v.ap = { t: 0, gotas: null, puntos: null };
+  v.ap = { t: 0 };
+  v.hoyo = { x: Math.round(J.heroe.x), y: Math.round(J.heroe.y) };   // donde lo abrió: el agujero negro se queda ahí
   g_sonido('explosion', 0.8);
   vibra([30, 20, 60]);
   J.sacude = 0;
@@ -111,8 +110,9 @@ function gvAbreVacio(rapida) {
 function gvEmpiezaInterior() {
   const v = gvEstado();
   const dur = GV.dura + (gvSello('dura') ? GV.selloDura : 0);
+  const rapida = !v.ap || v.ap.t < GV.apertura.luz;
   v.ap = null;
-  v.vac = { t: 0, dur, fin: J.t + dur, tic: GV.tic, cinta: GV.cintaDentro, cinta0: 0, id: {}, cura: 0 };
+  v.vac = { t: 0, rapida, dur, fin: J.t + dur, tic: GV.tic, cinta: GV.cintaDentro, cinta0: 0, id: {}, cura: 0 };
   for (const e of J.enemigos) if (gvBlanco(e) && gvEnPantalla(e)) gvCongelaVacio(e);
   J.sacude = Math.max(J.sacude, 0.3);
   g_sonido('explosion', 1);
@@ -132,7 +132,7 @@ function gvTerminaVacio() {
     if (e.gvVac === v.vac.id) { e.gvPara = 0; if (e.jefe && !(J.gy.frenados || []).includes(e)) e.frenoV = 1; }
   }
   v.vac = null;
-  v.flash = 0.12;
+  v.salida = GV.salida;                                     // el espacio se va en manchas (debajo de los personajes: no tapa nada)
 }
 function gvActualizaVacio(dt) {
   const v = J.gv, g = J.gy, a = v.vac;
@@ -162,7 +162,7 @@ actualizaGoyo = function (dt) {
   const v = gvEstado();
   if (v.pose > 0) v.pose -= dt;
   if (v.parp) { v.parp.t += dt; if (v.parp.t >= GV.parpadeo) v.parp = null; }
-  if (v.flash > 0) v.flash -= dt;
+  if (v.salida > 0) v.salida -= dt;
   gvActualizaVacio(dt);
   gvPruebaChoque();
 };
@@ -176,8 +176,8 @@ pasoEntradaForma = function (dt) {
     J.sacude = 0;
     const K = GV.apertura;
     if (!a.s1 && a.t >= K.tunel[0]) { a.s1 = true; g_sonido('explosion', 0.5); }
-    if (!a.s2 && a.t >= K.pintura[0]) { a.s2 = true; g_sonido('romper', 0.7); }
-    if (!a.s3 && a.t >= K.ojo[0]) { a.s3 = true; g_sonido('explosion', 0.7); vibra(30); }
+    if (!a.s2 && a.t >= K.tunel[1]) { a.s2 = true; g_sonido('romper', 0.7); }
+    if (!a.s3 && a.t >= K.luz) { a.s3 = true; g_sonido('explosion', 0.7); vibra(30); }
     if (a.t >= K.fin) gvEmpiezaInterior();
     return true;
   }
@@ -235,185 +235,117 @@ function goyoCartasVacio() {
     llenos: v.sellos.length, aplica: () => { if (v.sellos.length < tope && !v.sellos.includes(id)) v.sellos.push(id); } }];
 }
 
-// ====================== DIBUJO ======================
-const GV_TUNEL = ['#07061a', '#1f2f96', '#3ea6ff', '#7ee8ff', '#cc84ff', '#ffffff'].map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
-const GV_OSC = '#07061a';
-let gvPatron = null;
-function gvPatronEstrellas() {
-  if (!gvPatron && ARTE['vacio-estrellas']) gvPatron = ctx.createPattern(ARTE['vacio-estrellas'].cuad[0].der, 'repeat');
-  return gvPatron;
+// ====================== DIBUJO (la mancha y el túnel están en dominios-fx.js) ======================
+const GV_OSC = '#05040f';
+const gvPecho = () => [Math.round(J.heroe.x - CAM.x), Math.round(J.heroe.y - GOYO_HOJA.alto / 2 - CAM.y)];
+const gvLetrero = (n, y, dx = 0) => { const sp = ARTE[n]; if (sp) ctx.drawImage(sp.cuad[0].der, Math.round((VW - sp.w) / 2) + dx, Math.round(y)); };
+const gvHoyoY = () => -Math.min(104, Math.round(VH * 0.22)) - 20;    // el agujero queda arriba de Goyo
+
+// El espacio, fijo en el mundo: polvo de estrellas, agujero negro donde se abrió y ondas de luz en el piso.
+function gvPintaEspacio(x, cx, cy, t) {
+  const sp = ARTE['vacio-fondo'], ag = ARTE['vacio-agujero'], L = sp.w, o = J.gv.hoyo || J.heroe;
+  const bx = o.x - (L >> 1), by = o.y + gvHoyoY() - (L >> 1);          // el dibujo se acomoda al agujero: siempre sale la misma composición
+  for (let y = by + Math.floor((cy - by) / L) * L; y < cy + VH; y += L) for (let xx = bx + Math.floor((cx - bx) / L) * L; xx < cx + VW; xx += L) x.drawImage(sp.cuad[0].der, xx - cx, y - cy);
+  x.drawImage(ag.cuad[Math.floor(t * 9) % ag.n].der, o.x - (ag.w >> 1) - cx, o.y + gvHoyoY() - (ag.h >> 1) - cy);
 }
-function gvTexto(txt, cx, y, col, tam, borde) {
-  ctx.font = tam + 'px "Press Start 2P", monospace';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  const o = tam >= 16 ? 2 : 1;
-  ctx.fillStyle = borde || GV_OSC;
-  for (let dx = -o; dx <= o; dx += o) for (let dy = -o; dy <= o; dy += o) if (dx || dy) ctx.fillText(txt, cx + dx, y + dy);
-  ctx.fillStyle = col;
-  ctx.fillText(txt, cx, y);
-}
-// Cinta horizontal con letras grandes (en el estilo de las cintas de forma.js, con los colores del Vacío).
-function gvCinta(lineas, t, dur, yc) {
-  const bh = lineas.length > 1 ? 48 : 30, k = Math.min(1, t / 0.1, (dur - t) / 0.1), h = Math.round(bh * k);
-  if (h < 2) return;
-  const y0 = Math.round(yc - h / 2);
-  ctx.fillStyle = GV_OSC; ctx.fillRect(0, y0, VW, h);
-  ctx.fillStyle = '#1f2f96';
-  for (let i = 0; i < 12; i++) {                              // líneas de velocidad
-    const len = 20 + (i % 3) * 14, x = ((i * 53 + t * (320 + i * 45)) % (VW + len)) - len, y = y0 + 4 + ((i * 11) % Math.max(1, h - 8));
-    ctx.fillRect(Math.round(x), y, len, 1);
+function gvOndas(o, t) {                                    // anillos finos que se abren en el piso desde donde lo abrió
+  for (let i = 0; i < 3; i++) {
+    const u = (t / 3.6 + i / 3) % 1, r = 14 + u * 230;
+    anilloFino(o.x, o.y, r, 0.42, u < 0.25 ? '#7ee8ff' : u < 0.55 ? '#2e6ab8' : '#1b2556', u < 0.25 ? 0 : 7);
   }
-  ctx.fillStyle = '#3ea6ff'; ctx.fillRect(0, y0, VW, 2); ctx.fillRect(0, y0 + h - 2, VW, 2);
-  ctx.fillStyle = '#7ee8ff'; ctx.fillRect(0, y0 + 2, VW, 1); ctx.fillRect(0, y0 + h - 3, VW, 1);
-  if (k < 1) return;
-  const col = Math.floor(t / 0.1) & 1 ? '#7ee8ff' : '#ffffff';
-  if (lineas.length > 1) { gvTexto(lineas[0], VW >> 1, y0 + 5, col, 16, '#1f2f96'); gvTexto(lineas[1], VW >> 1, y0 + 25, col, 16, '#1f2f96'); }
-  else gvTexto(lineas[0], VW >> 1, y0 + 7, col, 16, '#1f2f96');
-}
-function gvOjo(cuadro, esc) {
-  const sp = ARTE['vacio-ojo'];
-  if (!sp) return;
-  const w = sp.w * esc, h = sp.h * esc;
-  ctx.drawImage(sp.cuad[gvClamp(cuadro, 0, sp.n - 1)].der, Math.round((VW - w) / 2), Math.round((VH - h) / 2), w, h);
-}
-function gvFondoEstrellas() {
-  const p = gvPatronEstrellas();
-  ctx.fillStyle = p || GV_OSC;
-  ctx.fillRect(0, 0, VW, VH);
 }
 
-// Parpadeo del Dominio de 0.2 s: negro, estrellas y el ojo que abre y cierra.
+// Dominio de 0.2 s: los ojos, los rayos, la luz que revienta y las manchas blancas que se van.
 function gvPintaParpadeo(t) {
-  if (t < GV.pNegro) { ctx.fillStyle = GV_OSC; ctx.fillRect(0, 0, VW, VH); return; }
-  gvFondoEstrellas();
-  if (t >= GV.pNegro + GV.pEstrellas) {
-    const k = (t - GV.pNegro - GV.pEstrellas) / (GV.parpadeo - GV.pNegro - GV.pEstrellas);          // 0 a 1 durante el ojo
-    const f = k < 0.5 ? k * 2 : (1 - k) * 2;
-    gvOjo(Math.floor(f * 3.999), 2);
-  }
-}
-
-// El túnel: anillos duros que crecen desde el centro y giran (se calcula a media resolución y se amplía ×2).
-const GV_TUN = { w: 0, h: 0, r: null, a: null, cv: null, img: null };
-function gvPreparaTunel() {
-  const w = Math.ceil(VW / 2), h = Math.ceil(VH / 2);
-  if (GV_TUN.w === w && GV_TUN.h === h) return;
-  GV_TUN.w = w; GV_TUN.h = h;
-  GV_TUN.r = new Float32Array(w * h); GV_TUN.a = new Float32Array(w * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const dx = x * 2 + 1 - VW / 2, dy = y * 2 + 1 - VH / 2;
-    GV_TUN.r[y * w + x] = Math.hypot(dx, dy);
-    GV_TUN.a[y * w + x] = Math.atan2(dy, dx) / (Math.PI * 2) * 6;                               // 6 brazos (múltiplo de 6: sin costura)
-  }
-  GV_TUN.cv = document.createElement('canvas'); GV_TUN.cv.width = w; GV_TUN.cv.height = h;
-  GV_TUN.img = GV_TUN.cv.getContext('2d').createImageData(w, h);
-}
-function gvPintaTunel(tt) {
-  gvPreparaTunel();
-  const T = GV_TUN, d = T.img.data, n = T.w * T.h, Rmax = Math.hypot(VW, VH) / 2 * gvOut(tt / 0.18) + 2;
-  const sh = tt * 9, rot = tt * 2;
-  for (let i = 0; i < n; i++) {
-    const o = i * 4, r = T.r[i];
-    if (r > Rmax) { d[o + 3] = 0; continue; }
-    const idx = (((Math.floor(r / 11 - sh + T.a[i] + rot)) % 6) + 6) % 6, c = GV_TUNEL[idx];
-    d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
-  }
-  T.cv.getContext('2d').putImageData(T.img, 0, 0);
-  ctx.drawImage(T.cv, 0, 0, T.w * 2, T.h * 2);
-}
-
-// La cúpula se mancha de blanco: círculo que crece desde Goyo, chorreones y estrellas negras.
-function gvPreparaPintura(a, cx, cy) {
-  const gotas = [], puntos = [];
-  const Rmax = Math.max(Math.hypot(cx, cy), Math.hypot(VW - cx, cy), Math.hypot(cx, VH - cy), Math.hypot(VW - cx, VH - cy)) + 6;
-  for (let x = 0; x < VW; x += 3 + Math.floor(Math.random() * 3)) {
-    const dx = Math.abs(x - cx), u0 = 1 - Math.cbrt(Math.max(0, 1 - Math.min(dx / Rmax, 1)));
-    gotas.push({ x, w: Math.random() < 0.5 ? 2 : 3, len: 40 + Math.random() * 260, u0 });
-  }
-  for (let i = 0; i < 70; i++) puntos.push({ x: Math.floor(Math.random() * VW), y: Math.floor(Math.random() * VH), g: Math.random() < 0.3 ? 2 : 1, ph: Math.random() });
-  a.gotas = gotas; a.puntos = puntos; a.Rmax = Rmax;
-}
-function gvPintaPintura(a, tt, cx, cy) {
-  if (!a.gotas) gvPreparaPintura(a, cx, cy);
-  const u = gvClamp(tt, 0, 1), R = a.Rmax * gvOut(u);
-  ctx.fillStyle = '#ffffff';
-  for (let y = Math.max(0, Math.floor(cy - R)); y <= Math.min(VH - 1, Math.ceil(cy + R)); y++) {   // círculo de bordes duros, fila por fila
-    const dy = y + 0.5 - cy, ww = Math.sqrt(Math.max(0, R * R - dy * dy));
-    if (ww > 0) ctx.fillRect(Math.round(cx - ww), y, Math.round(ww * 2), 1);
-  }
-  for (const g of a.gotas) {                                 // chorreones que bajan rápido desde el borde de abajo
-    const dx = g.x - cx;
-    if (Math.abs(dx) >= R) continue;
-    const yb = cy + Math.sqrt(R * R - dx * dx), k = gvOut((u - g.u0) / 0.45);
-    if (k <= 0) continue;
-    const y0 = Math.round(yb) - 2, y1 = Math.min(VH, Math.round(yb + g.len * k));
-    if (y1 > y0) ctx.fillRect(g.x, y0, g.w, y1 - y0);
-  }
-  ctx.fillStyle = GV_OSC;                                    // estrellas al revés: puntitos negros sobre lo ya blanco
-  for (const p of a.puntos) {
-    if (Math.hypot(p.x - cx, p.y - cy) > R - 3) continue;
-    if (p.ph < 0.35 && Math.floor((a.t * 12 + p.ph * 10)) % 3 === 0) continue;
-    ctx.fillRect(p.x, p.y, p.g, p.g);
-  }
-}
-
-function gvPintaApertura(a) {
-  const K = GV.apertura, t = a.t, h = J.heroe;
-  if (t < K.cinta) { gvCinta(['EXPANSIÓN', 'DE DOMINIO'], t, K.cinta, VH * 0.34); return; }
-  if (t < K.tunel[1]) { gvPintaTunel(t - K.tunel[0]); return; }
-  if (t < K.escenas[1]) {
-    const sp = ARTE['vacio-escenas'];
+  const [mx, my] = gvPecho();
+  if (t < GV.pOjos) {
+    const sp = ARTE['goyo-ojos'], k = Math.min(1, t / 0.05), alto = Math.max(2, Math.round((sp.h - 4) * k)), y0 = Math.round(VH * 0.36 - alto / 2);
     ctx.fillStyle = GV_OSC; ctx.fillRect(0, 0, VW, VH);
-    if (sp) {
-      const i = Math.min(sp.n - 1, Math.floor((t - K.escenas[0]) / K.escena)), esc = Math.max(VW / sp.w, VH / sp.h), w = Math.ceil(sp.w * esc), hh = Math.ceil(sp.h * esc);
-      ctx.drawImage(sp.cuad[i].der, Math.round((VW - w) / 2), Math.round((VH - hh) / 2), w, hh);
+    for (let i = 0; i < 46; i++) {                          // líneas de velocidad, arriba y abajo de la franja
+      const y = (i * 97) % VH, l = 30 + (i * 53) % 90, x = ((i * 71 + t * (900 + (i % 5) * 260)) % (VW + l)) - l;
+      ctx.fillStyle = i % 5 === 0 ? '#ffffff' : i % 3 ? '#3b1a78' : '#7a3cf0';
+      ctx.fillRect(Math.round(x), y, l, 1);
     }
+    const w = Math.min(sp.w, VW), x0 = Math.round((VW - w) / 2), im = sp.cuad[t < 0.07 ? 0 : t < 0.11 ? 1 : 2].der;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(x0 ? x0 - 2 : 0, y0 - 2, x0 ? w + 4 : VW, alto + 4);
+    ctx.drawImage(im, (sp.w - w) >> 1, (sp.h - alto) >> 1, w, alto, x0, y0, w, alto);
     return;
   }
-  if (t < K.pintura[1]) { gvPintaPintura(a, (t - K.pintura[0]) / (K.pintura[1] - K.pintura[0]), Math.round(h.x - CAM.x), Math.round(h.y - GOYO_HOJA.alto / 2 - CAM.y)); return; }
-  ctx.fillStyle = GV_OSC; ctx.fillRect(0, 0, VW, VH);        // el ojo enorme (×4) abriéndose
-  gvOjo(Math.floor(gvClamp((t - K.ojo[0]) / 0.45, 0, 0.999) * 4), 4);
+  if (t < GV.pRayos) { pintaTunel('vacio', t * 1.3, mx, my, 14 - (t - GV.pOjos) * 90); return; }
+  if (t < GV.pLuz) {
+    const u = (t - GV.pRayos) / (GV.pLuz - GV.pRayos), R = 20 + Math.hypot(VW, VH) * 0.75 * u;
+    pintaTunel('vacio', t * 1.3, mx, my, 0);
+    discoDuro(mx, my, R * 1.12 + 5, '#ffb84a'); discoDuro(mx, my, R * 1.12, GV_OSC); discoDuro(mx, my, R + 3, '#7ee8ff'); discoDuro(mx, my, R, '#ffffff');
+    return;
+  }
+  const u = (t - GV.pLuz) / (GV.parpadeo - GV.pLuz);
+  pintaMancha(0.12 + u * 0.88, mx, my, '#ffffff', ['#7ee8ff', 3], true);
+}
+
+// Apertura completa: letrero sobre blanco con la mancha que revienta, túnel, destello y el agujero negro.
+function gvPintaApertura(a) {
+  const K = GV.apertura, t = a.t, [mx, my] = gvPecho();
+  if (t < K.tunel[0]) {
+    if (t < K.blanco) { pintaMancha(t / K.blanco, mx, my, '#ffffff', ['#7ee8ff', 3]); return; }
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, VW, VH);
+    const u = t - K.blanco, re = ARTE['retrato-goyo-dominio'], cy = Math.round(VH * 0.4), sube = Math.round((1 - golpeEntra(u, 0.16)) * 40);
+    const ck = u < 0.22 ? 0.4 * gvOut(u / 0.22) : 0.4 + (u - 0.22) * 0.045;                    // revienta y luego apenas avanza
+    pintaManchaCon(ck, VW / 2, cy - 14, ['#7a3cf0', 2], (x) => {
+      const f = ARTE['vacio-fondo'];
+      for (let y = -((Math.floor(t * 26)) % f.h); y < VH; y += f.h) for (let xx = ((VW - f.w) >> 1) % f.w - (VW > f.w ? f.w : 0); xx < VW; xx += f.w) x.drawImage(f.cuad[0].der, xx, y);
+    });
+    if (re && u > 0.03) {
+      const x0 = Math.round((VW - re.w) / 2) + 4, y0 = cy - 62 + sube;
+      ctx.drawImage(re.cuad[0].der, x0, y0);
+      if (u > 0.3 && u < 0.52) {                            // brillo en los ojos
+        const b = Math.round(9 * (1 - Math.abs((u - 0.41) / 0.11)));
+        for (const ox of [40, 57]) { ctx.fillStyle = '#7ee8ff'; ctx.fillRect(x0 + ox - b, y0 + 58, b * 2 + 1, 1); ctx.fillStyle = '#ffffff'; ctx.fillRect(x0 + ox - (b >> 1), y0 + 58, (b >> 1) * 2 + 1, 1); ctx.fillRect(x0 + ox, y0 + 58 - (b >> 1), 1, (b >> 1) * 2 + 1); }
+      }
+    }
+    if (u > 0.14) gvLetrero('letrero-expansion', cy + 42 + (u < 0.2 ? 5 : 0), u < 0.17 ? -6 : 0);
+    return;
+  }
+  if (t < K.tunel[1]) {
+    const u = (t - K.tunel[0]) / (K.tunel[1] - K.tunel[0]);
+    pintaTunel('vacio', t, mx, my, u < 0.75 ? 12 + 8 * u : 0);
+    if (u > 0.75) discoDuro(mx, my, 10 + ((u - 0.75) * 4) ** 2 * Math.hypot(VW, VH) * 0.7, '#ffffff');
+    return;
+  }
+  gvPintaEspacio(ctx, CAM.x, CAM.y, t);
+  gvAsoma(t - K.luz, (t - K.luz) / (K.fin - K.luz));
+}
+function gvAsoma(seg, u) {                                  // el blanco se abre y deja ver el espacio (y el letrero con el nombre)
+  const o = J.gv.hoyo;
+  pintaMancha(seg <= 0 ? 0 : gvOut(u * 1.15), o.x - CAM.x, o.y + gvHoyoY() - CAM.y, '#ffffff', ['#7ee8ff', 3], true);
 }
 
 CAPAS.interfaz.push(() => {
   if (!J || !esGoyo() || !J.gv) return;
-  const v = J.gv;
+  const v = J.gv, K = GV.apertura;
   ctx.imageSmoothingEnabled = false;
   if (v.parp) gvPintaParpadeo(v.parp.t);
   if (v.ap) gvPintaApertura(v.ap);
-  if (v.vac && v.vac.cinta > 0) gvCinta(['VACÍO INFINITO'], GV.cintaDentro - v.vac.cinta, GV.cintaDentro, VH * 0.3);
-  if (v.flash > 0) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, VW, VH); }
+  if (v.vac && v.vac.rapida && v.vac.t < GV.entrada) gvAsoma(v.vac.t, v.vac.t / GV.entrada);
+  const tl = v.ap ? v.ap.t - K.luz - 0.2 : v.vac && v.vac.cinta > 0 ? GV.cintaDentro - v.vac.cinta + (v.vac.rapida ? -0.12 : K.fin - K.luz) : -1;
+  if (tl >= 0) {                                            // «VACÍO INFINITO»: entra de golpe y se va por partes, sin tapar a Goyo
+    const queda = v.vac ? v.vac.cinta : 9, y = Math.min(VH - 170, Math.round(VH * 0.62));
+    if (queda > 0.16 || Math.floor(queda / 0.04) & 1) gvLetrero('letrero-vacio', y + (tl < 0.06 ? 6 : 0), tl < 0.03 ? -8 : 0);
+  }
 });
 
-// Interior: estrellas (se mueven la mitad que el mundo, como algo lejano) y ríos de luz. Capa 'fondo': tapa la ciudad.
-const GV_RIOS = [
-  { a: -0.25, d: -150, amp: 14, lam: 130, sp: 0.5, grueso: 2, v: false }, { a: 0.1, d: -30, amp: 18, lam: 110, sp: -0.4, grueso: 3, v: false },
-  { a: 0.3, d: 110, amp: 12, lam: 150, sp: 0.35, grueso: 2, v: false }, { a: Math.PI / 2 + 0.2, d: -60, amp: 16, lam: 120, sp: 0.45, grueso: 3, v: true },
-  { a: Math.PI / 2 - 0.3, d: 70, amp: 12, lam: 140, sp: -0.3, grueso: 2, v: true },
-];
+// Interior. Capa 'fondo': tapa la ciudad y queda debajo de personajes y golpes. Al terminar, se rompe en manchas blancas.
 CAPAS.fondo.push((cx, cy) => {
-  if (!J || !esGoyo() || !J.gv || !J.gv.vac) return;
-  const p = gvPatronEstrellas(), t = J.gv.vac.t;
-  const tx = Math.round(cx * 0.5), ty = Math.round(cy * 0.5);
-  ctx.save();
-  ctx.translate(tx, ty);
-  ctx.fillStyle = p || GV_OSC;
-  ctx.fillRect(cx - tx, cy - ty, VW, VH);
-  ctx.restore();
-  const R = Math.ceil(Math.hypot(VW, VH) / 2) + 8, paso = OPC.ligero ? 4 : 2;
-  GV_RIOS.forEach((r, i) => {
-    const ca = Math.cos(r.a), sa = Math.sin(r.a);
-    for (let s = -R; s <= R; s += paso) {
-      const w = r.amp * Math.sin(s / r.lam * Math.PI * 2 + t * r.sp * 2) + r.amp * 0.5 * Math.sin(s / (r.lam * 0.43) * Math.PI * 2 - t * r.sp * 2.6);
-      const px = Math.round(cx + VW / 2 + s * ca - (r.d + w) * sa), py = Math.round(cy + VH / 2 + s * sa + (r.d + w) * ca);
-      if (px < cx - 3 || px > cx + VW + 3 || py < cy - 3 || py > cy + VH + 3) continue;
-      ctx.fillStyle = (Math.floor(s / 12) + Math.floor(t * 2.5) + i) % 5 === 0 ? '#ffffff' : '#7ee8ff';
-      if (r.v) ctx.fillRect(px, py, r.grueso, paso); else ctx.fillRect(px, py, paso, r.grueso);
-    }
-  });
+  if (!J || !esGoyo() || !J.gv || !J.gv.hoyo) return;
+  const v = J.gv, a = v.vac, o = v.hoyo, hy = gvHoyoY();
+  if (a) {
+    ctx.save(); ctx.translate(cx, cy); gvPintaEspacio(ctx, cx, cy, a.t + GV.apertura.fin); ctx.restore();
+    gvOndas(o, a.t);
+    const queda = a.dur - a.t;
+    if (queda < 0.3) pintaMancha(1 - queda / 0.3, J.heroe.x - cx, J.heroe.y - cy, '#ffffff', ['#7ee8ff', 3], false, cx, cy);
+  } else if (v.salida > 0) pintaMancha(gvOut(1 - v.salida / GV.salida), J.heroe.x - cx, J.heroe.y - cy, '#ffffff', ['#7ee8ff', 3], true, cx, cy);
 });
 
-// Garabatos blancos que suben sobre cada paralizado (sube 6 px y se repite).
+// Toda la información del universo le entra en la cabeza a cada paralizado: hilitos que llegan de alrededor y un garabato.
 CAPAS.encima.push((cx, cy) => {
   if (!J || !J.gv) return;
   const sp = ARTE['vacio-garabatos'];
@@ -421,8 +353,13 @@ CAPAS.encima.push((cx, cy) => {
   for (const e of J.enemigos) {
     if (!(e.gvPara > J.t) || e.muerto) continue;
     if (e.x < cx - 12 || e.x > cx + VW + 12 || e.y < cy - 6 || e.y > cy + VH + 40) continue;
+    const x = Math.round(e.x), y = Math.round(e.y - e.sp.h) + 4, n = OPC.ligero ? 2 : 4;
+    for (let i = 0; i < n; i++) {
+      const u = (J.t * 1.7 + e.fase + i / n) % 1, a = (i * 1.05 + (e.gvGar || 0) * 0.5) - Math.PI + 0.1, r = 20 * (1 - u) + 4, l = u < 0.7 ? 3 : 2;
+      for (let q = 0; q < l; q++) { ctx.fillStyle = q ? (i & 1 ? '#7ee8ff' : '#b98ae0') : '#ffffff'; ctx.fillRect(Math.round(x + Math.cos(a) * (r + q * 2)), Math.round(y + Math.sin(a) * (r + q * 2) * 0.8), 1, 1); }
+    }
     const u = ((J.t / GV.garabatoCiclo) + e.fase) % 1;
-    ctx.drawImage(sp.cuad[e.gvGar].der, Math.round(e.x) - 4, Math.round(e.y - e.sp.h) - 12 - Math.floor(u * GV.garabatoSube));
+    ctx.drawImage(sp.cuad[e.gvGar].der, x - 4, y - 16 - Math.floor(u * GV.garabatoSube));
   }
 });
 

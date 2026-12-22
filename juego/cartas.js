@@ -68,6 +68,7 @@ CAPAS.interfaz.push(() => {
   const ahora = performance.now(), d = J.letTic ? Math.min(0.1, (ahora - J.letTic) / 1000) : 0;
   J.letTic = ahora;
   if (window.CHOQUE && (window.CHOQUE.act || window.CHOQUE.pend)) return;   // durante el choque de dominios no se pinta ni avanza: sale después
+  if (dominioAbriendo()) return;                         // lo mismo mientras se abre un dominio: el letrero del dominio manda
   for (const l of J.letreros) {
     if (J.estado === 'jugando') l.t += d;                // en pausa o en las cartas no avanzan
     const evo = l.tipo === 'evo', dur = evo ? LETREROS.evoDur : LETREROS.bfCorto + LETREROS.bfDur;
