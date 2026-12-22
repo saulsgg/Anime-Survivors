@@ -56,7 +56,7 @@ function pintaMancha(p, mx, my, color, orilla, hueco, ox = 0, oy = 0) {
 }
 // Lo mismo, pero dentro de la mancha se ve otro dibujo: pinta(x) lo pone en un lienzo del tamaño de la pantalla.
 let dfxCapa = null;
-function pintaManchaCon(p, mx, my, orilla, pinta) {
+function pintaManchaCon(p, mx, my, orilla, pinta, ox = 0, oy = 0) {
   if (p <= 0) return;
   if (!dfxCapa || dfxCapa.width !== VW || dfxCapa.height !== VH) { dfxCapa = document.createElement('canvas'); dfxCapa.width = VW; dfxCapa.height = VH; }
   const x = dfxCapa.getContext('2d');
@@ -66,8 +66,8 @@ function pintaManchaCon(p, mx, my, orilla, pinta) {
   x.globalCompositeOperation = 'destination-in';
   dfxMancha(p, mx, my, 0xff000000, 0xff000000, 0, 0);
   x.drawImage(DFX.cv, 0, 0);
-  ctx.drawImage(dfxCapa, 0, 0);
-  if (orilla) { dfxMancha(p, mx, my, 0, colorABGR(orilla[0]), orilla[1], 0); ctx.drawImage(DFX.cv, 0, 0); }
+  ctx.drawImage(dfxCapa, ox, oy);
+  if (orilla) { dfxMancha(p, mx, my, 0, colorABGR(orilla[0]), orilla[1], 0); ctx.drawImage(DFX.cv, ox, oy); }
 }
 
 // ---------- túnel de rayos ----------
