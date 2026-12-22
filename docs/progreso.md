@@ -1103,3 +1103,11 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
   Se rehicieron las dos manos después; no hubo segunda ronda.
 - Límite: en chico son dos dedos **juntos, no cruzados** (cruzados se volvían maceta). El cruce se ve en la foto.
 - El juego sigue en v52, sin tocar. **Lo que sigue:** con su «sí», meterlo al juego.
+
+### Goyo nuevo: segunda ronda de manos con el revisor (falta su «sí» para meterlo al juego)
+
+- El dueño pidió hacer los arreglos del revisor. Azul: sin brazo en alto (podía leerse como saludo nazi); ofrece la palma hacia arriba, la esfera flota encima y luego sale. Hombro sin raya negra.
+- Dominio: dedos más juntos con sombra en medio, puño de manga, la banda ya no desaparece en el cuadro 3, boca sin punto rojo.
+- Notas del revisor: Azul 60 → 78, Dominio 64 → 68, conjunto 76 → 74 (pasa con 80). Después de esa nota solo se limpió la boca del Dominio y se acomodó la esfera del Azul.
+- Sin tocar, por aprobados: patada 3–4 (la pierna puede parecer brazo), Púrpura carga 4 (hueco negro en el pecho), Rojo 2–3 (dedo solo hacia arriba; en el juego lo tapa la bola roja: al integrarlo, que la bola salga desde ese cuadro).
+- Demos: `assets/demos/goyo-movimientos/` (`antes-y-ahora.png`, `azul-en-la-mano.png`).

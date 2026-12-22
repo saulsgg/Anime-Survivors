@@ -25,7 +25,7 @@ CARA_OJOS = [             # sin la banda: fleco corto, pestana recta con el ojo 
     'kSkkSkkSk',
     'kSCaSCaSk',
     'ksSSSSSSk',
-    '.ksSsdSk.',
+    '.kSSssSk.',
     '.kssSSk..',
 ]
 CARA_RIE = CARA[:5] + ['.ksWWWk..', '.kssSSk..']
@@ -45,10 +45,8 @@ SELLOS = {
     'palma': (['..kk.', '.kSSk', '.kSsk', 'SSSSk', 'SSSk.', '.kk..'], (0, 3), (7, 2)),
     'copa': (['.k....', 'kSkkk.', 'kSSSSk', '.kSssk', '..kkk.'], (3, 3), (3, -4)),
     'puno': (['.kkk.', 'kSSSk', 'SSsSk', 'kSSsk', '.kkk.'], (0, 2), (6, 2)),
-    'cruza': (['..k.k.', '.kSkSk', '.kSkSk', '.kSkSk', 'kSSSSk', 'kssSSk', '.kSSk.'], (3, 7), (3, -2)),
-    'abierta': (['.kk....', 'kSSkkk.', 'SSSSSSk', 'SSsssk.', '.kkkk..'], (0, 2), (8, 2)),
-    'sube': (['...kk.', '..kSSk', '.kSSSk', 'kSSsk.', 'SSsk..', '.kk...'], (0, 4), (6, -1)),
-    'alza': (['.kkk.', 'kSSSk', 'kSSsk', 'kSSsk', 'kSSk.', '.kk..'], (1, 4), (2, -3)),
+    'cruza': (['..k.k.', '.kSkSk', '.kSsSk', '.kSsSk', 'kSSSSk', 'kssSSk', '.kSSk.', '.mmmm.'], (3, 7), (3, -2)),
+    'sosten': (['..k.kk.', '.kSkSSk', 'SSSSSk.', 'SSssk..', '.kkk...'], (0, 2), (5, -3)),
     'jala': (['.kkkk', 'kSSSk', 'kSSsk', '.kkk.'], (3, 2), (1, 1)),
 }
 BOLSA = ('bolsa',)
@@ -92,8 +90,8 @@ def _mov(n, i, N):
         p.update(lejos=('mano',) + m, incl=[0, -.4, -.4, 1.4, -.6, 0][i], baja=[.4, .1, .3, .9, .5, .2][i], lag=[0, -.6, -.4, -1.8, 1, .4][i],
                  pies=[(-3, 0, 0), (3.2, 0, 0)] if i < 3 else [(-4.4, 0, 0), (4, 0, 0)], luz=(None, 'rojo', 'rojo', 'rojo', 'rojo', None)[i],
                  cara=CARA_RIE if i in (3, 4) else CARA)
-    elif n == 'azul':               # barre el brazo de atras hacia adelante con la palma abierta: guia el Azul
-        m = [((-1.5, 2.6), 'puno'), ((6.6, -1.8), 'alza'), ((9.6, -3.6), 'sube'), ((11.8, 1.5), 'abierta'), ((11.6, 1.8), 'abierta'), ((8, 4), 'abierta')][i]
+    elif n == 'azul':               # saca la mano de abajo y la ofrece con la palma hacia arriba: ahi flota el Azul
+        m = [((3.6, 6.2), 'puno'), ((6.6, 4.2), 'sosten'), ((9.6, 2.2), 'sosten'), ((11.8, 1.2), 'sosten'), ((11.6, 1.4), 'sosten'), ((8.8, 4.2), 'sosten')][i]
         p.update(lejos=('mano',) + m, incl=[-1, -.8, .8, 1.6, 1.4, .3][i], baja=[1, .4, .6, 1.4, 1.2, .3][i], lag=[1.4, .8, -1, -2, -1.4, 0][i],
                  pies=[(-3.4, 0, 0), (3.4, 0, 0)] if i < 2 else [(-5, 0, 0), (4.6, 0, 0)], luz=(None, 'azul', 'azul', 'azul', 'azul', None)[i],
                  delante=('lejos',) if i < 2 else ())
@@ -107,7 +105,7 @@ def _mov(n, i, N):
         p.update(lejos=('mano',) + m, incl=[-1.6, 2.2, 1.0, -.8, 0][i], baja=[1.6, 2.2, 1.8, 1.0, .4][i], lag=[1.6, -3, -2.6, -1.6, -.4][i],
                  pies=[(-5, 0, 0), (3.6, 0, 0)] if i == 0 else [(-6.2, 0, 0), (5.4, 0, 0)], luz='purpura', cara=CARA_RIE, delante=('lejos',) if i == 0 else ())
     elif n == 'dominio':            # se baja la banda, abre los ojos y cruza los dedos
-        jal = [((3.6, 0), 'jala'), ((3.8, -4.6), 'jala'), ((3.6, -1.4), 'jala'), ((3, 7), 'cruza'), ((3, 6), 'cruza'), ((3, 6), 'cruza')][i]
+        jal = [((3.6, 0), 'jala'), ((3.8, -4.6), 'jala'), ((3, 2.4), 'jala'), ((3, 7), 'cruza'), ((3, 6), 'cruza'), ((3, 6), 'cruza')][i]
         p.update(lejos=('mano',) + jal, delante=('lejos',), cara=CARA if i < 2 else CARA_OJOS, banda_abajo=i >= 2, luz='azul' if i >= 3 else None,
                  lag=[0, .4, .8, 1.5, -1.5, 1.5][i], viento=i / 3, baja=.1)
     elif n == 'patada':             # patada recta con las manos en las bolsas
@@ -267,6 +265,11 @@ def _arma(n, i):
     for b in ('lejos', 'cerca'):
         if b in p['delante']:
             brazo(b)
+    if p['lejos'][-1] == 'sosten':               # el hombro se funde con la manga: sin raya negra que corte el brazo
+        for y in range(round(hy) + 1, round(hy) + 4):
+            for x in range(round(cx + a) + 3, round(cx + a) + 9):
+                if L.g[y][x] == 'k' and (L.g[y][x - 1] or '.') in 'nmh' and (L.g[y][x + 1] or '.') in 'nmh':
+                    L.g[y][x] = 'm' if y < round(hy) + 3 else 'n'
     return L, puntos, p
 
 

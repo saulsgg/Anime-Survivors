@@ -176,7 +176,7 @@ for i in range(30):
         heroe(e, 'azul', g, GX, GY)
         if i in (2, 3):
             m = goyo.manos('azul', g)['lejos']
-            pega(e, pw(Q.azul_chico, i, 22, 30), GX + m[0], GY + m[1] - 6)
+            pega(e, pw(Q.azul_chico, i, 22, 30), GX + m[0] + 2, GY + m[1] - 5)
     toma(p, 'azul' if i == 14 else None)
 for i in range(6):
     toma(lambda e: heroe(e, 'quieto', i // 2, GX, GY))
