@@ -118,14 +118,19 @@ function discoDuro(cx, cy, r, color) {                       // círculo de bord
 }
 // Anillo de un pixel, elíptico (ry = r * plano), con huecos: cada = se pinta 1 tramo sí y otro no.
 function anilloFino(cx, cy, r, plano, color, salto = 0) {
+  if (r < 1) return;
   ctx.fillStyle = color;
-  const n = Math.max(8, Math.ceil(r * 6.3)), v = new Set();
-  for (let i = 0; i < n; i++) {
-    if (salto && Math.floor(i / salto) % 3 === 2) continue;
-    const a = i / n * Math.PI * 2, x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r * plano), k = y * 8192 + x;
-    if (v.has(k)) continue;
-    v.add(k);
-    ctx.fillRect(x, y, 1, 1);
+  const ry = Math.max(1, r * plano), M = Math.round(ry), n = Math.max(8, Math.ceil(r * 6.3)), tope = salto ? 4 : 9999;
+  for (let y = -M; y <= M; y++) {                           // renglón por renglón: tramos enteros, no pixel por pixel
+    const a = Math.min(1, Math.max(0, Math.abs(y) - 0.5) / ry), b = Math.min(1, (Math.abs(y) + 0.5) / ry);
+    const xo = Math.round(r * Math.sqrt(1 - a * a)), xi = Math.min(xo, Math.round(r * Math.sqrt(1 - b * b)) + (b < 1 ? 1 : 0));
+    for (let x = xi; x <= xo; x += tope) {
+      const l = Math.min(tope, xo - x + 1);
+      for (const s of [1, -1]) {
+        if (salto && Math.floor((Math.atan2(y * r, s * x * ry) / (Math.PI * 2) + 1) * n / salto) % 3 === 2) continue;
+        ctx.fillRect(Math.round(cx) + (s > 0 ? x : -x - l + 1), Math.round(cy) + y, l, 1);
+      }
+    }
   }
 }
 // Dibujo que entra de golpe: 0 a 1 en «dur» segundos, con un pasito de más y regreso (en pixeles enteros).

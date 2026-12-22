@@ -818,21 +818,24 @@ function pintaHeroeCine() {                                  // el héroe encima
   ctx.drawImage(h.mira > 0 ? cu.der : cu.izq, hx - (sp.w >> 1), hy - sp.h + 1);
   if (ARTE['forma-aura-frente']) ctx.drawImage(ARTE['forma-aura-frente'].cuad[Math.floor(J.t / 0.1) % 4].der, hx - 16, hy - 38);
 }
-// Corte cruzado: línea de 1 px recorrida pixel a pixel (los colores y el tramado de desvanecer son por código).
+// Corte cruzado: línea de 1 px por tramos (los colores y el tramado de desvanecer son por código).
 function pintaCruzado(c) {
-  const dx = c.x1 - c.x0, dy = c.y1 - c.y0, len = Math.hypot(dx, dy) || 1, n = Math.ceil(len);
-  const nx = -dy / len, ny = dx / len, t = c.t;
-  const px = (x, y, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); };
-  const hasta = t < 0.04 ? Math.floor(n * t / 0.04) : n;
-  for (let i = 0; i <= hasta; i++) {
-    const x = c.x0 + dx * i / n, y = c.y0 + dy * i / n;
-    const xr = Math.round(x), yr = Math.round(y);
-    const lado = (m, col) => { px(Math.round(x + nx * m), Math.round(y + ny * m), col); px(Math.round(x - nx * m), Math.round(y - ny * m), col); };
-    if (t < 0.04) px(xr, yr, '#f04848');
-    else if (t < 0.12) { lado(2, '#a01d2b'); lado(1, '#f04848'); px(xr, yr, '#fcfbf9'); }
-    else if (t < 0.2) { lado(1, '#a01d2b'); px(xr, yr, '#0b0a18'); }
-    else if (i & 1) px(xr, yr, '#a01d2b');
-  }
+  const t = c.t, cre = t < 0.04 ? t / 0.04 : 1, X0 = Math.round(c.x0), Y0 = Math.round(c.y0), dx = Math.round((c.x1 - c.x0) * cre), dy = Math.round((c.y1 - c.y0) * cre);
+  const acost = Math.abs(dx) >= Math.abs(dy), n = Math.max(1, acost ? Math.abs(dx) : Math.abs(dy)), m = acost ? dy / n : dx / n, s = (acost ? dx : dy) < 0 ? -1 : 1;
+  const linea = (lado, col, salto) => {
+    ctx.fillStyle = col;
+    for (let i = 0, g; i <= n; i = g) {
+      const v = Math.round(m * i);
+      for (g = i + 1; g <= n && (!salto || g - i < salto) && Math.round(m * g) === v;) g++;
+      const l = g - i;
+      if (acost) ctx.fillRect(X0 + (s > 0 ? i : -i - l + 1), Y0 + v + lado, l, 1); else ctx.fillRect(X0 + v + lado, Y0 + (s > 0 ? i : -i - l + 1), 1, l);
+      if (salto) g += salto;
+    }
+  };
+  if (t < 0.04) linea(0, '#f04848');
+  else if (t < 0.12) { linea(-2, '#a01d2b'); linea(2, '#a01d2b'); linea(-1, '#f04848'); linea(1, '#f04848'); linea(0, '#fcfbf9'); }
+  else if (t < 0.2) { linea(-1, '#a01d2b'); linea(1, '#a01d2b'); linea(0, '#0b0a18'); }
+  else linea(0, '#a01d2b', 2);
 }
 // ---------- Domo del Santuario ----------
 // Círculo perfecto de radio R = FORMA.santuario.rx, centrado donde se lanzó (el mismo círculo que hace daño: dentroDomo).
@@ -1059,23 +1062,32 @@ function pintaCintaCine(S) {
   x.clearRect(0, 0, VW, VH);
   const abiertos = S.campanaT >= 0, tc = abiertos ? ta - S.campanaT : -1;
   const fin = t0 < 0.2 ? Math.round(VW * easeOut(t0 / 0.2)) : VW;       // entra desde la izquierda
-  for (let i = 0; i < fin; i++) {
+  for (let i = 0, g; i < fin; i = g) {                      // por tramos: las columnas que caen a la misma altura van juntas
     const t = arriba(i);
-    x.fillStyle = '#0b0a18'; x.fillRect(i, t - 1, 1, H + 2);
-    x.fillStyle = '#d62b33'; x.fillRect(i, t, 1, 3); x.fillRect(i, t + H - 3, 1, 3);
-    x.fillStyle = '#5c1030'; x.fillRect(i, t + 5, 1, 1); x.fillRect(i, t + H - 6, 1, 1);
-    x.drawImage(su.cuad[0].der, (((i - Math.floor(ta * 190)) % su.w) + su.w) % su.w, 250, 1, H - 14, i, t + 7, 1, H - 14);
+    for (g = i + 1; g < fin && arriba(g) === t;) g++;
+    const l = g - i;
+    x.fillStyle = '#0b0a18'; x.fillRect(i, t - 1, l, H + 2);
+    x.fillStyle = '#d62b33'; x.fillRect(i, t, l, 3); x.fillRect(i, t + H - 3, l, 3);
+    x.fillStyle = '#5c1030'; x.fillRect(i, t + 5, l, 1); x.fillRect(i, t + H - 6, l, 1);
+    const sx = (((i - Math.floor(ta * 190)) % su.w) + su.w) % su.w, l1 = Math.min(l, su.w - sx);
+    x.drawImage(su.cuad[0].der, sx, 250, l1, H - 14, i, t + 7, l1, H - 14);
+    if (l1 < l) x.drawImage(su.cuad[0].der, 0, 250, l - l1, H - 14, i + l1, t + 7, l - l1, H - 14);
   }
   for (let i = 0; i < 16; i++) {                            // rayas de velocidad que siguen la diagonal
     const l = 26 + (i * 13) % 50, u = ((i * 97 + ta * (520 + (i * 53) % 400)) % (VW + l)) - l, ly = 10 + (i * 37) % (H - 20);
     x.fillStyle = i % 4 ? (i & 1 ? '#a01d2b' : '#5c1030') : '#ff6a52';
-    for (let q = 0; q < l; q++) { const px = Math.round(u + q); if (px >= 0 && px < fin) x.fillRect(px, arriba(px) + ly, 1, 1); }
+    const a = Math.max(0, Math.round(u)), b = Math.min(fin, Math.round(u) + l);
+    for (let px = a, g; px < b; px = g) { const t = arriba(px); for (g = px + 1; g < b && arriba(g) === t;) g++; x.fillRect(px, t + ly, g - px, 1); }
   }
   const re = ARTE['sukuna-dominio'], le = ARTE[abiertos ? 'letrero-santuario' : 'letrero-ryoiki'];
   const ancho = re.w + 4 + ARTE['letrero-santuario'].w, x0 = Math.round((VW - ancho) / 2), rx = x0 - Math.round((1 - golpeEntra(t0 - 0.08, 0.18)) * 90);
   if (t0 > 0.08) {                                          // el retrato asoma por arriba del listón y se corta en su orilla de abajo
     const ry = arriba(x0 + re.w) + H - 3 - re.h, sp = re.cuad[abiertos ? 1 : 0].der;
-    for (let i = 0; i < re.w; i++) { const px = rx + i; if (px >= 0 && px < VW) x.drawImage(sp, i, 0, 1, re.h, px, ry + 0, 1, Math.min(re.h, arriba(px) + H - 3 - ry)); }
+    for (let i = Math.max(0, -rx), g; i < re.w && rx + i < VW; i = g) {
+      const t = arriba(rx + i), alto = Math.min(re.h, t + H - 3 - ry);
+      for (g = i + 1; g < re.w && rx + g < VW && arriba(rx + g) === t;) g++;
+      if (alto > 0) x.drawImage(sp, i, 0, g - i, alto, rx + i, ry, g - i, alto);
+    }
   }
   const lt = abiertos ? tc : t0 - 0.24;
   if (lt >= 0) {
@@ -1083,10 +1095,10 @@ function pintaCintaCine(S) {
     x.drawImage(le.cuad[0].der, cx - (le.w >> 1) + g, arriba(cx) + ((H - le.h) >> 1) - g);
   }
   const q = ta - (K.cinta[1] - K.corte);
-  if (q < 0) { ctx.drawImage(CINTA, 0, 0); return; }
+  const y0 = Math.max(0, arriba(VW) - 40), y1 = Math.min(VH, arriba(0) + H + 4);
+  if (q < 0) { ctx.drawImage(CINTA, 0, y0, VW, y1 - y0, 0, y0, VW, y1 - y0); return; }
   // el corte: una raya blanca lo cruza y las dos mitades se separan
   const d = q < 0.1 ? 0 : Math.round(VW * 0.75 * easeIn(0.18 + 0.82 * (q - 0.1) / (K.corte - 0.1))), corteX = (y) => Math.round(VW * 0.47 - (y - yc) * 0.8);
-  const y0 = Math.max(0, arriba(VW) - 40), y1 = Math.min(VH, arriba(0) + H + 4);
   for (let y = y0; y < y1; y++) {
     const c = Math.max(0, Math.min(VW, corteX(y)));
     if (c > 0) ctx.drawImage(CINTA, 0, y, c, 1, -d, y + Math.round(d * 0.5), c, 1);

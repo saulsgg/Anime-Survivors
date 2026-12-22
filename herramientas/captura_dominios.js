@@ -57,6 +57,8 @@ const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/p
   if (ok === false) fallas.push('la escena no arrancó');
   fs.mkdirSync(salida, { recursive: true });
   const cam = process.env.CAMINA ? process.env.CAMINA.split(',').map(Number) : null;
+  let cdp = null;                                         // PERFIL=1: qué funciones gastan más
+  if (process.env.PERFIL) { cdp = await pag.context().newCDPSession(pag); await cdp.send('Profiler.enable'); await cdp.send('Profiler.start'); }
   let t = 0, msTotal = 0, cuadros = 0;
   for (const m of tiempos) {
     const r = await pag.evaluate(([seg, cam, z]) => {
@@ -67,9 +69,16 @@ const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/p
       const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(l, 0, 0, c.width, c.height);
       return { d: c.toDataURL(), ms, n, est: window.__juego.J.estado };
     }, [m - t, cam, +(process.env.ZOOM || 1)]);
+    if (process.env.MIDE) console.log('  hasta', m, (r.ms / Math.max(1, r.n)).toFixed(2));
     msTotal += r.ms; cuadros += r.n; t = m;
     fs.writeFileSync(path.join(salida, `${escena}-${m.toFixed(2)}.png`), Buffer.from(r.d.split(',')[1], 'base64'));
     if (r.est !== 'jugando') console.log('t', m, 'estado', r.est);
+  }
+  if (cdp) {
+    const { profile: q } = await cdp.send('Profiler.stop'), sum = {}, por = {};
+    const de = {}; q.nodes.forEach((n) => { por[n.id] = n; (n.children || []).forEach((h) => { de[h] = n; }); });
+    q.samples.forEach((id, i) => { const nd = por[id], n = !nd.callFrame.url && de[id] ? de[id].callFrame : nd.callFrame, k = (n === nd.callFrame ? '' : nd.callFrame.functionName + ' en ') + n.functionName + ' ' + n.url.split('/').pop() + ':' + (n.lineNumber + 1); sum[k] = (sum[k] || 0) + q.timeDeltas[i] / 1000; });
+    Object.entries(sum).sort((a, b) => b[1] - a[1]).slice(0, 14).forEach(([k, v]) => console.log('  ', v.toFixed(0) + ' ms', k));
   }
   if (process.env.MIDE) console.log(escena, 'ms por cuadro:', (msTotal / Math.max(1, cuadros)).toFixed(2));
   console.log(fallas.length ? 'FALLAS\n' + [...new Set(fallas)].join('\n') : 'sin fallas');

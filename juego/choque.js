@@ -17,7 +17,7 @@
        alGanar() { <abrir su dominio completo> }, alPerder() { <gastar su ulti> }, alEmpatar() { <gastar su ulti> } };
    y llamar registraArte('retrato-goyo', 1) (el dibujo ya existe). El resto (escena, frontera, vidrios) es igual. */
 
-registraArte('retrato-sukuna', 1);                          // 96x108, mira a la derecha
+registraArte('sukuna-dominio', 2);                         // 96x108, ojos cerrados / abiertos (el mismo de la cinta del Santuario)
 registraArte('retrato-yogo', 1);
 registraArte('retrato-goyo-dominio', 1);                    // 96x108, ojos descubiertos (lado de Goyo, mira a la derecha)
 
@@ -38,7 +38,8 @@ registraArte('retrato-goyo-dominio', 1);                    // 96x108, ojos desc
 
   // ---------- bandos y fondos (Goyo se agrega aquí) ----------
   const ladoItadori = {                                     // Itadori / Sukuna
-      retrato: 'retrato-sukuna', color: '#d62b33', color2: BLA, fondo: 'santuario', nombre: 'SANTUARIO',
+      retrato: 'sukuna-dominio', cuadro: 1, boton: 'boton-santuario', color: '#d62b33', color2: BLA, fondo: 'santuario', nombre: 'SANTUARIO',
+      liston: ['#1c070d', '#5c1030', '#a01d2b', '#ff6a52'],
       evolucionado: () => typeof ultiEvo === 'function' && ultiEvo(),
       listo: () => { const F = J && J.forma; return !!F && F.fase === 'forma' && ultiEvo() && !F.santUsado && !F.sant && !J.apRapida; },
       alGanar() { abreSantuario({ completa: true, sinChoque: true }); },          // la apertura COMPLETA, no la rápida
@@ -46,7 +47,7 @@ registraArte('retrato-goyo-dominio', 1);                    // 96x108, ojos desc
       alEmpatar() { gastaUlti(); },
     };
   const ladoGoyo = {                                        // Goyo: sin ventaja con el Dominio de 0.2 s; con el Vacío, la misma ventaja que Sukuna evolucionado
-    retrato: 'retrato-goyo-dominio', color: '#7ee8ff', color2: '#f6f4fb', fondo: 'vacio-goyo', nombre: 'VACÍO INFINITO',
+    retrato: 'retrato-goyo-dominio', boton: 'boton-vacio-infinito', liston: ['#0d0a26', '#3b1a78', '#7a3cf0', '#ff9ae4'], color: '#7ee8ff', color2: '#f6f4fb', fondo: 'vacio-goyo', nombre: 'VACÍO INFINITO',
     evolucionado: () => typeof ultiEvo === 'function' && ultiEvo(),
     listo: () => false,                                     // Goyo elige cuándo: el choque solo arranca cuando él toca la ulti
     alGanar() { if (typeof goyoChoqueGana === 'function') goyoChoqueGana(); },
@@ -131,41 +132,33 @@ registraArte('retrato-goyo-dominio', 1);                    // 96x108, ojos desc
     return cv;
   }
 
-  // Santuario: negro y rojo oscuro; cortes blanco-rojos que aparecen y se borran.
-  {
-    const P = ['#0d0408', '#1c070d', '#2e0b13', '#45101b', '#6b1622'].map(rgb);
-    fondos.santuario = {
-      gen(W, H, f) {
-        return canvasPix(W, H, (px, py) => {
-          const n = ruido(px, py, 46, 1) * 0.55 + ruido(px, py, 15, 2) * 0.45, h = hash(px, py, 5 + f);
-          let c = n < 0.36 ? P[0] : n < 0.5 ? P[1] : n < 0.64 ? P[2] : P[3];
-          if (h < 0.03) c = P[4];
-          if (py % 26 === 0 && h < 0.55) c = P[0];                     // juntas del piso
-          const e = Math.min(px, W - px) / (W * 0.5);
-          if (e < 0.1 && h < 0.5) c = P[0];
-          return c;
-        });
-      },
-      anima(c, W, H, t, dt, st, tope) {
-        st.cortes = st.cortes || []; st.acu = (st.acu || 0) + dt * (OPC.ligero ? 9 : 16);
-        while (st.acu >= 1) {
-          st.acu -= 1;
-          const l = rnd(50, 130), a = rnd(-0.9, 0.9) + (Math.random() < 0.5 ? 0 : Math.PI / 2);
-          st.cortes.push({ x: rnd(0, Math.max(30, tope)), y: rnd(0, H), a, l, t: 0, dur: rnd(0.35, 0.6) });
-        }
-        for (const q of st.cortes) {
-          q.t += dt;
-          const k = q.t / q.dur, ux = Math.cos(q.a), uy = Math.sin(q.a);
-          const ini = k < 0.6 ? 0 : (k - 0.6) / 0.4, fin = Math.min(1, k / 0.25);   // crece rápido; luego se borra desde el principio
-          const a0 = ini * q.l, a1 = fin * q.l, parp = k > 0.8 && (Math.floor(q.t / 0.04) & 1);
-          if (a1 - a0 < 1 || parp) continue;
-          c.fillStyle = '#d62b33'; linea(c, q.x + ux * a0, q.y + uy * a0, q.x + ux * a1, q.y + uy * a1, 3);
-          c.fillStyle = BLA; linea(c, q.x + ux * a0, q.y + uy * a0, q.x + ux * a1, q.y + uy * a1, 1);
-        }
-        st.cortes = st.cortes.filter((q) => q.t < q.dur);
-      },
-    };
-  }
+  // Santuario: el mismo suelo de sangre, templo y cortes del dominio.
+  fondos.santuario = {
+    gen(W, H, f) {
+      const cv = document.createElement('canvas'), su = ARTE['santuario-suelo'], te = ARTE['santuario-templo'], re = ARTE['santuario-reflejo'], hu = ARTE['santuario-restos'];
+      cv.width = W; cv.height = H;
+      const c = cv.getContext('2d'), mx = W >> 1, pie = Math.round(H * 0.79);
+      for (let y = ((pie % su.h) - (su.h >> 1)) % su.h - su.h; y < H; y += su.h) for (let x = mx - (su.w >> 1) - su.w; x < W; x += su.w) c.drawImage(su.cuad[0].der, x, y);
+      c.drawImage(re.cuad[f].der, mx - (re.w >> 1), pie);
+      for (const [x, y, v] of [[0.13, 0.93, 0], [0.42, 0.97, 1], [0.68, 0.92, 2], [0.9, 0.98, 3], [0.1, 0.13, 4], [0.85, 0.1, 5]]) c.drawImage(hu.cuad[v].der, Math.round(W * x) - 36, Math.round(H * y) - 43);
+      c.drawImage(te.cuad[f].der, mx - (te.w >> 1), pie - te.h);
+      return cv;
+    },
+    anima(c, W, H, t, dt, st, tope) {
+      st.cortes = st.cortes || []; st.acu = (st.acu || 0) + dt * (OPC.ligero ? 9 : 18);
+      while (st.acu >= 1) {
+        st.acu -= 1;
+        st.n = (st.n || 0) + 1;
+        st.cortes.push({ x: rnd(0, Math.max(30, tope)), y: rnd(0, H), r: (Math.floor(st.n / 7) * 3 + (Math.random() * 2 | 0)) % 8, g: st.n % 4 ? 'corte-medio' : 'corte-grande', t: 0 });
+      }
+      for (const q of st.cortes) {
+        q.t += dt;
+        const sp = ARTE[q.g], k = q.t < 0.04 ? 0 : q.t < 0.1 ? 1 : q.t < 0.2 ? 2 : 3;
+        c.drawImage(sp.cuad[(q.g === 'corte-grande' ? q.r % 5 : q.r) * sp.n + k].der, Math.round(q.x) - (sp.w >> 1), Math.round(q.y) - (sp.h >> 1));
+      }
+      st.cortes = st.cortes.filter((q) => q.t < 0.3);
+    },
+  };
   // Volcán de Yogo: roca negra, ríos de lava que palpitan y brasas que suben.
   {
     const C = { c1: '#fff1a0', c2: '#feab38', c3: '#fc6a20', c4: '#e64928', c5: '#a11c2f', c6: '#3a0f18', r3: '#452a2d', r2: '#6d4032' };
@@ -195,39 +188,20 @@ registraArte('retrato-goyo-dominio', 1);                    // 96x108, ojos desc
       },
     };
   }
-  // Vacío de Goyo (lo usará cuando exista): espacio hondo con estrellas que titilan.
-  {
-    const P = ['#04050d', '#080b22', '#0f1a4a'].map(rgb);
-    fondos.vacio = {
-      gen(W, H, f) {
-        return canvasPix(W, H, (px, py) => {
-          const n = ruido(px, py, 60, 31) * 0.6 + ruido(px, py, 22, 32) * 0.4, h = hash(px, py, 41 + f);
-          return n < 0.45 ? P[0] : n < 0.62 ? (h < 0.5 ? P[1] : P[0]) : (h < 0.5 ? P[2] : P[1]);
-        });
-      },
-      anima(c, W, H, t) {
-        for (let i = 0; i < 70; i++) {
-          const x = Math.floor(hash(i, 1, 7) * W), y = Math.floor(hash(i, 2, 7) * H), b = (t * 2 + hash(i, 3, 7) * 6) % 2;
-          c.fillStyle = b < 1 ? BLA : '#8fd3ff';
-          if (b < 1.6) c.fillRect(x, y, 1 + (i % 5 === 0 ? 1 : 0), 1 + (i % 5 === 0 ? 1 : 0));
-        }
-      },
-    };
-  }
-
-  // Fondo del Vacío de Goyo: mosaico de vacio-estrellas.png (si no carga, el espacio hondo de arriba).
+  // Vacío de Goyo: el mismo espacio y agujero negro del dominio (el agujero gira encima).
+  const hoyoY = (H) => Math.round(H * 0.68);
   fondos['vacio-goyo'] = {
-    gen(W, H, f) {
-      const sp = ARTE['vacio-estrellas'];
-      if (!sp) return fondos.vacio.gen(W, H, f);
-      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    gen(W, H) {
+      const cv = document.createElement('canvas'), sp = ARTE['vacio-fondo'], L = sp.w;
+      cv.width = W; cv.height = H;
       const c = cv.getContext('2d');
-      c.fillStyle = c.createPattern(sp.cuad[0].der, 'repeat');
-      c.translate(f ? 17 : 0, f ? 9 : 0);                  // el segundo cuadro corre un poco: el fondo "respira"
-      c.fillRect(f ? -17 : 0, f ? -9 : 0, W, H);
+      for (let y = hoyoY(H) - (L >> 1) - L; y < H; y += L) for (let x = (W >> 1) - (L >> 1) - L; x < W; x += L) c.drawImage(sp.cuad[0].der, x, y);
       return cv;
     },
-    anima: (...q) => fondos.vacio.anima(...q),
+    anima(c, W, H, t) {
+      const ag = ARTE['vacio-agujero'];
+      c.drawImage(ag.cuad[Math.floor(t * 9) % ag.n].der, (W >> 1) - (ag.w >> 1), hoyoY(H) - (ag.h >> 1));
+    },
   };
 
   // ---------- capas de trabajo ----------
@@ -487,10 +461,24 @@ registraArte('retrato-goyo-dominio', 1);                    // 96x108, ojos desc
     else { c.fillStyle = nombre === 'volcan' ? '#3a0f18' : '#1c070d'; c.fillRect(0, 0, LAY.W, LAY.H); }
     try { fondos[nombre].anima(c, LAY.W, LAY.H, a.t, dt, st, tope); } catch (_) { /* sin movimiento */ }
   }
+  const escRetrato = (W) => clamp(Math.floor((W / 2 - 6) / 96), 1, 2);
+  // Listón detrás del retrato del héroe, como el de su cinta: así no queda flotando.
+  function pintaListon(c, lado, abajo, esc, t) {
+    if (!lado.liston) return;
+    const [f, a, b, d] = lado.liston, H = 84 * esc, y = abajo - H, W = LAY.W;
+    c.fillStyle = '#0b0a18'; c.fillRect(0, y - 4, W, H + 8);
+    c.fillStyle = lado.color; c.fillRect(0, y - 3, W, H + 6);
+    c.fillStyle = f; c.fillRect(0, y, W, H);
+    for (let i = 0; i < 22; i++) {
+      const l = 24 + (i * 13) % 60, u = ((i * 97 + t * (420 + (i * 53) % 420)) % (W + l)) - l;
+      c.fillStyle = i % 5 === 0 ? d : i & 1 ? a : b;
+      c.fillRect(Math.round(u), y + 3 + (i * 37) % (H - 6), l, i % 3 ? 1 : 2);
+    }
+  }
   function dibujaRetrato(c, lado, x, y, esc, tr, flash, dirx) {
     const sp = ARTE[lado.retrato];
     if (!sp) return;
-    const im = sp.cuad[0].der, w = sp.w * esc, h = sp.h * esc;
+    const im = sp.cuad[lado.cuadro || 0].der, w = sp.w * esc, h = sp.h * esc;
     const ox = tr ? Math.round(rnd(-tr, tr)) : 0, oy = tr ? Math.round(rnd(-tr, tr)) : 0;
     x += ox; y += oy;
     c.imageSmoothingEnabled = false;
@@ -526,6 +514,7 @@ registraArte('retrato-goyo-dominio', 1);                    // 96x108, ojos desc
     }
     const verIzq = fase !== 'D' || a.res === 'gana', verDer = fase !== 'D' || a.res === 'pierde';
     if (verIzq) pintaCapa(LAY.izq, LAY.ci, lados.jugador.fondo, a.izq, a, dt, Math.round(pd * W));
+    if (verIzq) { const e = escRetrato(W); pintaListon(LAY.ci, lados.jugador, Math.round(H * 0.2) + 108 * e, e, a.t); }
     if (verDer) pintaCapa(LAY.der, LAY.cd, lados.rival.fondo, a.der, a, dt, W);
     if (fija) {
       if (a.res === 'gana') c.drawImage(LAY.izq, 0, 0);
@@ -563,7 +552,7 @@ registraArte('retrato-goyo-dominio', 1);                    // 96x108, ojos desc
       }
     }
     // retratos
-    const esc = clamp(Math.floor((W / 2 - 6) / 96), 1, 2), pw = 96 * esc, py = Math.round(H * 0.2);
+    const esc = escRetrato(W), pw = 96 * esc, py = Math.round(H * 0.2);
     const xi = 6, xd = W - 6 - pw;
     if (fase === 'B' || fase === 'C' || fase === 'D') {
       const entra = fase === 'B' ? ease(a.tF / (CF.tB * 0.6)) : 1;
@@ -602,7 +591,7 @@ registraArte('retrato-goyo-dominio', 1);                    // 96x108, ojos desc
   }
 
   function pintaTextos(c, a, m) {
-    const bh = m.bh, W = VW, H = VH, ult = ARTE['boton-santuario'];
+    const bh = m.bh, W = VW, H = VH, ult = ARTE[lados.jugador.boton] || ARTE['boton-santuario'];
     if (a.fase === 'A' || a.fase === 'B') {                 // letras grandes que tiemblan
       const tam = (12 * 24 + 8 <= W) ? 24 : 16, nA = '¡CHOQUE', nB = 'DE DOMINIOS!';
       const yCentro = Math.round(H * 0.42), yTop = bh + 12;

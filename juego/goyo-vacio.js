@@ -345,6 +345,20 @@ CAPAS.fondo.push((cx, cy) => {
   } else if (v.salida > 0) pintaMancha(gvOut(1 - v.salida / GV.salida), J.heroe.x - cx, J.heroe.y - cy, '#ffffff', ['#7ee8ff', 3], true, cx, cy);
 });
 
+// Los hilitos se dibujan una vez (una tira de 20 cuadros por garabato) y luego solo se pegan.
+const GV_HIL = {};
+function gvHilitos(gar) {
+  const id = gar + (OPC.ligero ? 100 : 0);
+  if (GV_HIL[id]) return GV_HIL[id];
+  const c = document.createElement('canvas'), x = c.getContext('2d'), n = OPC.ligero ? 2 : 4;
+  c.width = 52 * 20; c.height = 44;
+  for (let k = 0; k < 20; k++) for (let i = 0; i < n; i++) {
+    const u = (k / 20 + i / n) % 1, a = (i * 1.05 + gar * 0.5) - Math.PI + 0.1, r = 20 * (1 - u) + 4, l = u < 0.7 ? 3 : 2;
+    for (let q = 0; q < l; q++) { x.fillStyle = q ? (i & 1 ? '#7ee8ff' : '#b98ae0') : '#ffffff'; x.fillRect(k * 52 + Math.round(26 + Math.cos(a) * (r + q * 2)), Math.round(22 + Math.sin(a) * (r + q * 2) * 0.8), 1, 1); }
+  }
+  return (GV_HIL[id] = c);
+}
+
 // Toda la información del universo le entra en la cabeza a cada paralizado: hilitos que llegan de alrededor y un garabato.
 CAPAS.encima.push((cx, cy) => {
   if (!J || !J.gv) return;
@@ -353,11 +367,8 @@ CAPAS.encima.push((cx, cy) => {
   for (const e of J.enemigos) {
     if (!(e.gvPara > J.t) || e.muerto) continue;
     if (e.x < cx - 12 || e.x > cx + VW + 12 || e.y < cy - 6 || e.y > cy + VH + 40) continue;
-    const x = Math.round(e.x), y = Math.round(e.y - e.sp.h) + 4, n = OPC.ligero ? 2 : 4;
-    for (let i = 0; i < n; i++) {
-      const u = (J.t * 1.7 + e.fase + i / n) % 1, a = (i * 1.05 + (e.gvGar || 0) * 0.5) - Math.PI + 0.1, r = 20 * (1 - u) + 4, l = u < 0.7 ? 3 : 2;
-      for (let q = 0; q < l; q++) { ctx.fillStyle = q ? (i & 1 ? '#7ee8ff' : '#b98ae0') : '#ffffff'; ctx.fillRect(Math.round(x + Math.cos(a) * (r + q * 2)), Math.round(y + Math.sin(a) * (r + q * 2) * 0.8), 1, 1); }
-    }
+    const x = Math.round(e.x), y = Math.round(e.y - e.sp.h) + 4;
+    ctx.drawImage(gvHilitos(e.gvGar || 0), Math.floor(((J.t * 1.7 + e.fase) % 1) * 20) * 52, 0, 52, 44, x - 26, y - 22, 52, 44);
     const u = ((J.t / GV.garabatoCiclo) + e.fase) % 1;
     ctx.drawImage(sp.cuad[e.gvGar].der, x - 4, y - 16 - Math.floor(u * GV.garabatoSube));
   }
