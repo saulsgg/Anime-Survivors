@@ -1208,3 +1208,27 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 - Acordado para la cara: sencilla al jugar, detallada en retrato y banners, sin buscar que sea idéntica a la del anime.
 - **Gusto del dueño (22 dic), en sus palabras:** base Jujutsu Kaisen desde la temporada 2 (dibujo, efectos, dominios de Goyo y Sukuna, pelea de Sukuna contra Mahoraga) y sobre todo el movimiento «súper mega fluido» de la 3. También Bleach Thousand-Year Blood War (elegante, muy trabajado) y Dandadan (fresco, distinto). De Demon Slayer solo el agua de Tanjiro. No: JoJo's, ni nada que parezca hecho con IA (probó láminas de Gemini y las descartó; nada de Gemini entra al juego). Lo que más le importa: **efectos y animación**; detalle que se vea caro.
 - **Propuesta del director (falta su «sí»):** personaje limpio y muy fluido al jugar; el detalle fuerte en efectos, poderes máximos, dominios, retratos y banners. Primera muestra en video corto: Itadori en guardia, corre, golpe y Black Flash contra una maldición sobre un pedazo de suelo (1 h, 500 mil tokens). Idea sin probar: que el dueño se grabe pegando y usar sus posturas de guía. Skills: buscarlas y comparar con y sin ellas cuando el estilo guste.
+
+## Siguiente paso: muestra de Goyo en dibujo liso
+Es Goyo, no Itadori (lo pidió el dueño). Va en **video corto más imágenes**. Lo que más le importa es que el movimiento se vea **súper fluido** y los efectos. Empieza cuando el dueño pegue el mensaje de arranque.
+
+**Qué se ve (8 a 12 s, dentro del juego, tamaño de celular):**
+1. Goyo camina tranquilo; la chamarra y el pelo se mueven con él.
+2. Lo rodean maldiciones y las esquiva con movimientos continuos.
+3. **Azul:** las jala y las aplasta. **Rojo:** las revienta. Un instante congelado en el impacto.
+4. Aparte, 3 imágenes: Goyo de cerca, el Azul y el Rojo.
+Incluye al menos una maldición y un pedazo de calle en el mismo estilo, para que no se vea pegado sobre pixeles. Sin dominio ni Púrpura todavía.
+
+**Estilo:** línea que cambia de grosor (gruesa por fuera, fina por dentro), colores planos, sombras negras fuertes de borde duro, pocos colores a la vez. Efectos con forma y contorno, no manchas de luz. Personaje limpio al jugar; el detalle fuerte va en poderes, dominios, retratos y banners. Que parezca hecho por un animador, nada que huela a IA. Goyo con venda, a partir de los dibujos del dueño (`assets/referencia/goyo-boceto.png`, `docs/rehacer-goyo.md`).
+
+**Fluidez:** hoy un golpe son 4 dibujos. En el estilo nuevo las posturas se calculan por articulaciones y se dibujan a 60 por segundo, con impulso antes del golpe, estela al moverse rápido, ropa y pelo que llegan tarde y una pausa en el impacto. Mirar cuadro por cuadro antes de enseñar.
+
+**Referencias del dueño:** Jujutsu T3, Maki contra el clan Zenin, Naoya contra Maki, Naoya contra Choso, Itadori y Yuta; T2, Sukuna contra Mahoraga y los dominios; Bleach TYBW; Dandadan. Se buscó qué técnica usan en la T3 y no hay fuente que lo confirme (ni rotoscopia ni otra). Referencias de Goyo en `assets/referencia/goyo-anime/`.
+
+**Cómo trabajar:**
+- El juego publicado (v58) no se toca. La muestra se mete solo al capturar, como hace `herramientas/muestra_hd/captura_hd.js`. Lo mostrado va a `assets/demos/estilo-liso/`.
+- Medir que corra bien con 60 maldiciones; si no, dibujar las posturas una vez y guardarlas.
+- Revisor antes de enseñar, juzgando contra esta sección y no contra `docs/estilo.md`.
+- El director **sí** dibuja a los personajes del juego (Goyo, Itadori, Sukuna) en versión propia, inspirada en ellos y sin calcar. Ya se le dijo así al dueño; no volver a cambiarlo a media obra.
+- Costo avisado: 1 h 15 y 600 mil tokens. Si no le gusta, se para ahí.
+- Después de su «sí»: biblia de estilo nueva, buscar skills (revisarlas y pedir su «sí» antes de instalar), prueba A y B con y sin skills, y plan con costos para rehacer todo: personajes, maldiciones, mapa, poderes, dominios, banners y botones.
