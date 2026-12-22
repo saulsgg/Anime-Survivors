@@ -1210,6 +1210,8 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 - **Propuesta del director (falta su «sí»):** personaje limpio y muy fluido al jugar; el detalle fuerte en efectos, poderes máximos, dominios, retratos y banners. Primera muestra en video corto: Itadori en guardia, corre, golpe y Black Flash contra una maldición sobre un pedazo de suelo (1 h, 500 mil tokens). Idea sin probar: que el dueño se grabe pegando y usar sus posturas de guía. Skills: buscarlas y comparar con y sin ellas cuando el estilo guste.
 
 ## Siguiente paso: muestra de Goyo en dibujo liso
+
+> **22 dic 2026: muestra detenida.** El dueño vio las capturas de avance y no le gustó «absolutamente nada». No hubo video final ni pasó por el revisor. Falta que diga si falla el estilo entero o los personajes. No seguir ni rehacer la escena completa hasta que responda; propuesta pendiente de su «sí»: una sola imagen fija de Goyo en la calle. Lo hecho quedó en `herramientas/muestra_lisa/` (no toca el juego).
 Es Goyo, no Itadori (lo pidió el dueño). Va en **video corto más imágenes**. Lo que más le importa son los **poderes y sus efectos**; el movimiento debe verse fluido, sin ser lo primero. Empieza cuando el dueño pegue el mensaje de arranque.
 
 **Prioridades del dueño (22 dic, mandan sobre todo lo demás):**
