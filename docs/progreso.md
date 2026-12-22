@@ -1164,6 +1164,6 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 
 ### Después
 
-1. Escribir la hoja de diseño del rework, pasársela y platicarla.
+1. Hoja de diseño escrita: `docs/rework-grande.md`. Falta platicarla y su «sí» (decisiones al final de la hoja).
 2. Con su «sí»: la muestra única.
 3. Del dueño: `sonidos/choque-dominios.mp3`, y su opinión del Santuario y del Morado 200 %.

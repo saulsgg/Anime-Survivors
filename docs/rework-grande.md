@@ -1,0 +1,180 @@
+# Rework grande: hoja de diseño para platicar
+
+**Estado:** propuesta. Nada está dibujado ni programado. Se empieza con el «sí» del dueño.
+**Referencias miradas:** hojas de Goyo, Vacío y Santuario en `assets/referencia/`, y cuadros de la wiki de Itadori y Sukuna.
+**Límite:** el juego mide 270×480 puntos. Se pueden copiar los mismos momentos, colores y encuadres del anime, redibujados en pixel art; no cada línea.
+
+## 1. Itadori y Sukuna
+
+**Por qué Goyo los opaca:** Itadori mide 28 puntos y Goyo 38. Itadori es casi mitad cabeza, con brazos y piernas de palo. En casi todos los golpes el cuerpo es el mismo y solo se mueve una mano suelta. Sukuna es ese mismo dibujo con marcas.
+
+**Para los dos:** proporción de persona, 3 o 4 tonos en la ropa, manos con forma, versión de frente y de espalda, luz del poder en la orilla del cuerpo, y retrato nuevo.
+**No cambia:** daño, alcance, velocidad, ni la zona donde reciben golpes, aunque se vean más altos.
+
+### Itadori
+- **Figura:** unos 36 puntos (en el anime es algo más bajo que Goyo). Atlético, uniforme azul casi negro, capucha roja, tenis rojos, pelo rosa en picos con la nuca oscura.
+- **Personalidad:** guardia de boxeo, puños cerrados, cuerpo echado hacia delante. Corre con ganas.
+
+| Movimiento | Cómo se verá |
+|---|---|
+| Quieto y caminar | Respira en guardia; carrera de 8 cuadros con zancada larga |
+| Combo de 3 golpes | Recto, gancho y remate, cada uno con su cuerpo: gira cadera y hombros |
+| Esquivar | Se agacha y se desliza |
+| Puño divergente | Energía celeste con trazos negros de pincel; pega el puño y un instante después revienta el segundo impacto |
+| Black Flash | Un golpe de imagen en blanco y negro tipo manga, y rayos negros con orilla roja que envuelven al enemigo |
+| Golpe sísmico | Salta y clava el puño; el suelo se levanta en placas |
+| Lanzar escombros | Arranca el pedazo con las dos manos y lo avienta con todo el cuerpo |
+| Barrido | Patada giratoria baja con el cuerpo dando la vuelta |
+| Embestida | Hombro por delante, polvo atrás |
+| Ráfaga de puños | Puños alternados con el cuerpo plantado |
+| Agarre y lanzamiento | Lo toma, gira y lo suelta |
+| Patada Manji | Vuelta en el aire y caída con el talón |
+| Sangre perforante | Palmas juntas, apunta y sale el rayo de sangre |
+| Al recibir daño y al caer | Se dobla hacia atrás; cae de rodillas |
+| Puños y pies con fuego | Lo de hoy, adaptado al cuerpo nuevo |
+
+### Sukuna
+- **Figura:** cuerpo propio. Erguido y relajado, pelo hacia atrás, marcas en cara y brazos, segundo par de ojos, uñas negras.
+- **Personalidad:** no se esfuerza. Una mano en la bolsa y ataca con un gesto mínimo de los dedos.
+
+| Movimiento | Cómo se verá |
+|---|---|
+| Transformación | Le salen las marcas, el pelo se va hacia atrás y se endereza |
+| Quieto y caminar | Mano en la bolsa; camina sin prisa aunque avance rápido |
+| Zarpazos | Mueve la mano y los cortes aparecen ya hechos |
+| Esquivar | Desaparece en un borrón horizontal |
+| Desmantelar | Dos dedos; líneas finas que cruzan al enemigo y luego se abre |
+| Partir | Toca con la palma; un solo corte grande |
+| Flecha de fuego | Cintas de lava a su alrededor, arco de fuego y luz naranja en todo el cuerpo |
+| Red de cortes | Abre la mano; cuadrícula de cortes y grietas en el suelo |
+| Dedos malditos | Brillo rojo en las marcas con cada baja |
+| Seña del Santuario | Manos juntas, como en el anime |
+
+**Decide el dueño, la ropa:** A) uniforme de Itadori roto y abierto, como en Shibuya (**recomendada**: es el mapa del juego y se distingue de Itadori); B) sin camisa, con todas las marcas.
+
+## 2. Maldiciones
+Las mismas cuatro, con la idea y los colores del dibujo del dueño. Misma vida, daño, velocidad y zona de golpe.
+Hoy mosca, flaco y bestia son un solo dibujo cada uno, y en la horda se confunden.
+
+| Maldición | Qué se mejora |
+|---|---|
+| Masa | Se arrastra como baba, los ojos de colores parpadean, la boca se abre al atacar. 3 versiones para que la horda no sea copia |
+| Mosca | Aletea y flota, ojos verdes que siguen al héroe, patas colgando |
+| Flaco | Camina torcido, brazos largos que cuelgan, ojos amarillos. **Más alto**, casi como Itadori |
+| Bestia | Anda en cuatro patas, hombros que pesan, hocico que se abre. **Más grande** |
+
+- Todas: caminar de 4 a 6 cuadros, sacudida al recibir golpe y muerte propia (se deshacen en humo morado).
+- Cada una con su tono: masa morada, mosca vino, flaco azul, bestia gris con naranja.
+
+**Decide el dueño:** crecer el dibujo del flaco y la bestia (**recomendado**: así estaban en su dibujo, y con héroes más altos se verían chicos).
+
+## 3. Mapa
+El mismo: mismas calles, cruces y banquetas, y se arma igual. Cambia el dibujo de las piezas, más cerca de la imagen que mandó el dueño.
+- Asfalto con grano y zonas mojadas, no gris parejo.
+- Cruces peatonales más claros, con pintura cuarteada.
+- Banquetas con losetas rotas, tierra y las franjas de relieve.
+- Charcos con reflejo de letreros en rosa, morado y turquesa.
+- Grietas con el fondo rojizo, algunos cráteres y escombro.
+- Coladeras, rejillas, papeles y vidrios.
+- **Regla:** siempre más apagado que los personajes, para que nada se pierda en la horda.
+
+## 4. Ataques de Goyo
+Las animaciones aprobadas no se tocan. Los números son el punto de partida y se afinan jugando.
+
+**Por qué está roto:** pega a 130 de distancia (Itadori a 24) y al evolucionar suma cuatro ataques a la vez.
+
+| | Hoy | Nuevo |
+|---|---|---|
+| Al empezar | Azul y Rojo juntos | **Solo Rojo** |
+| Alcance | 130 | **85** |
+| Ritmo | cada 1.6 s, baja a 1.15 | **cada 1.8 s, baja a 1.2** |
+| Daño del Rojo | 18, sube a 27 | **18, sube a 22** |
+| Daño del Azul | 2 cada 0.2 s | **nada: solo junta** |
+| Teletransporte | 2 cargas, 1.2 s, 45 de distancia | **1 carga, 2.5 s, 50 de distancia** |
+| Púrpura | llega a 220 | **cruza la pantalla**; mismo daño y 25 s de recarga |
+
+**Orden de mejoras del básico:**
+1. Rojo solo.
+2. Rojo más fuerte (22).
+3. **Se desbloquea el Azul:** junta y el Rojo pega ahí.
+4. Más rápido (cada 1.5 s).
+5. Más rápido (cada 1.2 s) y explosión más grande.
+6. **Evolución: Azul máximo y Rojo máximo.** Se quitan el rayo, el Azul que viaja en línea y los pares dobles.
+   - **Azul máximo:** bola grande que da vueltas alrededor de Goyo (una vuelta cada 1.6 s) guiada con la mano. Jala lo que está cerca y hace poco daño constante.
+   - **Rojo máximo:** cada 1.6 s, un Rojo más grande y rápido hacia donde el Azul juntó, con explosión grande.
+
+**Púrpura:** mantener el botón carga, arrastrar desde el mismo botón apunta, soltar dispara. Sin arrastrar va al más cercano.
+**Nombre:** el movimiento que ya se llama «Azul máximo» (el gigante de cada 12 s) pasa a «Azul gigante».
+**Comprobación:** partidas de prueba con Itadori y Goyo al mismo minuto, para comparar bajas y daño.
+
+## 5. Los dos dominios
+
+### Vacío de Goyo
+Se queda: sin cúpula, y lo que hace en el juego. La apertura completa pasa de 3 a unos 4.5 s para que quepan los momentos que faltan; las siguientes veces sigue siendo corta.
+1. **Fondo blanco limpio.** Goyo grande a medio cuerpo, dedos cruzados, la otra mano bajando la venda.
+2. **Mancha negra** que revienta detrás con orillas picudas, muchas gotitas y rayos morados.
+3. **Túnel** morado, magenta, rojo y blanco. El centro se mueve de lado, a ratos son rayas horizontales. Pasan nubes y **manchas de pintura blanca**; el enemigo va cayendo; primer plano del ojo de Goyo con los rayos reflejados.
+4. **Destello blanco.**
+5. **Interior:** aro de luz grueso y doble (dorado, blanco, celeste) con halo, remolino gris azulado dentro y nube celeste a un lado.
+6. **Brochazo de pintura blanca** con orillas salpicadas que cruza la pantalla.
+7. **Durante el dominio** quedan el aro, la nube y restos de pintura en el fondo, tenues para ver a los enemigos.
+8. **Al terminar,** la pintura blanca lo cubre todo y se abre hacia la calle.
+
+### Santuario de Sukuna
+Se queda lo aprobado: tiempos, sonido, cinta diagonal, tinta que cierra y cúpula negra.
+1. **Apertura:** oscuridad azul verdosa, una onda en el agua y la seña de las manos sobre negro.
+2. **Detrás de la cinta:** cielo rojo con venas y garras rosadas y blancas que se abren. Sukuna con su dibujo nuevo.
+3. **Un instante en blanco y negro tipo manga:** la boca gigante de dientes que se abre.
+4. **La tinta cierra** (aprobado).
+5. **El templo se enciende** en naranja y rojo, con cuernos azulados, cráneos y bocas entre los pilares.
+6. **Agua negra tranquila** con reflejo completo del templo, niebla clara y luz turquesa a los lados. Rojo arriba, turquesa abajo.
+7. **Los cortes:** red de cortes blancos y negros. Los enemigos que mueren se ven en blanco un instante y se separan en rebanadas.
+8. **Final:** la calle se ve en rojo y se parte en rebanadas antes de volver a la normalidad.
+
+**Decide el dueño, el suelo:** A) agua negra con reflejos rojos y turquesa, como en el anime (**recomendada**); B) la sangre roja de hoy.
+
+## 6. Puntos del revisor que yo había descartado
+| Punto | Qué pasa | Propuesta |
+|---|---|---|
+| Gotas redondas del cierre | La tinta cierra con goterones muy redondos | **Punto medio:** mismo cierre, tiempos y sonido (aprobados); solo gotas irregulares |
+| Dientes del templo | Se ven parejos y no se entienden bien | **Hacerle caso:** colmillos disparejos con encía |
+| Reflejo en zigzag | Se ve cortado en franjas | **Hacerle caso:** reflejo completo con una onda suave |
+| Aros de los charcos | Círculos perfectos, parecen marcas del juego | **Punto medio:** se quedan, rotos y más tenues |
+| Letrero «Ryoiki» chico | Cuesta leerlo en el celular | **Hacerle caso:** más grande |
+
+Avisos sobre animaciones de Goyo **que el dueño ya aprobó**. Propuesta: retoque de pocos puntos en las dos primeras, sin cambiar el movimiento; el Rojo se queda.
+- Patada, cuadros 3 y 4: la pierna parece brazo.
+- Púrpura, carga 4: hueco negro en el pecho.
+- Rojo, cuadros 2 y 3: aviso menor.
+
+## 7. Botones del modo prueba
+**Sí conviene terminarlo, y primero.** Queda un solo botón «Prueba» arriba a la izquierda que pausa y abre una hoja con secciones; la primera es «Ver de una vez» (Vacío, Santuario, Púrpura 200 %, choques).
+El código está escrito y los botones revisados sí están conectados. Falta probarlo en celular y Fold, y publicarlo. Así el dueño ve el Santuario de hoy antes de decidir sobre él.
+
+## Orden y costo
+Cálculos con lo que costaron las entregas anteriores. Entre cada una se para y se espera el «sí».
+
+| # | Entrega | Tiempo | Tokens |
+|---|---|---|---|
+| 1 | Botones de prueba | 20 min | 80 mil |
+| 2 | Muestra fija: Itadori, Sukuna, 2 maldiciones y un pedazo de mapa, junto a Goyo | 45 min | 400 mil |
+| 3 | Números de Goyo, Azul máximo y Rojo máximo | 35 min | 300 mil |
+| 4 | Itadori completo | 1 h 15 | 700 mil |
+| 5 | Sukuna completo | 50 min | 500 mil |
+| 6 | Maldiciones | 40 min | 350 mil |
+| 7 | Mapa | 30 min | 300 mil |
+| 8 | Vacío de Goyo | 1 h | 550 mil |
+| 9 | Santuario de Sukuna | 1 h 15 | 700 mil |
+| | **Total** | **unas 7 h** | **unos 3.9 millones** |
+
+- **Itadori y Santuario pasan de 1 hora.**
+- **Cambio frente al orden anterior:** los números de Goyo suben al tercer lugar. Son baratos, no dependen de los dibujos y arreglan algo que hoy se siente mal al jugar.
+- El Santuario va al final porque usa el dibujo nuevo de Sukuna.
+- La muestra decide el estilo: si no convence, se corrige ahí, antes de gastar en lo demás.
+
+## Decisiones que faltan
+1. Ropa de Sukuna: A uniforme roto (recomendada) o B sin camisa.
+2. Flaco y bestia más grandes: sí (recomendado) o no.
+3. Suelo del Santuario: A agua negra (recomendada) o B sangre roja.
+4. Puntos del revisor: aceptar la tabla o cambiar alguno.
+5. El orden y el costo.
