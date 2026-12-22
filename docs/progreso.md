@@ -1136,7 +1136,7 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 - **Pruebas:** partidas simuladas de más de 6 minutos con Itadori y con Goyo (también con el Vacío completo) sin fallas; Pixel, Fold y PC bien; choque ganado, perdido y empatado bien; con 80 monstruos, unas 2 milésimas de segundo por cuadro (sobra). Ningún número de juego cambió. Sigue faltando `sonidos/choque-dominios.mp3` (canción del choque, la da el dueño): sin ella el choque va en silencio.
 - **Capturas:** `node herramientas/captura_dominios.js <caso> <carpeta> <tiempos>`; láminas en `assets/demos/dominios/`.
 
-### Rework grande: pedido del dueño (22 dic 2026). AÚN NO EMPEZADO
+### Rework grande: pedido del dueño (22 dic 2026). EN MARCHA
 
 **Regla de arranque:** primero la hoja de diseño por escrito y platicarla. No dibujar ni programar hasta su «sí» (se molestó cuando se empezó antes).
 
@@ -1164,6 +1164,6 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 
 ### Después
 
-1. Hoja de diseño escrita: `docs/rework-grande.md`. Falta platicarla y su «sí» (decisiones al final de la hoja).
-2. Con su «sí»: la muestra única.
+1. Hoja aprobada: `docs/rework-grande.md` (decisiones al final). Entrega 1, botón «Prueba»: hecha en la v55.
+2. Entrega 2, la muestra fija: en proceso; se le enseña y se espera su «sí».
 3. Del dueño: `sonidos/choque-dominios.mp3`, y su opinión del Santuario y del Morado 200 %.

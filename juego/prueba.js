@@ -20,15 +20,28 @@ const SEL_PRUEBA = { habs: [], sellos: {} };            // lo elegido en el pane
   #panel.prueba .sellos-p button { flex: 1; width: auto; padding: calc(var(--px) * 4) calc(var(--px) * 2); font-size: calc(var(--px) * 8); background: #22243b; }
   #panel.prueba .sellos-p button.marcada { background: #fcc03a; color: #191622; border-color: #fff1b8; }
   #panel.prueba .jugar-p { position: sticky; bottom: 0; margin-top: auto; flex: none; display: flex; flex-direction: column; align-items: center; gap: calc(var(--px) * 3); width: 100%; }
-  .btn-prueba { position: fixed; z-index: 5; top: calc(env(safe-area-inset-top) + var(--px) * 44); font: inherit; font-weight: 400;
-    font-size: calc(var(--px) * 8); color: #f4efe6; background: rgba(49, 55, 87, .9); border: var(--px) solid #f4efe6;
+  .btn-prueba { position: fixed; z-index: 5; left: calc(env(safe-area-inset-left) + var(--px) * 4); top: calc(env(safe-area-inset-top) + var(--px) * 44);
+    font: inherit; font-weight: 400; font-size: calc(var(--px) * 8); color: #f4efe6; background: rgba(49, 55, 87, .9); border: var(--px) solid #f4efe6;
     padding: calc(var(--px) * 4) calc(var(--px) * 5); box-shadow: 0 calc(var(--px) * 2) 0 #191622; cursor: pointer; touch-action: manipulation; }
   .btn-prueba:active { transform: translateY(calc(var(--px) * 2)); box-shadow: none; }
   .btn-prueba[hidden] { display: none; }
-  .cont-prueba { position: fixed; z-index: 5; left: calc(var(--px) * 4); top: calc(env(safe-area-inset-top) + var(--px) * 68);
-    display: flex; flex-wrap: wrap; gap: calc(var(--px) * 3); max-width: calc(var(--px) * 250); }
-  .cont-prueba[hidden] { display: none; }
-  .cont-prueba .btn-prueba { position: static; padding: calc(var(--px) * 3) calc(var(--px) * 4); }`;
+  #panel.hoja-prueba { justify-content: flex-end; gap: 0; background: rgba(13, 11, 20, .55);
+    padding: calc(env(safe-area-inset-top) + var(--px) * 32) calc(env(safe-area-inset-right) + var(--px) * 4) calc(env(safe-area-inset-bottom) + var(--px) * 4) calc(env(safe-area-inset-left) + var(--px) * 4); }
+  #panel.hoja-prueba > .caja-prueba { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: calc(var(--px) * 4);
+    width: min(100%, calc(var(--px) * 240)); box-sizing: border-box; padding: calc(var(--px) * 5);
+    background: #191622; border: var(--px) solid #f4efe6; }
+  #panel.hoja-prueba .lista-p { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
+    gap: calc(var(--px) * 4); padding-bottom: calc(var(--px) * 2); }
+  #panel.hoja-prueba .lista-p > * { flex: none; }
+  #panel.hoja-prueba button { width: 100%; box-sizing: border-box; flex: none; padding: calc(var(--px) * 4); }
+  #panel.hoja-prueba button.sec-p { background: #22243b; color: #5ac8f0; }
+  #panel.hoja-prueba button.sec-p.abierta { background: #4f8fe0; color: #fcfbf9; }
+  #panel.hoja-prueba .rejilla-p { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--px) * 4); padding-bottom: calc(var(--px) * 2); }
+  #panel.hoja-prueba .rejilla-p[hidden] { display: none; }
+  #panel.hoja-prueba .rejilla-p button { min-height: calc(var(--px) * 22); }
+  #panel.hoja-prueba button.marcada { background: #fcc03a; color: #191622; border-color: #fff1b8; }
+  #panel.hoja-prueba p.estado-p { color: #fcc03a; }
+  #panel.hoja-prueba p.estado-p:empty { display: none; }`;
   document.head.appendChild(st);
 })();
 
@@ -145,81 +158,176 @@ function llenaUltiPrueba() {
 
 Object.assign(GANCHOS_PRUEBA, { modoPrueba: iniciaPrueba, sueltaJefe });
 
-// ---------- botones en la partida ----------
-function creaBtn(texto, izq, alTocar) {
-  const b = document.createElement('button');
-  b.className = 'btn-prueba';
-  b.textContent = texto;
-  b.hidden = true;
-  b.style.left = izq;
-  b.addEventListener('pointerdown', (e) => e.stopPropagation());
-  b.addEventListener('click', alTocar);
-  document.body.appendChild(b);
-  return b;
-}
-const btnJefe = creaBtn('Jefe', 'calc(var(--px) * 4)', sueltaJefe);
-const btnUlti = creaBtn('Llenar ulti', 'calc(var(--px) * 54)', llenaUltiPrueba);
-// Objetos y rompibles de la entrega 3 (objetos.js): sueltan junto al héroe.
-const contObj = document.createElement('div');
-contObj.className = 'cont-prueba';
-contObj.hidden = true;
-contObj.addEventListener('pointerdown', (e) => e.stopPropagation());
-document.body.appendChild(contObj);
-function btnObj(texto, alTocar) {
-  const b = document.createElement('button');
-  b.className = 'btn-prueba';
-  b.textContent = texto;
-  b.addEventListener('click', () => { if (J && J.estado === 'jugando') alTocar(J.heroe); });
-  contObj.appendChild(b);
-}
-for (const [txt, id] of [['Onigiri', 'onigiri'], ['Bento', 'bento'], ['Ramen', 'ramen'], ['Imán', 'iman'], ['Reloj', 'reloj'], ['Talismán', 'talisman'], ['Esfera', 'esfera'], ['Dedo real', 'dedo']]) {
-  btnObj(txt, (h) => { const a = Math.random() * Math.PI * 2; sueltaObjeto(id, h.x, h.y - 6, h.x + Math.cos(a) * 20, h.y + Math.sin(a) * 20); });
-}
-btnObj('Élite', (h) => { ponElite(); });
-btnObj('Yogo', () => { if (typeof sueltaYogo === 'function') sueltaYogo(); });                              // jefe del minuto 10 (yogo.js)
-btnObj('Yogo 65%', () => { if (typeof yogoVida === 'function') yogoVida(0.65); });                          // dispara su Meteorito
-btnObj('Yogo 49%', () => { if (typeof yogoVida === 'function') yogoVida(0.49); });                          // dispara el Ataúd del Volcán
-btnObj('Yogo 30%', () => { if (typeof yogoVida === 'function') yogoVida(0.3); });                           // furia y 2.º Meteorito
-btnObj('Yogo ataque', () => { const n = ['insectos', 'chorro', 'erupciones', 'llamarada']; if (typeof yogoAtaque === 'function') yogoAtaque(n[(Math.random() * 4) | 0]); });
-btnObj('Choque ya', () => { if (GANCHOS_PRUEBA.choqueYa) GANCHOS_PRUEBA.choqueYa(); });                       // lanza el choque de dominios (choque.js)
-btnObj('Choque: ganar', () => { if (GANCHOS_PRUEBA.choqueForzar) GANCHOS_PRUEBA.choqueForzar('gana'); });          // fija el resultado del choque
-btnObj('Choque: perder', () => { if (GANCHOS_PRUEBA.choqueForzar) GANCHOS_PRUEBA.choqueForzar('pierde'); });
-btnObj('Choque: empate', () => { if (GANCHOS_PRUEBA.choqueForzar) GANCHOS_PRUEBA.choqueForzar('empate'); });
-btnObj('Choque: libre', () => { if (GANCHOS_PRUEBA.choqueForzar) GANCHOS_PRUEBA.choqueForzar(null); });
-btnObj('Dedo +1', () => { darDedo(); });
-btnObj('Ganar Sangre', () => { ganaMovimiento('sangre'); avisaForma('Ganaste: SANGRE PERFORANTE', undefined, 2); });   // entrega D
-btnObj('Ganar Agarre', () => { ganaMovimiento('agarre'); avisaForma('Ganaste: AGARRE', undefined, 2); });
-btnObj('Olvidar movimientos', () => { olvidaMovimientos(); avisaForma('Movimientos olvidados', undefined, 2); });
-btnObj('Monedas +500', () => { sumaMonedas(500); avisaForma('Monedas: ' + MONEDAS, undefined, 2); });
-btnObj('Botín seguro', () => { J.botinSeguro = !J.botinSeguro; avisaForma('Botín seguro: ' + (J.botinSeguro ? 'SÍ' : 'no'), undefined, 2); });                          // como si se hubiera tomado uno (altares.js)
-btnObj('Altar cerca', (h) => {                                   // te lleva junto al altar con dedo más cercano
-  const a = (J.altares || []).filter((x) => x.tiene).sort((p, q) => Math.hypot(p.x - h.x, p.y - h.y) - Math.hypot(q.x - h.x, q.y - h.y))[0];
-  if (a) { h.x = a.x; h.y = a.y + 70; }
-});
-btnObj('Evolución básico', () => { evolucionaBasico(); });
-btnObj('Goyo ya', () => { GANCHOS_PRUEBA.goyoYa(); });                                                         // empieza una partida como Goyo (goyo.js)
-btnObj('Goyo dominio', () => { GANCHOS_PRUEBA.goyoDominio && GANCHOS_PRUEBA.goyoDominio(); });                        // etapa C (goyo-vacio.js)
-btnObj('Goyo fragm.', () => { GANCHOS_PRUEBA.goyoFragmentos && GANCHOS_PRUEBA.goyoFragmentos(((J && J.dedos ? J.dedos.n : 0) + 1) % 4); });
-btnObj('Goyo Vacío', () => { GANCHOS_PRUEBA.goyoVacio && GANCHOS_PRUEBA.goyoVacio(); });
-btnObj('Goyo Vacío ya', () => { GANCHOS_PRUEBA.goyoVacioYa && GANCHOS_PRUEBA.goyoVacioYa(); });
-btnObj('Goyo choque', () => { GANCHOS_PRUEBA.goyoChoque && GANCHOS_PRUEBA.goyoChoque(); });
-btnObj('Goyo movs', () => { GANCHOS_PRUEBA.goyoMovs && GANCHOS_PRUEBA.goyoMovs(); });                                // desbloquea los 4 movimientos de Goyo y da los 2 primeros (goyo-movs.js)
-btnObj('Goyo básico +1', () => { if (esGoyo()) GANCHOS_PRUEBA.goyoBasico(J.gy.niv + 1); });                     // sube el nivel del Azul y Rojo (6 = evolucionado)
-btnObj('Púrpura perfecta', () => { GANCHOS_PRUEBA.goyoPurpura('perfecto'); });                                   // dispara la Púrpura en la dirección de la mira (goyo.js)
-btnObj('Púrpura débil', () => { GANCHOS_PRUEBA.goyoPurpura('debil'); });
-btnObj('Púrpura normal', () => { GANCHOS_PRUEBA.goyoPurpura('normal'); });
-btnObj('Perfectos 5', () => { GANCHOS_PRUEBA.goyoPerfectos(5); });                                              // 5 = evolucionada; 0 = vuelve a la normal
-btnObj('Perfectos 0', () => { GANCHOS_PRUEBA.goyoPerfectos(0); });
-btnObj('Sello ancho', () => { GANCHOS_PRUEBA.goyoSello('ancho'); });
-btnObj('Sello recarga', () => { GANCHOS_PRUEBA.goyoSello('recarga'); });
-btnObj('Sello rebote', () => { GANCHOS_PRUEBA.goyoSello('rebote'); });
-btnObj('Goyo tele', () => { GANCHOS_PRUEBA.goyoTele(); });
-btnObj('Infinito roto', () => { GANCHOS_PRUEBA.goyoInfinito('agrietado'); });
-btnObj('Infinito sano', () => { GANCHOS_PRUEBA.goyoInfinito('sano'); });
-btnObj('Black Flash +1', () => { GANCHOS_PRUEBA.bfMas1(); });
-btnObj('Dominar estrella', () => { GANCHOS_PRUEBA.dominaEstrella(); });
-btnObj('Poner rompible', (h) => { const a = Math.random() * Math.PI * 2; ponRompible(null, Math.round(h.x + Math.cos(a) * 40), Math.round(h.y + Math.sin(a) * 40)); });
+// ---------- botón «Prueba» y su hoja ----------
+const btnPrueba = document.createElement('button');
+btnPrueba.className = 'btn-prueba';
+btnPrueba.textContent = 'Prueba';
+btnPrueba.hidden = true;
+btnPrueba.addEventListener('pointerdown', (e) => e.stopPropagation());
+btnPrueba.addEventListener('click', () => { btnPrueba.blur(); abreHoja(); });
+document.body.appendChild(btnPrueba);
 let btnVisible = false;
+
+const alAzar = () => Math.random() * Math.PI * 2;
+const gancho = (n, ...a) => (typeof GANCHOS_PRUEBA[n] === 'function' ? GANCHOS_PRUEBA[n](...a) : false);
+
+// Acciones que se ven: se cierra la hoja, sigue la partida y pasan en ese momento.
+const ver = (texto, alTocar) => ({ texto, alTocar });
+// Ajustes: cambian un valor, la hoja se queda abierta y devuelven el aviso; marcada() resalta lo que está puesto.
+const ajuste = (texto, alTocar, marcada) => ({ texto, alTocar, marcada, queda: true });
+
+const soloGoyo = (f) => () => (esGoyo() && J.gy ? f() : 'Solo con Goyo (entra con «Goyo ya»)');
+const forzado = () => (GANCHOS_PRUEBA.choqueEstado ? GANCHOS_PRUEBA.choqueEstado().forzado : null);
+const choqueRes = (texto, r, aviso) => ajuste(texto, () => { gancho('choqueForzar', r); return aviso; }, () => forzado() === r);
+const perfectos = (n) => ajuste('Perfectos ' + n, soloGoyo(() => { gancho('goyoPerfectos', n); return 'Perfectos: ' + n + (n >= 5 ? ' (Púrpura evolucionada)' : ' (Púrpura normal)'); }),
+  () => esGoyo() && !!J.gy && J.gy.perfectos === n);
+const selloPur = (nombre) => ajuste('Sello ' + nombre, soloGoyo(() => {
+  if (gancho('goyoSello', nombre)) return 'Sello ' + nombre + ' puesto';
+  return J.gy.sellos.includes(nombre) ? 'Ese sello ya está puesto' : 'No caben más sellos';
+}), () => esGoyo() && !!J.gy && J.gy.sellos.includes(nombre));
+const objeto = (texto, id) => ver(texto, () => { const h = J.heroe, a = alAzar(); sueltaObjeto(id, h.x, h.y - 6, h.x + Math.cos(a) * 20, h.y + Math.sin(a) * 20); });
+
+// Escenas listas: partida de prueba nueva con el personaje, unos 30 monstruos alrededor y la acción.
+function rodea(n) {
+  const h = J.heroe, tipos = ['masa', 'mosca', 'flaco', 'bestia'];
+  for (let i = 0; i < n; i++) {
+    const e = creaEnemigo(tipos[i % tipos.length]), a = i * 2.4, r = 45 + (i * 37) % 90;
+    e.x = h.x + Math.cos(a) * r;
+    e.y = h.y + Math.sin(a) * r * 1.4;
+    e.ang = Math.atan2(h.y - e.y, h.x - e.x);
+  }
+}
+function escena(personaje, accion) {
+  eligePersonaje(personaje);
+  iniciaPrueba([], {});
+  clearTimeout(avisaForma.t);
+  const av = document.getElementById('aviso-forma');
+  if (av) av.style.opacity = '0';
+  rodea(30);
+  accion();
+}
+
+const SECCIONES = [
+  { id: 'ver', nombre: 'Ver de una vez', botones: [
+    ver('Goyo: Vacío completo', () => escena('goyo', () => gancho('goyoVacio'))),
+    ver('Goyo: Dominio corto', () => escena('goyo', () => gancho('goyoDominio'))),
+    ver('Goyo: Púrpura 200%', () => escena('goyo', () => { gancho('goyoPerfectos', 5); gancho('goyoPurpura', 'perfecto'); })),
+    ver('Sukuna: Santuario', () => escena('itadori', () => gancho('santuarioYa', 0))),
+    ver('Choque con Goyo', () => escena('goyo', () => gancho('choqueYa'))),
+    ver('Choque con Sukuna', () => escena('itadori', () => gancho('choqueYa'))),
+  ] },
+  { id: 'goyo', nombre: 'Goyo', botones: [
+    ver('Goyo ya', () => gancho('goyoYa')),                                   // empieza una partida como Goyo (goyo.js)
+    ver('Goyo movs', () => gancho('goyoMovs')),                               // desbloquea los 4 movimientos y da los 2 primeros (goyo-movs.js)
+    ajuste('Goyo básico +1', soloGoyo(() => { gancho('goyoBasico', J.gy.niv + 1); return 'Azul y Rojo: subida ' + J.gy.niv + ' de 6'; })),
+    ajuste('Goyo fragm.', () => {
+      gancho('goyoFragmentos', ((J.dedos ? J.dedos.n : 0) + 1) % 4);
+      return 'Fragmentos: ' + (J.dedos ? J.dedos.n : 0) + ' de 3';
+    }),
+    ver('Púrpura perfecta', () => gancho('goyoPurpura', 'perfecto')),
+    ver('Púrpura débil', () => gancho('goyoPurpura', 'debil')),
+    ver('Púrpura normal', () => gancho('goyoPurpura', 'normal')),
+    ver('Goyo tele', () => gancho('goyoTele')),
+    perfectos(5), perfectos(0),                                               // 5 = evolucionada; 0 = vuelve a la normal
+    selloPur('ancho'), selloPur('recarga'), selloPur('rebote'),
+    ver('Infinito roto', () => gancho('goyoInfinito', 'agrietado')),
+    ver('Infinito sano', () => gancho('goyoInfinito', 'sano')),
+  ] },
+  { id: 'sukuna', nombre: 'Sukuna e Itadori', botones: [
+    ajuste('Dedo +1', () => { darDedo(); return 'Dedos: ' + (J.dedos ? J.dedos.n : 0) + ' de 3'; }),
+    ver('Black Flash +1', () => gancho('bfMas1')),
+    ver('Dominar estrella', () => gancho('dominaEstrella')),
+    ver('Ganar Sangre', () => { ganaMovimiento('sangre'); avisaForma('Ganaste: SANGRE PERFORANTE', undefined, 2); }),
+    ver('Ganar Agarre', () => { ganaMovimiento('agarre'); avisaForma('Ganaste: AGARRE', undefined, 2); }),
+    ver('Olvidar movimientos', () => { olvidaMovimientos(); avisaForma('Movimientos olvidados', undefined, 2); }),
+  ] },
+  { id: 'dominios', nombre: 'Dominios y choque', botones: [
+    ver('Goyo dominio', () => gancho('goyoDominio')),
+    ver('Goyo Vacío', () => gancho('goyoVacio')),
+    ver('Goyo Vacío ya', () => gancho('goyoVacioYa')),
+    ver('Goyo choque', () => gancho('goyoChoque')),
+    ver('Choque ya', () => gancho('choqueYa')),                               // lanza el choque de dominios (choque.js)
+    choqueRes('Choque: ganar', 'gana', 'El próximo choque: ganas'),
+    choqueRes('Choque: perder', 'pierde', 'El próximo choque: pierdes'),
+    choqueRes('Choque: empate', 'empate', 'El próximo choque: empate'),
+    choqueRes('Choque: libre', null, 'El choque se decide jugando'),
+  ] },
+  { id: 'jefes', nombre: 'Yogo y jefes', botones: [
+    ver('Jefe', () => sueltaJefe()),
+    ver('Yogo', () => gancho('sueltaYogo')),                                  // jefe del minuto 10 (yogo.js)
+    ver('Yogo 65%', () => gancho('yogoVida', 0.65)),                          // dispara su Meteorito
+    ver('Yogo 49%', () => gancho('yogoVida', 0.49)),                          // dispara el Ataúd del Volcán
+    ver('Yogo 30%', () => gancho('yogoVida', 0.3)),                           // furia y 2.º Meteorito
+    ver('Yogo ataque', () => gancho('yogoAtaque', ['insectos', 'chorro', 'erupciones', 'llamarada'][(Math.random() * 4) | 0])),
+  ] },
+  { id: 'objetos', nombre: 'Objetos', botones: [
+    objeto('Onigiri', 'onigiri'), objeto('Bento', 'bento'), objeto('Ramen', 'ramen'), objeto('Imán', 'iman'),
+    objeto('Reloj', 'reloj'), objeto('Talismán', 'talisman'), objeto('Esfera', 'esfera'), objeto('Dedo real', 'dedo'),
+  ] },
+  { id: 'partida', nombre: 'Partida', botones: [
+    ver('Llenar ulti', llenaUltiPrueba),
+    ajuste('Monedas +500', () => { sumaMonedas(500); return 'Monedas: ' + MONEDAS; }),
+    ajuste('Botín seguro', () => { J.botinSeguro = !J.botinSeguro; return 'Botín seguro: ' + (J.botinSeguro ? 'SÍ' : 'no'); }, () => !!J.botinSeguro),
+    ver('Altar cerca', () => {                                                // te lleva junto al altar con dedo más cercano
+      const h = J.heroe;
+      const a = (J.altares || []).filter((x) => x.tiene).sort((p, q) => Math.hypot(p.x - h.x, p.y - h.y) - Math.hypot(q.x - h.x, q.y - h.y))[0];
+      if (a) { h.x = a.x; h.y = a.y + 70; }
+    }),
+    ver('Élite', () => ponElite()),
+    ver('Poner rompible', () => { const h = J.heroe, a = alAzar(); ponRompible(null, Math.round(h.x + Math.cos(a) * 40), Math.round(h.y + Math.sin(a) * 40)); }),
+    ver('Evolución básico', () => evolucionaBasico()),
+  ] },
+];
+let seccionAbierta = 'ver';                                 // la última que se abrió (mientras no recargues)
+
+// Abre la hoja y pausa la partida (misma pausa que el menú: música baja y sin moverse).
+function abreHoja() {
+  if (!J || J.estado !== 'jugando') return;
+  J.estado = 'pausa';
+  SONIDO.atenua(true);
+  btnPrueba.hidden = true; btnVisible = false;
+  clearTimeout(avisaForma.t);
+  const av = document.getElementById('aviso-forma');
+  if (av) av.style.opacity = '0';
+
+  const caja = document.createElement('div'), lista = document.createElement('div'), estado = document.createElement('p');
+  caja.className = 'caja-prueba';
+  lista.className = 'lista-p';
+  estado.className = 'estado-p';
+  const marcas = [], partes = [];
+  const marca = () => { for (const [b, f] of marcas) b.classList.toggle('marcada', !!f()); };
+  const pliega = () => { for (const q of partes) { const si = q.id === seccionAbierta; q.rejilla.hidden = !si; q.cab.classList.toggle('abierta', si); } };
+  for (const sec of SECCIONES) {
+    const rejilla = document.createElement('div');
+    rejilla.className = 'rejilla-p';
+    const cab = boton(sec.nombre, '', 'sec-p', () => {
+      seccionAbierta = seccionAbierta === sec.id ? '' : sec.id;
+      pliega();
+      if (seccionAbierta) lista.scrollTop += cab.getBoundingClientRect().top - lista.getBoundingClientRect().top;
+    });
+    for (const d of sec.botones) {
+      const b = boton(d.texto, '', '', () => {
+        if (d.queda) { ponTexto(estado, d.alTocar() || ''); marca(); return; }
+        cierraHoja();
+        if (J && J.estado === 'jugando') d.alTocar();
+      });
+      if (d.marcada) marcas.push([b, d.marcada]);
+      rejilla.appendChild(b);
+    }
+    partes.push({ id: sec.id, cab, rejilla });
+    lista.append(cab, rejilla);
+  }
+  caja.append(lista, estado, boton('Cerrar', '', 'principal', cierraHoja));
+  muestra('', [], [caja], 'hoja-prueba');
+  ATRAS = cierraHoja;
+  pliega();
+  marca();
+}
+function cierraHoja() {
+  seguir();
+  panel.className = '';
+}
+panel.addEventListener('click', (e) => { if (e.target === panel && panel.classList.contains('hoja-prueba') && J.estado === 'pausa') cierraHoja(); });   // tocar fuera
 
 // ---------- anillo bajo el jefe y barra de vida ----------
 function jefeVivo() {
@@ -244,8 +352,8 @@ CAPAS.encima.push(() => {
 CAPAS.interfaz.push(() => {
   if (!J) return;
   if (J.prueba && J.heroe.vida < J.heroe.vidaMax) J.heroe.vida = J.heroe.vidaMax;   // no muere
-  const ver = !!J.prueba && J.estado === 'jugando';
-  if (ver !== btnVisible) { btnVisible = ver; btnJefe.hidden = btnUlti.hidden = contObj.hidden = !ver; }
+  const seVe = !!J.prueba && J.estado === 'jugando';
+  if (seVe !== btnVisible) { btnVisible = seVe; btnPrueba.hidden = !seVe; }
   const e = jefeVivo();
   if (!e) return;
   const x = 8, w = VW - 16, y = 34, hh = 8, f = Math.max(0, Math.min(1, e.vida / e.vidaMax));

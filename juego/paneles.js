@@ -174,7 +174,7 @@ function panelOpciones(volver) {
   nota.textContent = 'Elegir solo: al subir de nivel el juego toma la carta recomendada';
   const version = document.createElement('p');
   version.className = 'nota';
-  version.textContent = 'Versión 54';   // igual que el número de sw.js
+  version.textContent = 'Versión 55';   // igual que el número de sw.js
   muestra('OPCIONES', [], [
     opcBarra('Música', SONIDO.volMusica, (v) => { SONIDO.volMusica = v; }),
     opcBarra('Efectos', SONIDO.volEfectos, (v) => { SONIDO.volEfectos = v; SONIDO.toca('boton', { vol: 0.8 }); }),

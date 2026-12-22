@@ -1,6 +1,6 @@
 # Rework grande: hoja de diseño para platicar
 
-**Estado:** propuesta. Nada está dibujado ni programado. Se empieza con el «sí» del dueño.
+**Estado:** aprobada por el dueño (22 dic 2026). Entrega 1 hecha (v55). Se para después de cada entrega.
 **Referencias miradas:** hojas de Goyo, Vacío y Santuario en `assets/referencia/`, y cuadros de la wiki de Itadori y Sukuna.
 **Límite:** el juego mide 270×480 puntos. Se pueden copiar los mismos momentos, colores y encuadres del anime, redibujados en pixel art; no cada línea.
 
@@ -149,7 +149,7 @@ Avisos sobre animaciones de Goyo **que el dueño ya aprobó**. Propuesta: retoqu
 
 ## 7. Botones del modo prueba
 **Sí conviene terminarlo, y primero.** Queda un solo botón «Prueba» arriba a la izquierda que pausa y abre una hoja con secciones; la primera es «Ver de una vez» (Vacío, Santuario, Púrpura 200 %, choques).
-El código está escrito y los botones revisados sí están conectados. Falta probarlo en celular y Fold, y publicarlo. Así el dueño ve el Santuario de hoy antes de decidir sobre él.
+El código está escrito y los botones revisados sí están conectados. Probado en celular y Fold (los 55 botones, sin errores) y publicado en la v55. Así el dueño ve el Santuario de hoy antes de decidir sobre él.
 
 ## Orden y costo
 Cálculos con lo que costaron las entregas anteriores. Entre cada una se para y se espera el «sí».
@@ -172,9 +172,9 @@ Cálculos con lo que costaron las entregas anteriores. Entre cada una se para y 
 - El Santuario va al final porque usa el dibujo nuevo de Sukuna.
 - La muestra decide el estilo: si no convence, se corrige ahí, antes de gastar en lo demás.
 
-## Decisiones que faltan
-1. Ropa de Sukuna: A uniforme roto (recomendada) o B sin camisa.
-2. Flaco y bestia más grandes: sí (recomendado) o no.
-3. Suelo del Santuario: A agua negra (recomendada) o B sangre roja.
-4. Puntos del revisor: aceptar la tabla o cambiar alguno.
-5. El orden y el costo.
+## Decisiones tomadas
+1. Ropa de Sukuna: **uniforme de Itadori roto y abierto, como en Shibuya**.
+2. Flaco y bestia más grandes: el dueño lo dejó al director. **Sí**, solo el dibujo; la zona de golpe, la vida y el daño no cambian.
+3. Suelo del Santuario: **agua negra con reflejos rojos y turquesa**.
+4. Puntos del revisor: se hace la tabla y el dueño decide al verlo.
+5. Orden y costo: aprobados.
