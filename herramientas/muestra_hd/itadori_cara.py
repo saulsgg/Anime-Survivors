@@ -11,19 +11,79 @@ CAB=['..uuuSSSSSSSSSSSS...',
      'SSssSSSSSSSSSSSSSSS.',
      'SssSSSSSSSSSSSSSSSS.',
      'SSssSSSSSSSSSSSSSS..',
-     '.SSSSsSSSSSSSSSSSS..',
-     '..SsssSSSSSSSSSSSS..',
-     '....sssSSSSSSSSSS...',
-     '....ssssSSSSSSSSS...',
-     '.....ssssSSSSSSS....',
-     '......ssssSSSSS.....',
-     '........sssSS.......']
-R={'A':{'normal':['.BBB.....BBB.','...BBB..BBB..','.............','.kkkkk..kkkk.','..WWBB..WBB..','..WWBB..WBB..','....bb...bb..','........s....','........ss...','.............','.......DDD...'],
-     'golpe': ['.............','.BBB.....BBB.','..BBB..BBBB..','.............','.kkkk...kkkk.','..WBB...WBB..','..WbB...WbB..','........s....','........ss...','......zzz....','.............']}}
-V='A'
-LINEA=['uqqppppppSPPPPSpppp',
-       'uuuuqSpppSSPPSSSppS',
-       'uuuuuSSSSSSSSSSSS..']
+     '.SSSSSSSSSSSSSSSSS..',
+     '..SssSSSSSSSSSSSSS..',
+     '....ssSSSSSSSSSSS...',
+     '.....ssSSSSSSSSSS...',
+     '......ssSSSSSSSS....',
+     '.......sssSSSSSS....',
+     '.........sssSSS.....']
+# rostros: 13 columnas desde x-4, 11 renglones desde y-3
+R={
+'calma':  ['..BBB..BBB...',
+           '.B........B..',
+           '.............',
+           '..kkk..kkk...',
+           '.kWWBk.WBBk..',
+           '..WWBb.WBb...',
+           '..WWbb.Wbb...',
+           '.........s...',
+           '.............',
+           '.........DD..',
+           '......DDDD...'],
+'firme':  ['.............',
+           '.BB......BB..',
+           '..BBB..BBB...',
+           '.kk.......k..',
+           '.WWkkk.kkkk..',
+           '..WWBb.WBb...',
+           '..WWbb.Wbb...',
+           '.............',
+           '.........s...',
+           '.............',
+           '......DDDD...'],
+'esfuerzo':['.BB.......B..',
+           '..BBB..BBB...',
+           '...BB..B.....',
+           '.kk......kk..',
+           '.WWkkk.kkk...',
+           '..WWBb.WBb...',
+           '..WWbb.Wbb...',
+           '.............',
+           '......zzzz...',
+           '.....zWWWWz..',
+           '......zzzz...'],
+'grito':  ['.BB.......B..',
+           '..BBB..BBB...',
+           '...BB..B.....',
+           '.kk......kk..',
+           '.WWkkk.kkk...',
+           '..WWBb.WBb...',
+           '..WWbb.Wbb...',
+           '.............',
+           '......zzzz...',
+           '.....zWWWWz..',
+           '.....zrrrrz..',
+           '......zLLz...',
+           '......zzz....'],
+}
+# al gritar se abre la quijada: la cara crece 2 renglones y queda menton debajo de la boca
+GRITO_CAB=['....ssSSSSSSSSSSS...',
+           '.....ssSSSSSSSSSS...',
+           '.....ssSSSSSSSSSS...',
+           '......ssSSSSSSSSS...',
+           '.......ssSSSSSSS....',
+           '.......sssSSSSSS....',
+           '.........ssssSS.....']
+CORRE=1   # ojos y cejas se recorren hacia donde mira; nariz y boca no
+ROSTRO={'quieto':['calma']*6,'corre':['firme']*8,'golpe':['esfuerzo','grito','grito','firme']}
+for _m,_l in ROSTRO.items():
+    for _p,_r in zip(Y.MOV[_m],_l): _p['rostro']=_r
+_actual='calma'
+LINEA=['uqqppppppPPPPPPpppp',
+       'uuuuqPpppPPPPPSpppS',
+       'uuuuuSpppSPPPSSSppS',
+       '.....SSSSSSSSSSSSS.']
 orig=Y.cabeza
 def cabeza(D,x,y,cara,viento=0,ang=0):
     if D.K!=1: return orig(D,x,y,cara,viento,ang)
@@ -31,7 +91,7 @@ def cabeza(D,x,y,cara,viento=0,ang=0):
     g=D.L.g
     # cuello oscuro: tapa el azul que se asomaba bajo la barba
     c=D.capa(); c.poli([(x-7,y+4),(x+7,y+4),(x+6,y+13),(x-6,y+13)],'z'); D.pega(c,False)
-    on={(X0+i,Y0+j):k for j,f in enumerate(CAB) for i,k in enumerate(f) if k!='.'}
+    on={(X0+i,Y0+j):k for j,f in enumerate(CAB[:11]+GRITO_CAB if _actual=='grito' else CAB) for i,k in enumerate(f) if k!='.'}
     for (i,j) in on:
         for a,b in((1,0),(-1,0),(0,1),(0,-1)):
             q=(i+a,j+b)
@@ -52,9 +112,9 @@ def cabeza(D,x,y,cara,viento=0,ang=0):
     for j in range(Y0-3,Y0+4):                                         # muescas negras de 1 pixel dentro del pelo
         for i in range(X0+8,X0+20):
             if g[j][i]=='k' and sum(g[b][a] in('p','P','X') for a,b in((i+1,j),(i-1,j),(i,j+1),(i,j-1)))>=3: g[j][i]='p'
-    for j,f in enumerate(R[V][cara]):
+    for j,f in enumerate(R[_actual]):
         for i,k in enumerate(f):
-            if k!='.': g[Y0+3+j][X0+5+i]=k
+            if k!='.': g[Y0+3+j][X0+5+(CORRE if j<7 else 0)+i]=k
 src=open('itadori_cuerpo.py').read(); a=src.index('    # pelo: mechones'); b=src.index('    if K==1: D.sello(CARA')
 exec('import math\ndef pelo(D,x,y,viento):\n    K=D.K; w=lambda i: math.sin(2*math.pi*viento+i)*.7\n'+src[a:b])
 Y.cabeza=cabeza
@@ -79,8 +139,10 @@ def limpia(D,x,y):
                 if w: g[j][i]=max(sorted(set(w)),key=w.count)
 _dib=Y.dibuja
 def dibuja(p,K=1):
+    global _actual; _actual=p.get('rostro','calma')
     if K==1:
         p=dict(p); c=p['cabeza']; p['cabeza']=(c[0]-(0 if p.get('cara')!='golpe' and p['cadera'][1]<-31 else 1.4),c[1]-(.4 if p.get('cara')=='golpe' else 1.6 if p['cadera'][1]>-31 else 1))
+        if _actual=='grito': c=p['cabeza']; p['cabeza']=(c[0]+.2,c[1]-2)   # la barbilla libra la capucha
     return _dib(p,K)
 Y.dibuja=dibuja
 if __name__=='__main__':
