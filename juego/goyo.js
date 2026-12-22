@@ -482,6 +482,7 @@ function pintaGoyo(hx, hy) {
   let x = s.x, y = s.y;
   if (g.flash > 0.6 - GOLPE_FX.empuje) { x += Math.round((h.golpeUx || 0) * GOLPE_FX.px); y += Math.round((h.golpeUy || 0) * GOLPE_FX.px); }
   ctx.drawImage(blanco ? s.imB : s.im, x, y);
+  dfxHeroe(s.im, x, y, blanco);
 }
 
 const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];

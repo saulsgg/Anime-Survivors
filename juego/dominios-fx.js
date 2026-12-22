@@ -140,3 +140,31 @@ function dominioAbriendo() {
   const v = J.gv, S = J.forma && J.forma.sant;
   return !!((v && (v.pose || v.parp || v.ap || (v.vac && v.vac.cinta > 0))) || J.apRapida || (S && (S.fase === 'abre' || S.nombreT > 0)));
 }
+
+// ---------- el héroe resalta dentro de un dominio ----------
+// Filo claro de 1 px (y otro oscuro por fuera) alrededor del héroe, pintado encima de los monstruos: se le encuentra aunque
+// esté rodeado. Con un golpe no se pone blanco como ellos: conserva su dibujo y el filo parpadea en rojo.
+let DFX_HEROE = null;                                       // último dibujo del héroe en este cuadro
+const DFX_FILOS = new WeakMap();
+function dfxHeroe(im, x, y, golpe) { DFX_HEROE = { im, x, y, golpe }; }
+function dfxFilo(im, col) {
+  let m = DFX_FILOS.get(im);
+  if (!m) DFX_FILOS.set(im, (m = {}));
+  if (m[col]) return m[col];
+  const c = document.createElement('canvas'), x = c.getContext('2d'), s = silueta(im, col);
+  const o = silueta(im, '#0b0a18');
+  c.width = im.width + 4; c.height = im.height + 4;
+  for (const [dx, dy] of [[0, 2], [4, 2], [2, 0], [2, 4], [1, 1], [3, 1], [1, 3], [3, 3]]) x.drawImage(o, dx, dy);
+  for (const [dx, dy] of [[1, 2], [3, 2], [2, 1], [2, 3]]) x.drawImage(s, dx, dy);
+  x.globalCompositeOperation = 'destination-out';
+  x.drawImage(im, 2, 2);
+  return (m[col] = c);
+}
+CAPAS.encima.push(() => {
+  const d = DFX_HEROE; DFX_HEROE = null;
+  if (!d || !J) return;
+  const F = J.forma, S = F && F.sant, col = J.gv && J.gv.vac ? '#a8d4ff' : S && S.fase === 'normal' && vistaDentro(S) ? '#ffd9a0' : null;
+  if (!col) return;
+  ctx.drawImage(d.im, d.x, d.y);
+  ctx.drawImage(dfxFilo(d.im, d.golpe ? '#f04848' : col), d.x - 2, d.y - 2);
+});

@@ -410,7 +410,7 @@ def resto(k):
 
 
 def corte(lado, f, largo, ancho, ang, sem):
-    """Corte limpio. 0 = hilo blanco que cruza, 1 = hoja blanca con filo rojo, 2 = rajada negra con filo rojo, 3 = hilo rojo roto."""
+    """Corte limpio. 0 = hilo blanco que cruza, 1 = hoja blanca con filo rojo, 2 = rajada roja que se apaga, 3 = hilo rojo roto."""
     L = Lienzo(lado, lado, dict(PAL, w='#fcfbf9'))
     m, ca, sa = lado / 2, math.cos(ang), math.sin(ang)
 
@@ -434,7 +434,7 @@ def corte(lado, f, largo, ancho, ang, sem):
         hoja(c, -h * .94, h * .94, ancho, 'w')
     elif f == 2:
         hoja(c, -h, h, ancho * .8 + 1, 'r')
-        hoja(c, -h * .9, h * .9, ancho * .8, 'k')
+        hoja(c, -h * .8, h * .8, ancho * .5, 'q')
     else:
         hoja(c, -h * .8, h, max(.7, ancho * .35), 'R')
     L.pega_capa(c)

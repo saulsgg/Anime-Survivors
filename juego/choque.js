@@ -153,10 +153,10 @@ registraArte('retrato-goyo-dominio', 1);                    // 96x108, ojos desc
       }
       for (const q of st.cortes) {
         q.t += dt;
-        const sp = ARTE[q.g], k = q.t < 0.04 ? 0 : q.t < 0.1 ? 1 : q.t < 0.2 ? 2 : 3;
+        const sp = ARTE[q.g], k = q.t < 0.04 ? 0 : q.t < 0.1 ? 1 : 2;
         c.drawImage(sp.cuad[(q.g === 'corte-grande' ? q.r % 5 : q.r) * sp.n + k].der, Math.round(q.x) - (sp.w >> 1), Math.round(q.y) - (sp.h >> 1));
       }
-      st.cortes = st.cortes.filter((q) => q.t < 0.3);
+      st.cortes = st.cortes.filter((q) => q.t < 0.2);
     },
   };
   // Volcán de Yogo: roca negra, ríos de lava que palpitan y brasas que suben.
@@ -353,7 +353,7 @@ registraArte('retrato-goyo-dominio', 1);                    // 96x108, ojos desc
 
   // Triángulos (con contorno oscuro y brillo blanco) del lado que se rompe.
   function vidrios(snap, bxs, lado) {
-    const W = LAY.W, H = LAY.H, S = Math.max(40, Math.round(W / 6)), cols = Math.ceil(W / S) + 1, filas = Math.ceil(H / S) + 1;
+    const W = LAY.W, H = LAY.H, S = Math.max(58, Math.round(W / 4.5)), cols = Math.ceil(W / S) + 1, filas = Math.ceil(H / S) + 1;
     const V = [];
     for (let j = 0; j <= filas; j++) { V[j] = []; for (let i = 0; i <= cols; i++) V[j][i] = [i * S + (i > 0 && i < cols ? rnd(-S * 0.25, S * 0.25) : 0) - (i === 0 ? 0 : S * 0.3), j * S + (j > 0 && j < filas ? rnd(-S * 0.25, S * 0.25) : 0) - (j === 0 ? 0 : S * 0.3)]; }
     for (let i = 0; i <= cols; i++) { V[0][i][1] = -2; V[filas][i][1] = H + 2; }
@@ -390,8 +390,13 @@ registraArte('retrato-goyo-dominio', 1);                    // 96x108, ojos desc
         x.drawImage(snap, xa, y, xb - xa, 1, xa - xmin, y - by0, xb - xa, 1);
         x.fillStyle = OSC;
         if (n === 0 || n === filasT.length - 1) x.fillRect(xa - xmin, y - by0, xb - xa, 1);
-        else { x.fillRect(xa - xmin, y - by0, 1, 1); x.fillRect(xb - xmin - 1, y - by0, 1, 1); }
-        if (n > 0 && n < filasT.length - 1 && (y & 3) === 0 && xb - xa > 4) { x.fillStyle = BLA; x.fillRect(xa - xmin + 1, y - by0, 1, 1); x.fillRect(xb - xmin - 2, y - by0, 1, 1); }
+        else {                                               // orilla continua: tan ancha como lo que se corre el renglón de al lado
+          const [, pa, pb] = filasT[n - 1], [, qa, qb] = filasT[n + 1];
+          const li = clamp(Math.max(pa, qa) - xa, 1, xb - xa), ld = clamp(xb - Math.min(pb, qb), 1, xb - xa);
+          x.fillRect(xa - xmin, y - by0, li, 1); x.fillRect(xb - xmin - ld, y - by0, ld, 1);
+          x.fillStyle = BLA;
+          if (xb - xa > li + ld + 2) { x.fillRect(xa - xmin + li, y - by0, Math.max(1, li - 1), 1); }
+        }
       }
       const cx = xmin + bw / 2, cy = by0 + bh / 2, sale = (lado === 'der' ? 1 : -1);
       out.push({ cv, x: cx, y: cy, w: bw, h: bh, vx: rnd(-30, 30) + sale * rnd(0, 25), vy: rnd(-90, -20), r: 0, vr: rnd(-5, 5), ini: 0.32 + Math.random() * 0.28, lado });
@@ -455,11 +460,13 @@ registraArte('retrato-goyo-dominio', 1);                    // 96x108, ojos desc
 
   // ---------- dibujo ----------
   const textura = (nombre, t) => LAY.tex[nombre + (Math.floor(t / 0.28) & 1)] || LAY.tex[nombre + '0'] || LAY.tex[nombre + '1'] || null;
-  function pintaCapa(cap, c, nombre, st, a, dt, tope) {
+  function pintaCapa(cap, c, nombre, st, a, dt, tope, corre) {       // corre: el dibujo se acomoda para que su centro quede en la mitad que le toca
     const tx = textura(nombre, a.t);
+    c.save(); c.translate(corre || 0, 0);
     if (tx) c.drawImage(tx, 0, 0);
     else { c.fillStyle = nombre === 'volcan' ? '#3a0f18' : '#1c070d'; c.fillRect(0, 0, LAY.W, LAY.H); }
     try { fondos[nombre].anima(c, LAY.W, LAY.H, a.t, dt, st, tope); } catch (_) { /* sin movimiento */ }
+    c.restore();
   }
   const escRetrato = (W) => clamp(Math.floor((W / 2 - 6) / 96), 1, 2);
   // Listón detrás del retrato del héroe, como el de su cinta: así no queda flotando.
@@ -512,10 +519,29 @@ registraArte('retrato-goyo-dominio', 1);                    // 96x108, ojos desc
       else if (a.res === 'pierde') { lx = () => 0; rx = () => 0; }
       else { lx = () => 0; rx = () => W; }
     }
+    // retratos: van dentro de su mitad, así la frontera los recorta junto con su listón
+    function retratos() {
+      const esc = escRetrato(W), pw = 96 * esc, py = Math.round(H * 0.2), xi = 6, xd = W - 6 - pw;
+      const entra = fase === 'B' ? ease(a.tF / (CF.tB * 0.6)) : 1;
+      const tf = fase === 'B' ? clamp((a.tF - CF.tB * 0.6) / (CF.tB * 0.4), 0, 1) : 1;
+      const flashK = fase === 'B' && entra >= 1 ? 1 - tf : 0;
+      let trI = 0, trD = 0, dxI = 0;
+      if (fase === 'C') {
+        const per = clamp((0.5 - pd) * 2, 0, 1), gan = clamp((pd - 0.5) * 2, 0, 1);
+        trI = Math.round(per * 4 + (a.kick > 0 ? 0 : 0)); trD = Math.round(gan * 4);
+        if (pd < 0.5) trI = Math.max(trI, 1); else trD = Math.max(trD, 1);
+        dxI = a.kick > 0 ? 3 : 0;
+      }
+      const ocultaI = fase === 'D' && (a.res === 'pierde' || a.res === 'empate');
+      const ocultaD = fase === 'D' && (a.res === 'gana' || a.res === 'empate');
+      if (!ocultaI) dibujaRetrato(LAY.ci, lados.jugador, Math.round(-pw + (xi + pw) * entra) + dxI, py, esc, trI, flashK, 1);
+      if (!ocultaD) dibujaRetrato(LAY.cd, lados.rival, Math.round(W - (W - xd) * entra), py, esc, trD, flashK, -1);
+    }
     const verIzq = fase !== 'D' || a.res === 'gana', verDer = fase !== 'D' || a.res === 'pierde';
-    if (verIzq) pintaCapa(LAY.izq, LAY.ci, lados.jugador.fondo, a.izq, a, dt, Math.round(pd * W));
+    if (verIzq) pintaCapa(LAY.izq, LAY.ci, lados.jugador.fondo, a.izq, a, dt, Math.round(pd * W), -Math.round((1 - pd) * W / 2 * (fase === 'D' ? 1 - ease(a.finT / 0.4) : 1)));
     if (verIzq) { const e = escRetrato(W); pintaListon(LAY.ci, lados.jugador, Math.round(H * 0.2) + 108 * e, e, a.t); }
     if (verDer) pintaCapa(LAY.der, LAY.cd, lados.rival.fondo, a.der, a, dt, W);
+    retratos();
     if (fija) {
       if (a.res === 'gana') c.drawImage(LAY.izq, 0, 0);
       else if (a.res === 'pierde') c.drawImage(LAY.der, 0, 0);
@@ -550,26 +576,6 @@ registraArte('retrato-goyo-dominio', 1);                    // 96x108, ojos desc
           for (let i = 0; i < g.pts.length - 1; i++) linea(c, bx + g.pts[i][0], g.pts[i][1], bx + g.pts[i + 1][0], g.pts[i + 1][1], 1);
         }
       }
-    }
-    // retratos
-    const esc = escRetrato(W), pw = 96 * esc, py = Math.round(H * 0.2);
-    const xi = 6, xd = W - 6 - pw;
-    if (fase === 'B' || fase === 'C' || fase === 'D') {
-      const entra = fase === 'B' ? ease(a.tF / (CF.tB * 0.6)) : 1;
-      const tf = fase === 'B' ? clamp((a.tF - CF.tB * 0.6) / (CF.tB * 0.4), 0, 1) : 1;
-      const flashK = fase === 'B' && entra >= 1 ? 1 - tf : 0;
-      let trI = 0, trD = 0, dxI = 0;
-      if (fase === 'C') {
-        const per = clamp((0.5 - pd) * 2, 0, 1), gan = clamp((pd - 0.5) * 2, 0, 1);
-        trI = Math.round(per * 4 + (a.kick > 0 ? 0 : 0)); trD = Math.round(gan * 4);
-        if (pd < 0.5) trI = Math.max(trI, 1); else trD = Math.max(trD, 1);
-        dxI = a.kick > 0 ? 3 : 0;
-      }
-      const ocultaI = fase === 'D' && (a.res === 'pierde' || a.res === 'empate');
-      const ocultaD = fase === 'D' && (a.res === 'gana' || a.res === 'empate');
-      if (!ocultaI) dibujaRetrato(c, lados.jugador, Math.round(-pw + (xi + pw) * entra) + dxI, py, esc, trI, flashK, 1);
-      if (!ocultaD) dibujaRetrato(c, lados.rival, Math.round(W - (W - xd) * entra), py, esc, trD, flashK, -1);
-      if (fase === 'D' && a.res === 'gana') { /* el ganador se queda quieto y firme */ }
     }
     // chispas de los dos colores
     for (const s of a.chispas) {

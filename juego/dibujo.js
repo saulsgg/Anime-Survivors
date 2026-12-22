@@ -262,6 +262,7 @@ function pinta() {
       let sx = hx - (sp.w >> 1) + ox, sy = hy - sp.h + 1 + oy;
       if (empuja) { sx += Math.round((h.golpeUx || 0) * GOLPE_FX.px); sy += Math.round((h.golpeUy || 0) * GOLPE_FX.px); }
       ctx.drawImage(im, sx, sy);
+      dfxHeroe(mira > 0 ? cu.der : cu.izq, sx, sy, blanco);
       if (ar.evo && h.esqT <= 0 && !aspectoForma()) {     // evolución del básico: los puños son fuego azul
         // Hoja «fuego-<hoja del héroe>»: mismos cuadros que la hoja del héroe (4 parpadeos de 0.08 s, uno tras otro),
         // celda con margen por lado; se pinta encima del héroe, en su mismo lugar y con su mismo espejo.

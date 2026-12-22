@@ -242,10 +242,11 @@ const gvLetrero = (n, y, dx = 0) => { const sp = ARTE[n]; if (sp) ctx.drawImage(
 const gvHoyoY = () => -Math.min(104, Math.round(VH * 0.22)) - 20;    // el agujero queda arriba de Goyo
 
 // El espacio, fijo en el mundo: polvo de estrellas, agujero negro donde se abrió y ondas de luz en el piso.
-function gvPintaEspacio(x, cx, cy, t) {
+function gvPintaEspacio(x, cx, cy, t, ondas) {
   const sp = ARTE['vacio-fondo'], ag = ARTE['vacio-agujero'], L = sp.w, o = J.gv.hoyo || J.heroe;
   const bx = o.x - (L >> 1), by = o.y + gvHoyoY() - (L >> 1);          // el dibujo se acomoda al agujero: siempre sale la misma composición
   for (let y = by + Math.floor((cy - by) / L) * L; y < cy + VH; y += L) for (let xx = bx + Math.floor((cx - bx) / L) * L; xx < cx + VW; xx += L) x.drawImage(sp.cuad[0].der, xx - cx, y - cy);
+  if (ondas) ondas();                                       // las ondas van debajo del agujero
   x.drawImage(ag.cuad[Math.floor(t * 9) % ag.n].der, o.x - (ag.w >> 1) - cx, o.y + gvHoyoY() - (ag.h >> 1) - cy);
 }
 function gvOndas(o, t) {                                    // anillos finos que se abren en el piso desde donde lo abrió
@@ -302,7 +303,7 @@ function gvPintaApertura(a) {
         for (const ox of [40, 57]) { ctx.fillStyle = '#7ee8ff'; ctx.fillRect(x0 + ox - b, y0 + 58, b * 2 + 1, 1); ctx.fillStyle = '#ffffff'; ctx.fillRect(x0 + ox - (b >> 1), y0 + 58, (b >> 1) * 2 + 1, 1); ctx.fillRect(x0 + ox, y0 + 58 - (b >> 1), 1, (b >> 1) * 2 + 1); }
       }
     }
-    if (u > 0.14) gvLetrero('letrero-expansion', cy + 42 + (u < 0.2 ? 5 : 0), u < 0.17 ? -6 : 0);
+    if (u > 0.14) gvLetrero('letrero-expansion', cy + 38 + (u < 0.2 ? 5 : 0), u < 0.17 ? -6 : 0);
     return;
   }
   if (t < K.tunel[1]) {
@@ -338,8 +339,7 @@ CAPAS.fondo.push((cx, cy) => {
   if (!J || !esGoyo() || !J.gv || !J.gv.hoyo) return;
   const v = J.gv, a = v.vac, o = v.hoyo, hy = gvHoyoY();
   if (a) {
-    ctx.save(); ctx.translate(cx, cy); gvPintaEspacio(ctx, cx, cy, a.t + GV.apertura.fin); ctx.restore();
-    gvOndas(o, a.t);
+    ctx.save(); ctx.translate(cx, cy); gvPintaEspacio(ctx, cx, cy, a.t + GV.apertura.fin, () => { ctx.save(); ctx.translate(-cx, -cy); gvOndas(o, a.t); ctx.restore(); }); ctx.restore();
     const queda = a.dur - a.t;
     if (queda < 0.3) pintaMancha(1 - queda / 0.3, J.heroe.x - cx, J.heroe.y - cy, '#ffffff', ['#7ee8ff', 3], false, cx, cy);
   } else if (v.salida > 0) pintaMancha(gvOut(1 - v.salida / GV.salida), J.heroe.x - cx, J.heroe.y - cy, '#ffffff', ['#7ee8ff', 3], true, cx, cy);

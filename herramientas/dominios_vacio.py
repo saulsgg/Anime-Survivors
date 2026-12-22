@@ -38,7 +38,7 @@ def muestra(n, u, v):
     return n[(np.floor(v * h).astype(int)) % h, (np.floor(u * w).astype(int)) % w]
 
 
-ESPACIO = ['#05040f', '#0a0a20', '#111436', '#1b2556', '#2c4384', '#5a86c4']
+ESPACIO = ['#05040f', '#0a0a20', '#111436', '#1b2556', '#263a74', '#3f629e']
 
 
 def fondo(w=640, h=640):
@@ -72,7 +72,7 @@ def fondo(w=640, h=640):
         im[y, x] = 255
     # galaxias lejanas: disco inclinado de tres tonos
     for x0, y0, r, ang, pal in ((120, 470, 17, .5, '#f6dcff #b98ae0 #5a4a9c'), (505, 170, 13, -.7, '#ffffff #7ee8ff #2e6ab8'),
-                                (400, 545, 9, .2, '#fff1d0 #e0a070 #6a4a70')):
+                                (400, 545, 9, .2, '#dcd8ff #7a8ae0 #3f4a9c')):
         p = [rgb(k) for k in pal.split()]
         for y in range(-r, r + 1):
             for x in range(-r, r + 1):
@@ -85,7 +85,7 @@ def fondo(w=640, h=640):
     return Image.fromarray(im).convert('RGBA')
 
 
-CORONA = ['#111436', '#24386f', '#4d74ad', '#93bfe6', '#e6f6ff']
+CORONA = ['#111436', '#24386f', '#456a9f', '#7fabd8', '#c4e0f5']
 AG_L, AG_R, AG_N = 232, 48, 8
 
 

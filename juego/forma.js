@@ -822,19 +822,20 @@ function pintaHeroeCine() {                                  // el héroe encima
 function pintaCruzado(c) {
   const t = c.t, cre = t < 0.04 ? t / 0.04 : 1, X0 = Math.round(c.x0), Y0 = Math.round(c.y0), dx = Math.round((c.x1 - c.x0) * cre), dy = Math.round((c.y1 - c.y0) * cre);
   const acost = Math.abs(dx) >= Math.abs(dy), n = Math.max(1, acost ? Math.abs(dx) : Math.abs(dy)), m = acost ? dy / n : dx / n, s = (acost ? dx : dy) < 0 ? -1 : 1;
-  const linea = (lado, col, salto) => {
+  const linea = (lado, col, salto, punta) => {                  // punta: cuánto se acorta en cada extremo, para que el corte acabe afilado
     ctx.fillStyle = col;
-    for (let i = 0, g; i <= n; i = g) {
+    const ini = Math.round(n * (punta || 0)), fin = n - ini;
+    for (let i = ini, g; i <= fin; i = g) {
       const v = Math.round(m * i);
-      for (g = i + 1; g <= n && (!salto || g - i < salto) && Math.round(m * g) === v;) g++;
+      for (g = i + 1; g <= fin && (!salto || g - i < salto) && Math.round(m * g) === v;) g++;
       const l = g - i;
       if (acost) ctx.fillRect(X0 + (s > 0 ? i : -i - l + 1), Y0 + v + lado, l, 1); else ctx.fillRect(X0 + v + lado, Y0 + (s > 0 ? i : -i - l + 1), 1, l);
       if (salto) g += salto;
     }
   };
   if (t < 0.04) linea(0, '#f04848');
-  else if (t < 0.12) { linea(-2, '#a01d2b'); linea(2, '#a01d2b'); linea(-1, '#f04848'); linea(1, '#f04848'); linea(0, '#fcfbf9'); }
-  else if (t < 0.2) { linea(-1, '#a01d2b'); linea(1, '#a01d2b'); linea(0, '#0b0a18'); }
+  else if (t < 0.12) { linea(-2, '#a01d2b', 0, 0.2); linea(2, '#a01d2b', 0, 0.2); linea(-1, '#f04848', 0, 0.08); linea(1, '#f04848', 0, 0.08); linea(0, '#fcfbf9'); }
+  else if (t < 0.2) { linea(-1, '#a01d2b', 0, 0.2); linea(1, '#a01d2b', 0, 0.2); linea(0, '#f04848', 0, 0.06); }
   else linea(0, '#a01d2b', 2);
 }
 // ---------- Domo del Santuario ----------
