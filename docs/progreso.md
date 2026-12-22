@@ -1045,3 +1045,22 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
   `python3 escenas.py fondo-cel.png fondo-ancho.png`.
 - El juego no se tocó: sigue en v52.
 - **Lo que sigue:** el dueño elige A o B (o mezcla). Después, el Goyo elegido entra al juego con su caminado en todas las direcciones y sus poses.
+
+## Goyo nuevo: eligió el A; movimientos, fotos y poderes listos, falta su «sí»
+- **Lo que dijo el dueño al ver la muestra:**
+  - elige el **A** (mediano, 38 px); «muy buena animación»;
+  - Goyo camina con **las dos manos en los bolsillos**, porque su infinito le ayuda en todo;
+  - Azul y Púrpura «10 de 10»; no pegan con el juego actual porque son mejores: **marcan el estilo nuevo**;
+  - el **rastro del Púrpura** se podía mejorar.
+- **Hecho**, en `assets/demos/goyo-movimientos/`:
+  - `movimientos.png`: camina de frente y de espaldas, Rojo, Azul, carga y suelta del Púrpura, dominio (se baja la
+    banda), patada, golpe y teletransporte. Quieto y herido van en su propia `hoja-*.png`;
+  - `fotos.png`: foto con banda y foto con los ojos abiertos (dominio);
+  - escenas de Azul, Púrpura y explosión del Rojo, y el video `goyo-en-accion.mp4` (19 s);
+  - el rastro del Púrpura ahora es una **zanja**: piso arrancado, piedra rota con morado encendido que se enfría.
+- **Ideas del director, por confirmar:** luz del color del poder sobre Goyo, vista de espaldas al subir, segunda foto.
+- **Revisor, una ronda:** Rojo 82 y Azul 83 pasan; movimientos 74, fotos 80, explosión 77 y rastro 68 en «puede mejorar».
+  Se corrigieron después; no hubo segunda ronda, así que esas notas son de antes de corregir.
+- Programas en `herramientas/goyo_nuevo/`: `goyo.py`, `poderes2.py`, `retrato.py`; `python3 pelicula.py` rehace todo (unos 35 s).
+- El juego no se tocó: sigue en v52. Las fotos de Itadori, Sukuna y Yogo se verán viejas junto a la nueva.
+- **Lo que sigue:** con su «sí», meter este Goyo al juego. El diseño v3 (sección 3 de `docs/rehacer-goyo.md`) aún necesita su «sí».
