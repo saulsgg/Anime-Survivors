@@ -1092,3 +1092,14 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 - Límite: a tamaño de juego la seña mide unos 7 pixeles, no da para más detalle; la seña buena es la de la foto.
 - Comparación: `assets/demos/goyo-movimientos/antes-y-ahora.png`. El juego sigue en v52, sin tocar.
 - **Lo que sigue:** igual que arriba: con su «sí», meterlo al juego.
+
+### Goyo nuevo: manos del Azul y del Dominio (falta su «sí»)
+- **Aprobado por el dueño:** las fotos, el Rojo y el Púrpura. **No tocarlos.**
+- Pidió cambiar solo dos manos: la del Dominio («parece maceta») y la del Azul («parece gancho y se sale de la ropa»).
+- **Hecho:**
+  - Azul: mano abierta con pulgar, alineada con la manga; al subir sigue la línea del brazo y ya no tapa la cara;
+  - Dominio: mano frente al pecho con dos dedos hacia arriba, y la manga llega a la muñeca.
+- **Revisor, una ronda:** 52 (Azul 63, Dominio 42). Avisó que la seña parecía un solo dedo largo, incluso grosería.
+  Se rehicieron las dos manos después; no hubo segunda ronda.
+- Límite: en chico son dos dedos **juntos, no cruzados** (cruzados se volvían maceta). El cruce se ve en la foto.
+- El juego sigue en v52, sin tocar. **Lo que sigue:** con su «sí», meterlo al juego.
