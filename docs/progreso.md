@@ -1200,3 +1200,9 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 - Dibujo: `herramientas/muestra_hd/peleador.py` (`G` = gestos, `ROSTRO` = cuál lleva cada cuadro); usa las poses de `itadori_cuerpo.py` solo como esqueleto. Imágenes en `assets/demos/peleador-original/`. Es muestra a doble definición; no está en el juego.
 - Revisor, primera ronda: 69, en espera. Se aplicaron sus 8 arreglos (nariz, ojos, bocas, cejas, cuello y flequillo). Segunda ronda: **PASS 82**. Después se aplicaron sus 3 detalles (motas del fleco, blanco del ojo en quieto, cejas al pegar), sin otra ronda. El mechón crema se lee más como brillo que como mechón teñido: que decida el dueño.
 - Si dice que sí: héroe completo con todos sus movimientos (1 h 15, 800 mil). Después, por escrito: villano original con su propio dominio (banner nuevo y domo a toda pantalla).
+
+## Empezamos de nuevo el arte: dibujo liso tipo anime (22 dic)
+- **Decidido por el dueño:** se deja el pixel art. Todo el arte del juego pasa a dibujo liso (contorno grueso, colores planos con una sombra de borde duro). Se rehace todo. Las reglas de pixel art de `docs/estilo.md` se cambiarán cuando el estilo quede fijado; el juego publicado sigue igual mientras.
+- **En espera del dueño:** busca estilos, hace un dibujo y explica qué le gusta. Ese dibujo es la referencia para el juego y los personajes. **No empezar nada antes.**
+- Cuando llegue: hoja de estilo corta por escrito y su «sí»; luego muestra barata en el juego (Itadori quieto, corriendo y pegando, cara en grande, un monstruo y un pedazo de suelo; unos 40 min y 350 mil tokens); luego plan y costo de todo.
+- Acordado para la cara: sencilla al jugar, detallada en retrato y banners, sin buscar que sea idéntica a la del anime.
