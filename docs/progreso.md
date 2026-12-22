@@ -1188,3 +1188,4 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 
 ### Itadori nuevo: cara rehecha (falta su «sí»)
 - El dueño rechazó la cara de la primera muestra. Rehecha y con PASS del revisor (84, cara 82). Sigue siendo muestra, no está en el juego. Detalle en `docs/rework-grande.md`, «Rework, segunda vuelta».
+- **Respuesta del dueño:** «algunas expresiones sí y otras no de su cara». Se le numeraron (`7-expresiones-numeradas.png`: 1 quieto y correr, 2 al pegar) y falta que diga cuál no. Opinión del director: la floja es la 2 (parece burlona; al pegar debe verse esfuerzo).
