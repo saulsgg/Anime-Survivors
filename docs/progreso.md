@@ -1064,3 +1064,19 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 - Programas en `herramientas/goyo_nuevo/`: `goyo.py`, `poderes2.py`, `retrato.py`; `python3 pelicula.py` rehace todo (unos 35 s).
 - El juego no se tocó: sigue en v52. Las fotos de Itadori, Sukuna y Yogo se verán viejas junto a la nueva.
 - **Lo que sigue:** con su «sí», meter este Goyo al juego. El diseño v3 (sección 3 de `docs/rehacer-goyo.md`) aún necesita su «sí».
+
+### Goyo nuevo: manos, cara sin venda y espalda rehechas (falta su «sí»)
+- **Lo que dijo el dueño del video:** «abismal, increíble»; le encantaron patada, teletransporte y Púrpura (no se tocan).
+  Pidió cambiar: dedos larguísimos o mal doblados, la cara sin venda (fea y chueca) y el caminado de espaldas.
+- **Hecho:**
+  - manos chicas y a proporción en todos los poderes, y brazos sin codos torcidos;
+  - foto: mano con los dedos cruzados cortos y puño con nudillos;
+  - cara sin venda de frente, pareja, ojos afilados y **sonrisa confiada**; pelo caído en mechones;
+  - de espaldas: nuca con pelo en picos, orejas, cuello del uniforme, costura de la espalda y suelas que se levantan.
+- Comparación: `assets/demos/goyo-movimientos/antes-y-ahora.png`. El resto de imágenes y el video ya salen con lo nuevo.
+- **Revisor, una ronda:** 71, «puede mejorar», sin fallas graves (la cara pasa). Se corrigieron después sus 6 puntos;
+  no hubo segunda ronda.
+- **Skills de pixel art: ya no se usan** (decisión del dueño). Siguen instaladas; borrarlas solo si él lo pide.
+- El juego no se tocó: sigue en v52.
+- **Lo que sigue:** con su «sí», meter este Goyo al juego (200–300 mil tokens, menos de 1 hora) y reescribir
+  `docs/estilo.md` con él como modelo del estilo nuevo.

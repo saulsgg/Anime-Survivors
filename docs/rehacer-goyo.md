@@ -44,6 +44,7 @@ Qué se hace:
    Se enseñan antes de meterlos al juego. Costo dicho: 400–500 mil tokens.
    - **Eligió el A.** Camina con las dos manos en los bolsillos. Azul y Púrpura «10 de 10»: no cambiarlos; marcan el estilo nuevo.
    - **Hecho, falta su «sí»** para meterlo al juego: `assets/demos/goyo-movimientos/`. Detalle al final de `docs/progreso.md`.
+   - Manos, cara sin venda (sonrisa confiada) y espalda ya rehechas como pidió: ver `antes-y-ahora.png`.
 4. **Guía para sus dibujos:** no hace falta un manual. Con que le guste el modelo, él se inspira en él, dibuja a los
    demás parecido y el director los adapta.
 5. Cambiar el resto (Itadori, Sukuna, enemigos, mapa) poco a poco; dar el costo antes de cada parte.

@@ -19,36 +19,55 @@ LUZ = {  # luz de orilla segun el poder: ropa, pelo, piel
     'purpura': ('#c65cff', '#ecbcff', '#ffd6f4'),
 }
 
-CARA_OJOS = [
-    'kwlwSwlwk',
-    'kSkkSkkSk',
-    'kSCcSCcSk',
-    'kSaCSaCSk',
-    'ksSSSsSSk',
-    '.ksSSSSk.',
-    '.kssddk..',
+CARA_OJOS = [             # sin la banda: fleco caido, ojos celestes afilados y sonrisa de lado
+    'kWwWwWwlk',
+    'kkkSwSkkk',
+    'kcCSlScCk',
+    'kSaSSSaSk',
+    'ksSSSsSkk',
+    '.ksddSk..',
+    '.ksSSSk..',
 ]
 CARA_RIE = CARA[:5] + ['.ksWWWk..', '.kssSSk..']
-NUCA = [
-    'kbbbbbbbk',
-    'kbbBBBbbk',
-    'kbbbbbbbk',
-    'klwwlwwlk',
-    '.klwwlwk.',
-    '..klslk..',
-    '..kssSk..',
+NUCA = [                  # de espaldas: el pelo tapa la orilla de la banda, orejas a los lados y cuello alto del uniforme
+    '.kwlwWwlwk.',
+    '.kbwbbwblk.',
+    'kkbBBbbbbkk',
+    'kSkbbbbbkSk',
+    'kskfnnmfksk',
+    '.kkfnnmkkk.',
+    '...knmk....',
 ]
-SELLOS = {   # nombre: (filas, muneca dentro del sello, punto del poder dentro del sello)
-    'dedos': (MANO, (3, 6), (3, -1)),
-    'punta': (['.kkk.....', 'kSSSkkkk.', 'kSSSSSSSk', 'ksSskkkk.', '.kkk.....'], (0, 2), (9, 2)),
-    'palma': (['..kkk..', '.kSSSk.', 'kSSSkk.', 'kSSSSSk', 'kSsSkk.', '.kSSSk.', '..kkk..'], (0, 3), (8, 3)),
-    'copa': (['.k.k.k.', 'kSkSkSk', 'kSSSSSk', '.kSssk.', '..kkk..'], (3, 4), (3, -4)),
-    'puno': (['.kkkk.', 'kSSSSk', 'kSsSsk', 'kSSSsk', '.kkkk.'], (0, 2), (6, 2)),
-    'cruza': (['..kkk.', '.kSsk.', '.ksSk.', '.kSsk.', 'kkSSkk', 'kSSSSk', 'kSsssk', '.kkkk.'], (3, 7), (3, -1)),
-    'jala': (['.kkkkk.', 'kSSSSSk', '.kkSSsk', 'kSSSSk.', '.kkssk.', '...kk..'], (4, 5), (1, 2)),
+# Manos chicas (unos 3x3 px, como la mitad de la cara): nombre: (filas, muneca, punto del poder)
+SELLOS = {
+    'dedos': (['.kk..', 'kSsk.', 'kSsk.', 'kSskk', 'kSSSk', 'kSssk', '.kkk.'], (2, 5), (1, -2)),
+    'punta': (['.kkk...', 'kSSSkk.', 'kSsSSSk', '.kSskk.', '..kk...'], (0, 2), (8, 2)),
+    'palma': (['..kk.', '.kSSk', '.kSsk', 'kSSSk', 'kSSk.', '.kk..'], (0, 3), (7, 2)),
+    'copa': (['.k....', 'kSkkk.', 'kSSSSk', '.kSssk', '..kkk.'], (3, 3), (3, -4)),
+    'puno': (['.kkk.', 'kSSSk', 'kSsSk', 'kSSsk', '.kkk.'], (0, 2), (6, 2)),
+    'cruza': (['.k.k..', 'kSksk.', '.kSsk.', '.ksSk.', 'kSSSSk', 'kSssSk', '.kkkk.'], (2, 5), (2, -2)),
+    'jala': (['.kkkk', 'kSSSk', 'kSSsk', '.kkk.'], (3, 2), (1, 1)),
 }
 BOLSA = ('bolsa',)
 S2 = lambda u: math.sin(2 * math.pi * u)
+
+
+def pie_espalda(u, s):
+    """(x, alto, suela) de un pie que camina hacia el fondo. suela = cuanto se ve la planta."""
+    if u < .5:
+        return s * 2.1, 2.0 * (1 - 2 * u), 0
+    v = 2 * u - 1
+    return s * (2.1 - .3 * math.sin(math.pi * v)), 2.0 * v + 3.0 * math.sin(math.pi * v), 1 if v < .7 else 0
+
+
+def cabello_espalda(c, x, y, t):
+    """La misma melena por detras: nace de un remolino arriba y cae en mechones hacia la nuca."""
+    cabello(c, x, y, t)
+    c.poli([(x - 5.2, y + 1.4), (x - 5.0, y - 2.6), (x - 2.6, y - 5.6), (x + 3, y - 5.6), (x + 5.0, y - 2.6), (x + 5.2, y + 1.4)], 'W')
+    c.poli([(x + 2, y + 1.4), (x + 3.4, y - 2), (x + 2, y - 5.4), (x + 3.4, y - 5.2), (x + 5.2, y - 2.4), (x + 5.2, y + 1.4)], 'w')
+    for bx, by, tx, ty, k in ((-3.6, 1.6, -2.2, -1.6, 'l'), (-1.2, 1.8, -.4, -3.4, 'w'), (1.6, 1.6, .8, -2.2, 'l'), (4.2, 1.2, 3, -3.4, 'l')):
+        c.poli([(x + bx - .9, y + by), (x + bx + .7, y + by), (x + tx + .4, y + ty)], k)
+    c.tramo((x - 1.2, y - 5), (x + 1, y - 5.4), .5, .4, 'l')
 
 
 def _mov(n, i, N):
@@ -60,13 +79,11 @@ def _mov(n, i, N):
         p.update(baja=.1 + .5 * S2(t), lag=.8 * S2(t - .16), espalda=n.endswith('espalda'))
     elif n in ('camina', 'camina-espalda'):
         esp = n.endswith('espalda')
-        L = 2.6 if esp else 4.7
-        pies = [pie_camina(t, L), pie_camina((t + .5) % 1, L)]
-        if esp:                     # de espaldas: los pies casi no van de lado, suben y bajan
-            q = [(-2.5, 2.6 * max(0, S2(t)), 0), (2.5, 2.6 * max(0, S2(t + .5)), 0)]
-            pies = q
+        pies = [pie_camina(t, 4.7), pie_camina((t + .5) % 1, 4.7)]
+        if esp:                     # de espaldas: el pie de apoyo se queda atras (baja) y luego sube y pasa adelante, ensenando la suela
+            pies = [pie_espalda(t, -1), pie_espalda((t + .5) % 1, 1)]
         p.update(pies=pies, baja=.6 - 1.3 * abs(S2(t)), incl=0 if esp else .6, lag=math.sin(4 * math.pi * t - 1),
-                 mueve=.5 * S2(t) if esp else 0, espalda=esp)
+                 mueve=-.55 * S2(t) if esp else 0, espalda=esp)
     elif n == 'rojo':               # saca la mano, apunta con dos dedos, brilla y truena
         m = [((5.6, 3.4), 'dedos'), ((6.6, -1.5), 'dedos'), ((6.6, -1.8), 'dedos'), ((11.5, 1.6), 'punta'), ((10.3, 1.0), 'punta'), ((8.2, 3.2), 'punta')][i]
         p.update(lejos=('mano',) + m, incl=[0, -.4, -.4, 1.4, -.6, 0][i], baja=[.4, .1, .3, .9, .5, .2][i], lag=[0, -.6, -.4, -1.8, 1, .4][i],
@@ -117,14 +134,14 @@ def _arma(n, i):
     cx, a, lag = CX + p['mueve'], p['incl'], p['lag']
     cad_y = PISO - 12.6 + p['baja']
     hy = round(cad_y - 7.8 + abs(a) * .25)
-    esp = p['espalda']
+    esp, hy0 = p['espalda'], hy
     puntos = {}
 
     def pierna(j, cerca):
         dx, alto, ang = p['pies'][j]
         cad = (cx + (-1.5 if cerca else 1.6), cad_y)
         tob = (CX + dx, PISO - 1.7 - alto * .8)
-        rod = ik(cad, tob, 5.5, 5.4, 1)
+        rod = (cad[0] * .45 + tob[0] * .55 + (-.35 if cerca else .35), (cad[1] + tob[1]) / 2 - .3) if esp else ik(cad, tob, 5.5, 5.4, 1)
         c = Capa(W, H, PAL)
         base, luz = ('n', 'm') if cerca or p.get('pierna_delante') else ('f', 'f')
         if esp:
@@ -139,7 +156,10 @@ def _arma(n, i):
         ca, sa = math.cos(ta), math.sin(ta)
         R = lambda x, y: (tob[0] + x * ca - y * sa, tob[1] + x * sa + y * ca)
         if esp:
-            z.poli([R(-1.6, -.4), R(1.6, -.4), R(1.9, 1.7), R(-1.9, 1.7)], 'q')
+            R = lambda x, y: (tob[0] + x, tob[1] + y)
+            z.poli([R(-1.4, -.6), R(1.4, -.6), R(1.7, 1.7), R(-1.7, 1.7)], 'q')
+            if ang:                              # talon arriba: se ve la suela
+                z.poli([R(-1.1, .2), R(1.1, .2), R(1.1, 1.7), R(-1.1, 1.7)], 'Q')
         else:
             z.poli([R(-1.6, -.3), R(1.5, -.3), R(3.2, .8), R(3.3, 1.7), R(-1.7, 1.7)], 'q')
             z.poli([R(1, .1), R(2.9, .8), R(2.8, 1.4), R(.9, 1)], 'P' if cerca or p.get('pierna_delante') else 'Q')
@@ -152,12 +172,14 @@ def _arma(n, i):
         if sp[0] == 'bolsa':
             co = (ho[0] + s * (1.9 - .2 * lag * s), hy + 5.0)
             ma = (cx + 2.7 * s, hy + 8.0)
+            if esp:                              # por detras: el codo asoma y el antebrazo se va hacia adelante
+                co, ma = (ho[0] + s * (1.5 - .2 * lag * s), hy + 5.2), (cx + 3.2 * s, hy + 7.6)
         else:
             w = (CX + sp[1][0], hy + sp[1][1])
             d = math.hypot(w[0] - ho[0], w[1] - ho[1])
             if d > 8.4:
                 w = (ho[0] + (w[0] - ho[0]) * 8.4 / d, ho[1] + (w[1] - ho[1]) * 8.4 / d)
-            co, ma = ik(ho, w, 4.3, 4.3, s if w[0] * s < ho[0] * s + 6 else -1), w
+            co, ma = ik(ho, w, 4.3, 4.3, s if w[0] * s < ho[0] * s + 1.2 else -s), w
         k, lu = ('n', 'm')
         c.tramo(ho, co, 1.65, 1.4, k)
         c.tramo(co, ma, 1.4, 1.25, k)
@@ -171,28 +193,39 @@ def _arma(n, i):
             puntos[cual] = (ma[0] - CX, ma[1] - PISO)
         else:
             f, mu, po = SELLOS[sp[2]]
-            if s < 0 and sp[2] != 'copa':
+            if s < 0:
                 f, mu, po = [q[::-1] for q in f], (len(f[0]) - 1 - mu[0], mu[1]), (len(f[0]) - 1 - po[0], po[1])
             x0, y0 = round(ma[0]) - mu[0], round(ma[1]) - mu[1]
             L.sello(f, x0, y0)
             puntos[cual] = (x0 + po[0] - CX, y0 + po[1] - PISO)
+
+    def espalda():
+        """Espalda en V: hombros anchos, cintura, costura central y vuelo del saco."""
+        c = Capa(W, H, PAL)
+        g = -.35 * p['mueve']                    # los hombros van al reves de la cadera
+        hem = cad_y + 1.3
+        c.poli([(cx - 2.6 + g, hy - .5), (cx - 4.5 + g, hy + 1), (cx - 4.1 + g, hy + 2.6), (cx - 2.8, hy + 5.4), (cx - 3.7 - .4 * lag, hem),
+                (cx + 3.7 - .4 * lag, hem), (cx + 2.8, hy + 5.4), (cx + 4.1 + g, hy + 2.6), (cx + 4.5 + g, hy + 1), (cx + 2.6 + g, hy - .5)], 'n')
+        c.poli([(cx + 1.6 + g, hy), (cx + 4.5 + g, hy + 1.2), (cx + 4.1 + g, hy + 2.6), (cx + 2.8, hy + 5.4), (cx + 3.7 - .4 * lag, hem), (cx + 2 - .4 * lag, hem), (cx + 1.9, hy + 5)], 'm')
+        c.poli([(cx - 4.4 + g, hy + 1), (cx - 2 + g, hy + .2), (cx - 1.4 + g, hy + 1.1), (cx - 4 + g, hy + 2)], 'm')
+        c.poli([(cx + 2.2 + g, hy + .3), (cx + 4.5 + g, hy + 1), (cx + 4.1 + g, hy + 1.9), (cx + 2.4 + g, hy + 1.3)], 'h')
+        c.tramo((cx + g, hy + 1.6), (cx - .4 * lag, hem - .4), .5, .5, 'f')
+        c.tramo((cx - 2.6 + g, hy + 3.2), (cx - 1.4, hy + 5.4), .45, .4, 'f')
+        L.pega_capa(c, 'k')
 
     def torso():
         c = Capa(W, H, PAL)
         hem = cad_y + 1.6
         c.poli([(cx - 2.6 + a, hy - .5), (cx - 4.4 + a, hy + 1), (cx - 3.6 + a * .4, hy + 4.6), (cx - 3.8 - .5 * lag, hem),
                 (cx + 3.9 - .5 * lag, hem), (cx + 3.5 + a * .4, hy + 4.6), (cx + 4.4 + a, hy + 1), (cx + 2.6 + a, hy - .5)], 'n')
-        c.poli([(cx + 1 + a, hy), (cx + 4.4 + a, hy + 1.3), (cx + 3.2 + a * .4, hy + 4.6), (cx + 3.5 - .5 * lag, hem - 1), (cx + 1.2 + (1.2 if esp else 0), hem - 1)], 'm')
-        if not esp:
-            c.poli([(cx + 1.4 + a, hy + .2), (cx + 4.6 + a, hy + 1.2), (cx + 4 + a, hy + 2.6), (cx + 2 + a, hy + 1.6)], 'h')
+        c.poli([(cx + 1 + a, hy), (cx + 4.4 + a, hy + 1.3), (cx + 3.2 + a * .4, hy + 4.6), (cx + 3.5 - .5 * lag, hem - 1), (cx + 1.2, hem - 1)], 'm')
+        c.poli([(cx + 1.4 + a, hy + .2), (cx + 4.6 + a, hy + 1.2), (cx + 4 + a, hy + 2.6), (cx + 2 + a, hy + 1.6)], 'h')
         c.poli([(cx - 4.6 + a, hy + 1.1), (cx - 1.6 + a, hy + .2), (cx - 1 + a, hy + 1.2), (cx - 4 + a, hy + 2.2)], 'm')
-        if esp:                                  # pliegue de la espalda
-            c.tramo((cx - 2 + a, hy + 3), (cx - .6 - .3 * lag, hem - .8), .5, .5, 'f')
-        else:
-            c.tramo((cx + .5 + a, hy + .5), (cx + .5 - .3 * lag, hem - .3), .5, .5, 'o')
+        c.tramo((cx + .5 + a, hy + .5), (cx + .5 - .3 * lag, hem - .3), .5, .5, 'o')
         L.pega_capa(c, 'k')
 
     def cuello():
+        hy = hy0 + (1 if p.get('banda_abajo') else 0)      # al bajarse la banda se le ve la boca
         c = Capa(W, H, PAL)
         c.poli([(cx - 3.2 + a, hy - 1.4), (cx + 3.4 + a, hy - 1.2), (cx + 3.4 + a, hy + 1), (cx + .8 + a, hy + 1.6), (cx - 3.3 + a, hy + 1)], 'n')
         c.poli([(cx + 1 + a, hy - 1.4), (cx + 3.6 + a, hy - 1.4), (cx + 3.2 + a, hy + .8), (cx + 1 + a, hy + 1.2)], 'm')
@@ -204,20 +237,27 @@ def _arma(n, i):
     for b in ('lejos', 'cerca'):
         if p[b][0] == 'mano' and b not in p['delante'] and not esp:
             brazo(b)
-    if not pd:
-        pierna(1, False)
-    pierna(0, True)
-    torso()
+    if esp:                                      # el pie que va mas adelante queda detras
+        for j in sorted((0, 1), key=lambda j: -p['pies'][j][1]):
+            pierna(j, j == 0)
+        brazo('lejos')
+        brazo('cerca')
+        espalda()
+    else:
+        if not pd:
+            pierna(1, False)
+        pierna(0, True)
+        torso()
     if pd:
         pierna(1, False)
     for b in ('lejos', 'cerca'):
-        if p[b][0] == 'bolsa':
+        if p[b][0] == 'bolsa' and not esp:
             brazo(b)
     c = Capa(W, H, PAL)
     X, Y = round(cx + a * 1.15) + p['cab'][0], hy - 8 + p['cab'][1]
-    cabello(c, X + .5, Y - .8, p['viento'])
+    (cabello_espalda if esp else cabello)(c, X + .5, Y - .8, p['viento'])
     L.pega_capa(c, 'V')
-    L.sello(NUCA if esp else p['cara'], X - 4, Y)
+    L.sello(NUCA if esp else p['cara'], X - (5 if esp else 4), Y)
     cuello()
     for b in ('lejos', 'cerca'):
         if b in p['delante']:
@@ -232,9 +272,11 @@ def _luz(L, im, col, lado=1, desde=None):
     for y in range(H):
         for x in range(W):
             k = L.g[y][x]
-            if not k or k in 'kVoqQPCcaDbBG' or (desde and not desde(x)):
+            if not k or k in 'kVoqQPCcaDbBGs' or (desde and not desde(x)):
                 continue
             for q in (1, 2):
+                if q == 2 and k in 'Sd':         # en la piel solo un filo: que no borre los dedos
+                    break
                 if fuera(x + lado * q, y) or (q == 2 and fuera(x + lado, y - 1)):
                     im.putpixel((x, y), pelo if k in 'Wwlv' else piel if k in 'Ssd' else ropa)
                     break
