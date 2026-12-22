@@ -24,30 +24,33 @@ PAL = {
     'R': '#e8303c', 'r': '#a31b34', 'L': '#ff6c60', 'z': '#63102a',                     # capucha y tenis
     'W': '#ffffff', 'B': '#7a3c1c', 'E': '#ff2438', 'M': '#20101c', 'g': '#ffd04a', 'w': '#cfd4e6',
 }
-LUZ = {'celeste': ('#3fb8ff', '#ffe0d8', '#e8fbff'), 'rojo': ('#ff3a4a', '#ffd8c8', '#ffb8a0')}
+LUZ = {'celeste': ('#3fb8ff', '#ffe0d8', '#ffe9d2'), 'rojo': ('#ff3a4a', '#ffd8c8', '#ffb8a0')}
 
-CARAS = {
-    'ita': ['UpPSPpSpk',
-            'USkSSSSkk',
-            'dSkkSSkkk',
-            'kSWBSSBWk',
-            'ksSSSsSSk',
-            '.ksSSsSk.',
-            '..kssSk..'],
-    'ita-golpe': ['UpPSPpSpk',
-                  'USkSSSSkk',
-                  'dSkkSSkkk',
-                  'kSWBSSBWk',
-                  'ksSSSsSSk',
-                  '.kskWWkk.',
-                  '..kskSk..'],
-    'suk': ['USSMSMSSk',
-            'USSSMSSSk',
-            'dSkkSSkkk',
-            'kSWESSEWk',
-            'kMrSSSSrk',
-            '.ksSkWWk.',
-            '..kSMSk..'],
+CARAS = {   # las dos pupilas del mismo lado (mira al frente derecho), mejillas limpias y boca chica cerrada: nada de dientes
+    'ita': ['UpPSPpSpSk',
+            'USSSSSSSSk',
+            'dSkkSSkkSk',
+            'kSWBSSWBSk',
+            'ksSBSSSBSk',
+            'ksSSSSSSSk',
+            '.ksSddSSk.',
+            '..kssSSk..'],
+    'ita-golpe': ['UpPSPpSpSk',      # cejas bajadas al centro
+                  'USkSSSSkSk',
+                  'dSkkSSkkSk',
+                  'kSWBSSWBSk',
+                  'ksSBSSSBSk',
+                  'ksSSSSSSSk',
+                  '.ksSddSSk.',
+                  '..kssSSk..'],
+    'suk': ['USSSMSSSSk',            # ojos entrecerrados, segundo par chico debajo, sonrisa de lado
+            'USkSSSSkSk',
+            'dSkkSSkkSk',
+            'kSWESSWESk',
+            'ksSSSSSSSk',
+            'ksMSSSdMSk',
+            '.kSSddSSk.',
+            '..kSSSSk..'],
 }
 MANOS = {   # filas, muneca, punto del poder
     'puno': (['.kkk.', 'kSSSk', 'kSsSk', 'kssSk', '.kkk.'], (1, 2), (5, 2)),
@@ -277,7 +280,7 @@ def _arma(q, n, i):
     if 'cerca' not in p['delante']:
         brazo('cerca')
     c = Capa(W, H, PAL)
-    X, Y = round(cx + a * 1.2), hy - 8
+    X, Y = round(cx + a * 1.2), hy - 9
     (pelo_sukuna if suk else pelo_itadori)(c, X + .5, Y - .6, p['viento'])
     L.pega_capa(c, 'k')
     L.sello(CARAS[p['cara']], X - 4, Y)
