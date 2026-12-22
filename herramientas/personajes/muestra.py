@@ -37,7 +37,7 @@ def juego():
     M, I, G = maldiciones.dibuja, itadori.dibuja, goyo.dibuja
     return escena([(G('quieto', 0), 66, 208), (I('ita', 'golpe', 1), 128, 236), (I('suk', 'quieto', 0), 196, 208),
                    (M('flaco', 0), 176, 268, 10, True), (M('flaco', 2), 44, 300, 10), (M('bestia', 0), 208, 330, 19, True),
-                   (M('bestia', 3), 60, 120, 19), (M('flaco', 4), 226, 128, 10, True), (M('flaco', 1), 120, 372, 10)], 130, 40, 270, 480)
+                   (M('bestia-b', 3), 60, 120, 19), (M('flaco', 4), 226, 128, 10, True), (M('flaco', 1), 120, 372, 10)], 130, 40, 270, 480)
 
 
 def fila(quienes, x0, y0, w, h, paso, ini):
@@ -51,7 +51,7 @@ if __name__ == '__main__':
     I, M, G = itadori.dibuja, maldiciones.dibuja, goyo.dibuja
     a = fila([(G('quieto', 0), 11), (I('ita', 'quieto', 0), 11), (I('suk', 'quieto', 0), 11)], 236, 120, 140, 56, 46, 24)
     b = fila([(I('ita', 'golpe', 1), 12), (I('suk', 'corte', 1), 12), (M('flaco', 0), 10)], 236, 160, 140, 56, 46, 22)
-    c = fila([(M('bestia', 0), 19), (M('flaco', 3), 10)], 236, 210, 140, 56, 60, 32)
+    c = fila([(M('bestia', 0), 19), (M('bestia-b', 0), 19), (M('flaco', 3), 10)], 236, 210, 140, 56, 47, 24)
     o = Image.new('RGB', (1120, 448 * 3))
     for k, im in enumerate((a, b, c)):
         o.paste(im.resize((1120, 448), 0), (0, 448 * k))

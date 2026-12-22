@@ -20,7 +20,7 @@ PAL = {
     'k': '#0b0a18', 'S': '#ffd2a8', 's': '#e88f68', 'd': '#a8483f',
     'P': '#ff9d98', 'p': '#e8686c', 'q': '#b03e52', 'x': '#6a2440', 'X': '#ffc9bd',    # pelo
     'u': '#2a1c2c', 'U': '#4a3040',                                                     # nuca rapada
-    'f': '#181b34', 'n': '#2a315a', 'm': '#414d86', 'h': '#6474b4',                     # uniforme
+    'f': '#1c2142', 'n': '#2a315a', 'm': '#414d86', 'h': '#6474b4',                     # uniforme
     'R': '#e8303c', 'r': '#a31b34', 'L': '#ff6c60', 'z': '#63102a',                     # capucha y tenis
     'W': '#ffffff', 'B': '#7a3c1c', 'E': '#ff2438', 'M': '#20101c', 'g': '#ffd04a', 'w': '#cfd4e6',
 }
@@ -75,20 +75,20 @@ def pelo_itadori(c, x, y, t):
 
 
 def pelo_sukuna(c, x, y, t):
-    """Todo levantado y echado hacia atras: frente limpia y puntas filosas que miran a la espalda."""
-    m = lambda i: math.sin(2 * math.pi * t - i) * .5
-    c.poli([(x - 5, y + 3.4), (x - 5.6, y - 1), (x - 2.6, y - 1), (x - 3.6, y + 3)], 'u')
-    c.poli([(x - 5.4, y + .6), (x - 5.6, y - 4), (x - 2, y - 6), (x + 3.4, y - 5.4), (x + 5, y - 1.6), (x + 4.6, y + .6)], 'p')
+    """El mismo pelo corto de Itadori pero peinado hacia atras: frente limpia, mechones cortos y parejos que se echan a la nuca."""
+    m = lambda i: math.sin(2 * math.pi * t - i) * .3
+    c.poli([(x - 5, y + 3.8), (x - 5.5, y - 1), (x - 2.2, y - 1), (x - 3.4, y + 3)], 'u')
+    c.poli([(x - 5.2, y + .2), (x - 5.2, y - 2.6), (x - 3, y - 4.6), (x + 2.6, y - 4.4), (x + 4.8, y - 2), (x + 4.8, y + .2)], 'p')
     for b1, b2, q, k, i in (
-            ((-4.4, 1.4), (-4.6, -2), (-9.4, -1.2), 'q', 0), ((-4.8, -.8), (-3.2, -4.6), (-9.8, -5), 'p', 1),
-            ((-4.4, -3.2), (-.8, -5.6), (-7.4, -9), 'p', 2), ((-2.4, -4.6), (1.8, -5), (-3, -11), 'P', 3),
-            ((0, -5), (4, -4.2), (2, -11.2), 'p', 4), ((2.4, -5), (5, -1.6), (6, -8.4), 'q', 5)):
+            ((-4.8, .8), (-4.8, -1.8), (-7.6, .6), 'q', 0), ((-5, -.8), (-4.2, -3.6), (-8, -2.8), 'q', 1),
+            ((-4.8, -2.4), (-2.4, -4.6), (-6.8, -5.8), 'p', 2), ((-3, -3.8), (-.2, -4.6), (-4, -7.2), 'p', 3),
+            ((-.8, -4), (2, -4.2), (-.8, -7.4), 'P', 4), ((1.4, -4), (3.8, -3), (2, -6.6), 'p', 5), ((3.2, -3.4), (5, -.8), (5.2, -4.6), 'q', 6)):
         c.poli([(x + b1[0], y + b1[1]), (x + q[0] + m(i), y + q[1]), (x + b2[0], y + b2[1])], k)
-    for a, b, q in (((-3.6, -.4), (-1.6, -.4), (-5.4, -6)), ((-.8, -.6), (1.2, -.6), (-1.8, -8)), ((1.8, -.6), (3.4, -.6), (2, -8))):
-        c.poli([(x + a[0], y + a[1]), (x + q[0], y + q[1]), (x + b[0], y + b[1])], 'P')
-    for a, b in (((-2.2, -6), (-1.2, -.4)), ((1, -6), (1.4, -.4)), ((-5, -3.6), (-3.8, .2))):
-        c.tramo((x + a[0], y + a[1]), (x + b[0], y + b[1]), .45, .35, 'q')
-    c.tramo((x - 2.8, y - 6.4), (x - 2, y - 4.4), .5, .4, 'X')
+    for a, b in (((3.2, -.6), (.8, -5)), ((-.2, -.6), (-3.2, -4.6))):       # dos mechones anchos echados hacia atras
+        c.tramo((x + a[0], y + a[1]), (x + b[0], y + b[1]), 1.15, .8, 'P')
+    for a, b in (((1.4, -.2), (-1.2, -4.4)), ((-2.4, .2), (-4.6, -2.6))):
+        c.tramo((x + a[0], y + a[1]), (x + b[0], y + b[1]), .5, .4, 'q')
+    c.tramo((x - 1.6, y - 5.2), (x - .4, y - 4.4), .5, .4, 'X')
 
 
 S2 = lambda u: math.sin(2 * math.pi * u)
@@ -176,7 +176,7 @@ def _arma(q, n, i):
             if (c2[0] * s > co[0] * s) if abs(w[1] - ho[1]) > abs(w[0] - ho[0]) else c2[1] > co[1]:
                 co = c2                               # el codo cae hacia abajo o hacia afuera, nunca cruza el pecho
             ma = w
-        k, lu = ('S', 'S') if desnudo else ('n', 'm')
+        k, lu = ('S', 'S') if desnudo else ('m', 'h') if cual in p['delante'] else ('n', 'm')
         c.tramo(ho, co, 1.9, 1.6, k)
         c.tramo(co, ma, 1.6, 1.3, k)
         if desnudo:
@@ -195,6 +195,12 @@ def _arma(q, n, i):
                     if L.g[y][x] == 'k' and antes[y][x] in ('n', 'm', 'h', 'f') and None not in (antes[y][x - 1], antes[y][x + 1]):
                         L.g[y][x] = 'f'
 
+        if desnudo:                               # piel sobre piel: la raya es sombra calida, no negra
+            for y in range(1, H - 1):
+                for x in range(1, W - 1):
+                    if L.g[y][x] == 'k' and antes[y][x] in ('S', 's'):
+                        L.g[y][x] = 's'
+
         def banda(o, d, u, k2):                   # franja que cruza el brazo de lado a lado
             vx, vy = d[0] - o[0], d[1] - o[1]
             x, y = o[0] + vx * u, o[1] + vy * u
@@ -203,8 +209,7 @@ def _arma(q, n, i):
                 if L.g[Y][X] in ('S', 's', 'n', 'm'):
                     L.g[Y][X] = k2
         if desnudo:
-            banda(ho, co, .82, 'M')
-            banda(co, ma, .55, 'M')
+            banda(co, ma, .45, 'M')
         if sp == 'bolsa':
             L.sello(['rS.', '.kk'], round(ma[0]) - 1, round(ma[1]))
             puntos[cual] = (ma[0] - CX, ma[1] - PISO)
@@ -215,7 +220,13 @@ def _arma(q, n, i):
                 b = Capa(W, H, PAL)
                 b.disco(ma[0] - .4, ma[1], 1.3, 'R')
                 L.pega_capa(b, 'k')
+            previo = [g[:] for g in L.g]
             L.sello(f, x0, y0)
+            if desnudo:                           # la mano sale del brazo: sin raya negra en la muneca
+                for y in range(y0, y0 + len(f)):
+                    for x in range(x0, x0 + len(f[0])):
+                        if L.g[y][x] == 'k' and previo[y][x] in ('S', 's') and math.hypot(x - ma[0], y - ma[1]) < 2.6:
+                            L.g[y][x] = previo[y][x]
             puntos[cual] = (x0 + po[0] - CX, y0 + po[1] - PISO)
 
     def torso():
@@ -228,7 +239,9 @@ def _arma(q, n, i):
         c.poli([(cx + 1.8 + a, hy + .4), (cx + an + a, hy + 1.1), (cx + an - .5 + a, hy + 2.5), (cx + 2.2 + a, hy + 1.8)], 'h')
         c.poli([(cx - an + a, hy + 1), (cx - 1.6 + a, hy + .2), (cx - 1 + a, hy + 1.3), (cx - an + .6 + a, hy + 2.2)], 'm')
         if suk:                                   # abierto: se ve el pecho con sus marcas; orillas rotas
-            c.poli([(cx - 2 + a, hy), (cx + 2.4 + a, hy), (cx + 1.6 + a * .5, hy + 4.6), (cx + 1.8, hem), (cx - 2, hem), (cx - 1.8 + a * .5, hy + 4.6)], 'S')
+            c.poli([(cx - 2 + a, hy), (cx + 2 + a, hy), (cx + 1.7 + a * .5, hy + 4.6), (cx + 1.2, hem - .9), (cx - 1.4, hem - .9), (cx - 1.8 + a * .5, hy + 4.6)], 'S')
+            for x, x2 in ((-2.6, -2.2), (2.8, 2.2)):                 # solapas
+                c.tramo((cx + x + a, hy + 1), (cx + x2, hem - 1.4), .6, .5, 'h')
         else:
             c.tramo((cx + 1.8 + a, hy + 1), (cx + 1.6 + j * .6, hem - .3), .5, .5, 'k')
             c.tramo((cx - 2.6 + a * .6, hy + 5), (cx - .6 + a * .4, hy + 6.2), .5, .4, 'f')
@@ -236,7 +249,6 @@ def _arma(q, n, i):
         L.pega_capa(c, 'k')
         X, Y = round(cx + a), hy
         if suk:
-            L.sello(['MM.M', '.sM.', 'S.sS', '.ss.', 'S.sS'], X - 2, Y + 4)
             for x, y in ((X - 5, round(hem) + 0), (X - 3, round(hem)), (X + 4, round(hem))):   # jirones
                 if L.g[y][x] in ('f', 'n', 'm', 'k', None):
                     L.g[y][x] = 'k'
@@ -246,8 +258,9 @@ def _arma(q, n, i):
     def capucha():
         """La capucha roja: bulto alrededor del cuello, pliegue al centro."""
         c = Capa(W, H, PAL)
-        c.poli([(cx - 4.6 + a, hy - .9), (cx + 4.4 + a, hy - .9), (cx + 4.6 + a, hy + 1.2), (cx + 1.2 + a, hy + 2.7), (cx - 1 + a, hy + 2.5), (cx - 4.8 + a, hy + 1.4)], 'R')
-        c.poli([(cx - 4.8 + a, hy + .4), (cx - .4 + a, hy + 1.5), (cx - .8 + a, hy + 2.6), (cx - 4.8 + a, hy + 1.5)], 'r')
+        c.poli([(cx - 4 + a, hy - .9), (cx + 3.8 + a, hy - .9), (cx + 4 + a, hy + .9), (cx + 1 + a, hy + 2.8), (cx - .6 + a, hy + 2.8), (cx - 4.2 + a, hy + 1.1)], 'R')
+        c.poli([(cx - 4.2 + a, hy + .2), (cx - .4 + a, hy + 1.4), (cx - .6 + a, hy + 2.8), (cx - 4.2 + a, hy + 1.2)], 'r')
+        c.tramo((cx - 1.4 + a, hy - .4), (cx + .2 + a, hy + 2.2), .5, .4, 'z')
         c.poli([(cx + 1.4 + a, hy - .9), (cx + 4.4 + a, hy - .9), (cx + 4.2 + a, hy + .2), (cx + 1.6 + a, hy + .6)], 'L')
         L.pega_capa(c, 'k')
 
@@ -259,6 +272,8 @@ def _arma(q, n, i):
     torso()
     if suk and 'lejos' not in p['delante']:
         brazo('lejos')
+    if suk:                                       # el pecho va encima del nacimiento del brazo, enmarcado por las solapas
+        L.sello(['mSSSm', 'mSSSm', 'nMSMh', 'nSsSh', 'nSsSm'], round(cx + a) - 2, hy + 3)
     if 'cerca' not in p['delante']:
         brazo('cerca')
     c = Capa(W, H, PAL)

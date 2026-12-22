@@ -10,19 +10,22 @@ import sys
 from mapa_piezas import Lienzo, MANZANA, CALLE, adentro, c, dist_adentro, mancha_forma, recta
 
 N0 = c('#0c0e17')
-A = [c(h) for h in ('#171a25', '#1c1f2b', '#21242f', '#272b37', '#2f3441')]          # asfalto azulado
-MO = [c(h) for h in ('#191d2c', '#1d2335', '#28314a')]                                # mojado
-PI = [c(h) for h in ('#383e4a', '#4e5662', '#626b77', '#727b86')]                     # pintura
-LO = [c(h) for h in ('#262c38', '#2c3340', '#323a48', '#394251', '#445061')]          # losas
+A = [c(h) for h in ('#141826', '#191e2d', '#1e2434', '#242b3d', '#2e374b')]          # asfalto azulado
+MO = [c(h) for h in ('#171d30', '#1a2239', '#2c3a5c')]                                # mojado
+PI = [c(h) for h in ('#363e4e', '#4f596a', '#646e7e', '#76808f')]                     # pintura
+LO = [c(h) for h in ('#242b3a', '#2b3344', '#333c4f', '#3c475c', '#4b5970')]          # losas
+LOS = [LO, LO, LO, [c(h) for h in ('#212d38', '#283743', '#30424e', '#3a4f5b', '#4a636e')],      # verdosas
+       [c(h) for h in ('#2a293c', '#323148', '#3b3a54', '#474563', '#595878')],                 # moradas
+       [c(h) for h in ('#2b2c35', '#35353e', '#403f47', '#4c4a50', '#5d5a5e')]]                 # cafes
 JU = c('#151924')
 BO = [c(h) for h in ('#2f3643', '#4a5362', '#626c7b')]                                # bordillo
 TA = [c(h) for h in ('#363d4a', '#4d5563', '#6d7683')]                                # guia tactil
 TI = [c(h) for h in ('#262830', '#2f2f36', '#393638')]                                # tierra
 GR = [c(h) for h in ('#241422', '#481a32', '#7c2644', '#b03e60')]                     # fondo de las grietas
 HI = [c(h) for h in ('#10131b', '#2c313c', '#454c59')]                                # hierro
-CH = {'rosa': [c(h) for h in ('#1b1c2a', '#272134', '#3b2743', '#583152', '#e898bc')],
-      'morado': [c(h) for h in ('#1a1d2e', '#22233f', '#2f2e56', '#453e78', '#b4a4ec')],
-      'turquesa': [c(h) for h in ('#181f2c', '#1a2838', '#1c3444', '#234854', '#5c9ca0')]}
+CH = {'rosa': [c(h) for h in ('#1b1c2a', '#272134', '#3b2743', '#6e3560', '#ff9cc4')],
+      'morado': [c(h) for h in ('#1a1d2e', '#22233f', '#2f2e56', '#514894', '#bcaaff')],
+      'turquesa': [c(h) for h in ('#181f2c', '#1a2838', '#1c3444', '#24596a', '#6cc4c8')]}
 
 
 def ruido(rng, w, h, paso):
@@ -38,20 +41,24 @@ def ruido(rng, w, h, paso):
     return v
 
 
-def asfalto(L, rng):
-    """Chapopote con textura: manchones grandes, zonas mojadas que brillan poquito y gravilla en racimos."""
-    a, b = ruido(rng, L.w, L.h, 34), ruido(rng, L.w, L.h, 11)
+def asfalto(L, rng, huellas=()):
+    """Chapopote: manchones de orilla definida, grano fino amontonado en racimos y huellas de llanta."""
+    a, b, d = ruido(rng, L.w, L.h, 30), ruido(rng, L.w, L.h, 9), ruido(rng, L.w, L.h, 3)
     for y in range(L.h):
         for x in range(L.w):
             f = min(1, min(x, y, L.w - 1 - x, L.h - 1 - y) / 12)
-            v = .5 + ((a(x, y) * .7 + b(x, y) * .3) - .5) * f
-            L.p[y][x] = A[1] if v < .36 else A[3] if v > .68 else A[2]
-    for _ in range(int(L.w * L.h / 95)):                 # gravilla: racimos de 2 a 4, nunca puntos parejos
+            v = .5 + ((a(x, y) * .62 + b(x, y) * .28 + d(x, y) * .1) - .5) * f
+            k = 1 if v < .38 else 3 if v > .64 else 2
+            for x0, an in huellas:                       # dos bandas mas oscuras, comidas por ratos
+                if abs(x - x0) < an and f > .3 and b(x, y) * .6 + d(x, y) * .4 > .4:
+                    k = max(0, k - 1)
+            L.p[y][x] = A[k]
+    for _ in range(int(L.w * L.h / 48)):                 # grano: racimos de 2 a 4 que siguen la mancha
         x, y = rng.randrange(L.w), rng.randrange(L.h)
         base = L.ve(x, y)
         k = A.index(base) if base in A else 2
-        col = A[max(0, min(4, k + rng.choice((-1, -1, 1))))]
-        for i, j in rng.choice((((0, 0), (1, 0)), ((0, 0), (1, 0), (1, 1)), ((0, 0), (0, 1)), ((0, 0), (2, 0), (1, 1)), ((0, 0),))):
+        col = A[max(0, min(4, k + rng.choice((-1, 1))))]
+        for i, j in rng.choice((((0, 0), (1, 0)), ((0, 0), (1, 0), (1, 1)), ((0, 0), (0, 1)), ((0, 0), (2, 0), (1, 1)), ((0, 0), (1, 1)))):
             if L.ve(x + i, y + j) is not None:
                 L.pon(x + i, y + j, col)
 
@@ -61,7 +68,7 @@ def mojado(L, rng, cx, cy, r):
     a, b, d = ruido(rng, L.w, L.h, 10), ruido(rng, L.w, L.h, 4), []
     for y in range(max(3, cy - 2 * r), min(L.h - 3, cy + 2 * r)):
         for x in range(max(3, cx - 3 * r), min(L.w - 3, cx + 3 * r)):
-            v = math.hypot((x - cx) / 1.7, y - cy) / r + (a(x, y) - .5) * 1.5 + (b(x, y) - .5) * .5
+            v = math.hypot((x - cx) / 1.5, y - cy) / r + (a(x, y) - .5) * 1.5 + (b(x, y) - .5) * .5
             if v < 1:
                 L.pon(x, y, MO[1] if v < .8 else MO[0])
                 if v < .7:
@@ -74,20 +81,28 @@ def mojado(L, rng, cx, cy, r):
 
 
 def charco(L, rng, cx, cy, color, t=1.0):
-    """Agua con el reflejo de un letrero: orilla quebrada, bandas de color y destellos cortos acostados."""
-    T, a, b = CH[color], ruido(rng, L.w, L.h, 9), ruido(rng, L.w, L.h, 4)
-    dentro = set()
-    for y in range(max(3, cy - 22), min(L.h - 3, cy + 22)):
-        for x in range(max(3, cx - 30), min(L.w - 3, cx + 30)):
-            d = math.hypot((x - cx) / 1.55, y - cy) / (13 * t) + (a(x, y) - .5) * 1.1 + (b(x, y) - .5) * .5
+    """Agua de orilla quebrada con filo claro y el reflejo de un letrero: una columna de rayitas de luz."""
+    T, a, b = CH[color], ruido(rng, L.w, L.h, 10), ruido(rng, L.w, L.h, 4)
+    D = {}
+    for y in range(max(3, cy - 26), min(L.h - 3, cy + 26)):
+        for x in range(max(3, cx - 36), min(L.w - 3, cx + 36)):
+            d = math.hypot((x - cx) / 1.5, y - cy) / (14 * t) + (a(x, y) - .5) * .5 + (b(x, y) - .5) * .25
             if d < 1:
-                dentro.add((x, y))
-                L.pon(x, y, T[0] if d > .84 else T[1] if d > .5 else T[2] if d > .2 else T[3])
-    for k in range(int(11 * t)):
-        y, x = round(cy + rng.uniform(-7, 7) * t), round(cx + rng.gauss(0, 5) * t)
-        for i in range(rng.choice((1, 2, 3, 3))):
-            if all((x + i + e, y + e2) in dentro for e, e2 in ((-2, 0), (2, 0), (0, 2), (0, -2))):
-                L.pon(x + i, y, T[4] if k % 3 == 0 else T[3])
+                D[x, y] = d
+    cx = sorted(x for x, _ in D)[len(D) // 2]             # el reflejo cae donde de verdad hay agua
+    cy = sorted(y for _, y in D)[len(D) // 2]
+    for (x, y), d in D.items():
+        orilla = any((x + i, y + j) not in D for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        lejos = abs(x - cx) / (13 * t) + (b(x, y) - .5) * .9
+        L.pon(x, y, (MO[2] if b(x, y) > .42 else N0) if orilla else T[3] if lejos < .22 else T[2] if lejos < .5 else T[1] if lejos < .95 else T[0])
+    for y in range(round(cy - 11 * t), round(cy + 12 * t), 2):         # rayitas: largas al centro, sueltas a los lados
+        for _ in range(2):
+            l = rng.choice((1, 2, 3, 4, 5)) if rng.random() < .8 else 0
+            x = round(cx + rng.gauss(0, 2.6) * t) - l // 2
+            brillo = T[4] if abs(x + l / 2 - cx) < 3.4 * t and rng.random() < .62 else T[3]
+            for i in range(l):
+                if all((x + i + e, y + e2) in D for e, e2 in ((-1, 0), (1, 0), (0, 1), (0, -1))):
+                    L.pon(x + i, y, brillo)
 
 
 def grieta(L, rng, x, y, ang, largo, ancha=False, lim=None, nivel=0):
@@ -103,7 +118,7 @@ def grieta(L, rng, x, y, ang, largo, ancha=False, lim=None, nivel=0):
             break
         pts.append((nx, ny))
         rec += s
-        if nivel < 2 and rng.random() < (.5 if ancha else .28):
+        if nivel < 2 and rng.random() < (.34 if ancha else .16):
             hijos.append((nx, ny, a + rng.choice((-1, 1)) * rng.uniform(.6, 1.2), (largo - rec) * rng.uniform(.35, .75)))
     linea = []
     for p, q in zip(pts, pts[1:]):
@@ -144,8 +159,9 @@ def cebra(L, rng, x0, y0, n, ancho, largo, paso):
                 elif i in falta:
                     if d[1][0] - d[0][0] < 1.9 and w > .5:
                         L.pon(x, y, PI[0])
-                elif ori == 0 and w > .68:
-                    pass
+                elif ori == 0 and w > .6 or ori == 1 and w > .74 or ori == 2 and w > .84:
+                    if (x * 3 + y * 5) % 7 == 0:
+                        L.pon(x, y, PI[0])
                 elif w > (.7 if i in gasta else .84):
                     L.pon(x, y, PI[0] if w > (.78 if i in gasta else .9) else PI[1])
                 else:
@@ -194,14 +210,15 @@ def rejilla(L, x, y, w, h):
 
 
 def parche(L, rng, x, y, w, h):
-    f = ruido(rng, L.w, L.h, 5)
-    for j in range(h):
-        for i in range(w):
-            o = min(i, j, w - 1 - i, h - 1 - j)
-            q = f(x + i, y + j)
-            if o < 2 and q > .66:
-                continue
-            L.pon(x + i, y + j, A[0] if o == 0 else A[4] if o == 1 and q < .45 else A[3] if q < .72 else A[2])
+    """Bacheo: chapopote de otra mezcla, mas gris, con orilla mordida y filo de brea."""
+    f, g = ruido(rng, L.w, L.h, 7), ruido(rng, L.w, L.h, 3)
+    M = [c(q) for q in rng.choice((('#262b36', '#2d333f', '#353c49'), ('#232c36', '#29343f', '#313e49')))]
+    D = {(x + i, y + j) for j in range(h) for i in range(w)
+         if min(i, w - 1 - i) + min(j, h - 1 - j) > 2 and min(i, j, w - 1 - i, h - 1 - j) >= (f(x + i, y + j) - .5) * 9}
+    for X, Y in D:
+        orilla = any((X + i, Y + j) not in D for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        q = f(X, Y) * .6 + g(X, Y) * .4
+        L.pon(X, Y, A[0] if orilla else M[2] if q > .62 else M[0] if q < .36 else M[1])
 
 
 def crater(L, rng, cx, cy, r, lim, losa=True):
@@ -240,7 +257,7 @@ def manzana(s, guia, tierra=True, hoyo=True):
     N, O, P = MANZANA, 7, 17                              # 6x6 losas de 16 px con junta de 1
     L = Lienzo(N, N)
     asfalto(L, rng)
-    tono = [[rng.choice((0, 1, 1, 2, 2, 2, 3)) for _ in range(7)] for _ in range(7)]
+    tono = [[(rng.choice(LOS), rng.choice((1, 1, 2, 2, 2, 3)), rng.randrange(8)) for _ in range(7)] for _ in range(7)]
     f, g = ruido(rng, N, N, 8), ruido(rng, N, N, 3)
     for y in range(N):
         for x in range(N):
@@ -254,22 +271,26 @@ def manzana(s, guia, tierra=True, hoyo=True):
             elif d < 2:
                 col = BO[1]
             elif d < 3:
-                col = BO[2]
+                col = BO[2] if g(x, y) < .8 else BO[1]
             elif d < 5:
-                col = BO[1] if g(x, y) < .74 else BO[0]
+                col = BO[1] if g(x, y) < .7 else BO[0]
             elif d < 6:
                 col = JU
             elif sx == 16 or sy == 16:
                 col = JU
             else:
-                t = tono[j][i]
-                q = f(x, y)
-                t += (q > .72) - (q < .24)
-                if min(sx, sy, 15 - sx, 15 - sy) == 0 and g(x, y) < .6:       # canto gastado claro, por los cuatro lados
-                    t += 1
-                col = LO[max(0, min(4, t))]
-                if min(sx, 15 - sx) + min(sy, 15 - sy) == 0:
+                R, t, m = tono[j][i]
+                o = min(sx, sy, 15 - sx, 15 - sy)
+                q = f(x, y) * .6 + g(x, y) * .4
+                t += (q > .64) - (q < .34)
+                if m == 0 and abs(sx - sy + (g(x, y) - .5) * 5) < .8 or m == 1 and abs(sx + sy - 15 + (g(x, y) - .5) * 5) < .8:   # losa partida
+                    col = N0
+                elif min(sx, 15 - sx) + min(sy, 15 - sy) < (3 if m == 2 else 1):                          # esquinas comidas
                     col = JU
+                elif o == 0:                                                                            # canto claro gastado, por los cuatro lados
+                    col = R[min(4, t + 1)] if g(x, y) < .62 else R[max(0, t - 1)]
+                else:
+                    col = R[max(0, min(4, t))]
             L.pon(x, y, col)
     for k in range(1, 6):                                 # juntas del bordillo
         for t in range(1, 5):
@@ -303,7 +324,7 @@ def manzana(s, guia, tierra=True, hoyo=True):
 def tramo(s, agua=None):
     rng = random.Random(s)
     L = Lienzo(CALLE, MANZANA)
-    asfalto(L, rng)
+    asfalto(L, rng, ((36, 4), (56, 4), (92, 4), (112, 4)))
     mojado(L, rng, 84, 26, 13)
     raya(L, rng, 6, 3, 3, 48)
     raya(L, rng, CALLE - 9, 3, 3, 48)
@@ -311,7 +332,7 @@ def tramo(s, agua=None):
     if agua:
         charco(L, rng, 88, 26, agua, .65)
     rejilla(L, CALLE - 21, 16, 10, 20)
-    cebra(L, rng, 6, 58, 8, 10, 50, 17)
+    cebra(L, rng, 6, 54, 8, 11, 56, 17)
     grieta(L, rng, 40, 92, -.5, 60, True)
     cosas(L, rng, 6, (6, 6, CALLE - 9, MANZANA - 9))
     return L
@@ -326,7 +347,7 @@ def cruce(s, col='rosa', col2='morado'):
     parche(L, rng, 14, 18, 34, 26)
     parche(L, rng, 86, 92, 24, 22)
     if col:
-        charco(L, rng, 40, 106, col, 1.1)
+        charco(L, rng, 42, 104, col, 1.1)
     if col2:
         charco(L, rng, 112, 38, col2, .8)
     grieta(L, rng, 60, 62, .5, 70, True)

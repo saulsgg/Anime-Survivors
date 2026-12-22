@@ -1166,7 +1166,8 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 
 1. Hoja aprobada: `docs/rework-grande.md` (decisiones al final). Entrega 1, botón «Prueba»: hecha en la v55.
 2. Entrega 2, la muestra fija: **hecha, falta su «sí»**. Imágenes en `assets/demos/rework-muestra/`; dibujo en `herramientas/personajes/` (`itadori.py`, `maldiciones.py`, `muestra.py`) y `herramientas/mapa_nuevo.py`. Nada de esto está en el juego todavía.
-   - Revisor: flaco 78, bestia 68, mapa 80 (en espera). Se corrigió después: bestia rehecha como la original (tres ojos, boca redonda, brazos largos), flaco más apagado, pasos de cebra con menos grietas, hoyos sin rojo, turquesa más chico. No se volvió a calificar.
-   - A Itadori y Sukuna el revisor no los quiso calificar (personajes con dueño): solo los miró el director.
-   - Punto medio para el dueño: el revisor quería flaco y bestia más chicos; se dejaron grandes, como se aprobó.
+   - **Lo que dijo el dueño de la primera:** Sukuna «parece sayayin con ese pelo», las bestias no le gustaron, el suelo «medio bien», y pidió convencer al revisor.
+   - **Segunda vuelta (mostrada, falta su «sí» y elegir bestia A o B):** pelo de Sukuna bajo y peinado hacia atrás, brazo de una sola pieza y pecho con solapas; flaco = calavera morada en los huesos con sonrisa humana; bestia A = melena, tres ojos hundidos y sonrisa enorme; bestia B = boca vertical, cuatro brazos, color carne; suelo más azul, losas de colores, charcos con reflejo de letrero, bacheo y paso de cebra gastado.
+   - **Revisor (esta vez sí calificó a todos, con el contexto de juego personal):** Itadori 79 y Sukuna 68 en espera, flaco 84, bestia A 83 y suelo 81 aprobados, bestia B 74 en espera. Se aplicaron casi todos sus arreglos después; no se volvió a calificar. Pendiente suyo: probar la lectura con 60 enemigos en pantalla (en la entrega 6), y diferenciar más los cuadros de caminar del flaco.
+   - Referencias: `assets/referencia/sukuna-anime/cara-y-pelo.jpg` y `assets/referencia/maldiciones-anime/hoja.jpg`.
 3. Del dueño: `sonidos/choque-dominios.mp3`, y su opinión del Santuario y del Morado 200 %.
