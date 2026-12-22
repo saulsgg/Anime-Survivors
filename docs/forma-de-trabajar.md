@@ -32,7 +32,7 @@ y por qué. El dueño acepta estas recomendaciones.
 Reglas completas en `docs/estilo.md` (la biblia de estilo, manda sobre todo lo demás). Paleta en `assets/referencia/paleta.json`.
 1. Silueta y paleta → volumen y sombras → detalles y antialias a mano.
 2. Revisar con `python3 herramientas/revisar_pixel.py dibujo.png --vistas vistas.png`: tamaño real de celular, ×4, silueta y grises.
-3. **Una ronda** con `revisor-pixel` y corregir antes de mostrar. Comprobar lo que diga contra la biblia (en Pactaria se equivocó una vez). Si la misma pieza falla 3 veces, se corrige a mano y se avisa.
+3. **Una ronda** con `revisor-pixel` y corregir antes de mostrar. Comprobar lo que diga contra la biblia (en Pactaria se equivocó una vez). **Se le hace caso; si el director no está de acuerdo, punto medio y decide el dueño (regla del dueño).** Si la misma pieza falla 3 veces, se corrige a mano y se avisa.
 4. Lo aprobado por el dueño va a la hoja de referencia `assets/referencia/hoja-referencia.png`.
 - Antes de dibujar algo grande, confirmar la idea con el dueño.
 - Si algo no le gusta al dueño **dos veces**, parar y proponer 2 o 3 direcciones distintas en vez de seguir parchando.

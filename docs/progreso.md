@@ -1136,7 +1136,34 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 - **Pruebas:** partidas simuladas de más de 6 minutos con Itadori y con Goyo (también con el Vacío completo) sin fallas; Pixel, Fold y PC bien; choque ganado, perdido y empatado bien; con 80 monstruos, unas 2 milésimas de segundo por cuadro (sobra). Ningún número de juego cambió. Sigue faltando `sonidos/choque-dominios.mp3` (canción del choque, la da el dueño): sin ella el choque va en silencio.
 - **Capturas:** `node herramientas/captura_dominios.js <caso> <carpeta> <tiempos>`; láminas en `assets/demos/dominios/`.
 
+### Rework grande: pedido del dueño (22 dic 2026). AÚN NO EMPEZADO
+
+**Regla de arranque:** primero la hoja de diseño por escrito y platicarla. No dibujar ni programar hasta su «sí» (se molestó cuando se empezó antes).
+
+**Lo que decidió:**
+- **Itadori y Sukuna:** rehacer los dos modelos juntos. Motivo: «ya no quedan con Goyo, Goyo los opaca muchísimo; hazlo a su nivel». La vara es el Goyo de la v53 (tamaño, detalle, animación, retratos). Incluye todos sus movimientos (caminar, golpes, patada, barrido, embestida, esquivar, fuego, forma, manos).
+- **Dominio de Sukuna (Santuario):** «que esté igual al del anime, con todos los efectos increíbles y todo». Se entendió que «su dominio» es el de Sukuna; confirmarlo. Aún no ha visto el de la v54, porque los botones de prueba lo tapaban.
+- **Vacío Infinito de Goyo:** está hermoso y bien entendido, pero lo quiere igualito al anime, a otro nivel: falta la pintura blanca y bastante más detalle y efectos.
+- **Maldiciones (masa, mosca, flaco, bestia):** las mismas, redibujadas con calidad. Sin cambiar vida ni daño (propuesta del director).
+- **Mapa:** el mismo, redibujado con calidad.
+- **Ataques de Goyo:** «estaban rotos»; cambiar números y orden, no la animación. Con Azul máximo y Rojo máximo. Está todo en `docs/rehacer-goyo.md`, secciones 3.2 a 3.5; nunca se programó porque faltaba su «sí».
+- **Revisor:** hacerle caso. Si el director no está de acuerdo, se deja un punto medio y decide el dueño.
+
+**Orden propuesto (falta su «sí»):** muestra única (Itadori, Sukuna, dos maldiciones y un pedazo de mapa, junto a Goyo) → Itadori y Sukuna → maldiciones → mapa → ataques de Goyo → los dos dominios. Pasa de 1 millón de tokens (solo la v54 gastó cerca de 1.5): poner el costo de cada entrega en la hoja y avisar antes.
+
+**Por qué Goyo está roto (números de hoy, `GY` en `juego/goyo.js`):** alcance 130 contra 24 del golpe de Itadori; Rojo 18 de daño en área, más Azul 2 cada 0.2 s por 0.8 s; con mejoras, dos pares cada 1.15 s y Rojo 27; evolucionado, además un rayo y una explosión de unos 43. Mata masa (14), mosca (8) y flaco (26) casi de un par. Teletransporte: 2 cargas cada 1.2 s, contra 1 cada 2.5 s de Itadori.
+
+**Qué le falta al Vacío contra el anime** (referencias en `assets/referencia/goyo-anime/`: `vacio-cuadros.jpg`, `vacio-fotos.jpg`):
+- *Apertura:* en el anime todo el fondo es blanco limpio, con Goyo grande (medio cuerpo, dedos cruzados, la otra mano bajando la venda), y detrás revienta la mancha negra con muchas gotitas y rayos morados. La nuestra es casi toda azul y negra, Goyo se ve chico y la mancha tiene bordes suaves.
+- *Túnel:* morado, magenta, rojo y blanco, con centro descentrado, a ratos rayas horizontales, manchas de pintura blanca y nubes volando, el enemigo cayendo y un primer plano de su ojo. El nuestro son rayos parejos y centrados, sin nada de eso.
+- *Interior:* aro de luz grueso y doble (dorado, blanco, celeste), remolino gris azulado dentro, halo grande, nube celeste luminosa a un lado y un brochazo de pintura blanca con bordes salpicados que cruza la pantalla. El nuestro: fondo plano azul oscuro, aro delgado, sin pintura.
+
+**Puntos del revisor que el director descartó en la v54 (van en la hoja para que decida el dueño):** gotas redondas del cierre, dientes del templo, reflejo en zigzag, aros de los charcos y letrero «Ryoiki» chico.
+
+**Modo prueba:** cerca de 50 botones tapan la pantalla y no pudo ver el Santuario ni el Morado 200 %. Hay un arreglo a medias en `juego/prueba.js`, `juego/paneles.js` y `sw.js`, **sin probar, sin commit y sin publicar** (un solo botón «Prueba» que abre una hoja con secciones). Preguntarle si se termina o se borra; no subirlo sin eso.
+
 ### Después
 
-1. El dueño juega con Goyo nuevo y los dominios nuevos, y junta sus correcciones en un mensaje.
-2. Habilidades nuevas del diseño v3 (sección 3 de `docs/rehacer-goyo.md`): necesitan su «sí» antes de programar.
+1. Escribir la hoja de diseño del rework, pasársela y platicarla.
+2. Con su «sí»: la muestra única.
+3. Del dueño: `sonidos/choque-dominios.mp3`, y su opinión del Santuario y del Morado 200 %.
