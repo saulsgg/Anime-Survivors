@@ -22,36 +22,50 @@ PAL = {
     'u': '#2a1c2c', 'U': '#4a3040',                                                     # nuca rapada
     'f': '#1c2142', 'n': '#2a315a', 'm': '#414d86', 'h': '#6474b4',                     # uniforme
     'R': '#e8303c', 'r': '#a31b34', 'L': '#ff6c60', 'z': '#63102a',                     # capucha y tenis
-    'W': '#ffffff', 'B': '#7a3c1c', 'E': '#ff2438', 'M': '#20101c', 'g': '#ffd04a', 'w': '#cfd4e6',
+    'W': '#ffffff', 'B': '#7a3c1c', 'b': '#3a1a1e', 'E': '#ff2438', 'M': '#20101c', 'g': '#ffd04a', 'w': '#cfd4e6',
 }
 LUZ = {'celeste': ('#3fb8ff', '#ffe0d8', '#ffe9d2'), 'rojo': ('#ff3a4a', '#ffd8c8', '#ffb8a0')}
 
-CARAS = {   # las dos pupilas del mismo lado (mira al frente derecho), mejillas limpias y boca chica cerrada: nada de dientes
-    'ita': ['UpPSPpSpSk',
-            'USSSSSSSSk',
-            'dSkkSSkkSk',
-            'kSWBSSWBSk',
-            'ksSBSSSBSk',
-            'ksSSSSSSSk',
-            '.ksSddSSk.',
-            '..kssSSk..'],
-    'ita-golpe': ['UpPSPpSpSk',      # cejas bajadas al centro
-                  'USkSSSSkSk',
-                  'dSkkSSkkSk',
-                  'kSWBSSWBSk',
-                  'ksSBSSSBSk',
-                  'ksSSSSSSSk',
-                  '.ksSddSSk.',
-                  '..kssSSk..'],
-    'suk': ['USSSMSSSSk',            # ojos entrecerrados, segundo par chico debajo, sonrisa de lado
+# Cara corta: ceja marcada, ojo blanco con pupila chica y oscura, boca chica cerrada. Nada de dientes.
+# Itadori tiene dos opciones para el dueno: 'ita' (A, decidido) e 'itb' (B, tranquilo).
+CARAS = {
+    'ita': ['UpPpSPpSPk',
             'USkSSSSkSk',
             'dSkkSSkkSk',
-            'kSWESSWESk',
-            'ksSSSSSSSk',
-            'ksMSSSdMSk',
-            '.kSSddSSk.',
-            '..kSSSSk..'],
+            'kSWbSSWbSk',
+            'ksSsSSsSSk',
+            '.ksSddSSk.',
+            '..kssSk...'],   # cejas bajadas al centro y rayitas bajo los ojos
+    'ita-golpe': ['UpPpSPpSPk',
+                  'USkSSSSkSk',
+                  'dSkkSSkkSk',
+                  'kSWbSSWbSk',
+                  'ksSsSSsSSk',
+                  '.ksSkkSSk.',
+                  '..kssSk...'],
+    'itb': ['UpPpSPpSPk',
+            'USSSSSSSSk',
+            'dSkkSSkkSk',
+            'kSWbSSWbSk',
+            'ksSsSSsSSk',
+            '.ksSSddSk.',
+            '..kssSk...'],   # cejas planas
+    'itb-golpe': ['UpPpSPpSPk',
+                  'USkSSSSkSk',
+                  'dSkkSSkkSk',
+                  'kSWbSSWbSk',
+                  'ksSsSSsSSk',
+                  '.ksSkkSSk.',
+                  '..kssSk...'],
+    'suk': ['USSMSMSSk',
+            'USSSMSSSk',
+            'dSkkSSkkk',
+            'kSWESSEWk',
+            'kMrSSSdrk',
+            '.ksSddSk.',
+            '..kSMSk..'],   # marcas en frente y menton, sonrisa de lado cerrada
 }
+VERSION = 'ita'                                   # cual de las dos caras de Itadori se usa
 MANOS = {   # filas, muneca, punto del poder
     'puno': (['.kkk.', 'kSSSk', 'kSsSk', 'kssSk', '.kkk.'], (1, 2), (5, 2)),
     'garra': (['.kkk..', 'kSSSk.', 'kSsSMk', 'kSkSk.', 'kMkMk.', '.k.k..'], (2, 0), (3, 5)),
@@ -60,20 +74,19 @@ MANOS = {   # filas, muneca, punto del poder
 
 
 def pelo_itadori(c, x, y, t):
-    """Picos cortos y gruesos que salen hacia arriba y adelante; los lados van rapados y oscuros."""
-    m = lambda i: math.sin(2 * math.pi * t - i) * .35
-    c.poli([(x - 5, y + 3.6), (x - 5.4, y - 1), (x - 2, y - 1), (x - 3.4, y + 3)], 'U')
-    c.poli([(x - 4.9, y - 2.4), (x - 3, y - 4.6), (x + 3.4, y - 4.6), (x + 5.2, y - 2.4), (x + 4.8, y + .8), (x - 4.4, y + .2)], 'p')
-    for b1, b2, q, k, i in (
-            ((-4.8, .4), (-4, -2.8), (-7.6, -.4), 'q', 0), ((4, 1), (4.8, -2.4), (7.4, .2), 'q', 1),
-            ((-5, -1.6), (-2.6, -4.4), (-7.6, -4.6), 'p', 2), ((4.8, -1.4), (2.8, -4.4), (7.8, -3.8), 'q', 3),
-            ((-4.2, -3.4), (-.6, -4.8), (-4.6, -7.4), 'p', 4), ((4.4, -3.2), (1, -4.8), (5.2, -7.2), 'p', 5),
-            ((-1.8, -4), (2.2, -4), (.6, -8.2), 'P', 6)):
-        c.poli([(x + b1[0], y + b1[1]), (x + q[0] + m(i), y + q[1]), (x + b2[0], y + b2[1])], k)
-    c.poli([(x - 3.8, y - 1.6), (x - 3.8, y - 4.6), (x - 1, y - 5.8), (x + 1.4, y - 4.8), (x - .4, y - 1.2)], 'P')
-    c.poli([(x + 1.4, y - 1), (x + 3.4, y - 5), (x + 4.2, y - 1.6)], 'P')
-    c.tramo((x - 3, y - 4.4), (x - 2, y - 3), .55, .4, 'X')
-    for a, b in (((-1.6, -4.4), (-1, -.4)), ((2.6, -4.6), (1.4, -.6)), ((-4.2, -2.6), (-3, .4))):
+    """Picos cortos hacia arriba y adelante, una sola mancha de luz y casi sin rayas; los lados van rapados y oscuros."""
+    m = lambda i: math.sin(2*math.pi*t-i)*.35
+    c.poli([(x-5, y+3.6), (x-5.4, y-1), (x-2, y-1), (x-3.4, y+3)], 'u')
+    c.poli([(x-4.9, y-1.8), (x-3, y-4.6), (x+3.4, y-4.6), (x+5, y-1.8), (x+4.6, y+.6), (x-4.4, y+.2)], 'p')
+    for b1, b2, q, k, i in (((-4.8, .2), (-4, -2.8), (-7.6, -.6), 'q', 0), ((4, .6), (4.8, -2.4), (7.2, -.2), 'q', 1),
+        ((-5, -1.6), (-2.6, -4.4), (-7.6, -4.6), 'p', 2), ((4.8, -1.4), (2.8, -4.4), (7.6, -3.8), 'p', 3),
+        ((-4.2, -3.4), (-.6, -4.8), (-4.6, -7.4), 'p', 4), ((4.4, -3.2), (1, -4.8), (4.8, -7.2), 'p', 5), ((-1.8, -4), (2.2, -4), (.4, -8.4), 'P', 6)):
+        c.poli([(x+b1[0], y+b1[1]), (x+q[0]+m(i), y+q[1]), (x+b2[0], y+b2[1])], k)
+    c.poli([(x-3.8, y-1.2), (x-4, y-4.2), (x-1, y-6), (x+2.4, y-5), (x+3.8, y-2.6), (x+2.8, y-.8)], 'P')
+    c.tramo((x-2.8, y-4), (x-1.4, y-4.6), .6, .5, 'X')
+    for a, b in (((-.8, -3), (-1.6, -.6)), ((2.4, -3.4), (1.8, -.8))):
+        c.tramo((x+a[0], y+a[1]), (x+b[0], y+b[1]), .45, .35, 'p')
+    for a, b in (((-1.8, -1.6), (-1.2, .4)), ((1.8, -1.8), (2.4, .2))):       # muescas que parten el fleco en mechones
         c.tramo((x + a[0], y + a[1]), (x + b[0], y + b[1]), .45, .35, 'q')
 
 
@@ -280,10 +293,10 @@ def _arma(q, n, i):
     if 'cerca' not in p['delante']:
         brazo('cerca')
     c = Capa(W, H, PAL)
-    X, Y = round(cx + a * 1.2), hy - 9
+    X, Y = round(cx + a * 1.2), hy - (8 if suk else 9)
     (pelo_sukuna if suk else pelo_itadori)(c, X + .5, Y - .6, p['viento'])
     L.pega_capa(c, 'k')
-    L.sello(CARAS[p['cara']], X - 4, Y)
+    L.sello(CARAS[p['cara'].replace('ita', VERSION)], X - 4, Y)
     capucha()
     for b in ('lejos', 'cerca'):
         if b in p['delante']:

@@ -1176,5 +1176,6 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
    - La Púrpura se apunta arrastrando desde su botón; la palanca ya no la apunta.
    - Partidas automáticas de 10 min, bajas por minuto (3 semillas). Sin estrella: Goyo 12/35/31, antes 135/152/122, Itadori 18/19/18. Con estrella: Goyo 86/92/75, antes 177/168/156, Itadori 58/35/30; la Púrpura hace 70–88 % de ese daño. El jugador automático nunca llegó a la evolución, así que esa parte no está medida. (Medido antes de cambiar la vuelta a 2.1 s, que solo afecta a la evolución.)
    - Sin probar: control físico.
+   - **Caras, tercera vuelta (22 dic):** al dueño no le convenció Itadori y prefirió el Sukuna de antes, sin dientes. Itadori: cara corta, ojo blanco con pupila oscura y pelo con menos rayas; opciones A (decidido) y B (tranquilo), `VERSION` en `herramientas/personajes/itadori.py`. Sukuna: cara anterior con boca cerrada. Revisor antes de los arreglos: A 76, B 70, Sukuna 74, en espera; se aplicó todo menos quitar el rojo de las mejillas de Sukuna. Imagen: `assets/demos/rework-muestra/5-caras-nuevas.png`. **Falta que elija.**
 4. Sigue: entrega 4, Itadori completo (1 h 15, 700 mil).
 5. Del dueño: `sonidos/choque-dominios.mp3`, y su opinión del Santuario y del Morado 200 %.
