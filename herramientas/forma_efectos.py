@@ -1117,65 +1117,6 @@ def _ovalo(x, y, cx, cy, rx, ry):
 
 
 
-TAJO_ANG = [-80, -55, -30, -8, 14, 38, 62, 84]
-
-
-def _tajo_cuadros(T, largo, ancho, ang):
-    """4 cuadros de un corte grande y brillante: raya, tajo lleno con chispas, se abre en dos, se afina."""
-    ux, uy = math.cos(math.radians(ang)), math.sin(math.radians(ang))
-    nx, ny = -uy, ux
-    m = T / 2
-    x0, y0, x1, y1 = m - ux * largo / 2, m - uy * largo / 2, m + ux * largo / 2, m + uy * largo / 2
-    rnd = random.Random(int(ang * 7 + largo))
-    chispas = [(rnd.uniform(-0.4, 0.4), rnd.choice((-1, 1)), rnd.uniform(0.5, 1.0), rnd.uniform(-0.6, 0.6))
-               for _ in range(10)]
-
-    def chispa(c, t, s, v, inc, dist, col1, col2):
-        px, py = m + ux * largo * t, m + uy * largo * t
-        dx, dy = nx * s + ux * inc, ny * s + uy * inc
-        dl = math.hypot(dx, dy)
-        dx, dy = dx / dl, dy / dl
-        for j in range(int(3 + 4 * v)):
-            q = dist + j
-            col = col1 if j < 2 else col2
-            for e in (0, 1):
-                c.p(px + dx * q - dy * e * 0.7, py + dy * q + dx * e * 0.7, col)
-
-    sal = []
-    c = L(T, T)
-    tajo(c, x0 + ux * 3, y0 + uy * 3, x1 - ux * 3, y1 - uy * 3, ancho * 0.35, borde='R3', medio='W', centro='W')
-    sal.append(c.im)
-    c = L(T, T)
-    tajo(c, x0, y0, x1, y1, ancho, borde='RD', medio='R3', centro='W')
-    for (t, s, v, inc) in chispas:
-        chispa(c, t, s, v, inc, ancho + 2, 'W', 'R3')
-    sal.append(c.im)
-    c = L(T, T)
-    for s in (-1, 1):
-        o = ancho * 0.45
-        tajo(c, x0 + nx * s * o + ux * s * 4, y0 + ny * s * o + uy * s * 4, x1 + nx * s * o + ux * s * 4,
-             y1 + ny * s * o + uy * s * 4, ancho * 0.85, borde='RD', medio='R', centro='R3', solo_mitad=s)
-    for (t, s, v, inc) in chispas[::2]:
-        chispa(c, t, s, v * 0.6, inc, ancho + 7 * v + 3, 'R3', 'R')
-    sal.append(c.im)
-    t = L(T, T)
-    tajo(t, x0 + ux * largo * 0.15, y0 + uy * largo * 0.15, x1 - ux * largo * 0.15, y1 - uy * largo * 0.15,
-         ancho * 0.4, borde='RD', medio='R', centro='R')
-    sal.append(t.im)
-    return sal
-
-
-def santuario_tajo():
-    """8 inclinaciones × 4 cuadros, 96×96, corte de ~84 px."""
-    return [_tajo_cuadros(96, 86, 6.0, a) for a in TAJO_ANG]
-
-
-def santuario_tajo_grande():
-    """4 inclinaciones × 4 cuadros, 220×220: el tajo que cruza todo el domo."""
-    return [_tajo_cuadros(220, 206, 9.5, a) for a in (-62, -22, 22, 62)]
-
-
-
 # ---------- botones ----------
 def aro(tam, grueso, color, dentro):
     c = L(tam, tam)
@@ -1338,12 +1279,8 @@ def hojas():
         'flecha-columna.png': tira(flecha_columna()),
         'fuego-suelo.png': tira(fuego_suelo()),
         'santuario-templo.png': tira(santuario_templo()),
-        'santuario-tajo.png': hoja(santuario_tajo()),
-        'santuario-tajo-grande.png': hoja(santuario_tajo_grande()),
     }
     h.update(botones())
     import forma_cinta
     h.update(forma_cinta.hojas())
-    import forma_dominio
-    h.update(forma_dominio.hojas())
     return h

@@ -26,7 +26,6 @@ import noche_v3_arte             # noqa: E402
 import noche_v3_estrella         # noqa: E402
 import noche_v3_ulti             # noqa: E402
 import noche_v3_botin            # noqa: E402
-import noche_v3_domo             # noqa: E402
 import pulido_e1_arte             # noqa: E402
 import pulido_e2_arte             # noqa: E402
 import pulido_e3_arte             # noqa: E402
@@ -83,7 +82,6 @@ def todo():
         hoja.save(os.path.join(ARTE, archivo))
     for archivo, hoja in noche_v3_ulti.hojas().items():      # noche v3: altares, barrera, flechas, esfera
         hoja.save(os.path.join(ARTE, archivo))
-    for archivo, hoja in noche_v3_domo.hojas().items():      # noche v3: domo del Santuario a tamaño real (reemplaza el viejo)
         hoja.save(os.path.join(ARTE, archivo))
     for archivo, hoja in noche_v3_botin.hojas().items():     # noche v3: monedas, gotas de sangre, íconos de la tienda
         hoja.save(os.path.join(ARTE, archivo))

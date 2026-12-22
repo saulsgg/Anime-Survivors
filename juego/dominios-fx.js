@@ -36,7 +36,7 @@ const dfxDobla = (k) => { const L = DFX.L; k = k < 0 ? -k : k; return k >= L ? M
 function dfxMancha(p, mx, my, dentro, filo, ancho, fuera) {
   dfxPrepara();
   const L = DFX.L, C = L >> 1, N = DFX.niv, w = VW, h = VH, px = DFX.px;
-  const lejos = Math.hypot(Math.max(mx, w - mx), Math.max(my, h - my)), esc = lejos > 440 ? 440 / lejos : 1;   // pantallas anchas: el mapa se estira
+  const dx = Math.max(mx, w - mx), dy = Math.max(my, h - my), lejos = Math.hypot(dx, dy), esc = Math.min(1, 318 / Math.max(dx, dy, 1));   // si el mapa no alcanza se estira (en espejo salen formas simétricas)
   const u = p * Math.min(256, 52 + lejos * esc / 320 * 190) + 1;
   mx = Math.round(mx); my = Math.round(my);
   if (!DFX.col || DFX.col.length !== w) DFX.col = new Int32Array(w);

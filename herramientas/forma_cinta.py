@@ -451,69 +451,6 @@ def forma_nombre():
 
 
 
-# ---------------------------------------------------------------- versión pixel (la que se usa)
-# Personaje chibi de frente, como el del juego, haciendo la seña (mitad izquierda; se espeja).
-CHIBI_COL = {'K': 'K', 'd': 'P2', 'b': 'P3', 'c': 'P4', 'e': 'S2', 'f': 'S3', 'g': 'UD', 'h': 'R', 'i': 'W',
-             'j': 'RD', 'k': 'U3', 'l': 'U1', 'm': 'U2', 'n': 'O', 'o': 'G4', 'R': 'R3', 'F': 'S4'}
-CHIBI = [
-"....K....K.",
-"...KbK..KbK",
-".K.KbbK.Kbb",
-".KbKbbbKbbb",
-"..Kbbcbbbcb",
-"KKbbbbbbbbb",
-"Kdbbbbbbbbb",
-".Kdbdbbbdbb",
-".KdddKdddKd",
-"..KdKfKdKff",
-"..KefggKfff",
-"..KeKiRKfff",
-"..KefjKffff",
-"..Keeffjfff",
-"...KefffKii",
-"....KeffKjj",
-".....KKeeff",
-"....kKjhhhh",
-"...kljjhhjj",
-"..kllllllll",
-"..kllllllKf",
-"..kllllllKf",
-"..klllllKff",
-".klmmmkKfff",
-".klmmkmKfef",
-".klmkmmKeee",
-".klkmmmlKKK",
-".klmmlllmmm",
-".klmmlmlmml",
-".klmmlmmmmn",
-"..kllmlmmml",
-"...kllmmklm",
-"...klmmk.kl",
-"...kjjk..kj",
-"..koojk..kj",
-"..kkkkk..kk",
-]
-
-
-CHIBI_RETOQUE = {(11, 20): 'e', (11, 21): 'e', (11, 22): 'e', (12, 22): 'e', (11, 23): 'e', (11, 24): 'e', (10, 20): 'F',
-                 (11, 25): 'e', (8, 23): 'F', (9, 22): 'F'}   # mano derecha en sombra y unión entre las manos
-
-
-def chibi_sena(e=2):
-    filas = [list(r + r[::-1]) for r in CHIBI]
-    for (x, y), ch in CHIBI_RETOQUE.items():
-        filas[y][x] = ch
-    w, h = len(filas[0]), len(filas)
-    c = capa(w * e, h * e)
-    for y, r in enumerate(filas):
-        for x, ch in enumerate(r):
-            if ch != '.':
-                for a in range(e):
-                    for b in range(e):
-                        c.p(x * e + a, y * e + b, CHIBI_COL[ch])
-    return c
-
-
 def kanji(t, tam=16):
     """Letras japonesas desde una fuente de pixel de 16 px (sin suavizado), en negrita (+1 a la derecha)."""
     from PIL import ImageFont, ImageDraw
@@ -557,35 +494,9 @@ def letrero_jp():
     c.contorno('K')
     return c
 
-def letrero_romaji(jugador='JUGADOR 1'):
-    """RYOIKI / TENKAI grande en dos renglones, SANTUARIO y el nombre del jugador que la lanzó."""
-    l1, l2 = 'RYOIKI', 'TENKAI'
-    w1, w2 = ancho_texto(l1, 3, 3), ancho_texto(l2, 3, 3)
-    wn = ancho_texto('SANTUARIO', 2, 2)
-    W = max(w1, w2, wn) + 10
-    Hh = 4 + 21 + 4 + 21 + 6 + 14 + 6 + 7 + 3 + 3
-    c = capa(W, Hh)
-    y = 3
-    texto(c, l1, (W - w1) // 2, y, 3, 'W', sombra='RD', sep=3)
-    y += 25
-    texto(c, l2, (W - w2) // 2, y, 3, 'W', sombra='RD', sep=3)
-    y += 26
-    for x in range(4, W - 4):
-        c.p(x, y, 'RD' if x < 10 or x > W - 11 else 'R')
-    y += 5
-    texto(c, 'SANTUARIO', (W - wn) // 2, y, 2, 'R3', sombra='RO')
-    y += 19
-    wj = ancho_texto(jugador, 1, 2)
-    texto(c, jugador, (W - wj) // 2, y, 1, 'W', sep=2)
-    c.contorno('K')
-    return c
-
-
 def hojas():
     import os
     return {
-        'santuario-retrato.png': chibi_sena().im,
-        'santuario-letrero.png': letrero_romaji().im,
         'forma-nombre.png': forma_nombre().im,
     }
 
