@@ -1111,3 +1111,18 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 - Notas del revisor: Azul 60 → 78, Dominio 64 → 68, conjunto 76 → 74 (pasa con 80). Después de esa nota solo se limpió la boca del Dominio y se acomodó la esfera del Azul.
 - Sin tocar, por aprobados: patada 3–4 (la pierna puede parecer brazo), Púrpura carga 4 (hueco negro en el pecho), Rojo 2–3 (dedo solo hacia arriba; en el juego lo tapa la bola roja: al integrarlo, que la bola salga desde ese cuadro).
 - Demos: `assets/demos/goyo-movimientos/` (`antes-y-ahora.png`, `azul-en-la-mano.png`).
+
+### SIGUIENTE PASO: meter el Goyo nuevo al juego (arranca cuando el dueño escriba «mete a Goyo al juego»)
+
+El dueño ya vio el Goyo nuevo y dijo «ya creo que estamos súper bien». No hay que enseñar otra muestra antes. Costo dicho: 200–300 mil tokens, menos de 1 hora, Opus en medio.
+
+1. **Antes, un solo retoque del Púrpura** (aceptado junto con lo anterior): en `purpura-carga`, cuadro 4, rellenar con uniforme el hueco negro del pecho. No tocar luces, sombras, manos ni los demás cuadros. Patada y Rojo se quedan igual.
+2. **Dibujos:** salen de `herramientas/goyo_nuevo/` (`goyo.py`: `MOVS`, `dibuja(nombre, i)`, `manos(nombre, i)`; `poderes2.py`; `retrato.py` si existe con ese nombre, si no buscar quién hace `retrato-goyo.png`). Cuadros de 72×62, pies en (34, 57), Goyo de 38 px (antes 28). Cambiarlos en `hojas()` de `herramientas/goyo_yogo_arte.py` (~2177) y pasar por `herramientas/arte_juego.py`.
+3. **Código** (al ejecutor):
+   - `juego/goyo.js:411-431` `goyoSprite`: hoy usa `goyo` y `goyo-poses` con posiciones fijas (`hx - 10 - 5/7`); pasa a animaciones con sus tiempos. Incluye caminar de espaldas y teletransporte.
+   - `juego/goyo-movs.js:238-248` (relámpago) y `juego/goyo-vacio.js:~188-196` (dedos cruzados del dominio) también cambian `goyoSprite`.
+   - Los poderes nacen del punto de `manos()`. En el Rojo, la bola sale desde el primer cuadro con el dedo arriba, para que lo tape. En el Azul flota sobre la palma antes de salir.
+   - Retratos `juego/arte/retrato-<goyo|itadori|sukuna|yogo>.png` (96×108): `juego/choque.js` y `juego/equipo.js:59`. Solo cambia el de Goyo.
+   - Revisar que barra de vida, sombra y choques cuadren con la altura nueva. No cambiar cómo se juega ni los números.
+4. **No entra aquí:** habilidades nuevas del diseño v3 (sección 3 de `docs/rehacer-goyo.md`), que aún necesitan su «sí». Los movimientos sin uso en el juego actual (p. ej. patada o golpe) se dejan listos y se le dice.
+5. **Al final:** verificador, capturas del juego en celular, subir versión, confirmar que se publicó y mandar el enlace. Después, reescribir `docs/estilo.md` con este Goyo como modelo.
