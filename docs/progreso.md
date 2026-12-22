@@ -1080,3 +1080,15 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 - El juego no se tocó: sigue en v52.
 - **Lo que sigue:** con su «sí», meter este Goyo al juego (200–300 mil tokens, menos de 1 hora) y reescribir
   `docs/estilo.md` con él como modelo del estilo nuevo.
+
+### Goyo nuevo: afinado de dedos, cara y brazo (falta su «sí»)
+- **Lo que dijo el dueño:** espalda «10 de 10» (no se toca). Pidió afinar cuatro cosas, y así quedaron:
+  - foto, mano: pulgar, anular y meñique con el **mismo contorno oscuro** que los otros dedos;
+  - foto, cara: **cejas blancas** separadas del pelo, ojos con párpado recto y sonrisa de lado cerrada;
+  - Rojo: brazo estirado **recto** y mano pegada a la manga (también mejoró en Azul, Púrpura y golpe);
+  - Dominio chico: quijada normal, ojos juntos bajo una pestaña recta, y seña de dos dedos que se cruzan.
+- **Revisor, una ronda:** 79, «puede mejorar», sin fallas graves. Luego se corrigieron la seña chica, la boca chica y las cejas;
+  no hubo segunda ronda. No se tocó la sombra de la quijada de la foto (la ve gruesa; al dueño le gustó la foto así).
+- Límite: a tamaño de juego la seña mide unos 7 pixeles, no da para más detalle; la seña buena es la de la foto.
+- Comparación: `assets/demos/goyo-movimientos/antes-y-ahora.png`. El juego sigue en v52, sin tocar.
+- **Lo que sigue:** igual que arriba: con su «sí», meterlo al juego.

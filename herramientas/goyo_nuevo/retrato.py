@@ -41,22 +41,24 @@ def mechon(c, p, q, luz):
     c.poli(curva(a2, mez(t, der, .22), .5) + curva(mez(t, der, .22), der, 1) + [mez(der, RAIZ, .22)], 'v')
 
 
-OJO_IZQ = ['kk.........',
-           '.kkkkk.....',
-           '.wkkkkkkk..',
-           '..WkAAAAkkk',
-           '..WWaWCAaWk',
-           '..lWCWkCCW.',
-           '...lZcCCZ..',
-           '....ssss...']
-OJO_DER = ['.........kk',
-           '.....kkkkk.',
-           '..kkkkkkkw.',
-           'kkkAAAAkW..',
-           'kWaWCAaWW..',
-           '.WCWkCCWl..',
-           '..ZcCCZl...',
-           '...ssss....']
+OJO_IZQ = ['k.........',
+           'kkkkkkk...',
+           '.kkAAAAkkk',
+           '..WaAkAaWk',
+           '..WaCkWaW.',
+           '..lCCcCCl.',
+           '...sCCCs..',
+           '....sss...']
+OJO_DER = ['.........k',
+           '...kkkkkkk',
+           'kkkAAAAkk.',
+           'kWaAkAaW..',
+           '.WaCkWaW..',
+           '.lCCcCCl..',
+           '..sCCCs...',
+           '...sss....']
+CEJA_IZQ = ['..SSSSS....', '.SWWWWWSSS.', 'SWWWWWWWWWS', 'vvvvvvWWWWv', '......vvvv.']
+CEJA_DER = ['...SSSSSS..', '.SSWWWWWWS.', 'SWWWWWWWWWS', 'vWWWvvvvvWv', 'vvvv.....v.']
 
 
 def cara_abierta(L):
@@ -69,26 +71,24 @@ def cara_abierta(L):
     c.poli([(30, 42), (66, 42), (66, 57), (64.4, 65), (60, 72), (51.5, 79), (44.5, 79), (36, 72), (31.6, 65), (30, 57)], 'S')
     c.poli([(30, 42), (34, 42), (33.6, 58), (36, 66), (41, 73), (47, 77.4), (51.5, 79), (44.5, 79), (36, 72), (31.6, 65), (30, 57)], 's')
     c.poli([(31, 62), (33.4, 64), (38, 71.4), (46, 78), (47, 79.4), (44, 79.4), (36, 72.4)], 'd')
-    c.poli([(30, 42), (66, 42), (66, 48), (56, 46), (48, 50), (40, 46), (30, 50)], 's')      # sombra del fleco
+    c.poli([(30, 42), (66, 42), (66, 47), (56, 46.4), (48, 49), (40, 47.4), (30, 49)], 's')      # sombra del fleco
     L.pega_capa(c, 'k')
-    L.sello(OJO_IZQ, 34, 52)
-    L.sello(OJO_DER, 52, 52)
-    L.sello(['ll.......', 'wwwll....', '.lwwwwl..', '...llwwwl', '......lll'], 35, 46)            # cejas blancas
-    L.sello(['....llll', '..lwwwwl', '.lwwwll.', 'lwwl....', 'lll.....'], 53, 45)              # la derecha, mas alzada
+    L.sello(OJO_IZQ, 35, 54)
+    L.sello(OJO_DER, 52, 54)
     L.sello(['.s', '.s', 's.', 's.', 'sd', '.dd'], 46, 61)                                    # nariz
-    L.sello(['............k', 'k.........kk.', 'dkk...kkkWk..', '..kkkkWWWk...', '.....kkkk....', '....ddd......'], 42, 69)
+    L.sello(['...........kd', 'd.........k..', 'kk.....kkk...', '..kkkkkk.....', '....sss......'], 43, 68)     # sonrisa de lado, cerrada
 
 
 def fleco(L):
     """Mechones que nacen de la coronilla y le caen, en punta, sobre la frente y entre los ojos."""
     base = Capa(W, H, PAL)
-    base.poli([(27, 45), (29, 38), (37, 35), (59, 35), (67, 38), (69, 45), (60, 47), (48, 48), (36, 47)], 'W')
-    base.poli([(58, 36), (67, 38), (69, 45), (59, 47)], 'w')
+    base.poli([(27, 45), (29, 38), (37, 35), (59, 35), (67, 38), (69, 44), (60, 43), (48, 44), (36, 43)], 'W')
+    base.poli([(58, 36), (67, 38), (69, 44), (59, 43)], 'W')
     L.pega_capa(base)
     # (raiz, orilla izquierda, orilla derecha, punta, color, sombra)
-    for r, i, d, t, q, z in (((62, 30), (59, 43), (69.4, 44), (66.6, 60.4), 'w', 'l'), ((34, 30), (26.6, 44), (36.4, 43), (29.6, 60.4), 'W', 'l'),
-                             ((40, 28), (32, 43), (45, 42), (38.4, 54), 'W', 'l'), ((55, 27), (50.6, 42), (63.6, 43), (58.6, 53.4), 'W', 'l'),
-                             ((48, 24), (43, 42), (53, 43), (49.4, 61), 'W', 'l')):
+    for r, i, d, t, q, z in (((62, 30), (59, 43), (69.4, 44), (66.6, 58.4), 'W', 'l'), ((34, 30), (26.6, 44), (36.4, 43), (29.6, 58.4), 'W', 'l'),
+                             ((40, 26), (33, 39), (45, 39), (39.4, 47), 'W', 'l'), ((55, 25), (51, 39), (63, 39), (57.4, 46), 'W', 'l'),
+                             ((48, 24), (43, 42), (53, 43), (48.6, 57), 'W', 'l')):
         c = Capa(W, H, PAL)
         c.poli(curva(r, i, -1.2) + curva(i, t, -.8) + curva(t, d, -.8) + curva(d, r, -1.2), q)
         m = mez(i, d, .62)
@@ -117,16 +117,18 @@ def mano_cruzada(L):
             for a, b, ra, rb in zip(pts, pts[1:], radios, radios[1:]):
                 c.tramo((a[0] + ra * .62, a[1]), (b[0] + rb * .62, b[1] + .4), .8, .7, sombra)
         L.pega_capa(c, borde)
-    dedo([(78.2, 81), (79.6, 74), (85.6, 63.6)], (2.9, 2.6, 2.0), 'S', 's')                      # indice, por detras
-    dedo([(84.4, 81), (83.6, 73.4), (78.2, 63.4)], (2.9, 2.7, 2.1), 'S', 's')                     # medio, enroscado por delante
     c = Capa(W, H, PAL)                                                                           # palma
-    c.poli([(75.4, 80), (80, 78.4), (88, 79), (91, 83), (90.4, 91), (87.4, 98), (77, 98), (74, 92), (74, 84)], 'S')
-    c.poli([(74, 90), (77, 94), (87.6, 95), (87.4, 98), (77, 98), (74, 93)], 's')
+    c.poli([(74.6, 82), (78, 79), (89, 79), (92, 83), (91.4, 92), (88, 98), (77, 98), (74, 92)], 'S')
+    c.poli([(75, 93), (78, 95), (88.4, 95), (88, 98), (77, 98)], 's')
     L.pega_capa(c, 'k')
-    dedo([(88.8, 82.4), (88.4, 87.4)], (1.9, 1.8), 'S', 's', 'd')                                     # menique y anular doblados
-    dedo([(84.2, 81.8), (83.8, 88)], (2.2, 2.0), 'S', 's', 'd')
-    dedo([(76.6, 94), (80, 92), (86.4, 91.4)], (2.4, 2.2, 1.7), 'S', None, 'd')               # pulgar encima
-    L.sello(['dd'], 82, 74)                                                                       # nudillo
+    dedo([(79, 83), (80, 75), (86.4, 64)], (2.9, 2.6, 2.1), 'S', 's')                             # indice, por detras
+    dedo([(84.6, 83), (84, 75), (78.4, 63.6)], (2.9, 2.7, 2.2), 'S', 's')                         # medio, cruzado por delante
+    c = Capa(W, H, PAL)                                                                           # base de los dos: sale de la palma, sin raya
+    c.poli([(76.4, 81), (87, 81), (86, 88), (76, 88)], 'S')
+    L.pega_capa(c)
+    dedo([(90, 83), (89.4, 89)], (2.2, 2.0), 'S', 's')                                            # menique y anular doblados
+    dedo([(85.4, 82.6), (85, 89.4)], (2.4, 2.2), 'S', 's')
+    dedo([(77.4, 94), (80.6, 91.6), (86.4, 91)], (2.6, 2.4, 2.0), 'S', 's')                       # pulgar encima de los dos
 
 
 def retrato(ojos=False):
@@ -190,6 +192,9 @@ def retrato(ojos=False):
             L.pega_capa(c)
     if ojos:
         fleco(L)
+        L.g[46][41] = L.g[47][42] = 'l'
+        L.sello(CEJA_IZQ, 35, 47)                           # cejas blancas, encima del fleco (como en el anime)
+        L.sello(CEJA_DER, 52, 46)                           # la derecha un poco mas alzada
     # cuello alto
     c = Capa(W, H, PAL)
     c.poli([(30, 70), (38, 77.5), (49, 82), (59, 76), (64.5, 69), (68, 84), (60, 93), (48, 96), (35, 92), (27, 85)], 'n')

@@ -19,14 +19,14 @@ LUZ = {  # luz de orilla segun el poder: ropa, pelo, piel
     'purpura': ('#c65cff', '#ecbcff', '#ffd6f4'),
 }
 
-CARA_OJOS = [             # sin la banda: fleco caido, ojos celestes afilados y sonrisa de lado
-    'kWwWwWwlk',
-    'kkkSwSkkk',
-    'kcCSlScCk',
-    'kSaSSSaSk',
-    'ksSSSsSkk',
-    '.ksddSk..',
-    '.ksSSSk..',
+CARA_OJOS = [             # sin la banda: fleco corto, pestana recta con el ojo celeste debajo y la misma quijada de siempre
+    'kWWwWWwlk',
+    'kWSWSwSlk',
+    'kSkkSkkSk',
+    'kSCaSCaSk',
+    'ksSSSSSSk',
+    '.ksSsdSk.',
+    '.kssSSk..',
 ]
 CARA_RIE = CARA[:5] + ['.ksWWWk..', '.kssSSk..']
 NUCA = [                  # de espaldas: el pelo tapa la orilla de la banda, orejas a los lados y cuello alto del uniforme
@@ -41,11 +41,11 @@ NUCA = [                  # de espaldas: el pelo tapa la orilla de la banda, ore
 # Manos chicas (unos 3x3 px, como la mitad de la cara): nombre: (filas, muneca, punto del poder)
 SELLOS = {
     'dedos': (['.kk..', 'kSsk.', 'kSsk.', 'kSskk', 'kSSSk', 'kSssk', '.kkk.'], (2, 5), (1, -2)),
-    'punta': (['.kkk...', 'kSSSkk.', 'kSsSSSk', '.kSskk.', '..kk...'], (0, 2), (8, 2)),
-    'palma': (['..kk.', '.kSSk', '.kSsk', 'kSSSk', 'kSSk.', '.kk..'], (0, 3), (7, 2)),
+    'punta': (['.kkk...', 'kSSSkk.', 'SSsSSSk', 'kSSskk.', '.kkk...'], (0, 2), (8, 2)),
+    'palma': (['..kk.', '.kSSk', '.kSsk', 'SSSSk', 'SSSk.', '.kk..'], (0, 3), (7, 2)),
     'copa': (['.k....', 'kSkkk.', 'kSSSSk', '.kSssk', '..kkk.'], (3, 3), (3, -4)),
-    'puno': (['.kkk.', 'kSSSk', 'kSsSk', 'kSSsk', '.kkk.'], (0, 2), (6, 2)),
-    'cruza': (['.k.k..', 'kSksk.', '.kSsk.', '.ksSk.', 'kSSSSk', 'kSssSk', '.kkkk.'], (2, 5), (2, -2)),
+    'puno': (['.kkk.', 'kSSSk', 'SSsSk', 'kSSsk', '.kkk.'], (0, 2), (6, 2)),
+    'cruza': (['.kk.kk.', 'kSSkssk', '.kSSsk.', '..kSSk.', '.ksSSk.', '.kSSSSk', '.kSssSk', '..kkkk.'], (3, 6), (3, -2)),
     'jala': (['.kkkk', 'kSSSk', 'kSSsk', '.kkk.'], (3, 2), (1, 1)),
 }
 BOLSA = ('bolsa',)
@@ -85,7 +85,7 @@ def _mov(n, i, N):
         p.update(pies=pies, baja=.6 - 1.3 * abs(S2(t)), incl=0 if esp else .6, lag=math.sin(4 * math.pi * t - 1),
                  mueve=-.55 * S2(t) if esp else 0, espalda=esp)
     elif n == 'rojo':               # saca la mano, apunta con dos dedos, brilla y truena
-        m = [((5.6, 3.4), 'dedos'), ((6.6, -1.5), 'dedos'), ((6.6, -1.8), 'dedos'), ((11.5, 1.6), 'punta'), ((10.3, 1.0), 'punta'), ((8.2, 3.2), 'punta')][i]
+        m = [((5.6, 3.4), 'dedos'), ((6.6, -1.5), 'dedos'), ((6.6, -1.8), 'dedos'), ((13.4, 1.6), 'punta'), ((12, 1.0), 'punta'), ((9.6, 2.6), 'punta')][i]
         p.update(lejos=('mano',) + m, incl=[0, -.4, -.4, 1.4, -.6, 0][i], baja=[.4, .1, .3, .9, .5, .2][i], lag=[0, -.6, -.4, -1.8, 1, .4][i],
                  pies=[(-3, 0, 0), (3.2, 0, 0)] if i < 3 else [(-4.4, 0, 0), (4, 0, 0)], luz=(None, 'rojo', 'rojo', 'rojo', 'rojo', None)[i],
                  cara=CARA_RIE if i in (3, 4) else CARA)
@@ -179,7 +179,9 @@ def _arma(n, i):
             d = math.hypot(w[0] - ho[0], w[1] - ho[1])
             if d > 8.4:
                 w = (ho[0] + (w[0] - ho[0]) * 8.4 / d, ho[1] + (w[1] - ho[1]) * 8.4 / d)
-            co, ma = ik(ho, w, 4.3, 4.3, s if w[0] * s < ho[0] * s + 1.2 else -s), w
+            d = math.hypot(w[0] - ho[0], w[1] - ho[1])
+            l = d / 2 + .06 if (w[0] - ho[0]) * s > (3 if d > 5 else max(3, 2 * abs(w[1] - ho[1]))) else 4.3      # brazo estirado de lado: recto, sin gancho en el codo
+            co, ma = ik(ho, w, l, l, s if w[0] * s < ho[0] * s + 1.2 else -s), w
         k, lu = ('n', 'm')
         c.tramo(ho, co, 1.65, 1.4, k)
         c.tramo(co, ma, 1.4, 1.25, k)
