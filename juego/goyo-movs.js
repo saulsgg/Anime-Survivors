@@ -13,12 +13,12 @@ const GM = {
   rel: { espera: 6, alcance: 120, dano: 60, junto: 16, tSale: 0.08, tGolpe: 0.14, tOtro: 0.26, tVuelve: 0.14, tVuelve2: 0.12, aturde: 1, empuje: 120, empT: 0.1, inv: 0.5 },
   // Patada del Infinito
   pat: { espera: 4, n: 6, gatillo: 40, golpes: 3, entre: 0.12, radio: 44, radioGrande: 64, dano: 12, danoGrande: 18, empuje: 170, empT: 0.16, empujeLejos: 330, empTLejos: 0.28, anilloDur: 0.2 },
-  // Azul máximo
-  azul: { espera: 12, radio: 120, radioGrande: 170, dur: 1.5, vel: 90, tic: 0.25, dano: 1, danoMas: 3, esc: 0.5, escGrande: 1, fps: 12, elite: 0.3, cierra: 0.2 },
+  // Azul gigante (id 'azul-maximo'; «Azul máximo» es el de la evolución del básico)
+  azul: { espera: 12, alcance: 130, radio: 120, radioGrande: 170, dur: 1.5, vel: 90, tic: 0.25, dano: 1, danoMas: 3, esc: 0.5, escGrande: 1, fps: 12, elite: 0.3, cierra: 0.2 },
   // Técnica inversa
   inv: { cada: 3, cadaRapido: 2, cura: 1, mitad: 0.5, brillo: 0.7 },
 };
-Object.assign(NOMBRES_FUENTE, { relampago: 'Golpe relámpago', 'patada-infinito': 'Patada del Infinito', 'azul-maximo': 'Azul máximo', inversa: 'Técnica inversa' });
+Object.assign(NOMBRES_FUENTE, { relampago: 'Golpe relámpago', 'patada-infinito': 'Patada del Infinito', 'azul-maximo': 'Azul gigante', inversa: 'Técnica inversa' });
 
 const MOVS_GOYO = {
   relampago: { nombre: 'Golpe relámpago', texto: 'Cada 6 s te teletransportas junto al más fuerte, le das un golpe de 60 y vuelves.',
@@ -29,7 +29,7 @@ const MOVS_GOYO = {
     sellos: {
       grande: { nombre: 'Más grande', texto: 'La ráfaga llega más lejos y pega más.', icono: 'mejora-alcance' },
       lejos: { nombre: 'Avienta más lejos', texto: 'Los monstruos salen volando mucho más lejos.', icono: 'mejora-fuerza' } } },
-  'azul-maximo': { nombre: 'Azul máximo', texto: 'Cada 12 s un Azul gigante jala a media pantalla hacia un punto durante 1.5 s.',
+  'azul-maximo': { nombre: 'Azul gigante', texto: 'Cada 12 s un Azul gigante jala a media pantalla hacia un punto durante 1.5 s.',
     sellos: {
       grande: { nombre: 'Más grande', texto: 'El Azul es más grande y jala desde más lejos.', icono: 'mejora-alcance' },
       dano: { nombre: 'Daña más', texto: 'El Azul lastima el triple a lo que jala.', icono: 'mejora-fuerza' } } },
@@ -184,13 +184,13 @@ function gmGolpePatada(k) {
   vibra(10);
 }
 
-// ---------- Azul máximo ----------
+// ---------- Azul gigante ----------
 function gmAzul(dt, r, libre) {
   const m = gmE(), A = GM.azul, grande = gmSello('azul-maximo', 'grande');
   if (!m.azul) {
     if (m.azulT > 0) m.azulT -= r;
     if (m.azulT > 0 || !libre) return;
-    const ms = goyoMontones(1);                             // el montón más grande cerca
+    const ms = goyoMontones(1, A.alcance);                  // el montón más grande cerca
     if (!ms.length) return;
     m.azulT = A.espera;
     m.azul = { t: 0, x: ms[0].x, y: ms[0].y, tic: 0, R: grande ? A.radioGrande : A.radio, esc: grande ? A.escGrande : A.esc };

@@ -1,6 +1,7 @@
 // Mide el balance del juego sin tocar sus reglas. Simula con paso(dt) (no en tiempo real).
 // Uso:  MODO=dps node herramientas/balance.js        (daño por segundo de cada habilidad y sello, 30 s cada una)
 //       MODO=partida N=3 MINUTOS=10 node herramientas/balance.js   (partidas completas con un bot)
+//       PERSONAJE=goyo|itadori (itadori si no se dice); ESTRELLA=1 = el bot también usa el botón de la estrella (Púrpura / Puño divergente).
 // Opciones: SEMILLA=1 (azar repetible), DT=60 (pasos por segundo; 30 = más rápido y menos preciso), SEGS=30 (solo dps), SALIDA=carpeta.
 const { chromium, devices } = require('playwright');
 const http = require('http');
@@ -154,31 +155,37 @@ async function modoPartida() {
   const { pagina, navegador, s, fallas } = await abre();
   const reg = await infoReglas(pagina);
   const N = Number(process.env.N || 3), MIN = Number(process.env.MINUTOS || 10);
+  const PJ = process.env.PERSONAJE === 'goyo' ? 'goyo' : 'itadori', ESTRELLA = !!process.env.ESTRELLA;
+  // las cartas se eligen solas (la primera), sin esperar los relojes del panel: así la partida sale igual siempre
+  await pagina.evaluate(() => {
+    const crea = creaCarta;
+    creaCarta = (m, i, cartas) => { if (i === 0) window.__carta = m; return crea(m, i, cartas); };
+  });
   const partidas = [];
   for (let p = 0; p < N; p++) {
     const t0 = Date.now();
-    await pagina.evaluate(({ semilla }) => {
+    await pagina.evaluate(({ semilla, PJ }) => {
       window.__semilla(semilla);
       const g = window.__juego;
+      eligePersonaje(PJ);
       g.ponModo('auto');
       g.empieza();
       const J = g.J;
       window.__bal = { reg: [], formas: [], ultiLlena: [], danoRecibido: 0, muerte: null, hpPrev: J.heroe.vida, faseAnt: 'no', cur: null,
-        santAbierto: 0, bajasMin: [], ult30: -1, niveles: 0, estadoUlti: false, ultiPrev: 0 };
-    }, { semilla: SEMILLA + p });
+        santAbierto: 0, bajasMin: [], danoMin: [], nivMin: [], basMin: [], evo: null, cargando: -1, ult30: -1, niveles: 0, estadoUlti: false, ultiPrev: 0 };
+    }, { semilla: SEMILLA + p, PJ });
     const maxT = MIN * 60;
     let fin = false;
     while (!fin) {
       // tramos de 5 s de juego para no colgar la página
-      fin = await pagina.evaluate(({ DT, maxT }) => {
+      fin = await pagina.evaluate(({ DT, maxT, ESTRELLA }) => {
         const g = window.__juego, B = window.__bal;
         const pasos = Math.round(5 / DT);
         let giro = 0;
         for (let n = 0; n < pasos; n++) {
           const J = g.J, h = J.heroe;
-          if (J.estado === 'nivel') {           // carta: siempre la primera
-            const b = document.querySelector('#panel button');
-            if (b) { b.click(); B.niveles++; }
+          if (J.estado === 'nivel' && window.__carta) {   // carta: siempre la primera
+            elige(window.__carta); window.__carta = null; B.niveles++;
           }
           if (J.estado === 'fin') { B.muerte = J.t; return true; }
           if (J.t >= maxT) return true;
@@ -201,9 +208,15 @@ async function modoPartida() {
           }
           // ulti: transformar apenas se llena; Santuario a los 2 s de forma
           const F = J.forma;
-          if (J.ulti >= 100 && (!F || F.fase === 'no')) { if (!B.estadoUlti) { B.ultiLlena.push(J.t); } B.estadoUlti = true; usaUlti(); }
+          if (typeof choqueBloquea === 'function' && choqueBloquea()) { if (n % 4 === 0) ultiBoton(); }   // choque de dominios: tocar
+          if (J.ulti >= 100 && (!F || F.fase === 'no')) { if (!B.estadoUlti) { B.ultiLlena.push(J.t); } B.estadoUlti = true; ultiBoton(); }
           else if (J.ulti < 100) B.estadoUlti = false;
           if (F && F.fase === 'forma' && B.cur && !F.santUsado && J.t - B.cur.ini >= 2) { if (usaUlti()) B.santAbierto++; }
+          if (ESTRELLA) {
+            if (!esGoyo()) { if (n % 6 === 0) pulsaEstrella(); }
+            else if (B.cargando < 0) { if (estAbajo()) B.cargando = J.t; }
+            else if (J.t - B.cargando >= GY.cargaJunta) { estArriba(); B.cargando = -1; }
+          }
           const vAntes = h.vida;
           g.paso(1 / 60 * (DT * 60));
           if (J.estado === 'fin' || J.heroe.vida < vAntes) B.danoRecibido += Math.max(0, vAntes - J.heroe.vida);
@@ -224,14 +237,18 @@ async function modoPartida() {
           }
           const mm = Math.floor(J.t / 60);
           B.bajasMin[mm] = J.bajas;
+          B.danoMin[mm] = Object.values(J.danoPor).reduce((a, v) => a + v, 0);
+          B.nivMin[mm] = J.nivel;
+          B.basMin[mm] = esGoyo() ? J.gy.niv + 1 : J.nivelBasico;
+          if (B.evo === null && (esGoyo() ? J.gy.niv >= 5 : J.arma.evo)) B.evo = J.t;
         }
         return false;
-      }, { DT, maxT });
+      }, { DT, maxT, ESTRELLA });
     }
     const r = await pagina.evaluate(() => {
       const J = window.__juego.J, B = window.__bal;
       if (B.cur) { B.cur.dur = J.t - B.cur.ini; B.cur.enCurso = true; B.formas.push(B.cur); }
-      return { ...B, t: J.t, nivel: J.nivel, bajas: J.bajas, estado: J.estado, vida: J.heroe.vida, ulti: J.ulti,
+      return { ...B, danoPor: J.danoPor, t: J.t, nivel: J.nivel, bajas: J.bajas, estado: J.estado, vida: J.heroe.vida, ulti: J.ulti,
         habs: J.habs.map((x) => ({ id: x.id, sellos: x.sellos })), arma: J.arma };
     });
     r.segReales = (Date.now() - t0) / 1000;
@@ -249,9 +266,19 @@ async function modoPartida() {
     console.log('formas: ' + (r.formas.length ? r.formas.map((f) => `${fmt(f.ini / 60, 2)}m dur ${fmt(f.dur)} s, dedos +${fmt(f.dedos || 0, 2)} s, santuario ${f.santuario ? 'si' : 'no'} [${f.habs}]`).join(' | ') : 'ninguna'));
     console.log(`dano recibido total: ${fmt(r.danoRecibido, 0)} | ${r.muerte ? 'muerte: min ' + fmt(r.muerte / 60, 2) : 'sobrevivio'} | bajas por minuto: ${bm.join(', ')} | niveles: ${r.nivel} | arma final dano ${fmt(r.arma.dano)} remate x${fmt(r.arma.remate)} ritmo ${fmt(r.arma.ritmo, 2)} alcance ${fmt(r.arma.alcance, 2)}`);
   });
+  console.log(`\n== RESUMEN ${PJ}${ESTRELLA ? ' (usando la estrella)' : ''} ==`);
+  const porMin = (l, m) => (l[m] === undefined ? '-' : fmt(l[m] - (m ? l[m - 1] || 0 : 0), 0));
+  console.log(tabla(partidas.flatMap((r, i) => r.bajasMin.slice(0, MIN).map((_, m) => [SEMILLA + i, m + 1, porMin(r.bajasMin, m), porMin(r.danoMin, m), r.nivMin[m], r.basMin[m]])),
+    ['semilla', 'minuto', 'bajas', 'dano', 'nivel', 'basico']));
+  partidas.forEach((r, i) => {
+    const total = Object.values(r.danoPor).reduce((a, v) => a + v, 0), min = r.t / 60;
+    console.log(`semilla ${SEMILLA + i}: ${fmt(min, 2)} min, ${r.muerte ? 'murio' : 'vivo'}, bajas ${r.bajas} (${fmt(r.bajas / min, 0)}/min), dano ${fmt(total, 0)} (${fmt(total / min, 0)}/min), nivel ${r.nivel}, evoluciona ${r.evo === null ? 'nunca' : 'min ' + fmt(r.evo / 60, 2)}`);
+    console.log('  dano por fuente: ' + Object.entries(r.danoPor).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + fmt(v, 0)).join(', '));
+  });
   fs.mkdirSync(SALIDA, { recursive: true });
-  fs.writeFileSync(path.join(SALIDA, 'partida.json'), JSON.stringify({ semilla: SEMILLA, dt: DT, minutos: MIN, reglas: reg, partidas }, null, 1));
-  console.log('\nguardado en ' + path.join(SALIDA, 'partida.json'));
+  const archivo = `partida-${PJ}${ESTRELLA ? '-estrella' : ''}.json`;
+  fs.writeFileSync(path.join(SALIDA, archivo), JSON.stringify({ semilla: SEMILLA, dt: DT, minutos: MIN, personaje: PJ, estrella: ESTRELLA, reglas: reg, partidas }, null, 1));
+  console.log('\nguardado en ' + path.join(SALIDA, archivo));
   if (fallas.length) console.log('FALLAS:\n' + fallas.join('\n'));
   await navegador.close(); s.close();
 }

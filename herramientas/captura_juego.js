@@ -25,7 +25,14 @@ const conDiv = HAB.includes('1'), conSis = HAB.includes('sismico'), conEsc = HAB
 const LEGADO = ['1', 'sismico', 'escombros', 'barrido', 'embestida'];
 const GEN = HAB.filter((x) => !LEGADO.includes(x));   // cualquier otra habilidad registrada en HABILIDADES (blackflash, rafaga, agarre, patada, sangre...)
 const conHab = conDiv || conSis || conEsc || conBar || conEmb || GEN.length > 0;
-const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+
+// Toca la primera carta y espera a que el juego la aplique (destella 0.25 s): si no, se tocaría dos veces.
+async function eligeCarta(pagina) {
+  await pagina.waitForSelector('#panel:not(.bloqueada):not(.elegida) button');
+  await pagina.tap('#panel button');
+  await pagina.waitForFunction(() => !document.querySelector('#panel.elegida'));
+}
 
 function servidor() {
   return new Promise((bien) => {
@@ -536,7 +543,7 @@ function servidor() {
     if (process.env.MINUTO) await pagina.evaluate((m) => { window.__juego.J.t = m * 60; }, Number(process.env.MINUTO));   // MINUTO=2: más monstruos desde el principio
     const espera = Number(process.env.ESPERA || 14), graba = Number(process.env.SEGUNDOS || 16);
     const revisaNivel = async () => {
-      if ((await estado()).estado === 'nivel') { await toca('touchEnd'); await pagina.tap('#panel button'); return true; }
+      if ((await estado()).estado === 'nivel') { await toca('touchEnd'); await eligeCarta(pagina); return true; }
       return false;
     };
     // Primero, sin grabar: círculos con el dedo para que ya haya monstruos.
@@ -609,7 +616,7 @@ function servidor() {
         if (Date.now() >= proxEsquiva) { await pagina.evaluate(() => window.__juego.esquiva()); proxEsquiva = Date.now() + 4000; }
         if ((await estado()).estado === 'nivel') {
           await suelta();
-          await pagina.tap('#panel button');
+          await eligeCarta(pagina);
           if (dx !== 0 || dy !== 0) await apunta(dx, dy, frac);
         } else if (dx !== 0 || dy !== 0) {
           if (hasta - Date.now() < ms - 400) (porTramo[nombre] = porTramo[nombre] || new Set()).add(await pagina.evaluate(() => window.__juego.J.heroe.cuadro));
@@ -651,7 +658,7 @@ function servidor() {
     if (e.estado === 'fin' || e.t >= hasta) break;
     if (e.estado === 'nivel') {
       if (!fotoNivel) { await pagina.waitForTimeout(100); await foto('3-nivel'); fotoNivel = true; }
-      await pagina.tap('#panel button');
+      await eligeCarta(pagina);
       continue;
     }
     await pagina.evaluate(() => {
@@ -677,7 +684,7 @@ function servidor() {
   console.log('tras adelantar:', JSON.stringify(await estado()));
 
   // Captura jugando: dedo puesto, horda encima.
-  if ((await estado()).estado === 'nivel') await pagina.tap('#panel button');
+  if ((await estado()).estado === 'nivel') await eligeCarta(pagina);
   if ((await estado()).estado === 'jugando') {
     await toca('touchStart', ancho * 0.55, alto * 0.78);
     for (let i = 1; i <= 8; i++) await toca('touchMove', ancho * 0.55 - i * 7, alto * 0.78 - i * 4);
@@ -691,12 +698,12 @@ function servidor() {
     for (let vueltas = 0; vueltas < 300; vueltas++) {
       const e = await estado();
       if (e.estado === 'fin') break;
-      if (e.estado === 'nivel') { await pagina.tap('#panel button'); continue; }
+      if (e.estado === 'nivel') { await eligeCarta(pagina); continue; }
       await pagina.evaluate(() => { const g = window.__juego; for (let i = 0; i < 60 && g.J.estado === 'jugando'; i++) g.paso(1 / 30); });
     }
     await pagina.waitForTimeout(100);
     await foto('4-fin');
-    await pagina.tap('#panel button');
+    await eligeCarta(pagina);
     console.log('otra vez:', JSON.stringify(await estado()));
   }
 

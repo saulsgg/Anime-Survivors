@@ -11,7 +11,7 @@ function leeGuardado(clave, defecto) {
 }
 function guardaGuardado(clave, valor) { try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (_) { /* sin guardado */ } }
 
-const MOVIMIENTOS = { sangre: 'SANGRE PERFORANTE', agarre: 'AGARRE', relampago: 'GOLPE RELÁMPAGO', 'patada-infinito': 'PATADA DEL INFINITO', 'azul-maximo': 'AZUL MÁXIMO', inversa: 'TÉCNICA INVERSA' };   // los que sueltan los jefes
+const MOVIMIENTOS = { sangre: 'SANGRE PERFORANTE', agarre: 'AGARRE', relampago: 'GOLPE RELÁMPAGO', 'patada-infinito': 'PATADA DEL INFINITO', 'azul-maximo': 'AZUL GIGANTE', inversa: 'TÉCNICA INVERSA' };   // los que sueltan los jefes
 const MOVS_DE = { itadori: ['sangre', 'agarre'], goyo: ['relampago', 'patada-infinito', 'azul-maximo', 'inversa'] };   // cada personaje solo gana los suyos
 const DESBLOQUEOS = { sangre: false, agarre: false, relampago: false, 'patada-infinito': false, 'azul-maximo': false, inversa: false };
 { const g = leeGuardado('as-desbloqueos', {}); for (const k in DESBLOQUEOS) DESBLOQUEOS[k] = g && g[k] === true; }

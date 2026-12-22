@@ -383,7 +383,7 @@ function pinta() {
     pintaBotonUlti();                                   // medidor de la forma / Santuario (forma.js)
     const frac = esGoyo() ? goyoFracBoton() : J.heroe.esqEspera > 0 ? Math.max(0, 1 - J.heroe.esqEspera / ESQ.espera) : 1;
     pintaBoton(ARTE['boton-esquivar'], VW - 64 - 14, VH - 36 - 14, frac);
-    if (esGoyo()) pintaGoyoBoton(VW - 64 - 14, VH - 36 - 14);   // 2 puntitos: cargas del teletransporte
+    if (esGoyo()) pintaGoyoBoton(VW - 64 - 14, VH - 36 - 14);   // puntitos de cargas (solo si hay más de una)
     if (esGoyo()) pintaBotonPurpura();                  // Púrpura de Goyo (goyo.js)
     else if (!enForma()) pintaBotonEstrella();               // la estrella con su contador (divergente.js)
   }

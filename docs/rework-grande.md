@@ -1,6 +1,6 @@
 # Rework grande: hoja de diseño para platicar
 
-**Estado:** aprobada por el dueño (22 dic 2026). Entrega 1 hecha (v55). Se para después de cada entrega.
+**Estado:** aprobada por el dueño (22 dic 2026). Entregas 1 (v55), 2 (muestra) y 3 (v56) hechas. Se para después de cada entrega.
 **Referencias miradas:** hojas de Goyo, Vacío y Santuario en `assets/referencia/`, y cuadros de la wiki de Itadori y Sukuna.
 **Límite:** el juego mide 270×480 puntos. Se pueden copiar los mismos momentos, colores y encuadres del anime, redibujados en pixel art; no cada línea.
 
@@ -100,7 +100,7 @@ Las animaciones aprobadas no se tocan. Los números son el punto de partida y se
 4. Más rápido (cada 1.5 s).
 5. Más rápido (cada 1.2 s) y explosión más grande.
 6. **Evolución: Azul máximo y Rojo máximo.** Se quitan el rayo, el Azul que viaja en línea y los pares dobles.
-   - **Azul máximo:** bola grande que da vueltas alrededor de Goyo (una vuelta cada 1.6 s) guiada con la mano. Jala lo que está cerca y hace poco daño constante.
+   - **Azul máximo:** bola grande que da vueltas alrededor de Goyo (una vuelta cada 2.1 s; con 1.6 el Rojo salía siempre al mismo lado) guiada con la mano. Jala lo que está cerca y hace poco daño constante.
    - **Rojo máximo:** cada 1.6 s, un Rojo más grande y rápido hacia donde el Azul juntó, con explosión grande.
 
 **Púrpura:** mantener el botón carga, arrastrar desde el mismo botón apunta, soltar dispara. Sin arrastrar va al más cercano.

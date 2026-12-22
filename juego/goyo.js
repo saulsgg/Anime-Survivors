@@ -1,5 +1,5 @@
 'use strict';
-/* Goyo, el segundo personaje (etapa A): Azul y Rojo (básico), teletransporte, Infinito y sus cartas.
+/* Goyo, el segundo personaje (etapa A): Rojo y Azul (básico) y su evolución, teletransporte, Infinito y sus cartas.
    Todos los números están en GY. Funciones que llaman los demás archivos:
      esGoyo(), goyoInicia() (paneles.js: empieza), actualizaGoyo(dt) (reglas.js), goyoTele() (reglas.js: esquiva),
      goyoPuedeGolpear(e, dt) (reglas.js: golpe por contacto), goyoCartaBasico(forzar) / goyoCartaInfinito() (cartas.js),
@@ -8,25 +8,26 @@
 
 const GY = {
   vida: 80,
-  // Azul y Rojo
-  espera: 1.6, alcance: 130, radioMonton: 40, separa: 60,
+  // Rojo (básico) y Azul (se desbloquea; solo junta)
+  espera: 1.8, espera3: 1.5, espera4: 1.2, alcance: 85, radioMonton: 40, separa: 60,
   poseApunta: 0.25, poseBrillo: 0.15,                      // pose 0 y luego pose 1; el Azul sale cuando empieza la 1
-  azulDur: 0.8, azulFps: 12, rojoFps: 13, radioJala: 46, vJala: 70, danoAzul: 2, ticAzul: 0.2,
-  rojoSale: 0.5, rojoVel: 280, manoX: 10, manoY: 12, danoRojo: 18, radioRojo: 30, empuje: 170, empujeT: 0.16, estallaDur: 0.32,
+  azulDur: 0.8, azulFps: 12, rojoFps: 13, radioJala: 46, vJala: 70,
+  rojoSale: 0.5, rojoVel: 280, manoX: 10, manoY: 12, danoRojo: 18, danoRojo1: 22, radioRojo: 30, radioRojo4: 44, empuje: 170, empujeT: 0.16, estallaDur: 0.32,
   // solo dibujo: gesto del básico, vuelo del Azul desde la palma y explosión que se alcanza a ver
   gestoAzul: 0.4, gestoCola: 0.3, azulVuela: 0.12, estallaVer: 0.45, pasoCamina: 5, herido: 0.18,
-  // técnicas reversas (evolución)
-  revDur: 1.0, revLargo: 100, revAntes: 40, revPega: 26, revDano: 3, revTic: 0.2, rayoSale: 0.75, rayoDur: 0.25, rayoGrueso: 6, rayoSinMonton: 170,
-  revRadio: 56, revMas: 1.6, revEmpuje: 260, revEmpujeT: 0.2,
+  // evolución: Azul máximo (orbita a Goyo, jala y hace poco daño) y Rojo máximo
+  maxVuelta: 2.1, maxOrbita: 52, maxAplasta: 0.8, maxEsc: 0.375, maxRemolino: 34, maxRadioJala: 60, maxVJala: 70, maxFreno: 0.3,
+  maxRadioDano: 24, maxDano: 3, maxTic: 0.2,
+  maxEspera: 1.6, maxGesto: 0.45, maxRojoVel: 420, maxRojoTam: 2, maxRojoDano: 44, maxRojoRadio: 56, maxEstalla: 0.625, maxSacude: 0.2,
   // teletransporte
-  teleDist: 45, teleInv: 0.15, telePose: 0.08, cargas: 2, teleRec: 1.2, sombraDur: 0.4,
+  teleDist: 50, teleInv: 0.15, telePose: 0.08, cargas: 1, teleRec: 2.5, sombraDur: 0.4,
   // Infinito
   frenoN: 5, frenoRadio: 24, frenoVel: 0.15, frenoGolpe: 4, frenoVelRoto: 0.575, frenoGolpeRoto: 2, golpeBase: 0.6,
   // Púrpura (estrella)
   cargaJunta: 1.2, ventanaPerfecta: 0.12, ventanaPerfectaEvo: 0.2, cargaMax: 2.5, cargaCancela: 0.2,
   purArriba: 26, purArribaEvo: 36, purPoseSuelta: 0.45,
   purDano: 400, purDebilDano: 0.5, purDebilTam: 0.7, purPerfDano: 1.5, purPerfTam: 1.3,
-  purAlcance: 220, purVel: 360, purRadio: 16, purFps: 12,
+  purAlcance: 220, purSale: 24, purVel: 360, purRadio: 16, purFps: 12,
   purRecarga: 25, purRecargaPerf: 20, purMira: 220, purMiraPaso: 4,
   purZanja: 10, purZanjaDur: 4, purZanjaFade: 0.8,
   purTemblor: 0.8, purTemblorT: 0.25, purTemblorEvo: 2.2, purTemblorEvoT: 0.4,
@@ -35,7 +36,7 @@ const GY = {
   selloAncho: 1.35, selloRecarga: 0.8, selloRebote: 0.5,
   bloqueosSeguidos: 3, agrietaDur: [8, 5, 3], sinGolpeReinicia: 6, fuerteFrac: 0.25, invBloqueo: 0.4, ondaDur: 0.25, destelloDur: 0.3,
 };
-const NOMBRES_GOYO_FUENTE = { azul: 'Azul', rojo: 'Rojo', purpura: 'Púrpura' };
+const NOMBRES_GOYO_FUENTE = { rojo: 'Rojo', rojomax: 'Rojo máximo', azulmax: 'Azul máximo', purpura: 'Púrpura' };
 Object.assign(NOMBRES_FUENTE, NOMBRES_GOYO_FUENTE);
 
 // Movimientos de Goyo: tiras de cuadros de 72x62 (goyo-hojas.js). patada y golpe todavía no se usan.
@@ -45,9 +46,8 @@ for (const m of ['quieto', 'camina', 'quieto-espalda', 'camina-espalda', 'rojo',
 for (const t of ['', '-16', '-22']) { registraArte('goyo-azul' + t, 12, 1); registraArte('goyo-rojo' + t, 12, 1); }   // 30x30; las chicas, para las manos
 registraArte('goyo-rojo-estalla', 10, 1);                   // 184x184: siempre se achica
 registraArte('goyo-purpura', 12, 1);                        // 150x150: tamaño de la evolucionada; la normal va a la mitad
-registraArte('goyo-azul-max', 12, 1);                       // 132x132 (Azul máximo, goyo-movs.js)
+registraArte('goyo-azul-max', 12, 1);                       // 132x132 (Azul gigante de goyo-movs.js y Azul máximo de la evolución)
 registraArte('boton-purpura', 2, 1);                                // 30x30: 0 lista, 1 gris
-registraArte('goyo-azul-reverso', 4, 1);                    // 32x32
 
 // ---------- personaje elegido ----------
 let PJ_ELEGIDO = 'itadori';
@@ -60,7 +60,7 @@ const esGoyo = () => !!J && J.pj === 'goyo';
 
 function nuevoGy() {
   return {
-    reloj: 0.8, niv: 0, aim: null, pares: [], rayos: [],
+    reloj: 0.8, niv: 0, aim: null, pares: [], max: null,
     cargas: GY.cargas, rec: 0, tele: null, llega: 0, sombras: [],
     bloq: 0, agriet: 0, sinGolpe: 0, flash: 0, destello: 0, ondas: [], infMas: 0, frenados: [],
     vidaPrev: 0, sacudePrev: 0, nFx: 0,
@@ -76,16 +76,19 @@ function goyoInicia() {
 }
 function goyoUlti() { /* etapa C */ }
 
-// Números según las cartas tomadas (niv 0 a 5; 6 = evolucionado).
+// Números según las cartas tomadas (niv 0 a 4; 5 = evolucionado).
 function gyP() {
   const n = J.gy.niv;
   return {
-    danoRojo: GY.danoRojo * (n >= 1 ? 1.5 : 1), escRojo: n >= 1 ? 1.25 : 1,
-    radioJala: n >= 2 ? 64 : GY.radioJala, vJala: n >= 2 ? 110 : GY.vJala, escAzul: n >= 2 ? 1.4 : 1,
-    radioExp: n >= 3 ? 44 : GY.radioRojo, escExp: n >= 3 ? 1.4 : n >= 1 ? 1.2 : 1,
-    espera: n >= 4 ? 1.15 : GY.espera, dos: n >= 5, evo: n >= 6,
+    danoRojo: n >= 1 ? GY.danoRojo1 : GY.danoRojo,
+    azul: n >= 2, radioJala: GY.radioJala, vJala: GY.vJala,
+    espera: n >= 4 ? GY.espera4 : n >= 3 ? GY.espera3 : GY.espera,
+    radioExp: n >= 4 ? GY.radioRojo4 : GY.radioRojo, escExp: n >= 4 ? 1.4 : 1,
+    vel: GY.rojoVel, tam: 1, fuente: 'rojo', evo: n >= 5,
   };
 }
+// El Rojo de la evolución.
+const gyPMax = () => ({ danoRojo: GY.maxRojoDano, radioExp: GY.maxRojoRadio, vel: GY.maxRojoVel, tam: GY.maxRojoTam, fuente: 'rojomax', evo: true });
 
 // ---------- ayudas ----------
 const gyBlanco = (e) => !e.muerto && !e.rompible && !e.propio && !e.altar && !e.yogo;
@@ -95,11 +98,11 @@ function gyMano() {
   return { x: h.x + mira * GY.manoX, y: h.y - GY.manoY };
 }
 // Los montones más grandes cerca: entre los enemigos a ≤ alcance, el punto con más enemigos a ≤ 40 px.
-function goyoMontones(cuantos) {
+function goyoMontones(cuantos, alcance = GY.alcance) {
   const o = gyPecho(), todos = J.enemigos.filter(gyBlanco), lista = [];
   for (const c of todos) {
     const cy = centroY(c);
-    if (Math.hypot(c.x - o.x, cy - o.y) > GY.alcance) continue;
+    if (Math.hypot(c.x - o.x, cy - o.y) > alcance) continue;
     let n = 0;
     for (const e of todos) if (Math.hypot(e.x - c.x, centroY(e) - cy) <= GY.radioMonton) n++;
     lista.push({ x: c.x, y: cy, n, d: Math.hypot(c.x - o.x, cy - o.y) });
@@ -113,92 +116,117 @@ function goyoMontones(cuantos) {
   return sal;
 }
 
-// ---------- básico: Azul y Rojo ----------
+// ---------- básico: Rojo (y Azul desde la tercera mejora) ----------
+// A quién se le puede disparar: monstruos, élites y jefes (Yogo incluido).
+const gyTiro = (e) => !e.muerto && !e.rompible && !e.altar && (!e.propio || e.yogo);
+function gyCercano(alcance) {
+  const o = gyPecho();
+  let mejor = null, md = alcance;
+  for (const e of J.enemigos) {
+    if (!gyTiro(e)) continue;
+    const d = Math.hypot(e.x - o.x, centroY(e) - o.y);
+    if (d <= md) { md = d; mejor = e; }
+  }
+  return mejor;
+}
+// Dónde pega el Rojo: con Azul, en el montón más grande (ahí junta); sin Azul, en el enemigo más cercano (y lo sigue).
+function gyObjetivo(P) {
+  if (P.azul) { const m = goyoMontones(1)[0]; if (m) return { x: m.x, y: m.y, e: null }; }
+  const e = gyCercano(GY.alcance);
+  return e ? { x: e.x, y: centroY(e), e } : null;
+}
 function nuevoPar(m, P) {
-  return { t: 0, x: m.x, y: m.y, P, azul: false, ta: 0, tic: 0, durAzul: GY.azulDur, rojo: null, rojoHecho: false, expl: null, fin: false,
-    pegados: [], rayoHecho: false, S: null, E: null, u: null };
+  return { t: 0, x: m.x, y: m.y, e: m.e, P, azul: false, ta: 0, durAzul: GY.azulDur, rojo: null, rojoHecho: false, expl: null, fin: false };
 }
 function goyoBasico(dt) {
-  const g = J.gy, h = J.heroe;
+  const g = J.gy, h = J.heroe, P = gyP();
   if (g.aim) { g.aim.t += dt; if (g.aim.t >= GY.poseApunta + GY.poseBrillo) g.aim = null; }
-  if (!g.carga) g.reloj -= dt;                               // cargando la Púrpura no lanza pares nuevos
-  if (!g.carga && g.reloj <= 0) {
-    const P = gyP(), ms = goyoMontones(P.dos ? 2 : 1);
-    if (ms.length) {
-      g.reloj = P.espera * J.arma.ritmo / J.ritmoHab;      // «Ritmo» de las cartas de números lo acelera
-      const dx = ms[0].x - h.x, mira = Math.abs(dx) < 2 ? h.mira : dx > 0 ? 1 : -1;
-      g.aim = { t: 0, mira };
-      h.mira = mira;
-      const nuevos = ms.map((m) => nuevoPar(m, P));
-      g.pares.push(...nuevos);
-      // gesto (solo dibujo): palma con el Azul y luego dedo con el Rojo, que sale en tSale
-      g.gesto = { t: 0, mira, p: nuevos[0], tSale: GY.poseApunta + (P.evo ? GY.rayoSale : GY.rojoSale) };
-      g.espalda = false;
-    } else g.reloj = 0.12;
+  if (!g.carga) g.reloj -= dt;                               // cargando la Púrpura no lanza disparos nuevos
+  if (P.evo) goyoMaximos(dt);
+  else {
+    if (g.gesto && g.gesto.max) g.gesto = null;              // (modo prueba: se bajó de la evolución)
+    if (!g.carga && g.reloj <= 0) {
+      const m = gyObjetivo(P);
+      if (m) {
+        g.reloj = P.espera * J.arma.ritmo / J.ritmoHab;      // «Ritmo» de las cartas de números lo acelera
+        const dx = m.x - h.x, mira = Math.abs(dx) < 2 ? h.mira : dx > 0 ? 1 : -1;
+        g.aim = { t: 0, mira };
+        h.mira = mira;
+        const par = nuevoPar(m, P);
+        g.pares.push(par);
+        // gesto (solo dibujo): sin Azul, solo el del Rojo; con Azul, palma con el Azul y luego dedo con el Rojo (sale en tSale)
+        g.gesto = { t: 0, mira, p: par, azul: P.azul, tSale: P.azul ? GY.poseApunta + GY.rojoSale : gySoloSale() };
+        g.espalda = false;
+      } else g.reloj = 0.12;
+    }
+    if (g.gesto) { g.gesto.t += dt; if (g.gesto.t >= g.gesto.tSale + GY.gestoCola) g.gesto = null; }
   }
-  if (g.gesto) { g.gesto.t += dt; if (g.gesto.t >= g.gesto.tSale + GY.gestoCola) g.gesto = null; }
   for (const p of g.pares) actualizaPar(p, dt);
   g.pares = g.pares.filter((p) => !p.fin);
 }
+const gySoloSale = () => 3 * GOYO_MOVS.rojo.ms / 1000;       // sin Azul, el Rojo sale cuando el brazo llega al frente (cuadro 3)
 
 function actualizaPar(p, dt) {
   p.t += dt;
-  if (!p.azul) {
-    if (p.t < GY.poseApunta) return;
-    p.azul = true; p.ta = 0;
-    if (p.P.evo) preparaReverso(p);
-    p.palma = gyPalma();                                     // de dónde se ve salir el Azul
-    SONIDO.toca('fuego', { vol: 0.5, tono: 1.4 });
-  } else p.ta += dt;
-  if (p.P.evo) azulReverso(p, dt); else azulNormal(p, dt);
+  if (p.e && !p.rojoHecho) {                                 // sigue a su blanco mientras viva
+    if (p.e.muerto) p.e = null; else { p.x = p.e.x; p.y = centroY(p.e); }
+  }
+  if (p.P.azul) {
+    if (!p.azul) {
+      if (p.t < GY.poseApunta) return;
+      p.azul = true; p.ta = 0;
+      p.palma = gyPalma();                                   // de dónde se ve salir el Azul
+      SONIDO.toca('fuego', { vol: 0.5, tono: 1.4 });
+    } else p.ta += dt;
+    azulJunta(p, dt);
+    if (!p.rojo && !p.rojoHecho && p.ta >= GY.rojoSale) gyLanzaRojo(p);
+  } else if (!p.P.evo && !p.rojo && !p.rojoHecho && p.t >= gySoloSale()) gyLanzaRojo(p);
+  gyVuelaRojo(p, dt);
   if (p.expl) { p.expl.t += dt; if (p.expl.t >= GY.estallaVer) p.fin = true; }
 }
 
-function azulNormal(p, dt) {
-  const P = p.P, h = J.heroe;
-  if (!p.expl && p.ta < p.durAzul) {                         // jala y lastima
-    const R = P.radioJala;
-    p.tic -= dt;
-    const pega = p.tic <= 0;
-    if (pega) p.tic += GY.ticAzul;
-    for (const e of J.enemigos) {
-      if (!gyBlanco(e)) continue;
-      const cy = centroY(e), dx = p.x - e.x, dy = p.y - cy, d = Math.hypot(dx, dy);
-      if (d > R) continue;
-      if (d > 1) {
-        const v = P.vJala * (0.4 + 0.6 * d / R) * (e.elite ? 0.3 : 1) * dt, k = Math.min(d, v) / d;
-        e.x += dx * k; e.y += dy * k;
-      }
-      if (pega) lastima(e, GY.danoAzul, 'azul');
-    }
+// El Azul no lastima: solo junta.
+function azulJunta(p, dt) {
+  const P = p.P;
+  if (p.expl || p.ta >= p.durAzul) return;
+  for (const e of J.enemigos) {
+    if (!gyBlanco(e)) continue;
+    const cy = centroY(e), dx = p.x - e.x, dy = p.y - cy, d = Math.hypot(dx, dy);
+    if (d > P.radioJala || d <= 1) continue;
+    const v = P.vJala * (0.4 + 0.6 * d / P.radioJala) * (e.elite ? 0.3 : 1) * dt, k = Math.min(d, v) / d;
+    e.x += dx * k; e.y += dy * k;
   }
-  if (!p.rojo && !p.rojoHecho && p.ta >= GY.rojoSale) {      // sale el Rojo de la mano
-    const m = gyMano();
-    // ox, oy: lo que hay del arranque lógico al dedo dibujado; se desvanece durante el vuelo (solo dibujo)
-    const v = gyDedo(gyMiraTiro());
-    p.rojo = { x: m.x, y: m.y, ox: v.x - m.x, oy: v.y - m.y, d0: Math.hypot(p.x - m.x, p.y - m.y) || 1 };
-    p.durAzul = Math.max(p.durAzul, p.ta + Math.hypot(p.x - m.x, p.y - m.y) / GY.rojoVel + 0.02);   // el Azul espera a que llegue el Rojo
-    SONIDO.toca('fuego', { vol: 0.5, tono: 0.8 });
-  }
-  if (p.rojo) {
-    const dx = p.x - p.rojo.x, dy = p.y - p.rojo.y, d = Math.hypot(dx, dy), paso = GY.rojoVel * dt;
-    if (d <= paso) {
-      p.rojo = null; p.rojoHecho = true;
-      p.expl = { t: 0 };
-      gyExplota(p.x, p.y, P.radioExp, P.danoRojo, null, GY.empuje, GY.empujeT);
-    } else { p.rojo.x += dx / d * paso; p.rojo.y += dy / d * paso; }
+}
+function gyLanzaRojo(p) {                                    // sale el Rojo del dedo
+  const m = gyMano();
+  // ox, oy: lo que hay del arranque lógico al dedo dibujado; se desvanece durante el vuelo (solo dibujo)
+  const v = gyDedo(gyMiraTiro());
+  p.rojo = { x: m.x, y: m.y, ox: v.x - m.x, oy: v.y - m.y, d0: Math.hypot(p.x - m.x, p.y - m.y) || 1 };
+  p.durAzul = Math.max(p.durAzul, p.ta + Math.hypot(p.x - m.x, p.y - m.y) / p.P.vel + 0.02);   // el Azul espera a que llegue el Rojo
+  SONIDO.toca('fuego', { vol: 0.5, tono: 0.8 });
+}
+function gyVuelaRojo(p, dt) {
+  if (!p.rojo) return;
+  const P = p.P, dx = p.x - p.rojo.x, dy = p.y - p.rojo.y, d = Math.hypot(dx, dy), paso = P.vel * dt;
+  if (d > paso) { p.rojo.x += dx / d * paso; p.rojo.y += dy / d * paso; return; }
+  p.rojo = null; p.rojoHecho = true; p.e = null;
+  p.expl = { t: 0 };
+  gyExplota(p.x, p.y, P.radioExp, P.danoRojo, GY.empuje, GY.empujeT, P.fuente);
+  if (P.evo) {                                               // Rojo máximo: temblor chico y trueno más grave
+    J.sacude = Math.max(J.sacude, GY.maxSacude);
+    SONIDO.toca('explosion', { vol: 0.5, tono: 0.7 });
   }
 }
 
-// Daño y empuje del Rojo en un punto. dir: dirección fija del empuje (si no, hacia afuera).
-function gyExplota(x, y, rad, dano, dir, fuerza, tEmp) {
+// Daño y empuje del Rojo en un punto (empuja hacia afuera).
+function gyExplota(x, y, rad, dano, fuerza, tEmp, fuente) {
   for (const e of J.enemigos) {
     if (e.muerto) continue;
     const dx = e.x - x, dy = centroY(e) - y, m = Math.hypot(dx, dy);
     if (m > rad) continue;
     let ux, uy;
-    if (dir) { ux = dir.x; uy = dir.y; } else if (m > 0.001) { ux = dx / m; uy = dy / m; } else { const a = Math.random() * Math.PI * 2; ux = Math.cos(a); uy = Math.sin(a); }
-    golpea(e, ux, uy, dano, fuerza, tEmp, 'rojo');
+    if (m > 0.001) { ux = dx / m; uy = dy / m; } else { const a = Math.random() * Math.PI * 2; ux = Math.cos(a); uy = Math.sin(a); }
+    golpea(e, ux, uy, dano, fuerza, tEmp, fuente);
   }
   chispa(x, y, '#ff3b4e', 10);
   chispa(x, y, '#fff3e6', 6);
@@ -208,55 +236,73 @@ function gyExplota(x, y, rad, dano, dir, fuerza, tEmp) {
   vibra(15);
 }
 
-// Azul reverso: viaja en línea recta cruzando el montón y arrastra a los que toca; el rayo rojo sale después.
-function preparaReverso(p) {
+// ---------- evolución: Azul máximo y Rojo máximo ----------
+// La vuelta (2.1 s) no coincide con el disparo (1.6 s) a propósito: así cada Rojo sale hacia un lado distinto.
+function gyOrbita(ang) {                                     // dónde está la bola: alrededor del pecho, un poco aplastada
   const o = gyPecho();
-  let ux = p.x - o.x, uy = p.y - o.y;
-  const m = Math.hypot(ux, uy);
-  if (m < 1) { ux = J.heroe.mira; uy = 0; } else { ux /= m; uy /= m; }
-  p.u = { x: ux, y: uy };
-  p.S = { x: p.x - ux * GY.revAntes, y: p.y - uy * GY.revAntes };
-  p.E = { x: p.S.x + ux * GY.revLargo, y: p.S.y + uy * GY.revLargo };
-  p.x = p.S.x; p.y = p.S.y;
+  return { x: o.x + Math.cos(ang) * GY.maxOrbita, y: o.y + Math.sin(ang) * GY.maxOrbita * GY.maxAplasta };
 }
-function azulReverso(p, dt) {
-  const P = p.P;
-  if (!p.expl && p.ta < GY.revDur) {
-    const k = Math.min(1, p.ta / GY.revDur);
-    p.x = p.S.x + (p.E.x - p.S.x) * k; p.y = p.S.y + (p.E.y - p.S.y) * k;
-    for (const e of J.enemigos) {                            // los que toca se pegan a su posición
-      if (!gyBlanco(e) || p.pegados.some((q) => q.e === e)) continue;
-      const dx = e.x - p.x, dy = centroY(e) - p.y;
-      if (Math.hypot(dx, dy) <= GY.revPega) p.pegados.push({ e, ox: dx * 0.5, oy: dy * 0.5 });
+// Hacia dónde va el Rojo máximo: a la bola si hay monstruos junto a ella; si no, al más cercano; si no hay nadie, a nada.
+function gyObjetivoMax(b) {
+  for (const e of J.enemigos) if (gyTiro(e) && Math.hypot(e.x - b.x, centroY(e) - b.y) <= GY.maxRadioJala) return { x: b.x, y: b.y, e: null };
+  const e = gyCercano(GY.alcance);
+  return e ? { x: e.x, y: centroY(e), e } : null;
+}
+const gyLado = (x) => (Math.abs(x - J.heroe.x) < 2 ? J.heroe.mira : x > J.heroe.x ? 1 : -1);
+function goyoAzulMaximo(dt) {
+  const g = J.gy, M = g.max || (g.max = { ang: -Math.PI / 2, x: 0, y: 0, t: 0, tic: 0 });
+  M.t += dt;
+  M.ang = (M.ang + dt * Math.PI * 2 / GY.maxVuelta) % (Math.PI * 2);
+  Object.assign(M, gyOrbita(M.ang));
+  M.tic -= dt;
+  const pega = M.tic <= 0;
+  if (pega) M.tic += GY.maxTic;
+  for (const e of J.enemigos) {
+    if (!gyBlanco(e)) continue;
+    const dx = M.x - e.x, dy = M.y - centroY(e), d = Math.hypot(dx, dy);
+    if (d > GY.maxRadioJala) continue;
+    if (d > 1) {
+      const v = GY.maxVJala * (0.4 + 0.6 * d / GY.maxRadioJala) * (e.elite || e.jefe ? GY.maxFreno : 1) * dt, k = Math.min(d, v) / d;
+      e.x += dx * k; e.y += dy * k;
     }
-    p.pegados = p.pegados.filter((q) => !q.e.muerto);
-    for (const q of p.pegados) {
-      q.e.x = p.x + q.ox; q.e.y = p.y + q.oy + q.e.sp.h * 0.45;
-      q.e.empuje = Math.max(q.e.empuje || 0, 0.06); q.e.ex = 0; q.e.ey = 0;
-    }
-    p.tic -= dt;
-    while (p.tic <= 0) { p.tic += GY.revTic; for (const q of p.pegados) lastima(q.e, GY.revDano, 'azul'); }
-  } else if (p.pegados.length) p.pegados = [];               // al final los suelta juntos
-  if (!p.rayoHecho && p.ta >= GY.rayoSale) {                 // el rayo rojo desde la mano hasta el final del recorrido
-    p.rayoHecho = true;
-    p.ray = { t: 0, mira: gyMiraTiro() };
-    const m = gyMano(), E = p.E;
-    const sx = E.x - m.x, sy = E.y - m.y, L2 = sx * sx + sy * sy || 1;
-    for (const e of J.enemigos) {
-      if (e.muerto) continue;
-      const px = e.x - m.x, py = centroY(e) - m.y, k = Math.max(0, Math.min(1, (px * sx + py * sy) / L2));
-      if (Math.hypot(px - sx * k, py - sy * k) <= GY.rayoGrueso / 2 + e.radio * 0.6) lastima(e, P.danoRojo, 'rojo');
-    }
-    SONIDO.toca('fuego', { vol: 0.6, tono: 0.7 });
+    if (pega && d <= GY.maxRadioDano) lastima(e, GY.maxDano, 'azulmax');
   }
-  if (p.ray) {
-    p.ray.t += dt;
-    if (p.ray.t >= GY.rayoDur) {
-      p.ray = null;
-      p.expl = { t: 0, rev: true };
-      p.pegados = [];
-      gyExplota(p.E.x, p.E.y, GY.revRadio, P.danoRojo * GY.revMas, p.u, GY.revEmpuje, GY.revEmpujeT);
-    }
+  return M;
+}
+function goyoMaximos(dt) {
+  const g = J.gy, h = J.heroe, M = goyoAzulMaximo(dt);
+  if (g.gesto && !g.gesto.max) g.gesto = null;
+  // Goyo guía con la mano: empieza el gesto un poco antes del disparo
+  if (!g.carga && !g.tele && g.reloj <= GY.maxGesto && !(g.gesto && !g.gesto.disparado) && gyObjetivoMax(M)) {
+    g.gesto = { max: true, t: 0, mira: gyLado(M.x), tSale: GY.maxGesto, disparado: false, fijo: false };
+    g.espalda = false;
+  }
+  if (!g.carga && g.reloj <= 0) {
+    const m = gyObjetivoMax(M);
+    if (m) {
+      g.reloj = GY.maxEspera * J.arma.ritmo / J.ritmoHab;
+      const mira = gyLado(m.x);
+      g.aim = { t: 0, mira };
+      h.mira = mira;
+      if (g.gesto) Object.assign(g.gesto, { disparado: true, mira, t: GY.maxGesto });
+      if (!m.e) {                                            // va a donde estará la bola cuando llegue, no a donde estaba
+        const o = gyMano();
+        for (let i = 0; i < 3; i++) Object.assign(m, gyOrbita(M.ang + Math.hypot(m.x - o.x, m.y - o.y) / GY.maxRojoVel * Math.PI * 2 / GY.maxVuelta));
+      }
+      const par = nuevoPar(m, gyPMax());
+      g.pares.push(par);
+      gyLanzaRojo(par);
+    } else { g.reloj = GY.maxGesto; g.gesto = null; }
+  }
+  const G = g.gesto;
+  if (!G) return;
+  if (G.disparado) { G.t += dt; if (G.t >= G.tSale + GY.gestoCola) g.gesto = null; return; }
+  G.t = Math.max(0, G.tSale - g.reloj);
+  if (G.t < G.tSale - gySoloSale()) G.mira = gyLado(M.x);    // brazo hacia el lado de la bola
+  else if (!G.fijo) {                                        // y al apuntar, hacia donde va a estar en el disparo
+    const m = gyObjetivoMax(gyOrbita(M.ang + Math.max(0, g.reloj) * Math.PI * 2 / GY.maxVuelta));
+    if (m) G.mira = gyLado(m.x);
+    G.fijo = true;
   }
 }
 
@@ -303,10 +349,10 @@ function goyoFracBoton() {
   if (g.cargas >= 1) return 1;
   return Math.max(0, Math.min(1, g.rec / GY.teleRec));
 }
-// Dos puntitos bajo el botón de esquivar (lleno = carga lista).
+// Puntitos bajo el botón de esquivar (lleno = carga lista); con una sola carga no hacen falta.
 function pintaGoyoBoton(bx, by) {
   const g = J.gy;
-  if (!g) return;
+  if (!g || GY.cargas < 2) return;
   const cx = bx + 14, y = by + 28 + 2;
   for (let i = 0; i < GY.cargas; i++) {
     const x = cx - 7 + i * 8;
@@ -396,15 +442,16 @@ function goyoAnda(dt) {
 
 // ---------- cartas ----------
 const CARTAS_GOYO = [
-  { nombre: 'Rojo más fuerte', texto: 'El Rojo pega 50 % más y se ve más grande', icono: 'mejora-fuerza' },
-  { nombre: 'Azul jala más', texto: 'El Azul jala desde más lejos y con más fuerza', icono: 'mejora-alcance' },
-  { nombre: 'Rojo más grande', texto: 'La explosión del Rojo abarca más', icono: 'mejora-remate' },
-  { nombre: 'Más seguido', texto: 'Lanzas Azul y Rojo más seguido', icono: 'mejora-rapido' },
-  { nombre: 'Dos montones', texto: 'Lanzas dos pares a la vez, a los dos montones más grandes', icono: 'mejora-ulti' },
+  { nombre: 'Rojo más fuerte', texto: 'El Rojo pasa de 18 a 22 de daño', icono: 'mejora-fuerza' },
+  { nombre: 'Azul', texto: 'El Azul junta a los monstruos y el Rojo pega ahí', icono: 'mejora-alcance' },
+  { nombre: 'Más seguido', texto: 'Disparas cada 1.5 s (antes 1.8)', icono: 'mejora-rapido' },
+  { nombre: 'Más y más grande', texto: 'Disparas cada 1.2 s y la explosión es más grande', icono: 'mejora-remate' },
 ];
+const GY_EVO = 5;                                            // nivel del básico que ya es la evolución
 function goyoEvoluciona() {
-  if (!J || !J.gy || J.gy.niv >= 6) return false;
-  J.gy.niv = 6; J.nivelBasico = 6;
+  if (!J || !J.gy || J.gy.niv >= GY_EVO) return false;
+  J.gy.niv = GY_EVO; J.nivelBasico = GY_EVO + 1;
+  J.gy.gesto = null;
   SONIDO.toca('explosion', { vol: 1 });
   J.sacude = Math.max(J.sacude, 0.3);
   vibra([40, 30, 80]);
@@ -413,9 +460,9 @@ function goyoEvoluciona() {
 }
 function goyoCartaBasico(forzar) {
   const g = J.gy;
-  if (g.niv > 5 || !(forzar || Math.random() < PROB_BASICO)) return null;
-  if (g.niv === 5) {
-    return { tipo: 'evo', nombre: '¡EVOLUCIÓN!', texto: 'Técnicas reversas: el Azul arrastra al montón y el Rojo es un rayo', etiqueta: 'EVOLUCIÓN',
+  if (g.niv >= GY_EVO || !(forzar || Math.random() < PROB_BASICO)) return null;
+  if (g.niv === GY_EVO - 1) {
+    return { tipo: 'evo', nombre: '¡EVOLUCIÓN!', texto: 'Azul máximo gira a tu lado y jala. Rojo máximo: 44 de daño cada 1.6 s', etiqueta: 'EVOLUCIÓN',
       icono: 'goyo-azul', tira: false, aplica: () => { goyoEvoluciona(); } };
   }
   const c = CARTAS_GOYO[g.niv];
@@ -446,8 +493,9 @@ const gyMiraTele = () => { const g = J.gy; return g.tele && Math.abs(g.tele.dx) 
 // Qué cuadro del gesto del básico toca.
 function gyGestoCuadro(G) {
   const ms = GOYO_MOVS.rojo.ms / 1000, ini = G.tSale - 3 * ms;   // el cuadro 3 (brazo al frente) cae justo en el disparo
-  if (G.t < ini) return { mov: 'azul', i: gyCuadroDe(G.t, GY.gestoAzul, GOYO_MOVS.azul.n) };
-  return { mov: 'rojo', i: Math.min(GOYO_MOVS.rojo.n - 1, Math.floor((G.t - ini) / ms + 1e-6)) };
+  // sin Azul solo se usa el gesto del Rojo (la palma es para cuando ya lo tiene y para guiar el Azul máximo)
+  if ((G.azul || G.max) && G.t < ini) return { mov: 'azul', i: gyCuadroDe(G.t, G.max ? ini : GY.gestoAzul, GOYO_MOVS.azul.n) };
+  return { mov: 'rojo', i: Math.min(GOYO_MOVS.rojo.n - 1, Math.max(0, Math.floor((G.t - ini) / ms + 1e-6))) };
 }
 const gyMiraTiro = () => (J.gy.gesto ? J.gy.gesto.mira : J.heroe.mira);
 // Dónde se ve salir el Rojo: la punta del dedo con el brazo al frente (en el mundo).
@@ -571,12 +619,12 @@ function pintaRemolino(x, y, R, nb) {
   gyPixPinta();
 }
 // Estela del Rojo en vuelo: tres pasos de color detrás de la bolita (hacia donde viene).
-function pintaEstelaRojo(x, y, ux, uy) {
+function pintaEstelaRojo(x, y, ux, uy, k = 1) {
   const alt = Math.floor(J.t / 0.04) & 1;
   const pasos = [[6, '#ff3b4e', 2], [9, '#c8142f', 2], [12, '#7a0b26', 1 + alt], [15, '#3a0717', alt]];
   for (const [d, col, t] of pasos) {
     if (!t) continue;
-    const ex = Math.round(x - ux * d), ey = Math.round(y - uy * d);
+    const ex = Math.round(x - ux * d * k), ey = Math.round(y - uy * d * k);
     for (let a = 0; a < t; a++) for (let b = 0; b < t; b++) gyPix(col, ex + a - (t >> 1), ey + b - (t >> 1));
   }
   gyPixPinta();
@@ -618,52 +666,35 @@ function pintaOndaRojo(x, y, rad, ex) {
   }
   gyPixPinta();
 }
-function pintaRayo(x0, y0, x1, y1) {
-  const dx = x1 - x0, dy = y1 - y0, horiz = Math.abs(dx) >= Math.abs(dy), n = Math.max(1, Math.ceil(horiz ? Math.abs(dx) : Math.abs(dy)));
-  const alt = Math.floor(J.t * 30) % 2;                      // parpadeo cada 2 cuadros: se cambian los dos rojos
-  const c1 = alt ? '#ff3b4e' : '#c8142f', c2 = alt ? '#c8142f' : '#ff3b4e';
-  for (let i = 0; i <= n; i++) {
-    const x = Math.round(x0 + dx * i / n), y = Math.round(y0 + dy * i / n);
-    if (horiz) {
-      ctx.fillStyle = c1; ctx.fillRect(x, y - 3, 1, 6);
-      ctx.fillStyle = c2; ctx.fillRect(x, y - 2, 1, 4);
-      ctx.fillStyle = '#fff3e6'; ctx.fillRect(x, y - 1, 1, 2);
-    } else {
-      ctx.fillStyle = c1; ctx.fillRect(x - 3, y, 6, 1);
-      ctx.fillStyle = c2; ctx.fillRect(x - 2, y, 4, 1);
-      ctx.fillStyle = '#fff3e6'; ctx.fillRect(x - 1, y, 2, 1);
-    }
-  }
-}
 CAPAS.encima.push(() => {
   if (!esGoyo() || !J.gy) return;
+  const M = J.gy.max;
+  if (M && gyP().evo) {                                      // Azul máximo: remolino y bola que orbita
+    const sp = ARTE['goyo-azul-max'];
+    pintaRemolino(M.x, M.y, GY.maxRemolino, 4);
+    gyEscala(sp, sp.cuad[Math.floor(M.t * GY.azulFps) % sp.n].der, M.x, M.y, GY.maxEsc);
+  }
   for (const p of J.gy.pares) {
     const P = p.P;
     // recién nacido, el Azul se ve viajar desde la palma hasta su lugar (el jalón ya está en su lugar)
     const kv = p.azul && p.palma ? Math.min(1, p.ta / GY.azulVuela) : 1;
     const ax = kv < 1 ? p.palma.x + (p.x - p.palma.x) * kv : p.x, ay = kv < 1 ? p.palma.y + (p.y - p.palma.y) * kv : p.y;
-    if (p.azul && !p.expl) {
-      if (P.evo) {
-        if (p.ta < GY.revDur) { const sp = ARTE['goyo-azul-reverso']; if (kv >= 1) pintaRemolino(p.x, p.y, GY.revPega + 10, 3); ctx.drawImage(sp.cuad[Math.floor(p.ta * GY.azulFps) % sp.n].der, Math.round(ax) - (sp.w >> 1), Math.round(ay) - (sp.h >> 1)); }
-      } else if (p.ta < p.durAzul) {
-        const sp = ARTE['goyo-azul'];
-        if (kv >= 1) pintaRemolino(p.x, p.y, P.radioJala, 4);
-        gyEscala(sp, sp.cuad[Math.floor(p.ta * GY.azulFps) % sp.n].der, ax, ay, 1);
-      }
+    if (p.azul && !p.expl && p.ta < p.durAzul) {
+      const sp = ARTE['goyo-azul'];
+      if (kv >= 1) pintaRemolino(p.x, p.y, P.radioJala, 4);
+      gyEscala(sp, sp.cuad[Math.floor(p.ta * GY.azulFps) % sp.n].der, ax, ay, 1);
     }
     if (p.rojo) {
       const sp = ARTE['goyo-rojo'], dx = p.x - p.rojo.x, dy = p.y - p.rojo.y, d = Math.hypot(dx, dy) || 1;
       const q = Math.min(1, d / p.rojo.d0), rx = p.rojo.x + p.rojo.ox * q, ry = p.rojo.y + p.rojo.oy * q;
-      pintaEstelaRojo(rx, ry, dx / d, dy / d);
-      gyEscala(sp, sp.cuad[Math.floor(J.t * GY.rojoFps) % sp.n].der, rx, ry, 1);
+      pintaEstelaRojo(rx, ry, dx / d, dy / d, P.tam);
+      gyEscala(sp, sp.cuad[Math.floor(J.t * GY.rojoFps) % sp.n].der, rx, ry, P.tam);
     }
-    if (p.ray) { const m = gyDedo(p.ray.mira); pintaRayo(Math.round(m.x), Math.round(m.y), p.E.x, p.E.y); }
-    if (p.expl) {                                            // dibujo a escala entera; el anillo y las chispas marcan el radio real
+    if (p.expl) {                                            // dibujo de en medio; el anillo y las chispas marcan el radio real
       const sp = ARTE['goyo-rojo-estalla'], k = Math.min(sp.n - 1, Math.floor(p.expl.t / (GY.estallaVer / sp.n)));
-      const ex = p.expl.rev ? p.E.x : p.x, ey = p.expl.rev ? p.E.y : p.y;
-      // el dibujo llega a unos 88 px de radio: se achica para que cuadre con el golpe (30 normal, 44 mejorado, 56 rayo)
-      gyEscala(sp, sp.cuad[k].der, ex, ey, p.expl.rev ? 0.625 : P.escExp >= 1.4 ? 0.5 : 0.35 * P.escExp);
-      pintaOndaRojo(ex, ey, p.expl.rev ? GY.revRadio : P.radioExp, p.expl);
+      // el dibujo llega a unos 88 px de radio: se achica para que cuadre con el golpe (30 normal, 44 mejorado, 56 máximo)
+      gyEscala(sp, sp.cuad[k].der, p.x, p.y, P.evo ? GY.maxEstalla : P.escExp >= 1.4 ? 0.5 : 0.35);
+      pintaOndaRojo(p.x, p.y, P.radioExp, p.expl);
     }
   }
   // En la mano durante el gesto: el Azul creciendo sobre la palma y el Rojo en la punta del dedo.
@@ -671,10 +702,10 @@ CAPAS.encima.push(() => {
   if (!G || g.tele || g.llega > 0 || g.carga || g.sueltaT > 0 || (J.gv && (J.gv.pose > 0 || J.gv.ap)) || (J.gm && J.gm.rel)) return;
   const c = gyGestoCuadro(G);
   if (c.mov === 'azul') {
-    if (G.p.azul || c.i < 1) return;
+    if (G.max || G.p.azul || c.i < 1) return;                // con el Azul máximo la bola ya está fuera
     const kc = G.t / GY.poseApunta, sp = ARTE[kc < 0.4 ? 'goyo-azul-16' : kc < 0.75 ? 'goyo-azul-22' : 'goyo-azul'], m = gyPalma();
     gyEscala(sp, sp.cuad[Math.floor(J.t * GY.azulFps) % sp.n].der, m.x, m.y, 1);
-  } else if (!G.p.rojoHecho && !G.p.rojo && !G.p.rayoHecho) {
+  } else if (G.max ? !G.disparado : !G.p.rojoHecho && !G.p.rojo) {
     const sp = ARTE[c.i < 3 ? 'goyo-rojo-16' : 'goyo-rojo'], m = goyoMano('rojo', c.i, G.mira, 'lejos');   // chica en el dedo para no tapar la cara; crece al salir
     gyEscala(sp, sp.cuad[Math.floor(J.t * GY.rojoFps) % sp.n].der, J.heroe.x + m.x, J.heroe.y + m.y, 1);
   }
@@ -714,7 +745,8 @@ CAPAS.heroeFrente.push((hx, hy) => {
 });
 
 // ---------- Púrpura (la estrella de Goyo) ----------
-// Mantener el botón: carga (se queda quieto, mueve la mira). Soltar cerca de cargaJunta = perfecto. Deja una zanja en el suelo.
+// Mantener el botón: carga (se queda quieto); arrastrar el mismo dedo apunta. Soltar cerca de cargaJunta = perfecto.
+// Cruza la pantalla y deja una zanja en el suelo.
 const SELLOS_PUR = {
   ancho: { nombre: 'Más ancho', texto: 'La Púrpura y su zanja son 35 % más anchas', icono: 'mejora-alcance' },
   recarga: { nombre: 'Recarga más corta', texto: 'La Púrpura se recarga 20 % más rápido', icono: 'mejora-rapido' },
@@ -722,20 +754,37 @@ const SELLOS_PUR = {
 };
 const gySello = (id) => !!J.gy && J.gy.sellos.includes(id);
 const gyVentana = () => (J.gy.purEvo ? GY.ventanaPerfectaEvo : GY.ventanaPerfecta);
-const gyAlcancePur = () => (J.gy.purEvo ? GY.purEvoAlcance : GY.purAlcance);
+// Hasta dónde llega apuntando a (ux, uy): desde Goyo en pantalla hasta salir del borde, y un poco más; nunca menos que el mínimo.
+function gyAlcancePur(ux, uy) {
+  const min = J.gy.purEvo ? GY.purEvoAlcance : GY.purAlcance;
+  const sx = (VW >> 1) - Math.round(J.cdx), sy = Math.round(VH * 0.55) - Math.round(J.cdy) - PECHO;   // como la cámara de dibujo.js
+  const tx = ux > 1e-6 ? (VW - sx) / ux : ux < -1e-6 ? sx / -ux : Infinity;
+  const ty = uy > 1e-6 ? (VH - sy) / uy : uy < -1e-6 ? sy / -uy : Infinity;
+  const borde = Math.min(tx, ty);
+  return borde < Infinity ? Math.max(min, borde + GY.purSale) : min;
+}
 const gyClase = (t) => (Math.abs(t - GY.cargaJunta) <= gyVentana() + 1e-9 ? 'perfecto' : t < GY.cargaJunta ? 'debil' : 'normal');
 
-// Mira: el joystick / flechas / stick; si no se toca nada, el enemigo más cercano; si no hay, a la derecha.
+// Mira: el dedo arrastrado desde el botón; si no, flechas / stick; si no se toca nada, el enemigo más cercano; si no hay, a la derecha.
+// La palanca de la izquierda no apunta.
 function gyApunta(c) {
-  const d = direccion(), m = Math.hypot(d.x, d.y);
+  if (c.dedo) return;                                        // ya apunta con el dedo del botón
+  const d = direccion(true), m = Math.hypot(d.x, d.y);
   if (m > 0.15) { c.ax = d.x / m; c.ay = d.y / m; c.manual = true; return; }
-  if (c.manual) return;                                      // ya la movió con el dedo: se queda donde la dejó
+  if (c.manual) return;                                      // ya la movió: se queda donde la dejó
   const e = masCercano(600), o = gyPecho();
   if (e) {
     const dx = e.x - o.x, dy = centroY(e) - o.y, mm = Math.hypot(dx, dy);
     if (mm > 0.001) { c.ax = dx / mm; c.ay = dy / mm; return; }
   }
   c.ax = 1; c.ay = 0;
+}
+// controles.js: el dedo del botón se arrastró (dx, dy) desde donde se puso.
+function goyoPurpuraApunta(dx, dy) {
+  const c = J && J.gy && J.gy.carga, m = Math.hypot(dx, dy);
+  if (!c || m < 0.001) return false;
+  c.ax = dx / m; c.ay = dy / m; c.manual = true; c.dedo = true;
+  return true;
 }
 function goyoPurpuraAbajo() {
   if (!J || J.estado !== 'jugando' || !J.gy) return false;
@@ -763,8 +812,8 @@ function gyDisparaPur(c, clase) {
   const evo = g.purEvo, perf = clase === 'perfecto', debil = clase === 'debil';
   const tam = (evo ? GY.purEvoTam : 1) * (perf ? GY.purPerfTam : debil ? GY.purDebilTam : 1) * (gySello('ancho') ? GY.selloAncho : 1);
   const dano = GY.purDano * (evo ? GY.purEvoDano : 1) * (perf ? GY.purPerfDano : debil ? GY.purDebilDano : 1);
-  const alc = gyAlcancePur(), ancho = GY.purZanja * tam;
-  const t = { gx: h.x, gy: h.y, ux: c.ax, uy: c.ay, rec: 0, max: alc, tam, radio: GY.purRadio * tam, dano, golpeados: new Set(), rebota: gySello('rebote'), evo, zanja: gyCreaZanja(h.x, h.y, c.ax, c.ay, alc, ancho, 15) };
+  const alc = gyAlcancePur(c.ax, c.ay), ancho = GY.purZanja * tam;
+  const t = { gx: h.x, gy: h.y, ux: c.ax, uy: c.ay, rec: 0, max: alc, tam, radio: GY.purRadio * tam, dano, alc, golpeados: new Set(), rebota: gySello('rebote'), evo, zanja: gyCreaZanja(h.x, h.y, c.ax, c.ay, alc, ancho, 15) };
   g.tiros.push(t);
   g.zanjas.push(t.zanja);
   let rec = perf ? (evo ? GY.purEvoRecargaPerf : GY.purRecargaPerf) : (evo ? GY.purEvoRecarga : GY.purRecarga);
@@ -881,7 +930,7 @@ function goyoPurpura(dt) {
       s.zanja.listo = true;
       if (s.rebota) {
         s.rebota = false;
-        const r = gyNuevoRumbo(s), largo = gyAlcancePur() * GY.selloRebote;
+        const r = gyNuevoRumbo(s), largo = s.alc * GY.selloRebote;
         s.ux = r.x; s.uy = r.y; s.rec = 0; s.max = largo; s.golpeados = new Set();
         s.zanja = gyCreaZanja(s.gx, s.gy, s.ux, s.uy, largo, GY.purZanja * s.tam);
         s.zanja.vivo = 0;
@@ -951,7 +1000,7 @@ CAPAS.encima.push(() => {
   const g = J.gy, h = J.heroe, hx = Math.round(h.x), hy = Math.round(h.y);
   const c = g.carga;
   if (c) {
-    const largo = gyAlcancePur(), ox = h.x, oy = h.y - PECHO;     // mira: puntitos morados cada 4 px
+    const largo = gyAlcancePur(c.ax, c.ay), ox = h.x, oy = h.y - PECHO;     // mira: puntitos morados cada 4 px
     for (let d = 8, i = 0; d <= largo; d += GY.purMiraPaso, i++) {
       ctx.fillStyle = i & 1 ? '#5b22a3' : '#cc84ff';
       ctx.fillRect(Math.round(ox + c.ax * d), Math.round(oy + c.ay * d), 1, 1);
@@ -1025,7 +1074,10 @@ function goyoSelloTest(nombre) {
 // ---------- ganchos de prueba ----------
 Object.assign(GANCHOS_PRUEBA, {
   goyoYa() { eligePersonaje('goyo'); panel.hidden = true; empieza(); },
-  goyoBasico(n) { if (!esGoyo()) return false; J.gy.niv = Math.max(0, Math.min(6, n)); J.nivelBasico = J.gy.niv + 1; return true; },
+  goyoBasico(n) { if (!esGoyo()) return false; J.gy.niv = Math.max(0, Math.min(GY_EVO, n)); J.nivelBasico = J.gy.niv + 1; J.gy.gesto = null; return true; },
+  goyoEvoluciona() { return goyoEvoluciona(); },
+  goyoCartaBasico: () => (esGoyo() ? goyoCartaBasico(true) : null),
+  goyoP: () => (esGoyo() ? gyP() : null),
   goyoInfinito(estado) {
     if (!esGoyo()) return false;
     const g = J.gy;

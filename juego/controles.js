@@ -4,6 +4,8 @@
 const teclas = new Set();
 let palanca = null;
 let dedoEst = null;                                     // el dedo que tiene apretado el botón de la estrella
+let dedoOri = null;                                     // dónde se puso ese dedo (arrastrarlo apunta la Púrpura)
+const ARRASTRE_APUNTA = 10;                             // px de pantalla que hay que arrastrar para empezar a apuntar
 
 // Botones en pantalla (posiciones en px de juego, ver docs). Cada uno: k = qué es, centro (x, y) y radio r,
 // o un rectángulo (x, y, w, h) con `marg` px de margen de toque.
@@ -36,7 +38,7 @@ lienzo.addEventListener('pointerdown', (e) => {
   const b = sobreBoton(e);
   if (b) {                                              // ese dedo es del botón, no de la palanca
     if (b.k === 'esq') esquiva();
-    else if (b.k === 'est') { if (estAbajo()) { dedoEst = e.pointerId; try { lienzo.setPointerCapture(e.pointerId); } catch (_) { /* sin captura también funciona */ } } }
+    else if (b.k === 'est') { if (estAbajo()) { dedoEst = e.pointerId; dedoOri = { x: e.clientX, y: e.clientY }; try { lienzo.setPointerCapture(e.pointerId); } catch (_) { /* sin captura también funciona */ } } }
     else if (b.k === 'hab') activaHab(b.i);
     else if (b.k === 'ulti') ultiBoton();                 // forma Sukuna / Santuario (forma.js); siempre manual
     return;
@@ -46,6 +48,11 @@ lienzo.addEventListener('pointerdown', (e) => {
   try { lienzo.setPointerCapture(e.pointerId); } catch (_) { /* sin captura también funciona */ }
 });
 lienzo.addEventListener('pointermove', (e) => {
+  if (dedoEst !== null && e.pointerId === dedoEst) {      // el dedo de la estrella: Goyo apunta arrastrando
+    const dx = e.clientX - dedoOri.x, dy = e.clientY - dedoOri.y;
+    if (esGoyo() && Math.hypot(dx, dy) > ARRASTRE_APUNTA) goyoPurpuraApunta(dx, dy);
+    return;
+  }
   if (!palanca || e.pointerId !== palanca.id) return;
   palanca.x = e.clientX;
   palanca.y = e.clientY;
@@ -101,13 +108,14 @@ window.addEventListener('keyup', (e) => {
 });
 window.addEventListener('blur', () => { teclas.clear(); palanca = null; if (J && J.est) J.est.mano = null; if (J && J.gy) J.gy.carga = null; });
 
-function direccion() {
+// sinPalanca: solo teclado y control (la palanca táctil mueve pero no apunta la Púrpura).
+function direccion(sinPalanca) {
   let x = 0, y = 0;
   if (teclas.has('izq')) x -= 1;
   if (teclas.has('der')) x += 1;
   if (teclas.has('arr')) y -= 1;
   if (teclas.has('aba')) y += 1;
-  if (palanca) {
+  if (palanca && !sinPalanca) {
     const r = RADIO_PALANCA * ESC / DPR;
     const dx = palanca.x - palanca.ox, dy = palanca.y - palanca.oy;
     if (Math.hypot(dx, dy) > r * 0.15) { x += dx / r; y += dy / r; }

@@ -1170,4 +1170,11 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
    - **Segunda vuelta (mostrada, falta su «sí» y elegir bestia A o B):** pelo de Sukuna bajo y peinado hacia atrás, brazo de una sola pieza y pecho con solapas; flaco = calavera morada en los huesos con sonrisa humana; bestia A = melena, tres ojos hundidos y sonrisa enorme; bestia B = boca vertical, cuatro brazos, color carne; suelo más azul, losas de colores, charcos con reflejo de letrero, bacheo y paso de cebra gastado.
    - **Revisor (esta vez sí calificó a todos, con el contexto de juego personal):** Itadori 79 y Sukuna 68 en espera, flaco 84, bestia A 83 y suelo 81 aprobados, bestia B 74 en espera. Se aplicaron casi todos sus arreglos después; no se volvió a calificar. Pendiente suyo: probar la lectura con 60 enemigos en pantalla (en la entrega 6), y diferenciar más los cuadros de caminar del flaco.
    - Referencias: `assets/referencia/sukuna-anime/cara-y-pelo.jpg` y `assets/referencia/maldiciones-anime/hoja.jpg`.
-3. Del dueño: `sonidos/choque-dominios.mp3`, y su opinión del Santuario y del Morado 200 %.
+   - **Respuesta del dueño:** las tres maldiciones aprobadas («están buenísimas»), entran las tres en la entrega 6. Caras de Sukuna (dientes) e Itadori corregidas; falta que opine (`4-caras-antes-y-ahora.png`).
+3. Entrega 3, números de Goyo con Azul máximo y Rojo máximo: **hecha en la v56, falta que la juegue y diga «sí»**. Capturas en `assets/demos/goyo-numeros/`. Prueba: `node herramientas/prueba_goyo.js`.
+   - Números como en la hoja, salvo la vuelta del Azul máximo: 2.1 s en vez de 1.6. Con 1.6 coincidía con el disparo y el Rojo salía siempre hacia el mismo lado. El Rojo máximo apunta a donde estará la bola.
+   - La Púrpura se apunta arrastrando desde su botón; la palanca ya no la apunta.
+   - Partidas automáticas de 10 min, bajas por minuto (3 semillas). Sin estrella: Goyo 12/35/31, antes 135/152/122, Itadori 18/19/18. Con estrella: Goyo 86/92/75, antes 177/168/156, Itadori 58/35/30; la Púrpura hace 70–88 % de ese daño. El jugador automático nunca llegó a la evolución, así que esa parte no está medida. (Medido antes de cambiar la vuelta a 2.1 s, que solo afecta a la evolución.)
+   - Sin probar: control físico.
+4. Sigue: entrega 4, Itadori completo (1 h 15, 700 mil).
+5. Del dueño: `sonidos/choque-dominios.mp3`, y su opinión del Santuario y del Morado 200 %.

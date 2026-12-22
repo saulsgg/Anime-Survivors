@@ -211,6 +211,7 @@ const SECCIONES = [
   { id: 'ver', nombre: 'Ver de una vez', botones: [
     ver('Goyo: Vacío completo', () => escena('goyo', () => gancho('goyoVacio'))),
     ver('Goyo: Dominio corto', () => escena('goyo', () => gancho('goyoDominio'))),
+    ver('Goyo: Azul y Rojo máximos', () => escena('goyo', () => goyoEvoluciona())),
     ver('Goyo: Púrpura 200%', () => escena('goyo', () => { gancho('goyoPerfectos', 5); gancho('goyoPurpura', 'perfecto'); })),
     ver('Sukuna: Santuario', () => escena('itadori', () => gancho('santuarioYa', 0))),
     ver('Choque con Goyo', () => escena('goyo', () => gancho('choqueYa'))),
@@ -219,7 +220,11 @@ const SECCIONES = [
   { id: 'goyo', nombre: 'Goyo', botones: [
     ver('Goyo ya', () => gancho('goyoYa')),                                   // empieza una partida como Goyo (goyo.js)
     ver('Goyo movs', () => gancho('goyoMovs')),                               // desbloquea los 4 movimientos y da los 2 primeros (goyo-movs.js)
-    ajuste('Goyo básico +1', soloGoyo(() => { gancho('goyoBasico', J.gy.niv + 1); return 'Azul y Rojo: subida ' + J.gy.niv + ' de 6'; })),
+    ajuste('Goyo básico +1', soloGoyo(() => {
+      if (J.gy.niv === 4) goyoEvoluciona(); else gancho('goyoBasico', J.gy.niv + 1);
+      return J.gy.niv >= 5 ? 'Básico: EVOLUCIÓN (Azul y Rojo máximos)' : 'Básico: paso ' + (J.gy.niv + 1) + ' de 5';
+    })),
+    ver('Goyo evolución', () => (esGoyo() ? goyoEvoluciona() : false)),
     ajuste('Goyo fragm.', () => {
       gancho('goyoFragmentos', ((J.dedos ? J.dedos.n : 0) + 1) % 4);
       return 'Fragmentos: ' + (J.dedos ? J.dedos.n : 0) + ' de 3';
@@ -275,7 +280,7 @@ const SECCIONES = [
     }),
     ver('Élite', () => ponElite()),
     ver('Poner rompible', () => { const h = J.heroe, a = alAzar(); ponRompible(null, Math.round(h.x + Math.cos(a) * 40), Math.round(h.y + Math.sin(a) * 40)); }),
-    ver('Evolución básico', () => evolucionaBasico()),
+    ver('Evolución básico', () => (esGoyo() ? goyoEvoluciona() : evolucionaBasico())),
   ] },
 ];
 let seccionAbierta = 'ver';                                 // la última que se abrió (mientras no recargues)
