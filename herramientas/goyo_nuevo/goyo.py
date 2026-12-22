@@ -270,6 +270,11 @@ def _arma(n, i):
             for x in range(round(cx + a) + 3, round(cx + a) + 9):
                 if L.g[y][x] == 'k' and (L.g[y][x - 1] or '.') in 'nmh' and (L.g[y][x + 1] or '.') in 'nmh':
                     L.g[y][x] = 'm' if y < round(hy) + 3 else 'n'
+    if n == 'purpura-carga' and i == 3:          # las manos juntas dejaban un hueco negro en el pecho: ahí va uniforme
+        for y in range(38, 45):
+            for x in range(31, 38):
+                if L.g[y][x] == 'k' and x != 34 and 'S' not in (L.g[y][x - 1], L.g[y][x + 1]):
+                    L.g[y][x] = 'n' if x < 34 else 'm'
     return L, puntos, p
 
 

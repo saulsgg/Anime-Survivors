@@ -1,14 +1,35 @@
 # Biblia de estilo — Anime Survivors
 
 Todo dibujo del juego se hace y se califica contra este documento. Si algo no está aquí, se decide con el dueño y se agrega.
-Herramientas: `herramientas/revisar_pixel.py` (revisión automática), ayudante `revisor-pixel`, skills `pixel-art` y `pixel-art-sprites`.
-Si una skill dice otra cosa, **manda esta biblia** (y lo que diga el dueño).
+Herramientas: `herramientas/revisar_pixel.py` (revisión automática) y ayudante `revisor-pixel`.
+Las skills de pixel art ya no se usan (decisión del dueño).
 
 **Estilo elegido por el dueño: detallado, como sus propios dibujos.** El estilo «plano y chico» se probó y quedó
 **descartado** (todo se veía soso y los enemigos todos iguales). La vara de calidad son los dibujos que él aporta en
 `assets/aportes/` (héroe, enemigos, mapa): luces y sombras, cada personaje con sus propios colores, mapa con mucho detalle.
 Los personajes mantienen la **complexión del personaje en que se basan** (delgados si son delgados): nunca anchos ni gordos.
 Si una regla de este documento hace que algo se vea más plano o más pobre que sus dibujos, manda el dibujo del dueño.
+
+## 0. El modelo: Goyo nuevo (aprobado por el dueño)
+
+**Todo personaje nuevo o rehecho se hace como este Goyo.** Los que siguen con el estilo de antes (Itadori, enemigos) se
+quedan como están hasta que el dueño pida rehacerlos. Verlo: `juego/arte/goyo-m-*.png` y `assets/demos/goyo-movimientos/`.
+Se dibuja con `herramientas/goyo_nuevo/` (`motor.py` arma el cuerpo, `goyo.py` los movimientos, `poderes*.py` los poderes).
+
+- **Medida:** 38 px de alto, delgado; cuadro de 72×62 con los pies siempre en (34, 57). Cabeza grande con el pelo como
+  silueta propia, torso corto, piernas largas.
+- **Contorno** oscuro casi negro (`#0b0a18`) de 1 px por fuera. Por dentro, solo donde separa partes: un brazo no se
+  corta con una raya negra y dos manos juntas no dejan un hueco negro.
+- **Ropa** en 3–4 tonos del mismo azul (`#1b2150`, `#27307a`, `#4257c0`, `#5f78e0`): el brazo y la pierna de atrás van más oscuros.
+- **Pelo** blanco con sombras lila (`#d6defa`, `#9aa6e4`) en mechones, no a puntos. **Piel** en 2 tonos.
+- **Luz del poder:** al lanzar, la orilla de ropa, pelo y piel se tiñe del color del poder (azul, rojo o morado) del lado de donde viene.
+- **Manos** chicas, de unos 3×3 px, pegadas a la manga y alineadas con el brazo. Una seña con más detalle va en la foto, no en el chico.
+- **Brazos** rectos o con un codo claro; nunca un brazo en alto con la palma abierta (se lee como otra cosa).
+- **Personalidad:** Goyo camina siempre con las dos manos en las bolsas. Cada personaje tiene su gesto propio.
+- **De espaldas** se dibuja aparte (nuca, costura, suelas): no se reusa el de frente.
+- **Poderes:** bolas con centro blanco, 4–5 tonos en escalón y brazos en espiral que giran en 12 cuadros. Nacen de la
+  mano real y no se ve la mano haciendo la seña sin su poder. Su tamaño cuadra con lo que de verdad golpean.
+- **Fotos** (retratos de 96×108): cara pareja, sonrisa confiada, dedos cortos con el mismo contorno.
 
 ## 1. Pantalla y escala
 
@@ -25,7 +46,7 @@ la complexión del personaje manda.
 
 | Tipo | Cuadro | Notas |
 | --- | --- | --- |
-| Héroe / personaje | cerca de **16 de ancho × 28–30 de alto** | Delgado, como el personaje en que se basa. Gana altura, no anchura. Medida exacta: se fija con la muestra. |
+| Héroe / personaje nuevo | **38 de alto** en cuadro de 72×62 | Como Goyo (sección 0). Itadori sigue en 28 hasta rehacerlo. |
 | Enemigo común | cerca de **20×20** (flaco: 18×26) | El tamaño del dibujo del dueño. |
 | Enemigo fuerte | cerca de **26×18** o más | |
 | Mini jefe / jefe | **32×32** a **64×64** | |
@@ -93,7 +114,9 @@ Pruebas obligatorias sobre una captura con muchos enemigos:
 ## 7. Animación
 
 Con más detalle cada dibujo cuesta más, así que se anima con pocos cuadros y se reutiliza (espejo, mover brazos y piernas).
-Los poderes son **efectos aparte**: no se redibuja al héroe para cada poder.
+Los poderes son **efectos aparte**, pero el personaje sí hace un gesto propio para cada uno (como Goyo).
+La tabla vale para los personajes de antes y los enemigos; los nuevos llevan los cuadros de Goyo: quieto 6 (170 ms), caminar 8,
+poder 5–6 (80–130 ms), teletransporte 7 (45 ms), más quieto y caminar de espaldas.
 
 | Animación | Dibujos | Tiempo por cuadro | Clave |
 | --- | --- | --- | --- |
@@ -107,7 +130,7 @@ Los poderes son **efectos aparte**: no se redibuja al héroe para cada poder.
 
 ## 8. Proceso por dibujo
 
-1. **Partir del dibujo del dueño** si existe; si no, silueta primero a tamaño real.
+1. **Partir del dibujo del dueño** si existe; si no, del modelo de la sección 0. Silueta primero a tamaño real.
 2. **Colores propios, luces y sombras** y contorno, al nivel de detalle de sus dibujos.
 3. **Complexión y rasgos** del personaje en que se basa.
 4. Correr `python3 herramientas/revisar_pixel.py dibujo.png --vistas vistas.png` y mirar **tamaño real de celular y ×4**, silueta y grises.
@@ -121,7 +144,7 @@ Antes de dibujar algo grande o nuevo, **confirmar la idea con el dueño** (lecci
 
 | Punto | Puntos |
 | --- | --- |
-| Se parece al dibujo del dueño / al personaje (colores, rasgos, complexión delgada) | 20 |
+| Se parece al dibujo del dueño / al personaje (colores, rasgos, complexión delgada) y al modelo de la sección 0 | 20 |
 | Nivel de detalle: luces y sombras como en sus dibujos, nada soso ni plano | 15 |
 | Tamaño de pixel único y escala entera | 10 |
 | Silueta y lectura (nada parece otra cosa) | 15 |

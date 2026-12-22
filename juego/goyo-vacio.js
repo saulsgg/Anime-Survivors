@@ -80,6 +80,7 @@ function gvParaliza(e, seg, idVacio) {
 function gvDominio() {
   const v = gvEstado(), h = J.heroe;
   v.pose = GV.pose;
+  J.gy.gesto = null; J.gy.espalda = false;
   v.parp = { t: 0 };
   v.velHasta = J.t + GV.velDur;
   for (const e of J.enemigos) if (gvBlanco(e) && gvEnPantalla(e)) gvParaliza(e, e.jefe ? GV.parJefe : GV.paraliza);
@@ -185,13 +186,13 @@ pasoEntradaForma = function (dt) {
 const _goyoTele = goyoTele;
 goyoTele = function () { return (J && J.gv && J.gv.ap) ? false : _goyoTele(); };
 
-// ---------- dibujo de Goyo: pose 3 (dedos cruzados) ----------
+// ---------- dibujo de Goyo: dominio (se destapa los ojos y cruza los dedos) ----------
 const _goyoSprite = goyoSprite;
 goyoSprite = function (hx, hy) {
   const v = J.gv;
   if (v && (v.pose > 0 || v.ap)) {
-    const h = J.heroe, sp = ARTE['goyo-poses'], cu = sp.cuad[3], mira = h.mira;
-    return { im: mira > 0 ? cu.der : cu.izq, imB: mira > 0 ? cu.derB : cu.izqB, x: hx - 10 - (mira > 0 ? 5 : 7), y: hy - sp.h + 1 };
+    const n = GOYO_MOVS.dominio.n;
+    return goyoCuadro('dominio', v.ap ? n - 1 : gyCuadroDe(GV.pose - v.pose, GV.pose, n), J.heroe.mira, hx, hy);
   }
   return _goyoSprite(hx, hy);
 };
@@ -369,7 +370,7 @@ function gvPintaApertura(a) {
     }
     return;
   }
-  if (t < K.pintura[1]) { gvPintaPintura(a, (t - K.pintura[0]) / (K.pintura[1] - K.pintura[0]), Math.round(h.x - CAM.x), Math.round(h.y - 15 - CAM.y)); return; }
+  if (t < K.pintura[1]) { gvPintaPintura(a, (t - K.pintura[0]) / (K.pintura[1] - K.pintura[0]), Math.round(h.x - CAM.x), Math.round(h.y - GOYO_HOJA.alto / 2 - CAM.y)); return; }
   ctx.fillStyle = GV_OSC; ctx.fillRect(0, 0, VW, VH);        // el ojo enorme (×4) abriéndose
   gvOjo(Math.floor(gvClamp((t - K.ojo[0]) / 0.45, 0, 0.999) * 4), 4);
 }

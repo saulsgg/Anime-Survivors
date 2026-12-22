@@ -14,7 +14,7 @@ const GM = {
   // Patada del Infinito
   pat: { espera: 4, n: 6, gatillo: 40, golpes: 3, entre: 0.12, radio: 44, radioGrande: 64, dano: 12, danoGrande: 18, empuje: 170, empT: 0.16, empujeLejos: 330, empTLejos: 0.28, anilloDur: 0.2 },
   // Azul máximo
-  azul: { espera: 12, radio: 120, radioGrande: 170, dur: 1.5, vel: 90, tic: 0.25, dano: 1, danoMas: 3, esc: 2, escGrande: 3, fps: 12, elite: 0.3, cierra: 0.2 },
+  azul: { espera: 12, radio: 120, radioGrande: 170, dur: 1.5, vel: 90, tic: 0.25, dano: 1, danoMas: 3, esc: 0.5, escGrande: 1, fps: 12, elite: 0.3, cierra: 0.2 },
   // Técnica inversa
   inv: { cada: 3, cadaRapido: 2, cura: 1, mitad: 0.5, brillo: 0.7 },
 };
@@ -104,7 +104,7 @@ function gmRelampago(dt, r, libre) {
     if (!e) return;
     m.relT = R.espera;
     const lado = e.x >= h.x ? -1 : 1;                       // llega por el lado de donde viene
-    m.rel = { t: 0, e, ox: h.x, oy: h.y, tx: e.x + lado * R.junto, ty: e.y, mira: -lado, pose: 4, fase: 0, golpes: 0 };
+    m.rel = { t: 0, e, ox: h.x, oy: h.y, tx: e.x + lado * R.junto, ty: e.y, mira: -lado, fase: 0, golpes: 0 };
     h.mira = -lado;
     return;
   }
@@ -113,11 +113,11 @@ function gmRelampago(dt, r, libre) {
   h.vx = 0; h.vy = 0; h.moviendo = false;
   h.intocable = Math.max(h.intocable, R.inv);
   if (o.fase === 0 && o.t >= R.tSale) {                     // desaparece en rayitas y aparece junto al blanco
-    o.fase = 1; o.pose = 5;
-    m.fx.push({ x: h.x, y: h.y - 14, t: 0 });
+    o.fase = 1;
+    m.fx.push({ x: h.x, y: h.y - 19, t: 0 });
     if (!o.e.muerto) { o.tx = o.e.x + (o.tx >= o.e.x ? 1 : -1) * R.junto; o.ty = o.e.y; }
     h.x = o.tx; h.y = o.ty;
-    m.fx.push({ x: h.x, y: h.y - 14, t: 0 });
+    m.fx.push({ x: h.x, y: h.y - 19, t: 0 });
     SONIDO.toca('boton', { vol: 0.5, tono: 2.4, varia: 0 });
   }
   if (o.fase >= 1) { h.x = o.tx; h.y = o.ty; }
@@ -125,11 +125,10 @@ function gmRelampago(dt, r, libre) {
   if (o.fase === 2 && pega2 && o.t >= R.tOtro) { gmGolpeRel(o); o.golpes = 2; o.fase = 3; }
   const finGolpes = o.fase >= 2 && (!pega2 || o.fase === 3);
   if (finGolpes && !o.vuelve) o.vuelve = o.t + (pega2 ? R.tVuelve2 : R.tVuelve);
-  if (o.vuelve && o.t >= o.vuelve - 0.05) o.pose = 4;
   if (o.vuelve && o.t >= o.vuelve) {                        // vuelve donde estaba
-    m.fx.push({ x: h.x, y: h.y - 14, t: 0 });
+    m.fx.push({ x: h.x, y: h.y - 19, t: 0 });
     h.x = o.ox; h.y = o.oy;
-    m.fx.push({ x: h.x, y: h.y - 14, t: 0 });
+    m.fx.push({ x: h.x, y: h.y - 19, t: 0 });
     h.intocable = Math.max(h.intocable, 0.15);
     m.rel = null;
   }
@@ -235,15 +234,16 @@ function gmInversa(dt) {
   chispa(h.x, h.y - 14, '#7dff9a', 4);
 }
 
-// ---------- dibujo de Goyo: pose del relámpago (cuadros 4 y 5 de goyo-poses) ----------
+// ---------- dibujo de Goyo en el relámpago: cuadros del teletransporte (1-2 desaparece, 4-5 aparece) ----------
 const _goyoSpriteMovs = goyoSprite;
 goyoSprite = function (hx, hy) {
   const o = J.gm && J.gm.rel;
-  if (o) {
-    const sp = ARTE['goyo-poses'], cu = sp.cuad[o.pose], mira = o.mira;
-    return { im: mira > 0 ? cu.der : cu.izq, imB: mira > 0 ? cu.derB : cu.izqB, x: hx - 10 - (mira > 0 ? 5 : 7), y: hy - sp.h + 1 };
-  }
-  return _goyoSpriteMovs(hx, hy);
+  if (!o) return _goyoSpriteMovs(hx, hy);
+  const R = GM.rel;
+  if (o.vuelve && o.t >= o.vuelve - 0.05) return goyoCuadro('tele', o.t < o.vuelve - 0.025 ? 1 : 2, o.mira, hx, hy);
+  if (o.fase === 0) return goyoCuadro('tele', o.t < R.tSale / 2 ? 1 : 2, o.mira, hx, hy);
+  const t = o.t - R.tSale;
+  return t < 0.06 ? goyoCuadro('tele', t < 0.03 ? 4 : 5, o.mira, hx, hy) : goyoCuadro('quieto', 0, o.mira, hx, hy);
 };
 
 // ---------- dibujo de los efectos ----------
@@ -282,11 +282,11 @@ CAPAS.encima.push(() => {
   }
   const z = m.azul;
   if (z) {                                                  // el Azul gigante: el dibujo del Azul de Goyo ampliado
-    const sp = ARTE['goyo-azul'], vivo = z.t < GM.azul.dur;
-    // escala entera (1, 2, 3): crece y se cierra a saltos, sin pixeles de dos tamaños
-    const esc = Math.round(vivo ? z.esc * Math.min(1, 0.4 + z.t * 4) : z.esc * Math.max(0, 1 - (z.t - GM.azul.dur) / GM.azul.cierra));
+    const sp = ARTE['goyo-azul-max'], vivo = z.t < GM.azul.dur;
+    // tamaño 0.5 (66 px) o 1 (132 px): crece y se cierra a saltos de 1/8
+    const esc = Math.round(8 * (vivo ? z.esc * Math.min(1, 0.4 + z.t * 4) : z.esc * Math.max(0, 1 - (z.t - GM.azul.dur) / GM.azul.cierra))) / 8;
     if (vivo) pintaRemolino(z.x, z.y, z.R, 6);                // un solo remolino de 6 brazos (antes eran dos de 4)
-    if (esc >= 1) gyEscala(sp, sp.cuad[Math.floor(z.t * GM.azul.fps) % sp.n].der, z.x, z.y, esc);
+    if (esc >= 0.2) gyEscala(sp, sp.cuad[Math.floor(z.t * GM.azul.fps) % sp.n].der, z.x, z.y, esc);
   }
 });
 CAPAS.heroeFrente.push((hx, hy) => {                        // brillito verde de la Técnica inversa
@@ -294,7 +294,7 @@ CAPAS.heroeFrente.push((hx, hy) => {                        // brillito verde de
   for (const b of J.gm.brillos) {
     const k = b.t / GM.inv.brillo;
     for (let i = 0; i < 6; i++) {
-      const x = Math.round(hx - 9 + i * 3.6 + Math.sin(b.sem + i) * 2), y = Math.round(hy - 6 - k * 22 - (i % 3) * 4);
+      const x = Math.round(hx - 9 + i * 3.6 + Math.sin(b.sem + i) * 2), y = Math.round(hy - 8 - k * 28 - (i % 3) * 5);
       ctx.fillStyle = i & 1 ? '#d8ffe0' : '#7dff9a';
       if ((i + Math.floor(k * 6)) % 3 === 0) { ctx.fillRect(x, y, 1, 1); continue; }
       ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3);   // cruz de 3 px

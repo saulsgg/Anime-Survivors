@@ -12,6 +12,7 @@ function cajaIcono(arch, tira, esc) {
   const i = document.createElement('i');
   i.style.backgroundImage = urlArte(arch);
   if (tira) i.classList.add('tira');
+  i.classList.add('ico-' + arch);
   c.appendChild(i);
   return c;
 }

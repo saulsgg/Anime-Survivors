@@ -73,6 +73,10 @@
 .carta.evo .et { color: #8fd3ff; }
 .carta.evo .no { color: #fcfbf9; }
 .carta.evo .ico i { background-size: 400% 100%; animation: evo-fuego .6s steps(1) infinite; }
+/* Icono de la evolución de Goyo: la tira del Azul tiene 12 cuadros */
+.carta .ico i.ico-goyo-azul { background-size: 1200% 100%; background-position: 0 0; }
+.carta.evo .ico i.ico-goyo-azul { background-size: 1200% 100%; animation: evo-azul 1s steps(12) infinite; }
+@keyframes evo-azul { from { background-position: 0 0; } to { background-position: 109.0909% 0; } }
 @keyframes evo-fuego { 0% { background-position: 0 0; } 25% { background-position: 33.333% 0; } 50% { background-position: 66.666% 0; } 75% { background-position: 100% 0; } }
 /* «¡EVOLUCIÓN!»: entra con rebote (0.25 s) y un brillo duro recorre las letras de izquierda a derecha cada 1.5 s */
 .carta.evo .tx span.no, #aviso-forma.evo { color: transparent !important; -webkit-text-fill-color: transparent;

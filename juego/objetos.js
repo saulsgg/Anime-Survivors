@@ -75,7 +75,7 @@ function usaIman() {
 // Número «+N» verde sobre el héroe (sale aunque los números de daño estén apagados).
 function numeroVerde(n) {
   const h = J.heroe;
-  J.numeros.push({ e: null, x: h.x, y: h.y - ARTE.heroe.h - 4, v: '+' + n, t: 0, desvio: 0, oro: false, verde: true });
+  J.numeros.push({ e: null, x: h.x, y: h.y - ARTE.heroe.h - 4 - (esGoyo() ? 14 : 0), v: '+' + n, t: 0, desvio: 0, oro: false, verde: true });
 }
 
 // ---------- efectos de la entrega 3b: reloj, talismán, dedo de Sukuna ----------

@@ -5,7 +5,7 @@
    Los efectos se pintan con código en pixeles enteros y la paleta de lava, sin semitransparencias (el desvanecido es tramado). */
 
 registraArte('yogo', 10, 1, false);          // 10 cuadros 40x54: 0-1 quieto, 2-3 caminar, 4 preparar, 5 lanzar, 6 rugir, 7 manos juntas, 8-9 muerte
-registraArte('yogo-insecto', 2);             // 2 cuadros 10x10
+registraArte('yogo-insecto', 2, 1, false);    // 2 cuadros 10x10; con espejo y versión en blanco: se pinta como monstruo y recibe golpes
 registraArte('yogo-bola', 2);                // 2 cuadros 12x12
 registraArte('yogo-meteoro', 8);             // 8 cuadros 140x140: una vuelta de la roca (se pinta escalado)
 registraArte('yogo-roca-fria', 3);           // 3 cuadros 24x16: firme, hundiéndose, casi hundida

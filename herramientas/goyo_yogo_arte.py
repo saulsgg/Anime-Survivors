@@ -2173,15 +2173,12 @@ def _heroe(n, cuadro=0):
     return c.crop((18 * cuadro, 0, 18 * cuadro + 18, 28))
 
 
-def hojas():
+def hojas():      # las hojas de Goyo nuevo salen de goyo_juego_arte.py
     g = goyo_quieto()
     y = yogo_quieto()
     return {
-        'goyo.png': tira(goyo_cuadros()),
         **botones_goyo(),
-        'goyo-poses.png': tira(goyo_poses()),     # 0-1 apunta, 2 carga Púrpura, 3 cruza los dedos, 4-5 teletransporte
         'yogo.png': tira([yogo_cuadro(p) for p in YOGO_POSES]),
-        'retrato-goyo.png': retrato_de(goyo_poses()[3]),     # cruza los dedos (dominio)
         # provisionales, mismo tamaño que el final
         'yogo-insecto.png': tira([insecto(0), insecto(1)]),
         'yogo-bola.png': tira([bola(0), bola(1)]),
@@ -2190,10 +2187,6 @@ def hojas():
         'retrato-sukuna.png': retrato_de(heroe_manos().crop((18, 0, 36, 28))),
         'retrato-itadori.png': retrato_de(_heroe('heroe.png')),
         'retrato-yogo.png': retrato_de(yogo_cuadro('quieto0'), escala=2),
-        'goyo-azul.png': tira([azul(i) for i in range(4)]),
-        'goyo-rojo.png': tira([rojo(i) for i in range(4)]),
-        'goyo-rojo-estalla.png': tira([rojo_estalla(i) for i in range(4)]),
-        'goyo-purpura.png': tira([purpura(i) for i in range(4)]),
         'goyo-fragmento.png': tira([fragmento(i) for i in range(2)]),
         'goyo-altar.png': tira([altar_ojo(i) for i in range(2)]),
         'vacio-estrellas.png': estrellas_vacio(),

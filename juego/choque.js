@@ -19,7 +19,7 @@
 
 registraArte('retrato-sukuna', 1);                          // 96x108, mira a la derecha
 registraArte('retrato-yogo', 1);
-registraArte('retrato-goyo', 1);                            // 96x108 (lado de Goyo)                            // 96x108, mira a la izquierda
+registraArte('retrato-goyo-dominio', 1);                    // 96x108, ojos descubiertos (lado de Goyo, mira a la derecha)
 
 (function () {
   const OSC = '#191622', BLA = '#f6f4fb';
@@ -46,7 +46,7 @@ registraArte('retrato-goyo', 1);                            // 96x108 (lado de G
       alEmpatar() { gastaUlti(); },
     };
   const ladoGoyo = {                                        // Goyo: sin ventaja con el Dominio de 0.2 s; con el Vacío, la misma ventaja que Sukuna evolucionado
-    retrato: 'retrato-goyo', color: '#7ee8ff', color2: '#f6f4fb', fondo: 'vacio-goyo', nombre: 'VACÍO INFINITO',
+    retrato: 'retrato-goyo-dominio', color: '#7ee8ff', color2: '#f6f4fb', fondo: 'vacio-goyo', nombre: 'VACÍO INFINITO',
     evolucionado: () => typeof ultiEvo === 'function' && ultiEvo(),
     listo: () => false,                                     // Goyo elige cuándo: el choque solo arranca cuando él toca la ulti
     alGanar() { if (typeof goyoChoqueGana === 'function') goyoChoqueGana(); },

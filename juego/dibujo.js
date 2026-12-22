@@ -147,7 +147,7 @@ function pinta() {
 
   ctx.fillStyle = COLOR.sombra;
   for (const e of vista) {
-    if (e === h) { sombra(hx, hy, ARTE.heroe.w + 2); continue; }
+    if (e === h) { sombra(hx, hy + (esGoyo() ? 1 : 0), ARTE.heroe.w + 2); continue; }
     // Posición dibujada: solo cambia si se movió más de un pixel; los empujones de medio pixel no la hacen temblar.
     if (e.px === undefined || Math.abs(e.x - e.px) >= 1.5) e.px = Math.round(e.x);
     if (e.py === undefined || Math.abs(e.y - e.py) >= 1.5) e.py = Math.round(e.y);

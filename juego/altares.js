@@ -170,7 +170,7 @@ CAPAS.interfaz.push(() => {
 function textoMundo(txt, t, total) {
   const h = J.heroe, u = 1 - t / total;
   ctx.font = '8px "Press Start 2P", monospace';
-  textoPx(txt, Math.round(h.x), Math.round(h.y - ARTE.heroe.h - 18 - u * 8), COLOR.crema, true);
+  textoPx(txt, Math.round(h.x), Math.round(h.y - ARTE.heroe.h - 18 - (esGoyo() ? 10 : 0) - u * 8), COLOR.crema, true);
 }
 
 Object.assign(GANCHOS_PRUEBA, { darDedo });

@@ -11,8 +11,10 @@ const GY = {
   // Azul y Rojo
   espera: 1.6, alcance: 130, radioMonton: 40, separa: 60,
   poseApunta: 0.25, poseBrillo: 0.15,                      // pose 0 y luego pose 1; el Azul sale cuando empieza la 1
-  azulDur: 0.8, azulFps: 12, radioJala: 46, vJala: 70, danoAzul: 2, ticAzul: 0.2,
+  azulDur: 0.8, azulFps: 12, rojoFps: 13, radioJala: 46, vJala: 70, danoAzul: 2, ticAzul: 0.2,
   rojoSale: 0.5, rojoVel: 280, manoX: 10, manoY: 12, danoRojo: 18, radioRojo: 30, empuje: 170, empujeT: 0.16, estallaDur: 0.32,
+  // solo dibujo: gesto del básico, vuelo del Azul desde la palma y explosión que se alcanza a ver
+  gestoAzul: 0.4, gestoCola: 0.3, azulVuela: 0.12, estallaVer: 0.45, pasoCamina: 5, herido: 0.18,
   // técnicas reversas (evolución)
   revDur: 1.0, revLargo: 100, revAntes: 40, revPega: 26, revDano: 3, revTic: 0.2, rayoSale: 0.75, rayoDur: 0.25, rayoGrueso: 6, rayoSinMonton: 170,
   revRadio: 56, revMas: 1.6, revEmpuje: 260, revEmpujeT: 0.2,
@@ -22,9 +24,9 @@ const GY = {
   frenoN: 5, frenoRadio: 24, frenoVel: 0.15, frenoGolpe: 4, frenoVelRoto: 0.575, frenoGolpeRoto: 2, golpeBase: 0.6,
   // Púrpura (estrella)
   cargaJunta: 1.2, ventanaPerfecta: 0.12, ventanaPerfectaEvo: 0.2, cargaMax: 2.5, cargaCancela: 0.2,
-  purManoX: 14, purManoY: 22, purArriba: 12, purPoseSuelta: 0.2,
+  purArriba: 26, purArribaEvo: 36, purPoseSuelta: 0.45,
   purDano: 400, purDebilDano: 0.5, purDebilTam: 0.7, purPerfDano: 1.5, purPerfTam: 1.3,
-  purAlcance: 220, purVel: 360, purRadio: 16, purSprite: 0.9, purFps: 12,
+  purAlcance: 220, purVel: 360, purRadio: 16, purFps: 12,
   purRecarga: 25, purRecargaPerf: 20, purMira: 220, purMiraPaso: 4,
   purZanja: 10, purZanjaDur: 4, purZanjaFade: 0.8,
   purTemblor: 0.8, purTemblorT: 0.25, purTemblorEvo: 2.2, purTemblorEvoT: 0.4,
@@ -36,12 +38,14 @@ const GY = {
 const NOMBRES_GOYO_FUENTE = { azul: 'Azul', rojo: 'Rojo', purpura: 'Púrpura' };
 Object.assign(NOMBRES_FUENTE, NOMBRES_GOYO_FUENTE);
 
-registraArte('goyo', 10, 1, false);                         // 21x30, mismo orden que heroe.png
-registraArte('goyo-poses', 6, 1, false);                    // 33x30, el cuerpo empieza en x=5
-registraArte('goyo-azul', 4, 1);                            // 18x18
-registraArte('goyo-rojo', 4, 1);                            // 18x18
-registraArte('goyo-rojo-estalla', 4, 1);                    // 32x32
-registraArte('goyo-purpura', 4, 1);                                 // 40x40
+// Movimientos de Goyo: tiras de cuadros de 72x62 (goyo-hojas.js). patada y golpe todavía no se usan.
+for (const m of ['quieto', 'camina', 'quieto-espalda', 'camina-espalda', 'rojo', 'azul', 'purpura-carga', 'purpura-suelta', 'dominio', 'tele', 'herido']) {
+  registraArte('goyo-m-' + m, GOYO_MOVS[m].n, 1, false);
+}
+for (const t of ['', '-16', '-22']) { registraArte('goyo-azul' + t, 12, 1); registraArte('goyo-rojo' + t, 12, 1); }   // 30x30; las chicas, para las manos
+registraArte('goyo-rojo-estalla', 10, 1);                   // 184x184: siempre se achica
+registraArte('goyo-purpura', 12, 1);                        // 150x150: tamaño de la evolucionada; la normal va a la mitad
+registraArte('goyo-azul-max', 12, 1);                       // 132x132 (Azul máximo, goyo-movs.js)
 registraArte('boton-purpura', 2, 1);                                // 30x30: 0 lista, 1 gris
 registraArte('goyo-azul-reverso', 4, 1);                    // 32x32
 
@@ -60,7 +64,7 @@ function nuevoGy() {
     cargas: GY.cargas, rec: 0, tele: null, llega: 0, sombras: [],
     bloq: 0, agriet: 0, sinGolpe: 0, flash: 0, destello: 0, ondas: [], infMas: 0, frenados: [],
     vidaPrev: 0, sacudePrev: 0, nFx: 0,
-    pRec: 0, pRecTot: GY.purRecarga, carga: null, tiros: [], zanjas: [], perfectos: 0, purEvo: false, sellos: [], textos: [], sueltaT: 0, tembT: 0, tembV: 0, tembOn: false, zTic: 0,
+    pRec: 0, pRecTot: GY.purRecarga, carga: null, tiros: [], zanjas: [], perfectos: 0, purEvo: false, sellos: [], textos: [], sueltaT: 0, sueltaMira: 1, gesto: null, dist: 0, paso: 0, espalda: false, tembT: 0, tembV: 0, tembOn: false, zTic: 0,
   };
 }
 // Se llama al empezar con Goyo, antes de aplicaTienda (la tienda suma sobre 80).
@@ -125,9 +129,14 @@ function goyoBasico(dt) {
       const dx = ms[0].x - h.x, mira = Math.abs(dx) < 2 ? h.mira : dx > 0 ? 1 : -1;
       g.aim = { t: 0, mira };
       h.mira = mira;
-      for (const m of ms) g.pares.push(nuevoPar(m, P));
+      const nuevos = ms.map((m) => nuevoPar(m, P));
+      g.pares.push(...nuevos);
+      // gesto (solo dibujo): palma con el Azul y luego dedo con el Rojo, que sale en tSale
+      g.gesto = { t: 0, mira, p: nuevos[0], tSale: GY.poseApunta + (P.evo ? GY.rayoSale : GY.rojoSale) };
+      g.espalda = false;
     } else g.reloj = 0.12;
   }
+  if (g.gesto) { g.gesto.t += dt; if (g.gesto.t >= g.gesto.tSale + GY.gestoCola) g.gesto = null; }
   for (const p of g.pares) actualizaPar(p, dt);
   g.pares = g.pares.filter((p) => !p.fin);
 }
@@ -138,10 +147,11 @@ function actualizaPar(p, dt) {
     if (p.t < GY.poseApunta) return;
     p.azul = true; p.ta = 0;
     if (p.P.evo) preparaReverso(p);
+    p.palma = gyPalma();                                     // de dónde se ve salir el Azul
     SONIDO.toca('fuego', { vol: 0.5, tono: 1.4 });
   } else p.ta += dt;
   if (p.P.evo) azulReverso(p, dt); else azulNormal(p, dt);
-  if (p.expl) { p.expl.t += dt; if (p.expl.t >= GY.estallaDur) p.fin = true; }
+  if (p.expl) { p.expl.t += dt; if (p.expl.t >= GY.estallaVer) p.fin = true; }
 }
 
 function azulNormal(p, dt) {
@@ -164,7 +174,9 @@ function azulNormal(p, dt) {
   }
   if (!p.rojo && !p.rojoHecho && p.ta >= GY.rojoSale) {      // sale el Rojo de la mano
     const m = gyMano();
-    p.rojo = { x: m.x, y: m.y };
+    // ox, oy: lo que hay del arranque lógico al dedo dibujado; se desvanece durante el vuelo (solo dibujo)
+    const v = gyDedo(gyMiraTiro());
+    p.rojo = { x: m.x, y: m.y, ox: v.x - m.x, oy: v.y - m.y, d0: Math.hypot(p.x - m.x, p.y - m.y) || 1 };
     p.durAzul = Math.max(p.durAzul, p.ta + Math.hypot(p.x - m.x, p.y - m.y) / GY.rojoVel + 0.02);   // el Azul espera a que llegue el Rojo
     SONIDO.toca('fuego', { vol: 0.5, tono: 0.8 });
   }
@@ -227,7 +239,7 @@ function azulReverso(p, dt) {
   } else if (p.pegados.length) p.pegados = [];               // al final los suelta juntos
   if (!p.rayoHecho && p.ta >= GY.rayoSale) {                 // el rayo rojo desde la mano hasta el final del recorrido
     p.rayoHecho = true;
-    p.ray = { t: 0 };
+    p.ray = { t: 0, mira: gyMiraTiro() };
     const m = gyMano(), E = p.E;
     const sx = E.x - m.x, sy = E.y - m.y, L2 = sx * sx + sy * sy || 1;
     for (const e of J.enemigos) {
@@ -261,6 +273,7 @@ function goyoTele() {
   g.cargas -= 1;
   if (g.rec <= 0) g.rec = 0.0001;
   g.tele = { t: 0, dx, dy };
+  g.gesto = null; g.espalda = false;
   if (Math.abs(dx) >= 0.15) h.mira = dx > 0 ? 1 : -1;
   h.intocable = Math.max(h.intocable, GY.teleInv);
   g.aim = null;
@@ -273,7 +286,7 @@ function goyoActualizaTele(dt) {
   if (g.tele) {
     g.tele.t += dt;
     if (g.tele.t >= GY.telePose) {
-      const s = goyoSprite(Math.round(h.x), Math.round(h.y));                 // la sombra: pose 4 en el origen
+      const s = goyoCuadro('tele', 1, gyMiraTele(), Math.round(h.x), Math.round(h.y));   // la sombra en el origen (un cuadro que se ve)
       g.sombras.push({ im: s.im, x: s.x, y: s.y, t: 0 });
       chispa(h.x, h.y - 12, '#7ee8ff', 5);
       h.x += g.tele.dx * GY.teleDist; h.y += g.tele.dy * GY.teleDist;
@@ -369,6 +382,16 @@ function actualizaGoyo(dt) {
   goyoFreno();
   goyoInfinito(dt);
   goyoPurpura(dt);
+  goyoAnda(dt);
+}
+// Solo dibujo: el paso avanza según lo caminado (para que no patine) y se ve de espaldas al ir hacia arriba.
+function goyoAnda(dt) {
+  const g = J.gy, h = J.heroe;
+  if (!h.moviendo) { g.dist = 0; g.paso = 0; return; }
+  g.dist += Math.hypot(h.vx, h.vy) * dt;
+  while (g.dist >= GY.pasoCamina) { g.dist -= GY.pasoCamina; g.paso = (g.paso + 1) % GOYO_MOVS.camina.n; }
+  const ax = Math.abs(h.vx), ay = -h.vy;                     // margen para que no parpadee en diagonales
+  if (ay > ax * 1.15) g.espalda = true; else if (ay < ax * 0.85) g.espalda = false;
 }
 
 // ---------- cartas ----------
@@ -407,20 +430,51 @@ function goyoCartaInfinito() {
 }
 
 // ---------- dibujo ----------
-// Qué se pinta de Goyo ahora: caminar/reposo, pose de apuntar o de teletransporte. Devuelve { im, imB, x, y }.
+// Un cuadro de un movimiento con los pies en (hx, hy). Devuelve { im, imB, x, y, mov, i, mira }.
+function goyoCuadro(mov, i, mira, hx, hy) {
+  const H = GOYO_HOJA, cu = ARTE['goyo-m-' + mov].cuad[i];
+  return { im: mira > 0 ? cu.der : cu.izq, imB: mira > 0 ? cu.derB : cu.izqB,
+    x: hx - (mira > 0 ? H.cx : H.w - 1 - H.cx), y: hy - H.piso, mov, i, mira };
+}
+// El punto de una mano ('cerca' o 'lejos') en ese cuadro, relativo a los pies.
+function goyoMano(mov, i, mira, cual) {
+  const p = GOYO_MOVS[mov][cual][i];
+  return { x: mira * p[0], y: p[1] };
+}
+const gyCuadroDe = (t, dur, n) => Math.max(0, Math.min(n - 1, Math.floor(t / dur * n + 1e-6)));
+const gyMiraTele = () => { const g = J.gy; return g.tele && Math.abs(g.tele.dx) >= 0.15 ? (g.tele.dx > 0 ? 1 : -1) : J.heroe.mira; };
+// Qué cuadro del gesto del básico toca.
+function gyGestoCuadro(G) {
+  const ms = GOYO_MOVS.rojo.ms / 1000, ini = G.tSale - 3 * ms;   // el cuadro 3 (brazo al frente) cae justo en el disparo
+  if (G.t < ini) return { mov: 'azul', i: gyCuadroDe(G.t, GY.gestoAzul, GOYO_MOVS.azul.n) };
+  return { mov: 'rojo', i: Math.min(GOYO_MOVS.rojo.n - 1, Math.floor((G.t - ini) / ms + 1e-6)) };
+}
+const gyMiraTiro = () => (J.gy.gesto ? J.gy.gesto.mira : J.heroe.mira);
+// Dónde se ve salir el Rojo: la punta del dedo con el brazo al frente (en el mundo).
+function gyDedo(mira) {
+  const m = goyoMano('rojo', 3, mira, 'lejos');
+  return { x: J.heroe.x + m.x, y: J.heroe.y + m.y };
+}
+// Dónde flota el Azul antes de salir: un poco arriba de la palma.
+function gyPalma() {
+  const mira = gyMiraTiro(), m = goyoMano('azul', 3, mira, 'lejos');
+  return { x: J.heroe.x + m.x + mira * 2, y: J.heroe.y + m.y - 5 };
+}
+// Qué se pinta de Goyo ahora (dominio y relámpago lo envuelven en goyo-vacio.js y goyo-movs.js).
 function goyoSprite(hx, hy) {
   const h = J.heroe, g = J.gy;
-  let pose = -1, mira = h.mira;
-  if (g.tele) { pose = 4; if (Math.abs(g.tele.dx) >= 0.15) mira = g.tele.dx > 0 ? 1 : -1; }
-  else if (g.llega > 0) pose = 5;
-  else if (g.carga || g.sueltaT > 0) { pose = 2; if (g.carga && Math.abs(g.carga.ax) >= 0.25) mira = g.carga.ax > 0 ? 1 : -1; }
-  else if (g.aim) { pose = g.aim.t < GY.poseApunta ? 0 : 1; mira = g.aim.mira; }
-  if (pose >= 0) {
-    const sp = ARTE['goyo-poses'], cu = sp.cuad[pose];
-    return { im: mira > 0 ? cu.der : cu.izq, imB: mira > 0 ? cu.derB : cu.izqB, x: hx - 10 - (mira > 0 ? 5 : 7), y: hy - sp.h + 1 };
+  if (g.tele) return goyoCuadro('tele', gyCuadroDe(g.tele.t, GY.telePose, 4), gyMiraTele(), hx, hy);
+  if (g.llega > 0) return goyoCuadro('tele', 4 + gyCuadroDe(GY.telePose - g.llega, GY.telePose, 3), h.mira, hx, hy);
+  if (g.carga) {
+    const mira = Math.abs(g.carga.ax) >= 0.25 ? (g.carga.ax > 0 ? 1 : -1) : h.mira;
+    return goyoCuadro('purpura-carga', gyCuadroDe(g.carga.t, GY.cargaJunta, GOYO_MOVS['purpura-carga'].n), mira, hx, hy);
   }
-  const sp = ARTE.goyo, cu = sp.cuad[h.cuadro];
-  return { im: mira > 0 ? cu.der : cu.izq, imB: mira > 0 ? cu.derB : cu.izqB, x: hx - (sp.w >> 1), y: hy - sp.h + 1 };
+  if (g.sueltaT > 0) return goyoCuadro('purpura-suelta', gyCuadroDe(GY.purPoseSuelta - g.sueltaT, GY.purPoseSuelta, GOYO_MOVS['purpura-suelta'].n), g.sueltaMira, hx, hy);
+  if (g.gesto) { const c = gyGestoCuadro(g.gesto); return goyoCuadro(c.mov, c.i, g.gesto.mira, hx, hy); }
+  // golpe que sí entró (goyoInfinito pone g.flash = 0.6; los bloqueados no)
+  if (g.flash > 0.6 - GY.herido) return goyoCuadro('herido', gyCuadroDe(0.6 - g.flash, GY.herido, GOYO_MOVS.herido.n), h.mira, hx, hy);
+  const mov = (h.moviendo ? 'camina' : 'quieto') + (g.espalda ? '-espalda' : ''), M = GOYO_MOVS[mov];
+  return goyoCuadro(mov, h.moviendo ? g.paso % M.n : Math.floor(J.t * 1000 / M.ms) % M.n, h.mira, hx, hy);
 }
 function pintaGoyo(hx, hy) {
   const g = J.gy, h = J.heroe, s = goyoSprite(hx, hy);
@@ -584,47 +638,64 @@ CAPAS.encima.push(() => {
   if (!esGoyo() || !J.gy) return;
   for (const p of J.gy.pares) {
     const P = p.P;
+    // recién nacido, el Azul se ve viajar desde la palma hasta su lugar (el jalón ya está en su lugar)
+    const kv = p.azul && p.palma ? Math.min(1, p.ta / GY.azulVuela) : 1;
+    const ax = kv < 1 ? p.palma.x + (p.x - p.palma.x) * kv : p.x, ay = kv < 1 ? p.palma.y + (p.y - p.palma.y) * kv : p.y;
     if (p.azul && !p.expl) {
       if (P.evo) {
-        if (p.ta < GY.revDur) { const sp = ARTE['goyo-azul-reverso']; pintaRemolino(p.x, p.y, GY.revPega + 10, 3); ctx.drawImage(sp.cuad[Math.floor(p.ta * GY.azulFps) % sp.n].der, Math.round(p.x) - (sp.w >> 1), Math.round(p.y) - (sp.h >> 1)); }
+        if (p.ta < GY.revDur) { const sp = ARTE['goyo-azul-reverso']; if (kv >= 1) pintaRemolino(p.x, p.y, GY.revPega + 10, 3); ctx.drawImage(sp.cuad[Math.floor(p.ta * GY.azulFps) % sp.n].der, Math.round(ax) - (sp.w >> 1), Math.round(ay) - (sp.h >> 1)); }
       } else if (p.ta < p.durAzul) {
         const sp = ARTE['goyo-azul'];
-        pintaRemolino(p.x, p.y, P.radioJala, 4);
-        gyEscala(sp, sp.cuad[Math.floor(p.ta * GY.azulFps) % sp.n].der, p.x, p.y, P.escAzul);
+        if (kv >= 1) pintaRemolino(p.x, p.y, P.radioJala, 4);
+        gyEscala(sp, sp.cuad[Math.floor(p.ta * GY.azulFps) % sp.n].der, ax, ay, 1);
       }
     }
     if (p.rojo) {
       const sp = ARTE['goyo-rojo'], dx = p.x - p.rojo.x, dy = p.y - p.rojo.y, d = Math.hypot(dx, dy) || 1;
-      pintaEstelaRojo(p.rojo.x, p.rojo.y, dx / d, dy / d);
-      gyEscala(sp, sp.cuad[Math.floor(J.t / 0.06) % sp.n].der, p.rojo.x, p.rojo.y, P.escRojo);
+      const q = Math.min(1, d / p.rojo.d0), rx = p.rojo.x + p.rojo.ox * q, ry = p.rojo.y + p.rojo.oy * q;
+      pintaEstelaRojo(rx, ry, dx / d, dy / d);
+      gyEscala(sp, sp.cuad[Math.floor(J.t * GY.rojoFps) % sp.n].der, rx, ry, 1);
     }
-    if (p.ray) { const m = gyMano(); pintaRayo(m.x, m.y, p.E.x, p.E.y); }
+    if (p.ray) { const m = gyDedo(p.ray.mira); pintaRayo(Math.round(m.x), Math.round(m.y), p.E.x, p.E.y); }
     if (p.expl) {                                            // dibujo a escala entera; el anillo y las chispas marcan el radio real
-      const sp = ARTE['goyo-rojo-estalla'], k = Math.min(sp.n - 1, Math.floor(p.expl.t / (GY.estallaDur / sp.n)));
+      const sp = ARTE['goyo-rojo-estalla'], k = Math.min(sp.n - 1, Math.floor(p.expl.t / (GY.estallaVer / sp.n)));
       const ex = p.expl.rev ? p.E.x : p.x, ey = p.expl.rev ? p.E.y : p.y;
-      gyEscala(sp, sp.cuad[k].der, ex, ey, p.expl.rev ? 2 : 1);
+      // el dibujo llega a unos 88 px de radio: se achica para que cuadre con el golpe (30 normal, 44 mejorado, 56 rayo)
+      gyEscala(sp, sp.cuad[k].der, ex, ey, p.expl.rev ? 0.625 : P.escExp >= 1.4 ? 0.5 : 0.35 * P.escExp);
       pintaOndaRojo(ex, ey, p.expl.rev ? GY.revRadio : P.radioExp, p.expl);
     }
+  }
+  // En la mano durante el gesto: el Azul creciendo sobre la palma y el Rojo en la punta del dedo.
+  const g = J.gy, G = g.gesto;
+  if (!G || g.tele || g.llega > 0 || g.carga || g.sueltaT > 0 || (J.gv && (J.gv.pose > 0 || J.gv.ap)) || (J.gm && J.gm.rel)) return;
+  const c = gyGestoCuadro(G);
+  if (c.mov === 'azul') {
+    if (G.p.azul || c.i < 1) return;
+    const kc = G.t / GY.poseApunta, sp = ARTE[kc < 0.4 ? 'goyo-azul-16' : kc < 0.75 ? 'goyo-azul-22' : 'goyo-azul'], m = gyPalma();
+    gyEscala(sp, sp.cuad[Math.floor(J.t * GY.azulFps) % sp.n].der, m.x, m.y, 1);
+  } else if (!G.p.rojoHecho && !G.p.rojo && !G.p.rayoHecho) {
+    const sp = ARTE[c.i < 3 ? 'goyo-rojo-16' : 'goyo-rojo'], m = goyoMano('rojo', c.i, G.mira, 'lejos');   // chica en el dedo para no tapar la cara; crece al salir
+    gyEscala(sp, sp.cuad[Math.floor(J.t * GY.rojoFps) % sp.n].der, J.heroe.x + m.x, J.heroe.y + m.y, 1);
   }
 });
 
 // Infinito: ondita al bloquear, grietas y destello al repararse (encima de Goyo).
-const GRIETAS = [[[-9, -27], [-7, -24], [-8, -21], [-5, -18]], [[10, -25], [8, -22], [10, -19]], [[-11, -10], [-8, -8], [-9, -5], [-6, -3]], [[9, -9], [11, -6], [8, -4]]];
+const GRIETAS = [[[-11, -35], [-9, -31], [-10, -27], [-6, -23]], [[12, -32], [10, -28], [12, -24]], [[-13, -13], [-10, -10], [-11, -6], [-7, -4]], [[11, -12], [13, -8], [10, -5]]];
 function gyLinea(x0, y0, x1, y1) {
   const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1;
   for (let i = 0; i <= n; i++) ctx.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), 1, 1);
 }
 CAPAS.heroeFrente.push((hx, hy) => {
   if (!esGoyo() || !J.gy) return;
-  const g = J.gy, cy = hy - 15;
+  const g = J.gy, cy = hy - GOYO_HOJA.alto / 2;          // centro del cuerpo
   for (const o of g.ondas) {                                // arco roto de pixeles sueltos
-    const r = 14 + 7 * o.t / GY.ondaDur;
+    const r = 19 + 8 * o.t / GY.ondaDur;
     for (let i = 0; i < 48; i++) {
       const pedazo = Math.floor(i / 4);
       if ((pedazo * 5 + o.sem) % 3 === 0) continue;
       const a = i / 48 * Math.PI * 2;
       ctx.fillStyle = i & 1 ? '#bff4ff' : '#7ee8ff';
-      ctx.fillRect(Math.round(hx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * 1.1), 1, 1);
+      ctx.fillRect(Math.round(hx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * 1.15), 1, 1);
     }
   }
   if (g.agriet > 0 && J.t % 0.6 < 0.5) {                     // grietas blancas, parpadean
@@ -634,7 +705,7 @@ CAPAS.heroeFrente.push((hx, hy) => {
   if (g.destello > 0) {                                     // destello de pixeles celestes
     const k = 1 - g.destello / GY.destelloDur;
     for (let i = 0; i < 20; i++) {
-      const a = i * 2.399, r = 6 + k * (14 + (i % 4) * 3);
+      const a = i * 2.399, r = 8 + k * (18 + (i % 4) * 4);
       ctx.fillStyle = i & 1 ? '#bff4ff' : '#7ee8ff';
       ctx.fillRect(Math.round(hx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * 1.1), 1, 1);
     }
@@ -671,7 +742,7 @@ function goyoPurpuraAbajo() {
   const g = J.gy;
   if (g.carga || g.pRec > 0 || g.tele) return false;
   g.carga = { t: 0, ax: 1, ay: 0, manual: false };
-  g.aim = null;
+  g.aim = null; g.gesto = null; g.espalda = false;
   gyApunta(g.carga);
   return true;
 }
@@ -692,7 +763,7 @@ function gyDisparaPur(c, clase) {
   const tam = (evo ? GY.purEvoTam : 1) * (perf ? GY.purPerfTam : debil ? GY.purDebilTam : 1) * (gySello('ancho') ? GY.selloAncho : 1);
   const dano = GY.purDano * (evo ? GY.purEvoDano : 1) * (perf ? GY.purPerfDano : debil ? GY.purDebilDano : 1);
   const alc = gyAlcancePur(), ancho = GY.purZanja * tam;
-  const t = { gx: h.x, gy: h.y, ux: c.ax, uy: c.ay, rec: 0, max: alc, tam, radio: GY.purRadio * tam, dano, golpeados: new Set(), rebota: gySello('rebote'), zanja: gyCreaZanja(h.x, h.y, c.ax, c.ay, alc, ancho) };
+  const t = { gx: h.x, gy: h.y, ux: c.ax, uy: c.ay, rec: 0, max: alc, tam, radio: GY.purRadio * tam, dano, golpeados: new Set(), rebota: gySello('rebote'), evo, zanja: gyCreaZanja(h.x, h.y, c.ax, c.ay, alc, ancho, 15) };
   g.tiros.push(t);
   g.zanjas.push(t.zanja);
   let rec = perf ? (evo ? GY.purEvoRecargaPerf : GY.purRecargaPerf) : (evo ? GY.purEvoRecarga : GY.purRecarga);
@@ -700,6 +771,7 @@ function gyDisparaPur(c, clase) {
   g.pRec = g.pRecTot = rec;
   g.sueltaT = GY.purPoseSuelta;
   if (Math.abs(c.ax) >= 0.25) h.mira = c.ax > 0 ? 1 : -1;
+  g.sueltaMira = h.mira; g.gesto = null; g.espalda = false;
   if (perf) gyTextoFlota('¡PERFECTO!', 'perfecto'); else if (debil) gyTextoFlota('débil', 'debil');
   g.tembT = evo ? GY.purTemblorEvoT : GY.purTemblorT;
   g.tembV = evo ? GY.purTemblorEvo : GY.purTemblor;
@@ -723,7 +795,7 @@ function gyPurEvoluciona() {
 }
 
 // ----- la zanja: lienzo con pixeles enteros, hecho una vez; se borra con tramado ordenado (Bayer 4x4) -----
-function gyCreaZanja(x0, y0, ux, uy, len, ancho) {
+function gyCreaZanja(x0, y0, ux, uy, len, ancho, salto = 0) {   // salto: px sin pintar al inicio, para que no nazca bajo los pies
   const hw = ancho / 2, pad = Math.ceil(hw) + 3, x1 = x0 + ux * len, y1 = y0 + uy * len;
   const ox = Math.floor(Math.min(x0, x1)) - pad, oy = Math.floor(Math.min(y0, y1)) - pad;
   const w = Math.ceil(Math.max(x0, x1)) + pad - ox + 1, h = Math.ceil(Math.max(y0, y1)) + pad - oy + 1;
@@ -743,8 +815,8 @@ function gyCreaZanja(x0, y0, ux, uy, len, ancho) {
   const poner = (i, r, gg, b) => { d[i] = r; d[i + 1] = gg; d[i + 2] = b; d[i + 3] = 255; };
   for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
     const rx = ox + px + 0.5 - x0, ry = oy + py + 0.5 - y0, s = rx * ux + ry * uy, l = -rx * uy + ry * ux;
-    if (s < -3 || s > len + 3) continue;
-    const hs = hw * Math.min(1, (s + 3) / 6, (len - s + 3) / 6), al = Math.abs(l);
+    if (s < salto - 3 || s > len + 3) continue;
+    const hs = hw * Math.min(1, (s - salto + 3) / 6, (len - s + 3) / 6), al = Math.abs(l);
     if (al > hs) continue;
     const i = (py * w + px) * 4;
     if (al > hs - 1) poner(i, 91, 34, 163);                  // borde #5b22a3
@@ -883,26 +955,32 @@ CAPAS.encima.push(() => {
       ctx.fillStyle = i & 1 ? '#5b22a3' : '#cc84ff';
       ctx.fillRect(Math.round(ox + c.ax * d), Math.round(oy + c.ay * d), 1, 1);
     }
-    const k = Math.min(1, c.t / GY.cargaJunta), tx = hx, ty = hy - 29 - GY.purArriba;
-    const lx = hx - GY.purManoX, rx = hx + GY.purManoX, my = hy - GY.purManoY;
-    if (k < 1) {
-      const az = ARTE['goyo-azul'], ro = ARTE['goyo-rojo'];
-      gyEscala(az, az.cuad[Math.floor(J.t * GY.azulFps) % az.n].der, lx + (tx - lx) * k, my + (ty - my) * k, 1);
-      gyEscala(ro, ro.cuad[Math.floor(J.t / 0.06) % ro.n].der, rx + (tx - rx) * k, my + (ty - my) * k, 1);
+    const evo = g.purEvo, k = Math.min(1, c.t / GY.cargaJunta);
+    const tx = hx, ty = hy - GOYO_HOJA.alto - (evo ? GY.purArribaEvo : GY.purArriba);
+    if (k < 1) {                                             // azul en una mano y roja en la otra; al final suben juntas
+      const q = goyoSprite(hx, hy);
+      const u = Math.max(0, (k - 0.85) / 0.15), tb = k < 0.5 ? '-16' : '-22';   // chicas en las manos para no tapar la cara
+      for (const [cual, nom, fps, lado] of [['cerca', 'goyo-azul', GY.azulFps, -1], ['lejos', 'goyo-rojo', GY.rojoFps, 1]]) {
+        const sp = ARTE[nom + tb], m = goyoMano(q.mov, q.i, q.mira, cual), af = q.mira * lado;   // 5 px hacia afuera; suben por los lados y se juntan arriba
+        const mx = hx + m.x + af * 5, my = hy + m.y, sep = af * (u < 1 ? 7 : 0);
+        gyEscala(sp, sp.cuad[Math.floor(J.t * fps) % sp.n].der, mx + (tx + sep - mx) * u, my + (ty - my) * u, 1);
+      }
     } else {
       const pu = ARTE['goyo-purpura'];
-      gyEscala(pu, pu.cuad[Math.floor(J.t * GY.purFps) % pu.n].der, tx, ty, 0.5 + 0.1 * Math.min(1, (c.t - GY.cargaJunta) * 2));
+      gyEscala(pu, pu.cuad[Math.floor(J.t * GY.purFps) % pu.n].der, tx, ty, (evo ? 0.5 : 0.25) * (1 + 0.2 * Math.min(1, (c.t - GY.cargaJunta) * 2)));
     }
     if (Math.abs(c.t - GY.cargaJunta) <= gyVentana() && Math.floor(J.t / 0.06) % 2) {   // ventana del perfecto: destellos
       ctx.fillStyle = '#ffffff';
-      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.fillRect(Math.round(tx + Math.cos(a) * 14), Math.round(ty + Math.sin(a) * 14), 1, 1); }
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.fillRect(Math.round(tx + Math.cos(a) * 24), Math.round(ty + Math.sin(a) * 24), 1, 1); }
     }
   }
-  const pu = ARTE['goyo-purpura'];
-  for (const s of g.tiros) gyEscala(pu, pu.cuad[Math.floor(J.t * GY.purFps) % pu.n].der, s.gx, s.gy - PECHO, GY.purSprite * s.tam);
+  for (const s of g.tiros) {                                 // tamaño nativo; perfecta, débil y sello la agrandan o achican
+    const pu = ARTE['goyo-purpura'];
+    gyEscala(pu, pu.cuad[Math.floor(J.t * GY.purFps) % pu.n].der, s.gx, s.gy - PECHO, s.tam * 0.5);
+  }
   for (const t of g.textos) {
     if (t.t > 0.8 && Math.floor(t.t / 0.04) % 2) continue;       // parpadeo final, sin transparencias
-    const y = hy - 52 - Math.round(t.t * 14);
+    const y = hy - 62 - Math.round(t.t * 14);
     if (t.tipo === 'perfecto') gyTexto(t.txt, hx, y, Math.floor(t.t / 0.08) % 2 ? '#cc84ff' : '#ffffff', '#5b22a3');
     else gyTexto(t.txt, hx, y, '#a6a2b4', COLOR.oscuro);
   }

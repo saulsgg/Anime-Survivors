@@ -34,6 +34,7 @@ import pulido_e4_arte             # noqa: E402
 import pulido_e5_arte             # noqa: E402
 import punos_fuego_arte           # noqa: E402
 import goyo_yogo_arte             # noqa: E402
+import goyo_juego_arte            # noqa: E402
 
 ARTE = os.path.join(C.RAIZ, 'juego', 'arte')
 FONDO = (25, 22, 34)
@@ -96,6 +97,9 @@ def todo():
         hoja.save(os.path.join(ARTE, archivo))
     for archivo, hoja in goyo_yogo_arte.hojas().items():    # tanda Goyo y Yogo: Goyo, Yogo, choque de dominios
         hoja.save(os.path.join(ARTE, archivo))
+    for archivo, hoja in goyo_juego_arte.hojas().items():   # Goyo nuevo de 38 px: movimientos, poderes y retratos
+        hoja.save(os.path.join(ARTE, archivo))
+    goyo_juego_arte.escribe_js()
     mapa_piezas.guarda()                                 # suelo redibujado en piezas (ciudad sin fin)
     for lado in (192, 512):
         icono(heroe, lado).save(os.path.join(ARTE, f'icono-{lado}.png'), optimize=True)

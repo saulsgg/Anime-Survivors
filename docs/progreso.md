@@ -1112,17 +1112,17 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 - Sin tocar, por aprobados: patada 3–4 (la pierna puede parecer brazo), Púrpura carga 4 (hueco negro en el pecho), Rojo 2–3 (dedo solo hacia arriba; en el juego lo tapa la bola roja: al integrarlo, que la bola salga desde ese cuadro).
 - Demos: `assets/demos/goyo-movimientos/` (`antes-y-ahora.png`, `azul-en-la-mano.png`).
 
-### SIGUIENTE PASO: meter el Goyo nuevo al juego (arranca cuando el dueño escriba «mete a Goyo al juego»)
+### Goyo nuevo ya en el juego (versión 53)
 
-El dueño ya vio el Goyo nuevo y dijo «ya creo que estamos súper bien». No hay que enseñar otra muestra antes. Costo dicho: 200–300 mil tokens, menos de 1 hora, Opus en medio.
+- **Entró:** caminar de frente y de espaldas, quieto, Azul, Rojo, Púrpura (carga y suelta), teletransporte, dominio, herido y los dos retratos. Bolas y explosiones nuevas. Capturas en `assets/demos/goyo-en-el-juego/`.
+- **De dónde sale:** `herramientas/goyo_juego_arte.py` (lo llama `arte_juego.py`) hace las hojas `goyo-m-<movimiento>.png`, las bolas y `juego/goyo-hojas.js` (tiempos y puntos de las manos). No editar esos a mano.
+- **Sin cambios:** daño, alcance, recargas y golpes son los mismos. Solo cambia cómo se ve.
+- **Revisor (1 ronda):** 79, en espera. Se arregló todo lo que pidió: bolas chicas dibujadas a su tamaño, bolas separadas de la cara en la carga, Púrpura más arriba, sombra un pixel más abajo, y la zanja ya no nace bajo los pies (solo dibujo).
+- **Fallo viejo arreglado:** al pegarle a un insecto de Yogo (minuto 5 en adelante) el juego fallaba al dibujarlo. `yogo-insecto` ya carga con espejo y versión en blanco. Todo monstruo golpeable debe registrarse así.
+- **Pruebas:** 3 partidas simuladas de más de 6 minutos sin fallas; captura con 80 monstruos; Pixel, Fold y PC bien; misma velocidad que antes.
+- **Listos sin uso:** la patada y el golpe. Entran con las habilidades nuevas.
 
-1. **Antes, un solo retoque del Púrpura** (aceptado junto con lo anterior): en `purpura-carga`, cuadro 4, rellenar con uniforme el hueco negro del pecho. No tocar luces, sombras, manos ni los demás cuadros. Patada y Rojo se quedan igual.
-2. **Dibujos:** salen de `herramientas/goyo_nuevo/` (`goyo.py`: `MOVS`, `dibuja(nombre, i)`, `manos(nombre, i)`; `poderes2.py`; `retrato.py` si existe con ese nombre, si no buscar quién hace `retrato-goyo.png`). Cuadros de 72×62, pies en (34, 57), Goyo de 38 px (antes 28). Cambiarlos en `hojas()` de `herramientas/goyo_yogo_arte.py` (~2177) y pasar por `herramientas/arte_juego.py`.
-3. **Código** (al ejecutor):
-   - `juego/goyo.js:411-431` `goyoSprite`: hoy usa `goyo` y `goyo-poses` con posiciones fijas (`hx - 10 - 5/7`); pasa a animaciones con sus tiempos. Incluye caminar de espaldas y teletransporte.
-   - `juego/goyo-movs.js:238-248` (relámpago) y `juego/goyo-vacio.js:~188-196` (dedos cruzados del dominio) también cambian `goyoSprite`.
-   - Los poderes nacen del punto de `manos()`. En el Rojo, la bola sale desde el primer cuadro con el dedo arriba, para que lo tape. En el Azul flota sobre la palma antes de salir.
-   - Retratos `juego/arte/retrato-<goyo|itadori|sukuna|yogo>.png` (96×108): `juego/choque.js` y `juego/equipo.js:59`. Solo cambia el de Goyo.
-   - Revisar que barra de vida, sombra y choques cuadren con la altura nueva. No cambiar cómo se juega ni los números.
-4. **No entra aquí:** habilidades nuevas del diseño v3 (sección 3 de `docs/rehacer-goyo.md`), que aún necesitan su «sí». Los movimientos sin uso en el juego actual (p. ej. patada o golpe) se dejan listos y se le dice.
-5. **Al final:** verificador, capturas del juego en celular, subir versión, confirmar que se publicó y mandar el enlace. Después, reescribir `docs/estilo.md` con este Goyo como modelo.
+### SIGUIENTE PASO
+
+1. El dueño juega con Goyo y junta sus correcciones en un mensaje.
+2. Habilidades nuevas del diseño v3 (sección 3 de `docs/rehacer-goyo.md`): necesitan su «sí» antes de programar.
