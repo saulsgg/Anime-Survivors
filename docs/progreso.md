@@ -1210,18 +1210,25 @@ Capturas en `assets/demos/goyo-yogo/`. Detalle en «Notas de la tanda» de `docs
 - **Propuesta del director (falta su «sí»):** personaje limpio y muy fluido al jugar; el detalle fuerte en efectos, poderes máximos, dominios, retratos y banners. Primera muestra en video corto: Itadori en guardia, corre, golpe y Black Flash contra una maldición sobre un pedazo de suelo (1 h, 500 mil tokens). Idea sin probar: que el dueño se grabe pegando y usar sus posturas de guía. Skills: buscarlas y comparar con y sin ellas cuando el estilo guste.
 
 ## Siguiente paso: muestra de Goyo en dibujo liso
-Es Goyo, no Itadori (lo pidió el dueño). Va en **video corto más imágenes**. Lo que más le importa es que el movimiento se vea **súper fluido** y los efectos. Empieza cuando el dueño pegue el mensaje de arranque.
+Es Goyo, no Itadori (lo pidió el dueño). Va en **video corto más imágenes**. Lo que más le importa son los **poderes y sus efectos**; el movimiento debe verse fluido, sin ser lo primero. Empieza cuando el dueño pegue el mensaje de arranque.
+
+**Prioridades del dueño (22 dic, mandan sobre todo lo demás):**
+1. **Lo máximo:** expansiones de dominio, Púrpura, Azul, Rojo, Black Flash y los poderes en general. «Que queden increíbles».
+2. **Muy buena calidad:** jefes (al nivel de un personaje jugable), héroes, maldiciones y mapa.
+3. **Fluido, pero sencillo:** caminar y golpes básicos. Se repiten mucho y uno se acostumbra; no gastar de más ahí.
+Propuesta del director: el poder que sale cada rato va corto y limpio para no cansar ni tapar la pantalla; el máximo va con todo.
 
 **Qué se ve (8 a 12 s, dentro del juego, tamaño de celular):**
-1. Goyo camina tranquilo; la chamarra y el pelo se mueven con él.
-2. Lo rodean maldiciones y las esquiva con movimientos continuos.
-3. **Azul:** las jala y las aplasta. **Rojo:** las revienta. Un instante congelado en el impacto.
-4. Aparte, 3 imágenes: Goyo de cerca, el Azul y el Rojo.
-Incluye al menos una maldición y un pedazo de calle en el mismo estilo, para que no se vea pegado sobre pixeles. Sin dominio ni Púrpura todavía.
+1. Goyo camina fluido y sencillo; lo rodean maldiciones. (Sin esquivas elaboradas.)
+2. **Azul:** las jala y las aplasta.
+3. **Rojo:** las revienta.
+4. **Púrpura:** Azul y Rojo se juntan y barren la pantalla, con un instante congelado. Es lo más trabajado de la muestra.
+5. Aparte, 3 imágenes: el Azul, el Rojo y la Púrpura (en una de ellas Goyo se ve de cerca).
+Incluye al menos una maldición y un pedazo de calle en el mismo estilo, para que no se vea pegado sobre pixeles. Sin dominio todavía: es lo primero después de su «sí».
 
 **Estilo:** línea que cambia de grosor (gruesa por fuera, fina por dentro), colores planos, sombras negras fuertes de borde duro, pocos colores a la vez. Efectos con forma y contorno, no manchas de luz. Personaje limpio al jugar; el detalle fuerte va en poderes, dominios, retratos y banners. Que parezca hecho por un animador, nada que huela a IA. Goyo con venda, a partir de los dibujos del dueño (`assets/referencia/goyo-boceto.png`, `docs/rehacer-goyo.md`).
 
-**Fluidez:** hoy un golpe son 4 dibujos. En el estilo nuevo las posturas se calculan por articulaciones y se dibujan a 60 por segundo, con impulso antes del golpe, estela al moverse rápido, ropa y pelo que llegan tarde y una pausa en el impacto. Mirar cuadro por cuadro antes de enseñar.
+**Fluidez (lo necesario, sin exagerar en lo básico):** hoy un golpe son 4 dibujos. En el estilo nuevo las posturas se calculan por articulaciones y se dibujan a 60 por segundo, con impulso antes del golpe, estela al moverse rápido, ropa y pelo que llegan tarde y una pausa en el impacto. Mirar cuadro por cuadro antes de enseñar.
 
 **Referencias del dueño:** Jujutsu T3, Maki contra el clan Zenin, Naoya contra Maki, Naoya contra Choso, Itadori y Yuta; T2, Sukuna contra Mahoraga y los dominios; Bleach TYBW; Dandadan. Se buscó qué técnica usan en la T3 y no hay fuente que lo confirme (ni rotoscopia ni otra). Referencias de Goyo en `assets/referencia/goyo-anime/`.
 
